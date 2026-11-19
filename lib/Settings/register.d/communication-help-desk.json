@@ -190,13 +190,8 @@
           },
           "question-answered": {
             "trigger": {
-              "type": "updated",
-              "condition": {
-                "field": "status",
-                "operator": "equals",
-                "from": "open",
-                "value": "answered"
-              }
+              "type": "transition",
+              "action": "answer"
             },
             "enabled": true,
             "channels": [

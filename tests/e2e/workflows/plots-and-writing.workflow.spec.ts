@@ -72,24 +72,15 @@ test.beforeAll(async () => {
 	})
 	expect(created.ok(), await created.text()).toBe(true)
 	anna = await request.newContext({
-		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: annaUid, password: annaPass, send: 'always' },
+		httpCredentials: { username: annaUid, password: annaPass },
 	})
 
-	// A character names its player; ownerUid is derived from the player's userUid.
-	ids.annaPlayer = ledger.track(
-		'player',
-		await createObject(admin, 'player', { name: fixtureName('Anna'), userUid: annaUid }),
-	)
-	ids.otherPlayer = ledger.track(
-		'player',
-		await createObject(admin, 'player', { name: fixtureName('Bertram and Tomas') }),
-	)
 	ids.mirela = ledger.track(
 		'character',
 		await createObject(admin, 'character', {
 			name: fixtureName('Mirela the Wanderer'),
-			ocName: ids.annaPlayer,
+			ocName: 'Mirela',
+			ownerUid: annaUid,
 			writingStep: 'approved',
 			writer: 'joris',
 		}),
@@ -98,14 +89,14 @@ test.beforeAll(async () => {
 		'character',
 		await createObject(admin, 'character', {
 			name: fixtureName('Sir Bertram'),
-			ocName: ids.otherPlayer,
+			ocName: 'Bertram',
 		}),
 	)
 	ids.tomas = ledger.track(
 		'character',
 		await createObject(admin, 'character', {
 			name: fixtureName('Tomas'),
-			ocName: ids.otherPlayer,
+			ocName: 'Tomas',
 			writingStep: 'draft',
 			writer: 'sanne',
 		}),

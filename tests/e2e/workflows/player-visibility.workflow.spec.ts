@@ -71,8 +71,7 @@ test.beforeAll(async () => {
 	})
 	expect(created.ok(), await created.text()).toBe(true)
 	anna = await request.newContext({
-		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: annaUid, password: annaPass, send: 'always' },
+		httpCredentials: { username: annaUid, password: annaPass },
 	})
 
 	const annaPlayer = ledger.track(

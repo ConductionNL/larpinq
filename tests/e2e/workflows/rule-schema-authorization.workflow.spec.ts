@@ -81,8 +81,7 @@ test.beforeAll(async () => {
 		})
 		expect(made.ok(), await made.text()).toBe(true)
 		as[who] = await request.newContext({
-			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: uid(who), password: `${uid(who)}-pw!9`, send: 'always' },
+			httpCredentials: { username: uid(who), password: `${uid(who)}-pw!9` },
 		})
 	}
 	worldId = ledger.track(

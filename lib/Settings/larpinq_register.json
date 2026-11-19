@@ -333,13 +333,8 @@
           },
           "character-approved": {
             "trigger": {
-              "type": "updated",
-              "condition": {
-                "field": "approved",
-                "operator": "equals",
-                "from": "no",
-                "value": "approved"
-              }
+              "type": "transition",
+              "action": "approved"
             },
             "enabled": true,
             "channels": [

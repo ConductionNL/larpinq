@@ -17,7 +17,6 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from '../_base-url.ts'
-import { openSidebarTab } from '../_nav.ts'
 import {
 	BASE,
 	cleanupLedger,
@@ -74,8 +73,7 @@ test.beforeAll(async () => {
 	})
 	expect(created.ok(), await created.text()).toBe(true)
 	anna = await request.newContext({
-		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: annaUid, password: annaPass, send: 'always' },
+		httpCredentials: { username: annaUid, password: annaPass },
 	})
 
 	worldId = ledger.track(
@@ -138,7 +136,7 @@ test.describe('extra character fields', () => {
 			order: 1,
 		})
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${mirelaId}`)
-		await openSidebarTab(page, 'Extra fields')
+		await page.getByRole('tab', { name: 'Extra fields' }).click()
 		await expect(page.getByTestId('custom-field-bloodline')).toBeVisible()
 		await expect(page.getByTestId('custom-field-true-allegiance')).toBeVisible()
 	})

@@ -17,7 +17,6 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from '../_base-url.ts'
-import { openSidebarTab } from '../_nav.ts'
 import {
 	BASE,
 	cleanupLedger,
@@ -69,8 +68,7 @@ test.beforeAll(async () => {
 		})
 		expect(created.ok(), await created.text()).toBe(true)
 		as[key] = await request.newContext({
-			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: user.uid, password: user.pass, send: 'always' },
+			httpCredentials: { username: user.uid, password: user.pass },
 		})
 		ids[key] = ledger.track(
 			'player',
@@ -163,7 +161,7 @@ test.describe('events a player attended', () => {
 		})
 		const page = await context.newPage()
 		await page.goto(`${BASE_URL}/index.php/apps/larpinq/players/${ids.anna}`)
-		await openSidebarTab(page, 'Events attended')
+		await page.getByRole('tab', { name: 'Events attended' }).click()
 		await expect(page.getByTestId('player-attendance-count')).toContainText('2')
 		await expect(page.getByTestId('player-attendance-row')).toHaveCount(2)
 		await context.close()
