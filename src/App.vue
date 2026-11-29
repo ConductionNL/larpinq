@@ -82,13 +82,12 @@
 // itself returns a no-op fallback when no provider is mounted.
 import {
 	CnAppRoot,
-	CnObjectSidebar,
 	useTenantContext,
 } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { translate as ncT } from '@nextcloud/l10n'
 import { NcAppSettingsSection } from '@nextcloud/vue'
-import { provide, reactive } from 'vue'
+import { defineAsyncComponent, provide, reactive } from 'vue'
 import AgeCell from './components/cells/AgeCell.vue'
 import TranslatedNameCell from './components/cells/TranslatedNameCell.vue'
 import RegistrationQrCode from './components/RegistrationQrCode.vue'
@@ -96,6 +95,22 @@ import { startActiveWorld } from './services/activeWorld.js'
 import { centsAmount } from './services/centsAmount.js'
 import { invoiceDownloadLabel } from './services/invoiceDownload.js'
 import { setObjectStoreTenantUuid, useObjectStore } from './store/modules/object.js'
+
+/**
+ * The object sidebar, loaded the first time a detail page opens it.
+ *
+ * A static import from the library's index put the sidebar and everything
+ * its tabs need (files browser with webdav, notes with the rich text box,
+ * audit trail, ...) in the first bundle of every page, though it only renders
+ * while `objectSidebarState.active`. CnAppRoot already loads this same module
+ * on demand for its own fallback sidebar, so both share one chunk.
+ *
+ * @spec openspec/specs/app-manifest/spec.md
+ */
+const CnObjectSidebar = defineAsyncComponent(
+	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
+		.then((m) => m.default),
+)
 
 /**
  * Whether a route has at least one param with a value.
