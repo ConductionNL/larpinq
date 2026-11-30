@@ -70,7 +70,7 @@ describe('storage form placement', () => {
 	})
 })
 
-describe('admin page frame (board LrBeheerinstellingen)', () => {
+describe('admin page frame (board LrAdminSettings)', () => {
 	it('draws the shell in the board look with the path line', () => {
 		const settings = read('src/views/settings/Settings.vue')
 		expect(settings).toContain('look="board"')

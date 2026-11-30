@@ -8,7 +8,7 @@ kind: code
 
 Write down what larpinq takes from the Nextcloud and OpenRegister it runs on, as testable requirements. larpinq keeps no user store and no login of its own. Sign-in, the second factor, who may open the app, organisation scoping and the data API all come from the instance. A buyer asks for each of these by name, and until now no spec said where larpinq stands.
 
-The same spec covers the language rows: the interface follows the user's Nextcloud language, and LrTelefoon draws a language switch on the phone pages.
+The same spec covers the language rows: the interface follows the user's Nextcloud language, and LrPhone draws a language switch on the phone pages.
 
 ## Motivation
 
@@ -30,7 +30,7 @@ adm-open-source joins this change as REQ-PLB-008. It cited SET-091, a row in the
 2. Every request is scoped to the active OpenRegister organisation.
 3. Other tools reach the data through the OpenRegister API.
 4. larpinq runs on any self-hosted Nextcloud with OpenRegister.
-5. The interface follows the user's Nextcloud language, and the phone pages offer a language switch as LrTelefoon draws it.
+5. The interface follows the user's Nextcloud language, and the phone pages offer a language switch as LrPhone draws it.
 6. larpinq is open source under EUPL-1.2, in every file that states a licence.
 
 ### Out of scope

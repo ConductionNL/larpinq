@@ -1,13 +1,13 @@
 ---
 kind: code
-screens: [LrTelefoon]
+screens: [LrPhone]
 ---
 
 # Proposal: my-character-sheet
 
 ## Why
 
-The LrTelefoon board draws what a player sees on their phone: "Mijn karakterblad" first in the menu, their own
+The LrPhone board draws what a player sees on their phone: "Mijn karakterblad" first in the menu, their own
 character with its stats, skills and what they carry. larpinq had no player-facing entry: the character list is the
 game master's list of every character in the world, and a player had to find their own in it.
 

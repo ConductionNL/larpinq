@@ -1,3 +1,3 @@
 # Screens
 
-- LrKarakter https://identity.conduction.nl/screens/board?id=larpinq/LrKarakter
+- LrCharacter https://identity.conduction.nl/screens/board?id=larpinq/LrCharacter

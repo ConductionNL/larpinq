@@ -1,3 +1,3 @@
 # Screens
 
-- LrKarakterStatistieken https://identity.conduction.nl/screens/board?id=larpinq/LrKarakterStatistieken
+- LrCharacterStatistics https://identity.conduction.nl/screens/board?id=larpinq/LrCharacterStatistics

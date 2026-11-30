@@ -13,7 +13,7 @@ When a skill is removed from a character, its XP cost SHALL stop counting as spe
 
 ### Requirement: The refund shows in the XP history (REQ-CSP-006)
 
-The stats page SHALL list each removed skill in the XP history with the XP it returned, the date and who removed it, as LrKarakterStatistieken draws it. The line SHALL be read from the character's audit trail, so it never adds XP a second time.
+The stats page SHALL list each removed skill in the XP history with the XP it returned, the date and who removed it, as LrCharacterStatistics draws it. The line SHALL be read from the character's audit trail, so it never adds XP a second time.
 
 #### Scenario: The game master sees why XP went up
 

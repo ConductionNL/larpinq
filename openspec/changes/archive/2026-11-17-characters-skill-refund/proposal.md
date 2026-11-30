@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-A player who unlearns a skill gets its XP back. larpinq already does this: the stat engine recomputes a character from scratch, so a removed skill's cost stops counting and XP left goes up. No requirement said so, and the XP history does not show the refund. LrKarakterStatistieken draws a line "Kruidenkunde verwijderd: 6 XP teruggegeven". This change writes the refund down and plans that line.
+A player who unlearns a skill gets its XP back. larpinq already does this: the stat engine recomputes a character from scratch, so a removed skill's cost stops counting and XP left goes up. No requirement said so, and the XP history does not show the refund. LrCharacterStatistics draws a line "Kruidenkunde verwijderd: 6 XP teruggegeven". This change writes the refund down and plans that line.
 
 ## Motivation
 
@@ -17,7 +17,7 @@ Row prg-refund-skill cites `specs/character-management`, whose "Character Associ
 ### In scope
 
 1. Removing a learned skill returns its XP cost to XP left (built).
-2. The stats page lists the refund in the XP history, as LrKarakterStatistieken draws it (tasks 1.1 and 1.2).
+2. The stats page lists the refund in the XP history, as LrCharacterStatistics draws it (tasks 1.1 and 1.2).
 
 ### Out of scope
 

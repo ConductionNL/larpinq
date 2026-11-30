@@ -1,6 +1,6 @@
 # Screens
 
-- LrEvenement https://identity.conduction.nl/screens/board?id=larpinq/LrEvenement
-- LrAanmeldingen https://identity.conduction.nl/screens/board?id=larpinq/LrAanmeldingen
-- LrAanmelding https://identity.conduction.nl/screens/board?id=larpinq/LrAanmelding
-- LrPortaal https://identity.conduction.nl/screens/board?id=larpinq/LrPortaal
+- LrEvent https://identity.conduction.nl/screens/board?id=larpinq/LrEvent
+- LrRegistrations https://identity.conduction.nl/screens/board?id=larpinq/LrRegistrations
+- LrRegistration https://identity.conduction.nl/screens/board?id=larpinq/LrRegistration
+- LrPortal https://identity.conduction.nl/screens/board?id=larpinq/LrPortal

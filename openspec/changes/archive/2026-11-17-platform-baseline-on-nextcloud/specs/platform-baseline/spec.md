@@ -74,7 +74,7 @@ larpinq SHALL show its interface in the language of the user's Nextcloud account
 
 ### Requirement: REQ-PLB-007 A player switches the language on the phone pages
 
-The phone pages SHALL offer a language switch with Nederlands and English, as LrTelefoon draws it. It SHALL default to the account language and SHALL save the choice as the user's Nextcloud language, so the rest of Nextcloud follows. (adm-multilingual)
+The phone pages SHALL offer a language switch with Nederlands and English, as LrPhone draws it. It SHALL default to the account language and SHALL save the choice as the user's Nextcloud language, so the rest of Nextcloud follows. (adm-multilingual)
 
 #### Scenario: A player switches to English on a phone
 

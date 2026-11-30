@@ -1,3 +1,3 @@
 # Screens
 
-- LrSpelinstellingen https://identity.conduction.nl/screens/board?id=larpinq/LrSpelinstellingen
+- LrGameSettings https://identity.conduction.nl/screens/board?id=larpinq/LrGameSettings

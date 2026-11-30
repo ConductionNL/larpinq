@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-During an event a game master needs to know who is on site right now: for safety, for meals, for a fire drill. larpinq records check-in and no-show, but nobody can be checked out, so the roster shows who arrived, not who is still there. LrEvenementInchecken draws a check-out per participant, "uitgecheckt za 22:10", and a "nu op locatie" count with the rule "Op locatie = ingecheckt en niet weer uitgecheckt". This change adds both.
+During an event a game master needs to know who is on site right now: for safety, for meals, for a fire drill. larpinq records check-in and no-show, but nobody can be checked out, so the roster shows who arrived, not who is still there. LrEventCheckIn draws a check-out per participant, "uitgecheckt za 22:10", and a "nu op locatie" count with the rule "Op locatie = ingecheckt en niet weer uitgecheckt". This change adds both.
 
 ## Motivation
 

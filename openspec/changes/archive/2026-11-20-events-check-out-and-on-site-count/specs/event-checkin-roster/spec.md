@@ -19,7 +19,7 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 
 ### Requirement: The roster shows who is on site now (REQ-ECO-002)
 
-The roster SHALL show a count of who is on site now, where on site means checked in and not checked out again, as LrEvenementInchecken draws it. A participant who checks in again after checking out SHALL count as on site.
+The roster SHALL show a count of who is on site now, where on site means checked in and not checked out again, as LrEventCheckIn draws it. A participant who checks in again after checking out SHALL count as on site.
 
 #### Scenario: The count follows check-outs
 

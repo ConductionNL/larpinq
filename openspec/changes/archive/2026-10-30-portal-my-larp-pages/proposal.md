@@ -1,15 +1,15 @@
 ---
 kind: code
 depends_on: [portal-contribution]
-screens: [LrPortaal, LrPortaalRegelboek]
+screens: [LrPortal, LrPortalRulebook]
 ---
 
 # Proposal: portal-my-larp-pages
 
 ## Why
 
-The LrPortaal board draws a player's own page in the municipal portal, "Mijn larp" under the Verenigingen group:
-their characters and their registrations with what is still to pay. LrPortaalRegelboek draws the rulebook there: the
+The LrPortal board draws a player's own page in the municipal portal, "Mijn larp" under the Verenigingen group:
+their characters and their registrations with what is still to pay. LrPortalRulebook draws the rulebook there: the
 rules chapters, then the skill list. larpinq contributed collections to the portal but no pages, so the portal had no
 larpinq screen to open.
 

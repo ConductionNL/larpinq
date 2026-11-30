@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl> -->
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <template>
-	<!-- Board LrBeheerinstellingen: the shell in the board look draws the
+	<!-- Board LrAdminSettings: the shell in the board look draws the
 	     title, the path line and the Documentatie button; the version card and
 	     the storage form are its two cards. -->
 	<CnAdminSettingsShell
@@ -199,7 +199,7 @@ export default defineComponent({
 
 	computed: {
 		/**
-		 * The path line under the title (board LrBeheerinstellingen).
+		 * The path line under the title (board LrAdminSettings).
 		 *
 		 * @return {Array<{label: string, href?: string}>}
 		 * @spec openspec/specs/admin-settings/spec.md
