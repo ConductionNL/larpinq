@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board LrTelefoon: the player's own character sheet, first in the menu.
+ * Board LrPhone: the player's own character sheet, first in the menu.
  *
  * @spec openspec/specs/character-management/spec.md#requirement-a-player-opens-their-own-character-sheet-from-the-menu
  */

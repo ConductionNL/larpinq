@@ -3,7 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 
   The language switch on the phone pages (platform-baseline-on-nextcloud,
-  REQ-PLB-007; board LrTelefoon). Offers Nederlands and English, starts on the
+  REQ-PLB-007; board LrPhone). Offers Nederlands and English, starts on the
   account language and saves a choice as the user's Nextcloud language, then
   reloads so the page and the rest of Nextcloud follow.
 -->

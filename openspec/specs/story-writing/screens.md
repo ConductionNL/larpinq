@@ -1,4 +1,4 @@
 # Screens
 
-- LrKarakter https://identity.conduction.nl/screens/board?id=larpinq/LrKarakter
-- LrRapportages https://identity.conduction.nl/screens/board?id=larpinq/LrRapportages
+- LrCharacter https://identity.conduction.nl/screens/board?id=larpinq/LrCharacter
+- LrReports https://identity.conduction.nl/screens/board?id=larpinq/LrReports

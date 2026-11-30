@@ -1,4 +1,4 @@
 # Screens
 
-- LrEvenement https://identity.conduction.nl/screens/board?id=larpinq/LrEvenement
-- LrSpeler https://identity.conduction.nl/screens/board?id=larpinq/LrSpeler
+- LrEvent https://identity.conduction.nl/screens/board?id=larpinq/LrEvent
+- LrPlayer https://identity.conduction.nl/screens/board?id=larpinq/LrPlayer

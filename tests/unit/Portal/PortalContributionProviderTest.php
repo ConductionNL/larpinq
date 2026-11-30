@@ -402,7 +402,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 	/**
 	 * Scenario: the player's own page lists their characters and their
-	 * registrations (board LrPortaal).
+	 * registrations (board LrPortal).
 	 *
 	 * @return void
 	 *
@@ -439,7 +439,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 	/**
 	 * Scenario: the rulebook page shows the rules chapters players may read,
-	 * then the skills (board LrPortaalRegelboek).
+	 * then the skills (board LrPortalRulebook).
 	 *
 	 * @return void
 	 *

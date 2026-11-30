@@ -1,3 +1,3 @@
 # Screens
 
-- LrInstellen https://identity.conduction.nl/screens/board?id=larpinq/LrInstellen
+- LrSetup https://identity.conduction.nl/screens/board?id=larpinq/LrSetup

@@ -81,7 +81,7 @@ class PortalContributionProvider {
 	public const CREATE_CHARACTER_ENDPOINT = '/index.php/apps/larpinq/api/portal/characters';
 
 	/**
-	 * The portal menu group the larpinq pages sit in (board LrPortaal).
+	 * The portal menu group the larpinq pages sit in (board LrPortal).
 	 *
 	 * @var string
 	 */
@@ -448,7 +448,7 @@ class PortalContributionProvider {
 	}//end playerContribution()
 
 	/**
-	 * The player's own page in the portal (board LrPortaal): their
+	 * The player's own page in the portal (board LrPortal): their
 	 * characters, a new character, and their registrations with the payment
 	 * state.
 	 *
@@ -480,7 +480,7 @@ class PortalContributionProvider {
 	}//end myLarpPage()
 
 	/**
-	 * The rulebook in the portal (board LrPortaalRegelboek): the rules
+	 * The rulebook in the portal (board LrPortalRulebook): the rules
 	 * chapters, then the skills with their costs and requirements.
 	 *
 	 * @return array<string, mixed> The page.

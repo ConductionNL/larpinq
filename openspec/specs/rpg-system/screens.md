@@ -1,6 +1,6 @@
 # Screens
 
-- LrVaardigheid https://identity.conduction.nl/screens/board?id=larpinq/LrVaardigheid
-- LrToestand https://identity.conduction.nl/screens/board?id=larpinq/LrToestand
-- LrVoorwerp https://identity.conduction.nl/screens/board?id=larpinq/LrVoorwerp
-- LrKarakterStatistieken https://identity.conduction.nl/screens/board?id=larpinq/LrKarakterStatistieken
+- LrSkill https://identity.conduction.nl/screens/board?id=larpinq/LrSkill
+- LrCondition https://identity.conduction.nl/screens/board?id=larpinq/LrCondition
+- LrItem https://identity.conduction.nl/screens/board?id=larpinq/LrItem
+- LrCharacterStatistics https://identity.conduction.nl/screens/board?id=larpinq/LrCharacterStatistics

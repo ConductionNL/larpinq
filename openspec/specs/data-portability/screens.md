@@ -1,5 +1,5 @@
 # Screens
 
-- LrWerelden https://identity.conduction.nl/screens/board?id=larpinq/LrWerelden
-- LrKarakters https://identity.conduction.nl/screens/board?id=larpinq/LrKarakters
-- LrAanmeldingen https://identity.conduction.nl/screens/board?id=larpinq/LrAanmeldingen
+- LrWorlds https://identity.conduction.nl/screens/board?id=larpinq/LrWorlds
+- LrCharacters https://identity.conduction.nl/screens/board?id=larpinq/LrCharacters
+- LrRegistrations https://identity.conduction.nl/screens/board?id=larpinq/LrRegistrations

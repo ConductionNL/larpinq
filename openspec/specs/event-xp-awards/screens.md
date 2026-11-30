@@ -1,5 +1,5 @@
 # Screens
 
-- LrKarakter https://identity.conduction.nl/screens/board?id=larpinq/LrKarakter
-- LrKarakterStatistieken https://identity.conduction.nl/screens/board?id=larpinq/LrKarakterStatistieken
-- LrXpToekennen https://identity.conduction.nl/screens/board?id=larpinq/LrXpToekennen
+- LrCharacter https://identity.conduction.nl/screens/board?id=larpinq/LrCharacter
+- LrCharacterStatistics https://identity.conduction.nl/screens/board?id=larpinq/LrCharacterStatistics
+- LrAwardXp https://identity.conduction.nl/screens/board?id=larpinq/LrAwardXp

@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-A new user gets a short guided tour of larpinq. The tour exists: `src/manifest.json` declares the walkthrough `larpinq:getting-started` with seven steps, shown on first visit. LrInstellen draws it as the last setup step: "Na afloop start een korte rondleiding langs Karakters, Spelregels en Evenementen. U kunt die altijd overslaan." Only the flows step had a requirement (`specs/flows`). This change writes down the tour itself.
+A new user gets a short guided tour of larpinq. The tour exists: `src/manifest.json` declares the walkthrough `larpinq:getting-started` with seven steps, shown on first visit. LrSetup draws it as the last setup step: "Na afloop start een korte rondleiding langs Karakters, Spelregels en Evenementen. U kunt die altijd overslaan." Only the flows step had a requirement (`specs/flows`). This change writes down the tour itself.
 
 ## Motivation
 
