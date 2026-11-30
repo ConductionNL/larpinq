@@ -32,6 +32,9 @@ class FormsFeedbackAnswersTest extends TestCase {
 	/**
 	 * A submission as Forms' mapper returns it.
 	 *
+	 * Forms' Submission is a Nextcloud Entity: getUserId() is a `@method`
+	 * served by Entity::__call, not a declared method, and the double does the same.
+	 *
 	 * @param string $uid The submitting user.
 	 *
 	 * @return object
@@ -41,18 +44,26 @@ class FormsFeedbackAnswersTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param string $uid The user.
+			 * @param string $userId The user.
 			 */
-			public function __construct(private readonly string $uid) {
+			public function __construct(protected string $userId) {
 			}
 
 			/**
-			 * The user.
+			 * Serve getX() for a declared property, as Entity::__call does.
 			 *
-			 * @return string
+			 * @param string            $name      The method.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
+			 * @return mixed
 			 */
-			public function getUserId(): string {
-				return $this->uid;
+			public function __call(string $name, array $arguments): mixed {
+				$property = lcfirst(substr($name, 3));
+				if (str_starts_with($name, 'get') === true && property_exists($this, $property) === true) {
+					return $this->$property;
+				}
+
+				throw new \BadMethodCallException($name);
 			}
 		};
 	}//end submission()

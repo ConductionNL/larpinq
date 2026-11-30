@@ -107,7 +107,8 @@ class FormsFeedbackAnswers implements FeedbackAnswers {
 	private static function submitters(iterable $submissions): array {
 		$uids = [];
 		foreach ($submissions as $submission) {
-			if (is_object($submission) === false || method_exists($submission, 'getUserId') === false) {
+			// Forms' Submission serves getUserId() through Entity::__call: method_exists() is false for it.
+			if (is_object($submission) === false || is_callable([$submission, 'getUserId']) === false) {
 				continue;
 			}
 
