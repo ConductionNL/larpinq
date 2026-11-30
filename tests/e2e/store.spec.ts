@@ -22,11 +22,12 @@
  * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
  */
 
-import type { APIRequestContext, Browser, Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 import type { StoreFixture } from './_store-fixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL, OR_OBJECTS_API } from './_base-url.ts'
+import { signedInPage } from './_sign-in.ts'
 import { skillBundle, startStoreFixture } from './_store-fixture.ts'
 
 const RUN = `store${Date.now().toString(36)}`
@@ -61,22 +62,6 @@ function apiAs(user: User): Promise<APIRequestContext> {
 		storageState: { cookies: [], origins: [] },
 		httpCredentials: { username: user.username, password: user.password, send: 'always' },
 	})
-}
-
-/**
- * A browser page signed in as one user, with an empty storage state.
- *
- * @param browser The browser.
- * @param user The account.
- * @return The page.
- */
-async function pageAs(browser: Browser, user: User): Promise<Page> {
-	const context = await browser.newContext({
-		baseURL: BASE_URL,
-		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
-	})
-	return context.newPage()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -129,7 +114,7 @@ test.describe('admin-configuration-store', () => {
 	 * @e2e store::a-player-sees-no-install-action
 	 */
 	test('a player who is not an administrator is offered no Install', async ({ browser }) => {
-		const page = await pageAs(browser, sem)
+		const page = await signedInPage(browser, sem.username, sem.password)
 		try {
 			await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
 			await expect(page.getByRole('heading', { name: 'Marketplace' }).first()).toBeVisible({ timeout: 30_000 })
@@ -163,7 +148,7 @@ test.describe('admin-configuration-store', () => {
 		 */
 		async function seededCard(page: Page) {
 			await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-			const card = page.locator('[data-testid^="store-card"]').filter({ hasText: BUNDLE }).first()
+			const card = page.getByTestId('store-results').locator('li').filter({ hasText: BUNDLE }).first()
 			await expect(async () => {
 				if (!(await card.isVisible())) {
 					await page.reload({ waitUntil: 'domcontentloaded' })
@@ -220,11 +205,14 @@ test.describe('admin-configuration-store', () => {
 		 */
 		test('the administrator installs a seeded bundle into one world', async ({ page }) => {
 			const card = await seededCard(page)
+			// The world is picked above the list first; Install on the card then
+			// sends it as the install target.
+			const picker = page.getByTestId('store-target')
+			await picker.getByRole('combobox').click()
+			await page.locator('.vs__dropdown-option').filter({ hasText: WORLDS.south }).click()
+			await expect(picker).toContainText(WORLDS.south)
 			await card.getByRole('button', { name: /^Install/ }).click()
-			await page.getByRole('combobox', { name: /world/i }).click()
-			await page.getByRole('option', { name: WORLDS.south }).click()
-			await page.getByRole('button', { name: /^Install/ }).last().click()
-			await expect(card).toContainText(WORLDS.south, { timeout: 60_000 })
+			await expect(card.getByTestId('store-card-installed-in')).toContainText(WORLDS.south, { timeout: 60_000 })
 
 			const skills = await admin.get(`${OR_OBJECTS_API}/larpinq/larping_skill?setting=${worldIds.coast}&_limit=500`, { headers: OCS })
 			expect(((await skills.json())?.results ?? []).length, 'nothing lands in Nevelkust').toBe(0)
@@ -238,7 +226,7 @@ test.describe('admin-configuration-store', () => {
 	 */
 	test.fixme('a partly refused install keeps the skills and names the refused part', async ({ page }) => {
 		await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-		const card = page.locator('[data-testid^="store-card"]').filter({ hasText: PARTIAL_BUNDLE }).first()
+		const card = page.getByTestId('store-results').locator('li').filter({ hasText: PARTIAL_BUNDLE }).first()
 		await card.getByRole('button', { name: /^Install/ }).click()
 		await page.getByRole('combobox', { name: /world/i }).click()
 		await page.getByRole('option', { name: WORLDS.south }).click()

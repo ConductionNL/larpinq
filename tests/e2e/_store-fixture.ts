@@ -28,6 +28,9 @@ import type { AddressInfo } from 'node:net'
 
 import { createServer } from 'node:http'
 
+/** The discovery topic of OpenRegister's configuration-set type. */
+const TOPIC = 'openregister-configset'
+
 /** One published repository the fixture serves. */
 export interface FixtureRepo {
 	/** `owner/name`, as GitHub's `full_name`. */
@@ -68,7 +71,7 @@ function searchBody(repos: FixtureRepo[], base: string): Record<string, unknown>
 			html_url: `${base}/${repo.fullName}`,
 			stargazers_count: 0,
 			updated_at: '2026-11-30T12:00:00Z',
-			topics: ['openregister-configset'],
+			topics: [TOPIC],
 		})),
 	}
 }
@@ -89,7 +92,10 @@ export async function startStoreFixture(repos: FixtureRepo[]): Promise<StoreFixt
 		}
 
 		if (req.method === 'GET' && url.pathname === '/search/repositories') {
-			send(200, searchBody(repos, base))
+			// Only the configuration-set topic carries these repos; a search for
+			// another type (flows) finds nothing, as on GitHub.
+			const topical = (url.searchParams.get('q') ?? '').includes(`topic:${TOPIC}`)
+			send(200, searchBody(topical ? repos : [], base))
 			return
 		}
 
