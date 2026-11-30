@@ -9,24 +9,25 @@
  * (REQ-ACS-001), and a player who is not an administrator is offered no
  * Install (REQ-ACS-002).
  *
- * `test.fixme` until its parts land: installing a seeded bundle into one world
- * needs the target picker of nextcloud-vue CnStorePage (task 1.1), the
- * `target` of OpenRegister's install endpoint (task 1.2) and `config.targets`
- * on the Store page (task 1.3); browsing a published bundle needs a registry
- * seeded with "Fantasy basisregels (vaardighedenboom)" on the test instance,
- * and a partly refused install needs a seeded bundle that carries a skill set
- * beside a schema the instance refuses.
+ * A seeded store: browsing a published bundle and installing it into one
+ * world run against `_store-fixture.ts`, a loopback stand-in for the GitHub
+ * API set as OpenRegister's `federated_config_api_base` (openregister#11524);
+ * the instance needs `allow_local_remote_servers`. The seeded tests allow the
+ * fixture as a source and allow unverified bundles, and restore both after.
  *
- * Not run in the build that wrote it: it needs a live instance.
+ * Still `test.fixme`: a partly refused install (a federated install is applied
+ * whole or refused whole by the owning type, so there is no partial report to
+ * show yet) and the "Past bij" filter on the active world.
  *
  * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
+import type { StoreFixture } from './_store-fixture.ts'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL, OR_OBJECTS_API } from './_base-url.ts'
-import { type StoreFixture, skillBundle, startStoreFixture } from './_store-fixture.ts'
+import { skillBundle, startStoreFixture } from './_store-fixture.ts'
 
 const RUN = `store${Date.now().toString(36)}`
 const BASE = '/apps/larpinq'

@@ -16,14 +16,17 @@
  * The Nextcloud under test must be able to reach it: the server listens on
  * the test runner's loopback, which is the instance's loopback on CI (php -S
  * on the runner) and in a sandbox, and the instance needs
- * `allow_local_remote_servers` (ci-seed.sh sets it when occ is at hand).
+ * the system setting `allow_local_remote_servers` (Nextcloud's HTTP client
+ * refuses loopback addresses otherwise):
+ *   php occ config:system:set allow_local_remote_servers --value=true --type=boolean
  *
  * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
  */
 
+import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { createServer, type Server } from 'node:http'
+import { createServer } from 'node:http'
 
 /** One published repository the fixture serves. */
 export interface FixtureRepo {
