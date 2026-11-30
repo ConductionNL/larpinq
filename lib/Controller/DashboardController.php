@@ -44,6 +44,13 @@ use OCP\IRequest;
  * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-98
  */
 class DashboardController extends Controller {
+
+	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 *
+	 * @var string
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
 	/**
 	 * Constructor for DashboardController
 	 *
@@ -84,6 +91,9 @@ class DashboardController extends Controller {
 		// The world the user last chose, so lists are narrowed before their
 		// first fetch; the frontend falls back to all worlds when it is gone.
 		$this->initialState->provideInitialState('activeWorld', $this->activeWorld());
+		// The two walkthrough preferences the shell reads on every page travel
+		// with it, so that boot burst loses two requests (filinq#2644).
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
 
 		return new TemplateResponse(
 			AppIdentity::APP_ID,
@@ -149,4 +159,40 @@ class DashboardController extends Controller {
 
 		return $this->callerAccess->isGameMasterOrAdmin(uid: $user->getUID());
 	}//end isGameMaster()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or an empty list without a caller.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them. Each is the user value
+	 * PreferencesController keeps: `pref_` plus the key in lower case with only
+	 * a-z, 0-9 and `-` kept. An empty list is not an object, so the shell asks
+	 * the endpoint as before.
+	 *
+	 * @return array{seen?: string|null, progress?: string|null} The preferences, or an empty list.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function walkthroughPreferences(): array {
+		$user = $this->callerAccess->user();
+		if ($user === null) {
+			return [];
+		}
+
+		$read = function (string $key) use ($user): ?string {
+			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 64);
+			$value   = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
+			if ($value === '') {
+				return null;
+			}
+
+			return $value;
+		};
+
+		return [
+			'seen'     => $read(self::WALKTHROUGH_KEY),
+			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
+		];
+	}//end walkthroughPreferences()
 }//end class

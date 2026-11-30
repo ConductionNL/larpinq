@@ -68,6 +68,11 @@ class DashboardControllerTest extends TestCase {
 				$this->provided[$key] = $value;
 			}
 		);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			function (string $key, \Closure $value): void {
+				$this->provided[$key] = $value();
+			}
+		);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -168,6 +173,22 @@ class DashboardControllerTest extends TestCase {
 		$this->signedIn = false;
 		$this->controller->page();
 		self::assertSame(expected: '', actual: $this->provided['activeWorld']);
+	}
+
+	/**
+	 * The page carries the two walkthrough preferences, as the preferences endpoint keeps them.
+	 *
+	 * @return void
+	 */
+	public function testTheWalkthroughPreferencesReachThePage(): void {
+		$this->preferences['pref_walkthroughcompletedversion'] = '0.3.0';
+		$this->controller->page();
+		self::assertSame(expected: ['seen' => '0.3.0', 'progress' => null], actual: $this->provided['walkthrough_preferences'] ?? null);
+
+		// Signed out: an empty list, so the shell asks the endpoint as before.
+		$this->signedIn = false;
+		$this->controller->page();
+		self::assertSame(expected: [], actual: $this->provided['walkthrough_preferences']);
 	}
 
 	/**
