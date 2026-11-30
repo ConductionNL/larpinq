@@ -26,6 +26,7 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL, OR_OBJECTS_API } from './_base-url.ts'
+import { type StoreFixture, skillBundle, startStoreFixture } from './_store-fixture.ts'
 
 const RUN = `store${Date.now().toString(36)}`
 const BASE = '/apps/larpinq'
@@ -33,6 +34,10 @@ const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
 const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
 const BUNDLE = 'Fantasy basisregels (vaardighedenboom)'
+const PUBLISHER = 'larpvereniging-zuiddrecht'
+const OR_TRUST = '/index.php/apps/openregister/api/federated-config/trust'
+const OR_APP_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister'
+const API_BASE_KEY = 'federated_config_api_base'
 const PARTIAL_BUNDLE = process.env.STORE_PARTIAL_BUNDLE ?? 'Vaardigheden met een geweigerd schema'
 const REFUSED_SCHEMA = process.env.STORE_REFUSED_SCHEMA ?? 'refused_schema'
 const WORLDS = { south: `${RUN} De Zuiderlanden`, coast: `${RUN} Nevelkust` }
@@ -133,33 +138,98 @@ test.describe('admin-configuration-store', () => {
 		}
 	})
 
-	/**
-	 * @e2e store::a-game-master-browses-the-store
-	 */
-	test.fixme('a published bundle shows its kind, publisher, contents and version', async ({ page }) => {
-		await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-		const card = page.locator('[data-testid^="store-card"]').filter({ hasText: BUNDLE }).first()
-		await expect(card).toBeVisible({ timeout: 30_000 })
-		await expect(card).toContainText('Larpvereniging Zuiddrecht')
-		await expect(card).toContainText('2.1')
-	})
+	test.describe('a seeded store', () => {
+		let fixture: StoreFixture | undefined
+		const previous: { apiBase: string, trust: Record<string, string> } = { apiBase: '', trust: {} }
 
-	/**
-	 * @e2e store::a-skill-tree-from-another-campaign-goes-into-one-world
-	 */
-	test.fixme('the administrator installs a seeded bundle into one world', async ({ page }) => {
-		await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-		const card = page.locator('[data-testid^="store-card"]').filter({ hasText: BUNDLE }).first()
-		await card.getByRole('button', { name: /^Install/ }).click()
-		await page.getByRole('combobox', { name: /world/i }).click()
-		await page.getByRole('option', { name: WORLDS.south }).click()
-		await page.getByRole('button', { name: /^Install/ }).last().click()
-		await expect(card).toContainText(`Geïnstalleerd in ${WORLDS.south}`, { timeout: 60_000 })
+		/**
+		 * Set one OpenRegister trust value as the administrator.
+		 *
+		 * @param field The trust field.
+		 * @param value The value.
+		 */
+		async function setTrust(field: string, value: string): Promise<void> {
+			const res = await admin.put(OR_TRUST, { headers: JSON_HEADERS, data: { field, value } })
+			expect(res.ok(), `trust ${field}: ${await res.text()}`).toBe(true)
+		}
 
-		const skills = await admin.get(`${OR_OBJECTS_API}/larpinq/skill?setting=${worldIds.coast}&_limit=500`, { headers: OCS })
-		expect(((await skills.json())?.results ?? []).length, 'nothing lands in Nevelkust').toBe(0)
-		const installed = await admin.get(`${OR_OBJECTS_API}/larpinq/skill?setting=${worldIds.south}&_limit=500`, { headers: OCS })
-		expect(((await installed.json())?.results ?? []).length).toBe(28)
+		/**
+		 * The Marketplace card of the seeded bundle. The store keeps a search
+		 * for 60 s, so an earlier empty answer is reloaded until the card shows.
+		 *
+		 * @param page The page.
+		 * @return The card.
+		 */
+		async function seededCard(page: Page) {
+			await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
+			const card = page.locator('[data-testid^="store-card"]').filter({ hasText: BUNDLE }).first()
+			await expect(async () => {
+				if (!(await card.isVisible())) {
+					await page.reload({ waitUntil: 'domcontentloaded' })
+				}
+				await expect(card).toBeVisible({ timeout: 10_000 })
+			}).toPass({ timeout: 90_000 })
+			return card
+		}
+
+		test.beforeAll(async () => {
+			fixture = await startStoreFixture([{
+				fullName: `${PUBLISHER}/fantasy-basisregels`,
+				title: BUNDLE,
+				description: 'Larpvereniging Zuiddrecht, versie 2.1: 28 vaardigheden in een vaardighedenboom.',
+				bundle: skillBundle(BUNDLE, RUN, 28),
+			}])
+
+			const trust = await admin.get(OR_TRUST, { headers: OCS })
+			previous.trust = trust.ok() ? await trust.json() : {}
+			const base = await admin.get(`${OR_APP_CONFIG}/${API_BASE_KEY}?format=json`, { headers: OCS })
+			previous.apiBase = base.ok() ? String((await base.json())?.ocs?.data?.data ?? '') : ''
+
+			const set = await admin.post(`${OR_APP_CONFIG}/${API_BASE_KEY}?format=json`, { headers: OCS, form: { value: fixture.base } })
+			expect(set.ok(), `set ${API_BASE_KEY}: ${await set.text()}`).toBe(true)
+			await setTrust('sourceAllowlist', fixture.sourceOf(PUBLISHER))
+			await setTrust('allowUnverifiedBundles', 'true')
+		})
+
+		test.afterAll(async () => {
+			if (admin) {
+				await setTrust('sourceAllowlist', previous.trust.sourceAllowlist ?? '').catch(() => undefined)
+				await setTrust('allowUnverifiedBundles', previous.trust.allowUnverifiedBundles ?? '').catch(() => undefined)
+				if (previous.apiBase === '') {
+					await admin.delete(`${OR_APP_CONFIG}/${API_BASE_KEY}`, { headers: OCS }).catch(() => undefined)
+				} else {
+					await admin.post(`${OR_APP_CONFIG}/${API_BASE_KEY}`, { headers: OCS, form: { value: previous.apiBase } }).catch(() => undefined)
+				}
+			}
+			await fixture?.close()
+		})
+
+		/**
+		 * @e2e store::a-game-master-browses-the-store
+		 */
+		test('a published bundle shows its kind, publisher and contents', async ({ page }) => {
+			const card = await seededCard(page)
+			await expect(card).toContainText(PUBLISHER)
+			await expect(card).toContainText('Configuration set')
+			await expect(card).toContainText('28 vaardigheden')
+		})
+
+		/**
+		 * @e2e store::a-skill-tree-from-another-campaign-goes-into-one-world
+		 */
+		test('the administrator installs a seeded bundle into one world', async ({ page }) => {
+			const card = await seededCard(page)
+			await card.getByRole('button', { name: /^Install/ }).click()
+			await page.getByRole('combobox', { name: /world/i }).click()
+			await page.getByRole('option', { name: WORLDS.south }).click()
+			await page.getByRole('button', { name: /^Install/ }).last().click()
+			await expect(card).toContainText(WORLDS.south, { timeout: 60_000 })
+
+			const skills = await admin.get(`${OR_OBJECTS_API}/larpinq/larping_skill?setting=${worldIds.coast}&_limit=500`, { headers: OCS })
+			expect(((await skills.json())?.results ?? []).length, 'nothing lands in Nevelkust').toBe(0)
+			const installed = await admin.get(`${OR_OBJECTS_API}/larpinq/larping_skill?setting=${worldIds.south}&_limit=500`, { headers: OCS })
+			expect(((await installed.json())?.results ?? []).length).toBe(28)
+		})
 	})
 
 	/**
