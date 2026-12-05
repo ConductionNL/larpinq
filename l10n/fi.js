@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Maksettu hyvityksellä",
         "Still to pay": "Maksettavaa jäljellä",
         "Paid from the player's credit in shillinq, in cents": "Maksettu pelaajan hyvityksellä shillinqissä, sentteinä",
-        "Still open after the credit, in cents": "Avoinna hyvityksen jälkeen, sentteinä"
+        "Still open after the credit, in cents": "Avoinna hyvityksen jälkeen, sentteinä",
+        "openregister.configset": "Määrityspaketti",
+        "openregister.flows": "Työnkulut"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Mit Guthaben bezahlt",
         "Still to pay": "Noch zu zahlen",
         "Paid from the player's credit in shillinq, in cents": "Mit dem Guthaben des Spielers in shillinq bezahlt, in Cent",
-        "Still open after the credit, in cents": "Nach dem Guthaben noch offen, in Cent"
+        "Still open after the credit, in cents": "Nach dem Guthaben noch offen, in Cent",
+        "openregister.configset": "Konfigurationspaket",
+        "openregister.flows": "Abläufe"
     },
     "nplurals=2; plural=(n != 1);"
 )

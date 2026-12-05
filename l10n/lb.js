@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Mat Guthaben bezuelt",
         "Still to pay": "Nach ze bezuelen",
         "Paid from the player's credit in shillinq, in cents": "Mam Guthaben vum Spiller an shillinq bezuelt, a Cent",
-        "Still open after the credit, in cents": "Nom Guthaben nach op, a Cent"
+        "Still open after the credit, in cents": "Nom Guthaben nach op, a Cent",
+        "openregister.configset": "Konfiguratiounsset",
+        "openregister.flows": "Oflaf"
     },
     "nplurals=2; plural=(n != 1);"
 )

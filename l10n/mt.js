@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Imħallas mill-kreditu",
         "Still to pay": "Għad irid jitħallas",
         "Paid from the player's credit in shillinq, in cents": "Imħallas mill-kreditu tal-plejer f'shillinq, f'ċenteżmi",
-        "Still open after the credit, in cents": "Għadu miftuħ wara l-kreditu, f'ċenteżmi"
+        "Still open after the credit, in cents": "Għadu miftuħ wara l-kreditu, f'ċenteżmi",
+        "openregister.configset": "Sett ta' konfigurazzjoni",
+        "openregister.flows": "Flussi"
     },
     "nplurals=2; plural=(n != 1);"
 )

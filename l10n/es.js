@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Pagado con saldo",
         "Still to pay": "Pendiente de pago",
         "Paid from the player's credit in shillinq, in cents": "Pagado con el saldo del jugador en shillinq, en céntimos",
-        "Still open after the credit, in cents": "Pendiente tras el saldo, en céntimos"
+        "Still open after the credit, in cents": "Pendiente tras el saldo, en céntimos",
+        "openregister.configset": "Conjunto de configuración",
+        "openregister.flows": "Flujos"
     },
     "nplurals=2; plural=(n != 1);"
 )

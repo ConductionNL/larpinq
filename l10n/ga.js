@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Íoctha ó chreidmheas",
         "Still to pay": "Le híoc fós",
         "Paid from the player's credit in shillinq, in cents": "Íoctha ó chreidmheas an imreora in shillinq, i gceintí",
-        "Still open after the credit, in cents": "Fós oscailte tar éis an chreidmheasa, i gceintí"
+        "Still open after the credit, in cents": "Fós oscailte tar éis an chreidmheasa, i gceintí",
+        "openregister.configset": "Tacar cumraíochta",
+        "openregister.flows": "Sruthanna"
     },
     "nplurals=2; plural=(n != 1);"
 )

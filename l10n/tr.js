@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Krediden ödendi",
         "Still to pay": "Ödenecek kalan",
         "Paid from the player's credit in shillinq, in cents": "Oyuncunun shillinq'teki kredisinden ödendi, sent olarak",
-        "Still open after the credit, in cents": "Krediden sonra hâlâ açık, sent olarak"
+        "Still open after the credit, in cents": "Krediden sonra hâlâ açık, sent olarak",
+        "openregister.configset": "Yapılandırma seti",
+        "openregister.flows": "Akışlar"
     },
     "nplurals=2; plural=(n != 1);"
 )

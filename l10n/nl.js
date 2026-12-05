@@ -463,7 +463,7 @@ OC.L10N.register(
         "How much the world holds, and what characters actually carry.": "Hoeveel de wereld bevat, en wat personages werkelijk dragen.",
         "Marketplace": "Marktplaats",
         "Install into world": "Installeren in wereld",
-        "Install game configurations that other organisations have published: a skill tree, a set of conditions, or the flows behind an event.": "Installeer registers, schema's en flows die andere organisaties hebben gepubliceerd.",
+        "Install game configurations that other organisations have published: a skill tree, a set of conditions, or the flows behind an event.": "Installeer spelconfiguraties die andere organisaties hebben gepubliceerd: een vaardighedenboom, een set toestanden of de flows achter een evenement.",
         "%1$s is already held by %2$s. Remove it there first.": "%1$s is al in bezit van %2$s. Haal het daar eerst weg.",
         "%1$s is already on %2$s. Remove it there first.": "%1$s rust al op %2$s. Haal het daar eerst weg.",
         "%1$s can have only one holder, and %2$s hold it now. Remove all but one first.": "%1$s kan maar één houder hebben, en %2$s hebben het nu. Haal het eerst bij iedereen op één na weg.",
@@ -1203,7 +1203,9 @@ OC.L10N.register(
         "Paid from credit": "Betaald met tegoed",
         "Still to pay": "Nog te betalen",
         "Paid from the player's credit in shillinq, in cents": "Betaald met het tegoed van de speler in shillinq, in centen",
-        "Still open after the credit, in cents": "Nog open na het tegoed, in centen"
+        "Still open after the credit, in cents": "Nog open na het tegoed, in centen",
+        "openregister.configset": "Configuratieset",
+        "openregister.flows": "Flows"
     },
     "nplurals=2; plural=(n != 1);"
 )

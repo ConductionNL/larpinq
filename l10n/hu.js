@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Jóváírásból fizetve",
         "Still to pay": "Még fizetendő",
         "Paid from the player's credit in shillinq, in cents": "A játékos shillinq-jóváírásából fizetve, centben",
-        "Still open after the credit, in cents": "A jóváírás után még nyitott, centben"
+        "Still open after the credit, in cents": "A jóváírás után még nyitott, centben",
+        "openregister.configset": "Konfigurációs csomag",
+        "openregister.flows": "Folyamatok"
     },
     "nplurals=2; plural=(n != 1);"
 )
