@@ -6355,11 +6355,11 @@
 				"evidence": "src/manifest.json:330 (Store page, /store, type 'store', config.app 'larpinq'); manifest _note: 'Declarative: openregister hosts the store plane, so this app writes NO store controller. With no registry configured the page renders the app's built-in items and makes NO network call.'",
 				"owner": "ConductionNL/openregister",
 				"reachedOn": "Store page, route /store",
-				"change": "openspec/changes/admin-configuration-store",
+				"change": "openspec/changes/archive/2026-12-05-admin-configuration-store",
 				"requirement": [
-					"openspec/changes/admin-configuration-store/specs/admin-configuration-store :: REQ-ACS-001 The store lists shared game configurations",
-					"openspec/changes/admin-configuration-store/specs/admin-configuration-store :: REQ-ACS-002 An administrator installs a bundle",
-					"openspec/changes/admin-configuration-store/specs/admin-configuration-store :: REQ-ACS-003 A bundle goes into the world the organiser chooses"
+					"openspec/specs/admin-configuration-store :: REQ-ACS-001 The store lists shared game configurations",
+					"openspec/specs/admin-configuration-store :: REQ-ACS-002 An administrator installs a bundle",
+					"openspec/specs/admin-configuration-store :: REQ-ACS-003 A bundle goes into the world the organiser chooses"
 				]
 			},
 			"provider": "openregister",

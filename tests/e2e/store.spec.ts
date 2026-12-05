@@ -21,7 +21,7 @@
  * whole or refused whole by the owning type, so there is no partial report to
  * show yet).
  *
- * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
+ * @spec openspec/specs/admin-configuration-store/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
