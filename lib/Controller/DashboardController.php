@@ -13,15 +13,20 @@
  * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-99
  * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-100
  * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-101
+ *
+ * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Larpinq\Controller;
 
-use OCA\Larpinq\AppInfo\Application;
+use OCA\Larpinq\Support\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IRequest;
 
 /**
@@ -39,17 +44,28 @@ use OCP\IRequest;
  * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-98
  */
 class DashboardController extends Controller {
+
+	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 *
+	 * @var string
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
 	/**
 	 * Constructor for DashboardController
 	 *
-	 * @param string $appName Application name
 	 * @param IRequest $request HTTP request object
+	 * @param IInitialState $initialState The initial state handed to the frontend
+	 * @param CallerAccess $callerAccess The signed-in caller and the game master check
+	 * @param IConfig       $config       The per-user preferences store
 	 */
 	public function __construct(
-		$appName,
 		IRequest $request,
+		private readonly IInitialState $initialState,
+		private readonly CallerAccess $callerAccess,
+		private readonly IConfig $config,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -65,10 +81,22 @@ class DashboardController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-99
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-100
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-101
+	 * @spec openspec/specs/data-portability/spec.md
+	 * @spec openspec/specs/setting-management/spec.md
 	 */
 	public function page(): TemplateResponse {
+		// The frontend offers the imports to game masters too: the larpinq
+		// register grants them `manage`, which OpenRegister's import asks for.
+		$this->initialState->provideInitialState('isGameMaster', $this->isGameMaster());
+		// The world the user last chose, so lists are narrowed before their
+		// first fetch; the frontend falls back to all worlds when it is gone.
+		$this->initialState->provideInitialState('activeWorld', $this->activeWorld());
+		// The two walkthrough preferences the shell reads on every page travel
+		// with it, so that boot burst loses two requests (filinq#2644).
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
+
 		return new TemplateResponse(
-			Application::APP_ID,
+			AppIdentity::APP_ID,
 			'index',
 			[]
 		);
@@ -93,4 +121,78 @@ class DashboardController extends Controller {
 	public function catchAll(): TemplateResponse {
 		return $this->page();
 	}//end catchAll()
+
+	/**
+	 * The signed-in user's active world, stored by the preferences API under
+	 * `active-world`; an empty string means all worlds.
+	 *
+	 * @return string The world UUID, or ''.
+	 *
+	 * @spec openspec/specs/setting-management/spec.md
+	 */
+	private function activeWorld(): string {
+		$user = $this->callerAccess->user();
+		if ($user === null) {
+			return '';
+		}
+
+		return (string)$this->config->getUserValue(
+			userId: $user->getUID(),
+			appName: AppIdentity::APP_ID,
+			key: 'pref_active-world',
+			default: ''
+		);
+	}//end activeWorld()
+
+	/**
+	 * Whether the signed-in user is a game master (the group, or an admin).
+	 *
+	 * @return bool True for a game master or admin.
+	 *
+	 * @spec openspec/specs/data-portability/spec.md
+	 */
+	private function isGameMaster(): bool {
+		$user = $this->callerAccess->user();
+		if ($user === null) {
+			return false;
+		}
+
+		return $this->callerAccess->isGameMasterOrAdmin(uid: $user->getUID());
+	}//end isGameMaster()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or an empty list without a caller.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them. Each is the user value
+	 * PreferencesController keeps: `pref_` plus the key in lower case with only
+	 * a-z, 0-9 and `-` kept. An empty list is not an object, so the shell asks
+	 * the endpoint as before.
+	 *
+	 * @return array{seen?: string|null, progress?: string|null} The preferences, or an empty list.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function walkthroughPreferences(): array {
+		$user = $this->callerAccess->user();
+		if ($user === null) {
+			return [];
+		}
+
+		$read = function (string $key) use ($user): ?string {
+			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 64);
+			$value   = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
+			if ($value === '') {
+				return null;
+			}
+
+			return $value;
+		};
+
+		return [
+			'seen'     => $read(self::WALKTHROUGH_KEY),
+			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
+		];
+	}//end walkthroughPreferences()
 }//end class
