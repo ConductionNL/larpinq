@@ -15,9 +15,11 @@
  * the instance needs `allow_local_remote_servers`. The seeded tests allow the
  * fixture as a source and allow unverified bundles, and restore both after.
  *
+ * The "Past bij" filter runs on the active world the preferences API stores.
+ *
  * Still `test.fixme`: a partly refused install (a federated install is applied
  * whole or refused whole by the owning type, so there is no partial report to
- * show yet) and the "Past bij" filter on the active world.
+ * show yet).
  *
  * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
  */
@@ -62,6 +64,24 @@ function apiAs(user: User): Promise<APIRequestContext> {
 		storageState: { cookies: [], origins: [] },
 		httpCredentials: { username: user.username, password: user.password, send: 'always' },
 	})
+}
+
+/**
+ * Close the first-run setup wizard if it opens. On a fresh instance (CI, a
+ * sandbox) CnSetupWizard opens over the app for the administrator and its
+ * modal intercepts every click, so the world picker cannot be reached.
+ *
+ * @param page The page.
+ */
+async function dismissSetupWizard(page: Page): Promise<void> {
+	const modal = page.locator('[data-testid="cn-modal"]')
+	try {
+		await modal.first().waitFor({ state: 'visible', timeout: 5_000 })
+	} catch {
+		return
+	}
+	await modal.first().getByRole('button', { name: 'Close' }).click()
+	await expect(modal).toHaveCount(0, { timeout: 15_000 })
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -155,6 +175,7 @@ test.describe('admin-configuration-store', () => {
 				}
 				await expect(card).toBeVisible({ timeout: 10_000 })
 			}).toPass({ timeout: 90_000 })
+			await dismissSetupWizard(page)
 			return card
 		}
 
@@ -240,15 +261,16 @@ test.describe('admin-configuration-store', () => {
 	/**
 	 * @e2e store::the-list-shows-what-fits-the-active-world
 	 */
-	test.fixme('the list narrows to the bundles that fit the active world', async ({ page }) => {
-		await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, { data: { value: worldIds.south } })
+	test('the list narrows to the bundles that fit the active world', async ({ page }) => {
+		await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, { headers: JSON_HEADERS, data: { value: worldIds.south } })
 		try {
 			await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByTestId('store-fits-target')).toHaveText(`Past bij: ${WORLDS.south}`, { timeout: 30_000 })
+			await expect(page.getByTestId('store-fits-target')).toHaveText(new RegExp(`^(Past bij|Fits): ${WORLDS.south}$`), { timeout: 30_000 })
+			await dismissSetupWizard(page)
 			await page.getByTestId('store-fits-target-clear').click()
 			await expect(page.getByTestId('store-active-filters')).toHaveCount(0)
 		} finally {
-			await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, { data: { value: '' } })
+			await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, { headers: JSON_HEADERS, data: { value: '' } })
 		}
 	})
 })
