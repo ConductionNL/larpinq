@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Greitt með inneign",
         "Still to pay": "Eftir að greiða",
         "Paid from the player's credit in shillinq, in cents": "Greitt með inneign leikmannsins í shillinq, í sentum",
-        "Still open after the credit, in cents": "Enn opið eftir inneignina, í sentum"
+        "Still open after the credit, in cents": "Enn opið eftir inneignina, í sentum",
+        "openregister.configset": "Stillingasafn",
+        "openregister.flows": "Ferli"
     },
     "nplurals=2; plural=(n != 1);"
 )

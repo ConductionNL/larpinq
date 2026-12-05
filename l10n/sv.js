@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Betalt med tillgodohavande",
         "Still to pay": "Kvar att betala",
         "Paid from the player's credit in shillinq, in cents": "Betalt med spelarens tillgodohavande i shillinq, i cent",
-        "Still open after the credit, in cents": "Fortfarande öppet efter tillgodohavandet, i cent"
+        "Still open after the credit, in cents": "Fortfarande öppet efter tillgodohavandet, i cent",
+        "openregister.configset": "Konfigurationspaket",
+        "openregister.flows": "Flöden"
     },
     "nplurals=2; plural=(n != 1);"
 )

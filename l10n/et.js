@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Makstud ettemaksust",
         "Still to pay": "Veel maksta",
         "Paid from the player's credit in shillinq, in cents": "Makstud mängija ettemaksust shillinqis, sentides",
-        "Still open after the credit, in cents": "Pärast ettemaksu veel avatud, sentides"
+        "Still open after the credit, in cents": "Pärast ettemaksu veel avatud, sentides",
+        "openregister.configset": "Konfiguratsioonikomplekt",
+        "openregister.flows": "Vood"
     },
     "nplurals=2; plural=(n != 1);"
 )

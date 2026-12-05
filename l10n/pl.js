@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Zapłacono z salda",
         "Still to pay": "Pozostało do zapłaty",
         "Paid from the player's credit in shillinq, in cents": "Zapłacono z salda gracza w shillinq, w centach",
-        "Still open after the credit, in cents": "Nadal otwarte po saldzie, w centach"
+        "Still open after the credit, in cents": "Nadal otwarte po saldzie, w centach",
+        "openregister.configset": "Zestaw konfiguracji",
+        "openregister.flows": "Przepływy"
     },
     "nplurals=2; plural=(n != 1);"
 )

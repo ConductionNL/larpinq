@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Samaksāts no kredīta",
         "Still to pay": "Vēl jāmaksā",
         "Paid from the player's credit in shillinq, in cents": "Samaksāts no spēlētāja kredīta shillinq, centos",
-        "Still open after the credit, in cents": "Vēl atvērts pēc kredīta, centos"
+        "Still open after the credit, in cents": "Vēl atvērts pēc kredīta, centos",
+        "openregister.configset": "Konfigurācijas kopa",
+        "openregister.flows": "Plūsmas"
     },
     "nplurals=2; plural=(n != 1);"
 )

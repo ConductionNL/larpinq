@@ -1080,7 +1080,9 @@
         "Paid from credit": "Paid from credit",
         "Still to pay": "Still to pay",
         "Paid from the player's credit in shillinq, in cents": "Paid from the player's credit in shillinq, in cents",
-        "Still open after the credit, in cents": "Still open after the credit, in cents"
+        "Still open after the credit, in cents": "Still open after the credit, in cents",
+        "openregister.configset": "Configuration set",
+        "openregister.flows": "Flows"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

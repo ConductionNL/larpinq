@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Plătit din credit",
         "Still to pay": "Rămas de plată",
         "Paid from the player's credit in shillinq, in cents": "Plătit din creditul jucătorului în shillinq, în cenți",
-        "Still open after the credit, in cents": "Încă deschis după credit, în cenți"
+        "Still open after the credit, in cents": "Încă deschis după credit, în cenți",
+        "openregister.configset": "Set de configurare",
+        "openregister.flows": "Fluxuri"
     },
     "nplurals=2; plural=(n != 1);"
 )

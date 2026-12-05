@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Payé avec l'avoir",
         "Still to pay": "Reste à payer",
         "Paid from the player's credit in shillinq, in cents": "Payé avec l'avoir du joueur dans shillinq, en centimes",
-        "Still open after the credit, in cents": "Reste ouvert après l'avoir, en centimes"
+        "Still open after the credit, in cents": "Reste ouvert après l'avoir, en centimes",
+        "openregister.configset": "Ensemble de configuration",
+        "openregister.flows": "Flux"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Sumokėta iš kredito",
         "Still to pay": "Liko sumokėti",
         "Paid from the player's credit in shillinq, in cents": "Sumokėta iš žaidėjo kredito shillinq, centais",
-        "Still open after the credit, in cents": "Dar atvira po kredito, centais"
+        "Still open after the credit, in cents": "Dar atvira po kredito, centais",
+        "openregister.configset": "Konfigūracijos rinkinys",
+        "openregister.flows": "Srautai"
     },
     "nplurals=2; plural=(n != 1);"
 )

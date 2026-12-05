@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Plaćeno iz kredita",
         "Still to pay": "Preostalo za platiti",
         "Paid from the player's credit in shillinq, in cents": "Plaćeno iz kredita igrača u shillinqu, u centima",
-        "Still open after the credit, in cents": "Još otvoreno nakon kredita, u centima"
+        "Still open after the credit, in cents": "Još otvoreno nakon kredita, u centima",
+        "openregister.configset": "Konfiguracijski skup",
+        "openregister.flows": "Tokovi"
     },
     "nplurals=2; plural=(n != 1);"
 )

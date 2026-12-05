@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Zaplatené z kreditu",
         "Still to pay": "Zostáva zaplatiť",
         "Paid from the player's credit in shillinq, in cents": "Zaplatené z kreditu hráča v shillinq, v centoch",
-        "Still open after the credit, in cents": "Stále otvorené po kredite, v centoch"
+        "Still open after the credit, in cents": "Stále otvorené po kredite, v centoch",
+        "openregister.configset": "Konfiguračná sada",
+        "openregister.flows": "Toky"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1113,7 +1113,9 @@
         "Paid from credit": "Zaplaceno z kreditu",
         "Still to pay": "Zbývá zaplatit",
         "Paid from the player's credit in shillinq, in cents": "Zaplaceno z kreditu hráče v shillinq, v centech",
-        "Still open after the credit, in cents": "Stále otevřeno po kreditu, v centech"
+        "Still open after the credit, in cents": "Stále otevřeno po kreditu, v centech",
+        "openregister.configset": "Konfigurační sada",
+        "openregister.flows": "Toky"
     },
     "plurals": {}
 }

@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Pajà cun il credit",
         "Still to pay": "Anc da pajar",
         "Paid from the player's credit in shillinq, in cents": "Pajà cun il credit dal giugader en shillinq, en centims",
-        "Still open after the credit, in cents": "Anc avert suenter il credit, en centims"
+        "Still open after the credit, in cents": "Anc avert suenter il credit, en centims",
+        "openregister.configset": "Set da configuraziun",
+        "openregister.flows": "Flussi"
     },
     "nplurals=2; plural=(n != 1);"
 )

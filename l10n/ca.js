@@ -1114,7 +1114,9 @@ OC.L10N.register(
         "Paid from credit": "Pagat amb crèdit",
         "Still to pay": "Pendent de pagar",
         "Paid from the player's credit in shillinq, in cents": "Pagat amb el crèdit del jugador a shillinq, en cèntims",
-        "Still open after the credit, in cents": "Pendent després del crèdit, en cèntims"
+        "Still open after the credit, in cents": "Pendent després del crèdit, en cèntims",
+        "openregister.configset": "Conjunt de configuració",
+        "openregister.flows": "Fluxos"
     },
     "nplurals=2; plural=(n != 1);"
 )
