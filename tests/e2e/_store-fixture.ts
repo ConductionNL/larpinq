@@ -20,7 +20,7 @@
  * refuses loopback addresses otherwise):
  *   php occ config:system:set allow_local_remote_servers --value=true --type=boolean
  *
- * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md
+ * @spec openspec/specs/admin-configuration-store/spec.md
  */
 
 import type { Server } from 'node:http'

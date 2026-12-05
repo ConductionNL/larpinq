@@ -6,7 +6,7 @@
  * `targets` read the larpinq worlds (`setting` schema), the same relation the
  * skills, conditions and effects carry, so the picked id is a world id.
  *
- * @spec openspec/changes/admin-configuration-store/specs/admin-configuration-store/spec.md#requirement-req-acs-003-a-bundle-goes-into-the-world-the-organiser-chooses
+ * @spec openspec/specs/admin-configuration-store/spec.md#requirement-req-acs-003-a-bundle-goes-into-the-world-the-organiser-chooses
  */
 
 import { readFileSync } from 'node:fs'
