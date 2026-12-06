@@ -6,7 +6,7 @@
   Opened by the CharacterDetail header action "Download as PDF" (open-modal).
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Download as PDF')"
 		data-testid="character-pdf-dialog"
 		@closing="$emit('close')">
@@ -63,13 +63,13 @@
 				{{ t('larpinq', 'Download PDF') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import {
 	canDownload,
@@ -80,7 +80,7 @@ import {
 export default {
 	name: 'CharacterPdfDownloadDialog',
 
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 
 	props: {
 		/**

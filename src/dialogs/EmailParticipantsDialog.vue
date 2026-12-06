@@ -10,7 +10,7 @@
   header action "Email participants", shown to game masters only.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Email participants')"
 		size="large"
 		data-testid="email-participants-dialog"
@@ -113,14 +113,14 @@
 				{{ t('larpinq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -132,7 +132,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,

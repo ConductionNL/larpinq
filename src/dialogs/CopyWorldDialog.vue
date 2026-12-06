@@ -7,7 +7,7 @@
   SettingDetail header action "Copy world" (open-modal), game masters only.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Copy world')"
 		data-testid="copy-world-dialog"
 		@closing="$emit('close')">
@@ -102,13 +102,13 @@
 				{{ busy ? t('larpinq', 'Copying') : t('larpinq', 'Copy world') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { canCopy, copyWorld, fetchCopyPreview } from '../services/worldCopy.js'
@@ -116,7 +116,7 @@ import { canCopy, copyWorld, fetchCopyPreview } from '../services/worldCopy.js'
 export default {
 	name: 'CopyWorldDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcTextField },
+	components: { NcButton, CnDialog, NcNoteCard, NcTextField },
 
 	props: {
 		/**

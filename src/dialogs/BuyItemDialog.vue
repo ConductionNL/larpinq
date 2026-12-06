@@ -9,7 +9,7 @@
   character's world, and reports the outcome.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Buy item')"
 		data-testid="buy-item-dialog"
 		@closing="$emit('close')">
@@ -67,13 +67,13 @@
 				{{ t('larpinq', 'Buy') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { firstId } from '../services/characterBuilds.js'
@@ -82,7 +82,7 @@ import { buyItem, canPay, COINS, fetchPurchaseOptions, purseOf } from '../servic
 export default {
 	name: 'BuyItemDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	props: {
 		/**

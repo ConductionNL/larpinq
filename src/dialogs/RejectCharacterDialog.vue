@@ -8,7 +8,7 @@
   the character and submit it again.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Reject character')"
 		data-testid="reject-dialog"
 		@closing="$emit('close')">
@@ -48,13 +48,13 @@
 				{{ t('larpinq', 'Reject') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { rejectCharacter } from '../services/characterApproval.js'
@@ -63,7 +63,7 @@ import { firstId } from '../services/characterBuilds.js'
 export default {
 	name: 'RejectCharacterDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcTextArea },
+	components: { NcButton, CnDialog, NcNoteCard, NcTextArea },
 
 	props: {
 		/**

@@ -9,7 +9,7 @@
   BuildDetail header action "Apply to character", game masters only.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Apply to character')"
 		data-testid="apply-build-dialog"
 		@closing="$emit('close')">
@@ -106,13 +106,13 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import {
 	applyBuild,
@@ -125,7 +125,7 @@ import {
 export default {
 	name: 'ApplyBuildDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard },
+	components: { NcButton, CnDialog, NcNoteCard },
 
 	props: {
 		/**
