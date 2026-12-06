@@ -80,7 +80,11 @@
         "The registration of the volunteer": "Пријава волонтера",
         "A note for the volunteer, such as a shift": "Белешка за волонтера, на пример смена",
         "Casting": "Подела улога",
-        "{filled} of {places} places filled": "Попуњено {filled} од {places} места",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "Попуњено {filled} од {places} места",
+            "Попуњено {filled} од {places} места",
+            "Попуњено {filled} од {places} места"
+        ],
         "Assign": "Додели",
         "Characters open for casting": "Ликови отворени за поделу улога",
         "Confirm casting": "Потврди поделу улога",

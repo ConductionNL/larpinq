@@ -80,7 +80,10 @@
         "The registration of the volunteer": "Gönüllünün kaydı",
         "A note for the volunteer, such as a shift": "Gönüllü için bir not, örneğin bir vardiya",
         "Casting": "Rol dağıtımı",
-        "{filled} of {places} places filled": "{places} yerden {filled} tanesi dolu",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{places} yerden {filled} tanesi dolu",
+            "{places} yerden {filled} tanesi dolu"
+        ],
         "Assign": "Ata",
         "Characters open for casting": "Rol dağıtımına açık karakterler",
         "Confirm casting": "Rol dağıtımını onayla",

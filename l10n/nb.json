@@ -80,7 +80,10 @@
         "The registration of the volunteer": "Påmeldingen til den frivillige",
         "A note for the volunteer, such as a shift": "Et notat til den frivillige, for eksempel en vakt",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} av {places} plasser fylt",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} av {places} plass fylt",
+            "{filled} av {places} plasser fylt"
+        ],
         "Assign": "Tildel",
         "Characters open for casting": "Karakterer åpne for casting",
         "Confirm casting": "Bekreft castingen",

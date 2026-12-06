@@ -80,7 +80,11 @@
         "The registration of the volunteer": "Prihláška dobrovoľníka",
         "A note for the volunteer, such as a shift": "Poznámka pre dobrovoľníka, napríklad zmena",
         "Casting": "Obsadenie",
-        "{filled} of {places} places filled": "Obsadené {filled} z {places} miest",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "Obsadené {filled} z {places} miesta",
+            "Obsadené {filled} z {places} miest",
+            "Obsadené {filled} z {places} miest"
+        ],
         "Assign": "Priradiť",
         "Characters open for casting": "Postavy otvorené na obsadenie",
         "Confirm casting": "Potvrdiť obsadenie",

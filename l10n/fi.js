@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Vapaaehtoisen ilmoittautuminen",
         "A note for the volunteer, such as a shift": "Huomautus vapaaehtoiselle, esimerkiksi vuoro",
         "Casting": "Roolitus",
-        "{filled} of {places} places filled": "{filled}/{places} paikkaa täytetty",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled}/{places} paikkaa täytetty","{filled}/{places} paikkaa täytetty"],
         "Assign": "Määritä",
         "Characters open for casting": "Roolitukseen avoimet hahmot",
         "Confirm casting": "Vahvista roolitus",

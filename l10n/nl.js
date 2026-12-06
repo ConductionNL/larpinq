@@ -399,7 +399,7 @@ OC.L10N.register(
         "The registration of the volunteer": "De inschrijving van de vrijwilliger",
         "A note for the volunteer, such as a shift": "Een notitie voor de vrijwilliger, zoals een dienst",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} van {places} plaatsen bezet",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} van {places} plaats bezet","{filled} van {places} plaatsen bezet"],
         "Assign": "Toewijzen",
         "Characters open for casting": "Personages open voor casting",
         "Confirm casting": "Casting bevestigen",

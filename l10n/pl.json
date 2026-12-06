@@ -80,7 +80,11 @@
         "The registration of the volunteer": "Zgłoszenie wolontariusza",
         "A note for the volunteer, such as a shift": "Notatka dla wolontariusza, na przykład zmiana",
         "Casting": "Obsada",
-        "{filled} of {places} places filled": "Zajęte miejsca: {filled} z {places}",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "Zajęte miejsca: {filled} z {places}",
+            "Zajęte miejsca: {filled} z {places}",
+            "Zajęte miejsca: {filled} z {places}"
+        ],
         "Assign": "Przydziel",
         "Characters open for casting": "Postacie otwarte na obsadę",
         "Confirm casting": "Potwierdź obsadę",

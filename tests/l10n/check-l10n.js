@@ -156,8 +156,13 @@ for (const file of files) {
 		record(m[1] ?? m[2] ?? m[3], file, m.index, content)
 	}
 	while ((m = nRe.exec(content)) !== null) {
-		record(m[1] ?? m[2] ?? m[3], file, m.index, content)
-		record(m[4] ?? m[5] ?? m[6], file, m.index, content)
+		// translatePlural looks the call up under ONE key, `_<singular>_::_<plural>_`,
+		// whose value is the forms array; neither source string is a key itself.
+		const singular = m[1] ?? m[2] ?? m[3]
+		const plural = m[4] ?? m[5] ?? m[6]
+		if (singular !== undefined && plural !== undefined) {
+			record(`_${singular}_::_${plural}_`, file, m.index, content)
+		}
 	}
 }
 
@@ -194,7 +199,8 @@ if (WRITE) {
 	for (const { key } of missing
 		.slice()
 		.sort((a, b) => a.key.localeCompare(b.key))) {
-		appended[key] = key
+		const plural = /^_(.*)_::_(.*)_$/s.exec(key)
+		appended[key] = plural === null ? key : [plural[1], plural[2]]
 	}
 	full.translations = appended
 	fs.writeFileSync(enFile, JSON.stringify(full, null, 4) + '\n')

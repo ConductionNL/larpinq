@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Ir-reġistrazzjoni tal-voluntier",
         "A note for the volunteer, such as a shift": "Nota għall-voluntier, bħal xift",
         "Casting": "Tqassim tar-rwoli",
-        "{filled} of {places} places filled": "{filled} minn {places} postijiet mimlija",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} minn {places} post mimli","{filled} minn {places} postijiet mimlija","{filled} minn {places}-il post mimli","{filled} minn {places} post mimli"],
         "Assign": "Assenja",
         "Characters open for casting": "Karattri miftuħa għat-tqassim tar-rwoli",
         "Confirm casting": "Ikkonferma t-tqassim tar-rwoli",

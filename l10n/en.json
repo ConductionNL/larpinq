@@ -280,7 +280,10 @@
         "The registration of the volunteer": "The registration of the volunteer",
         "A note for the volunteer, such as a shift": "A note for the volunteer, such as a shift",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} of {places} places filled",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} of {places} place filled",
+            "{filled} of {places} places filled"
+        ],
         "Assign": "Assign",
         "Characters open for casting": "Characters open for casting",
         "Confirm casting": "Confirm casting",

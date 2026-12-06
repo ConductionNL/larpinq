@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Přihláška dobrovolníka",
         "A note for the volunteer, such as a shift": "Poznámka pro dobrovolníka, například směna",
         "Casting": "Obsazení",
-        "{filled} of {places} places filled": "Obsazeno {filled} z {places} míst",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Obsazeno {filled} z {places} místa","Obsazeno {filled} z {places} míst","Obsazeno {filled} z {places} míst"],
         "Assign": "Přiřadit",
         "Characters open for casting": "Postavy otevřené k obsazení",
         "Confirm casting": "Potvrdit obsazení",
