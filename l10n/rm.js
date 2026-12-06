@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "L'annunzia dal voluntari",
         "A note for the volunteer, such as a shift": "Ina notizia per il voluntari, sco in turnus",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} da {places} plazzas occupadas",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} da {places} plazzas occupadas","{filled} da {places} plazzas occupadas"],
         "Assign": "Attribuir",
         "Characters open for casting": "Persunagis averts per il casting",
         "Confirm casting": "Confermar il casting",

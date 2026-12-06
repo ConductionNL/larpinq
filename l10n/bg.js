@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Регистрацията на доброволеца",
         "A note for the volunteer, such as a shift": "Бележка за доброволеца, например смяна",
         "Casting": "Разпределение на ролите",
-        "{filled} of {places} places filled": "Заети {filled} от {places} места",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Заети {filled} от {places} място","Заети {filled} от {places} места"],
         "Assign": "Възложи",
         "Characters open for casting": "Герои, отворени за разпределение на ролите",
         "Confirm casting": "Потвърди разпределението на ролите",

@@ -80,7 +80,10 @@
         "The registration of the volunteer": "Az önkéntes jelentkezése",
         "A note for the volunteer, such as a shift": "Megjegyzés az önkéntesnek, például egy műszak",
         "Casting": "Szereposztás",
-        "{filled} of {places} places filled": "{places} helyből {filled} betöltve",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{places} helyből {filled} betöltve",
+            "{places} helyből {filled} betöltve"
+        ],
         "Assign": "Beosztás",
         "Characters open for casting": "Szereposztásra nyitott karakterek",
         "Confirm casting": "Szereposztás megerősítése",

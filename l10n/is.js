@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Skráning sjálfboðaliðans",
         "A note for the volunteer, such as a shift": "Athugasemd til sjálfboðaliðans, til dæmis vakt",
         "Casting": "Leikaraval",
-        "{filled} of {places} places filled": "{filled} af {places} sætum skipuð",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} af {places} sæti skipað","{filled} af {places} sætum skipuð"],
         "Assign": "Úthluta",
         "Characters open for casting": "Persónur opnar fyrir leikaraval",
         "Confirm casting": "Staðfesta leikaraval",

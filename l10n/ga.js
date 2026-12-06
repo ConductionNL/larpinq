@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Clárú an oibrí dheonaigh",
         "A note for the volunteer, such as a shift": "Nóta don oibrí deonach, mar shampla seal",
         "Casting": "Ról-dáileadh",
-        "{filled} of {places} places filled": "{filled} as {places} áit líonta",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} as {places} áit líonta","{filled} as {places} áit líonta","{filled} as {places} áit líonta"],
         "Assign": "Sann",
         "Characters open for casting": "Carachtair atá oscailte don ról-dáileadh",
         "Confirm casting": "Deimhnigh an ról-dáileadh",

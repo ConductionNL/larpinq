@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Volontärens anmälan",
         "A note for the volunteer, such as a shift": "En anteckning till volontären, till exempel ett pass",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} av {places} platser tillsatta",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} av {places} plats tillsatt","{filled} av {places} platser tillsatta"],
         "Assign": "Tilldela",
         "Characters open for casting": "Rollfigurer öppna för casting",
         "Confirm casting": "Bekräfta castingen",

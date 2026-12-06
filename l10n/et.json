@@ -80,7 +80,10 @@
         "The registration of the volunteer": "Vabatahtliku registreerumine",
         "A note for the volunteer, such as a shift": "Märkus vabatahtlikule, näiteks vahetus",
         "Casting": "Rollijaotus",
-        "{filled} of {places} places filled": "{filled} kohta {places}-st täidetud",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} kohta {places}-st täidetud",
+            "{filled} kohta {places}-st täidetud"
+        ],
         "Assign": "Määra",
         "Characters open for casting": "Rollijaotuseks avatud tegelased",
         "Confirm casting": "Kinnita rollijaotus",

@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Brīvprātīgā pieteikums",
         "A note for the volunteer, such as a shift": "Piezīme brīvprātīgajam, piemēram, maiņa",
         "Casting": "Lomu sadale",
-        "{filled} of {places} places filled": "Aizpildītas {filled} no {places} vietām",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Aizpildītas {filled} no {places} vietām","Aizpildītas {filled} no {places} vietas","Aizpildītas {filled} no {places} vietām"],
         "Assign": "Piešķirt",
         "Characters open for casting": "Lomu sadalei atvērtie tēli",
         "Confirm casting": "Apstiprināt lomu sadali",

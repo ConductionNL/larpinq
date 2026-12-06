@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Prijava volontera",
         "A note for the volunteer, such as a shift": "Bilješka za volontera, na primjer smjena",
         "Casting": "Podjela uloga",
-        "{filled} of {places} places filled": "Popunjeno {filled} od {places} mjesta",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Popunjeno {filled} od {places} mjesta","Popunjeno {filled} od {places} mjesta","Popunjeno {filled} od {places} mjesta"],
         "Assign": "Dodijeli",
         "Characters open for casting": "Likovi otvoreni za podjelu uloga",
         "Confirm casting": "Potvrdi podjelu uloga",

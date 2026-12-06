@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Savanorio registracija",
         "A note for the volunteer, such as a shift": "Pastaba savanoriui, pavyzdžiui, pamaina",
         "Casting": "Vaidmenų skirstymas",
-        "{filled} of {places} places filled": "Užimta {filled} iš {places} vietų",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Užimta {filled} iš {places} vietos","Užimta {filled} iš {places} vietų","Užimta {filled} iš {places} vietų"],
         "Assign": "Priskirti",
         "Characters open for casting": "Vaidmenų skirstymui atviri personažai",
         "Confirm casting": "Patvirtinti vaidmenų skirstymą",

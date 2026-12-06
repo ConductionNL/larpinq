@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Η εγγραφή του εθελοντή",
         "A note for the volunteer, such as a shift": "Μια σημείωση για τον εθελοντή, όπως μια βάρδια",
         "Casting": "Διανομή ρόλων",
-        "{filled} of {places} places filled": "{filled} από {places} θέσεις καλυμμένες",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} από {places} θέση καλυμμένη","{filled} από {places} θέσεις καλυμμένες"],
         "Assign": "Ανάθεση",
         "Characters open for casting": "Χαρακτήρες ανοιχτοί για διανομή ρόλων",
         "Confirm casting": "Επιβεβαίωση διανομής ρόλων",

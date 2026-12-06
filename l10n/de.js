@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Die Anmeldung der freiwilligen Person",
         "A note for the volunteer, such as a shift": "Eine Notiz für die freiwillige Person, etwa eine Schicht",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} von {places} Plätzen besetzt",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["{filled} von {places} Platz besetzt","{filled} von {places} Plätzen besetzt"],
         "Assign": "Zuteilen",
         "Characters open for casting": "Charaktere offen für das Casting",
         "Confirm casting": "Casting bestätigen",

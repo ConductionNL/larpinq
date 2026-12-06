@@ -80,7 +80,10 @@
         "The registration of the volunteer": "Regjistrimi i vullnetarit",
         "A note for the volunteer, such as a shift": "Një shënim për vullnetarin, si një turn",
         "Casting": "Shpërndarja e roleve",
-        "{filled} of {places} places filled": "{filled} nga {places} vende të zëna",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} nga {places} vend i zënë",
+            "{filled} nga {places} vende të zëna"
+        ],
         "Assign": "Cakto",
         "Characters open for casting": "Personazhe të hapur për shpërndarjen e roleve",
         "Confirm casting": "Konfirmo shpërndarjen e roleve",

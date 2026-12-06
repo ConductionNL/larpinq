@@ -80,7 +80,10 @@
         "The registration of the volunteer": "L'iscrizione del volontario",
         "A note for the volunteer, such as a shift": "Una nota per il volontario, come un turno",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} posti occupati su {places}",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} posto occupato su {places}",
+            "{filled} posti occupati su {places}"
+        ],
         "Assign": "Assegna",
         "Characters open for casting": "Personaggi aperti al casting",
         "Confirm casting": "Conferma il casting",

@@ -87,7 +87,7 @@
 				<h4>{{ role.name }} · {{ kindLabel(role.kind) }}</h4>
 				<p data-testid="event-casting-places">
 					{{
-						t('larpinq', '{filled} of {places} places filled', {
+						n('larpinq', '{filled} of {places} place filled', '{filled} of {places} places filled', role.places, {
 							filled: role.filled,
 							places: role.places,
 						})
@@ -126,7 +126,7 @@
 
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { objectTab } from '../mixins/objectTab.js'
@@ -313,6 +313,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Load the proposal, the registrations and the crew; start from the proposal.

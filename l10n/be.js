@@ -81,7 +81,7 @@ OC.L10N.register(
         "The registration of the volunteer": "Рэгістрацыя валанцёра",
         "A note for the volunteer, such as a shift": "Нататка для валанцёра, напрыклад змена",
         "Casting": "Размеркаванне роляў",
-        "{filled} of {places} places filled": "Занята {filled} з {places} месцаў",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": ["Занята {filled} з {places} месца","Занята {filled} з {places} месцаў","Занята {filled} з {places} месцаў"],
         "Assign": "Прызначыць",
         "Characters open for casting": "Персанажы, адкрытыя для размеркавання роляў",
         "Confirm casting": "Пацвердзіць размеркаванне роляў",

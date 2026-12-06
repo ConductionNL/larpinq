@@ -80,7 +80,11 @@
         "The registration of the volunteer": "Înscrierea voluntarului",
         "A note for the volunteer, such as a shift": "O notă pentru voluntar, de exemplu o tură",
         "Casting": "Casting",
-        "{filled} of {places} places filled": "{filled} din {places} locuri ocupate",
+        "_{filled} of {places} place filled_::_{filled} of {places} places filled_": [
+            "{filled} din {places} loc ocupat",
+            "{filled} din {places} locuri ocupate",
+            "{filled} din {places} de locuri ocupate"
+        ],
         "Assign": "Atribuie",
         "Characters open for casting": "Personaje deschise pentru casting",
         "Confirm casting": "Confirmă castingul",
