@@ -8,7 +8,7 @@
   everyone else.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Download run sheet')"
 		data-testid="runsheet-dialog"
 		@closing="$emit('close')">
@@ -57,13 +57,13 @@
 				{{ t('larpinq', 'Download PDF') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { firstId } from '../services/characterBuilds.js'
 import { canDownload, fetchCharacterPdfTemplates } from '../services/characterPdf.js'
@@ -72,7 +72,7 @@ import { runsheetUrl } from '../services/eventRunsheet.js'
 export default {
 	name: 'RunsheetDownloadDialog',
 
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 
 	props: {
 		/**

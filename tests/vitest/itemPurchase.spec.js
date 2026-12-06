@@ -23,6 +23,7 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default }))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: {} }))

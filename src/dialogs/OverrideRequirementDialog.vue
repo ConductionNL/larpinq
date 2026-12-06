@@ -9,7 +9,7 @@
   requirement check and the audit trail apply.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Override a requirement')"
 		data-testid="override-dialog"
 		@closing="$emit('close')">
@@ -70,13 +70,13 @@
 				{{ t('larpinq', 'Grant with override') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
@@ -86,7 +86,7 @@ import { fetchOverrideOptions, grantWithOverride } from '../services/requirement
 export default {
 	name: 'OverrideRequirementDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect, NcTextArea },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect, NcTextArea },
 
 	props: {
 		/**

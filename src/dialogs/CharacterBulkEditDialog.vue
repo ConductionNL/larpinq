@@ -9,7 +9,7 @@
   "Edit selected".
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('larpinq', 'Edit selected characters')"
 		data-testid="character-bulk-edit-dialog"
 		@closing="close">
@@ -92,13 +92,13 @@
 				{{ t('larpinq', 'Change the selected characters') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import {
@@ -111,7 +111,7 @@ import {
 export default {
 	name: 'CharacterBulkEditDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	props: {
 		/**
