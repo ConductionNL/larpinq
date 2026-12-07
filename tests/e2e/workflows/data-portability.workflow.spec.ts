@@ -142,7 +142,11 @@ test.describe('data portability', () => {
 		expect(res.headers()['content-type']).toContain('spreadsheetml')
 		expect((await res.body()).subarray(0, 2).toString()).toBe('PK')
 
+		// The Worlds page keeps its header actions in the Actions menu.
 		await page.goto(`${BASE_URL}/index.php${BASE}/settings`)
-		await expect(page.getByText('Export campaign')).toBeVisible()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await expect(
+			page.getByRole('menuitem', { name: 'Export campaign' }),
+		).toBeVisible()
 	})
 })
