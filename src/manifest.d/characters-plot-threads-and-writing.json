@@ -67,7 +67,13 @@
 							"columns": [
 								{
 									"key": "character",
-									"label": "Character"
+									"label": "Character",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "larpinq",
+										"schema": "character",
+										"labelField": "name"
+									}
 								},
 								{
 									"key": "playerText",

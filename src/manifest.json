@@ -1918,7 +1918,7 @@
 				],
 				"register": "larpinq",
 				"schema": "larping_event",
-				"columnOverrides": { "name": { "widget": "translatedName" } },
+				"columnOverrides": { "name": { "widget": "translatedName" }, "setting": { "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } } },
 				"allowExport": true,
 				"showMassImport": false,
 				"documentationUrl": "https://larpinq.conduction.nl"
