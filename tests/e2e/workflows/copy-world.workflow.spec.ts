@@ -157,13 +157,14 @@ test.describe('copy a world', () => {
 	// @e2e openspec/specs/setting-management/spec.md#a-new-season-on-the-same-rules
 	test('a game master copies the world from its page', async ({ page }) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/settings/${worldId}`)
-		await page.getByRole('button', { name: 'Actions' }).click()
+		// The page header's Actions menu; every widget has its own Actions button too.
+		await page.getByTestId('cn-detail-page-actions').getByRole('button', { name: 'Actions' }).click()
 		await page.getByText('Copy world').click()
 		const dialog = page.getByTestId('copy-world-dialog')
 		await expect(dialog.getByTestId('copy-world-counts')).toContainText(
 			'Skills: 2',
 		)
-		const name = dialog.getByTestId('copy-world-name').locator('input')
+		const name = dialog.getByTestId('copy-world-name')
 		await name.fill(`Aldmoor season 2 ${RUN_ID}`)
 		await dialog.getByTestId('copy-world-confirm').click()
 		await expect(dialog.getByTestId('copy-world-done')).toBeVisible()
