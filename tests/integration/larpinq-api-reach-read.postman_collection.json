@@ -1,0 +1,5457 @@
+{
+	"info": {
+		"_postman_id": "75ca6fcd-bfef-51a5-9e8e-f010047c8a58",
+		"name": "Larpinq API reach: read (GET) routes, refusals and error paths",
+		"description": "Every read route of larpinq's own API (appinfo/routes.php, the /api/v1 aliases excluded). Per route: an anonymous call that must be refused (or, for the public and portal routes, its anonymous answer), a non-admin call (refused where the route is admin-only), and the admin call (status and body shape; a made-up id gives the not-found error path, an empty body the missing-fields refusal). Brute-force and rate-limited routes get one anonymous call only. 00 setup creates its own non-admin user and app passwords; 99 teardown revokes them. Needs no demo data. Admin calls left out, with why: tests/integration/README.md.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "reach_user",
+			"value": "newman-reach-user"
+		},
+		{
+			"key": "reach_password",
+			"value": "Newman-Reach-User-2026!"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "missing_id",
+			"value": "00000000-0000-4000-8000-000000000000"
+		},
+		{
+			"key": "missing_token",
+			"value": "NewmanMissingToken0000000000000"
+		},
+		{
+			"key": "missing_key",
+			"value": "newman-missing-key"
+		},
+		{
+			"key": "missing_index",
+			"value": "0"
+		},
+		{
+			"key": "missing_name",
+			"value": "newman-missing"
+		}
+	],
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the non-admin test user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the non-admin user exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    pm.expect([100, 200, 102]).to.include(pm.response.json().ocs.meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{reach_user}}\", \"password\": \"{{reach_password}}\"}"
+						}
+					}
+				},
+				{
+					"name": "app password for the admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for the admin', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('admin_token', pw);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "app password for the non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for the non-admin user', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('user_token', pw);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{reach_password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "the non-admin user is really not an admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the non-admin identity is who the refusals are tested with', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().ocs.data.id).to.equal(pm.collectionVariables.get('reach_user') || pm.variables.get('reach_user'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/user?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"user"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "characters",
+			"item": [
+				{
+					"name": "GET /characters/{id}/download/{template} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/characters/{{missing_id}}/download/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{missing_id}}",
+								"download",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /characters/{id}/download/{template} as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /characters/{id}/download/{template} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/characters/{{missing_id}}/download/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{missing_id}}",
+								"download",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /characters/{id}/download/{template} as a non-admin user answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /characters/{id}/download/{template} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/characters/{{missing_id}}/download/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{missing_id}}",
+								"download",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /characters/{id}/download/{template} as admin answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/pdf/templates (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/pdf/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"pdf",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/pdf/templates as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/pdf/templates (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/pdf/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"pdf",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/pdf/templates as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/pdf/templates (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/pdf/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"pdf",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/pdf/templates as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"available\");",
+									"    pm.expect(b).to.have.property(\"templates\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/game-master-access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/game-master-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"game-master-access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/game-master-access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/game-master-access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/game-master-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"game-master-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/game-master-access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/game-master-access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/game-master-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"game-master-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/game-master-access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/{id}/requirement-report (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/requirement-report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"requirement-report"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/requirement-report as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/{id}/requirement-report (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/requirement-report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"requirement-report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/requirement-report as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/{id}/requirement-report (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/requirement-report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"requirement-report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/requirement-report as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "events",
+			"item": [
+				{
+					"name": "GET /events/{id}/runsheet/{template} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/events/{{missing_id}}/runsheet/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"events",
+								"{{missing_id}}",
+								"runsheet",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /events/{id}/runsheet/{template} as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /events/{id}/runsheet/{template} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/events/{{missing_id}}/runsheet/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"events",
+								"{{missing_id}}",
+								"runsheet",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /events/{id}/runsheet/{template} as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /events/{id}/runsheet/{template} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/events/{{missing_id}}/runsheet/{{missing_name}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"events",
+								"{{missing_id}}",
+								"runsheet",
+								"{{missing_name}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /events/{id}/runsheet/{template} as admin answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/runsheet-access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/runsheet-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"runsheet-access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/runsheet-access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/runsheet-access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/runsheet-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"runsheet-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/runsheet-access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/runsheet-access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/runsheet-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"runsheet-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/runsheet-access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/roster (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"roster"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/roster as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/roster (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"roster"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/roster as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/roster (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"roster"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/roster as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "casting",
+			"item": [
+				{
+					"name": "GET /api/events/{id}/casting/proposal (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/casting/proposal",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"casting",
+								"proposal"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/casting/proposal as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/casting/proposal (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/casting/proposal",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"casting",
+								"proposal"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/casting/proposal as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/casting/proposal (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/casting/proposal",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"casting",
+								"proposal"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/casting/proposal as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"characters\");",
+									"    pm.expect(b).to.have.property(\"pairs\");",
+									"    pm.expect(b).to.have.property(\"unmatched\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "eventMessages",
+			"item": [
+				{
+					"name": "GET /api/events/{id}/messages/preview (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/messages/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"messages",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/messages/preview as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/messages/preview (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/messages/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"messages",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/messages/preview as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/messages/preview (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/messages/preview",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"messages",
+								"preview"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/messages/preview as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "xpAwards",
+			"item": [
+				{
+					"name": "GET /api/xp-awards/access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/xp-awards/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"xp-awards",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/xp-awards/access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/xp-awards/access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/xp-awards/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"xp-awards",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/xp-awards/access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/xp-awards/access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/xp-awards/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"xp-awards",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/xp-awards/access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/xp-award-roster (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/xp-award-roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"xp-award-roster"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/xp-award-roster as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/xp-award-roster (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/xp-award-roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"xp-award-roster"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/xp-award-roster as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/xp-award-roster (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/xp-award-roster",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"xp-award-roster"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/xp-award-roster as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "eventFeedback",
+			"item": [
+				{
+					"name": "GET /api/events/{id}/feedback (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/feedback",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"feedback"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/feedback as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/feedback (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/feedback",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"feedback"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/feedback as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/feedback (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/feedback",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"feedback"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/feedback as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "characterStats",
+			"item": [
+				{
+					"name": "GET /api/characters/{id}/stats (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/stats",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"stats"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/stats as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/{id}/stats (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/stats",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"stats"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/stats as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/characters/{id}/stats (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/characters/{{missing_id}}/stats",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"characters",
+								"{{missing_id}}",
+								"stats"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/characters/{id}/stats as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "playerAttendance",
+			"item": [
+				{
+					"name": "GET /api/players/{id}/attendance (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/players/{{missing_id}}/attendance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"players",
+								"{{missing_id}}",
+								"attendance"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/players/{id}/attendance as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/players/{id}/attendance (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/players/{{missing_id}}/attendance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"players",
+								"{{missing_id}}",
+								"attendance"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/players/{id}/attendance as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/players/{id}/attendance (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/players/{{missing_id}}/attendance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"players",
+								"{{missing_id}}",
+								"attendance"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/players/{id}/attendance as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"count\");",
+									"    pm.expect(b).to.have.property(\"events\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "registrationChoices",
+			"item": [
+				{
+					"name": "GET /api/registrations/{id}/offer (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/offer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"offer"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/offer as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/registrations/{id}/offer (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/offer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"offer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/offer as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/registrations/{id}/offer (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/offer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"offer"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/offer as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/choices (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/choices",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"choices"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/choices as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/choices (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/choices",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"choices"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/choices as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/events/{id}/choices (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/events/{{missing_id}}/choices",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{missing_id}}",
+								"choices"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/events/{id}/choices as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"options\");",
+									"    pm.expect(b).to.have.property(\"ticketTypes\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "registrationPayments",
+			"item": [
+				{
+					"name": "GET /api/payments/access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/payments/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"payments",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/payments/access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/payments/access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/payments/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"payments",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/payments/access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/payments/access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/payments/access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"payments",
+								"access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/payments/access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "registrationChanges",
+			"item": [
+				{
+					"name": "GET /api/registrations/{id}/changes (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/changes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"changes"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/changes as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/registrations/{id}/changes (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/changes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"changes"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/changes as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/registrations/{id}/changes (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/registrations/{{missing_id}}/changes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"registrations",
+								"{{missing_id}}",
+								"changes"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/registrations/{id}/changes as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "characterBuilds",
+			"item": [
+				{
+					"name": "GET /api/builds/apply-access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/apply-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"apply-access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/apply-access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/builds/apply-access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/apply-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"apply-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/apply-access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/builds/apply-access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/apply-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"apply-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/apply-access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/builds/{id}/report (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/{{missing_id}}/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"{{missing_id}}",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/{id}/report as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/builds/{id}/report (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/{{missing_id}}/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"{{missing_id}}",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/{id}/report as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/builds/{id}/report (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/builds/{{missing_id}}/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"builds",
+								"{{missing_id}}",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/builds/{id}/report as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "worlds",
+			"item": [
+				{
+					"name": "GET /api/worlds/copy-access (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/copy-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"copy-access"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/copy-access as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/worlds/copy-access (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/copy-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"copy-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/copy-access as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/worlds/copy-access (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/copy-access",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"copy-access"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/copy-access as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/worlds/{id}/copy (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/{{missing_id}}/copy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"{{missing_id}}",
+								"copy"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/{id}/copy as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/worlds/{id}/copy (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/{{missing_id}}/copy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"{{missing_id}}",
+								"copy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/{id}/copy as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/worlds/{id}/copy (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/worlds/{{missing_id}}/copy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"worlds",
+								"{{missing_id}}",
+								"copy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/worlds/{id}/copy as admin answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "staffInvites",
+			"item": [
+				{
+					"name": "GET /api/staff (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/staff",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"staff"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/staff as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/staff (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/staff",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"staff"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/staff as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/staff (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/staff",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"staff"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/staff as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"invites\");",
+									"    pm.expect(b).to.have.property(\"roles\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "openApi",
+			"item": [
+				{
+					"name": "GET /api/openapi.json (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/openapi.json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"openapi.json"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/openapi.json as anonymous answers one of 200, 429\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "settings",
+			"item": [
+				{
+					"name": "GET /api/settings (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/settings as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/settings (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/settings as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"availableRegisters\");",
+									"    pm.expect(b).to.have.property(\"isAdmin\");",
+									"    pm.expect(b).to.have.property(\"objectTypes\");",
+									"    pm.expect(b).to.have.property(\"openRegisters\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/settings (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/settings as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"availableRegisters\");",
+									"    pm.expect(b).to.have.property(\"configuration\");",
+									"    pm.expect(b).to.have.property(\"isAdmin\");",
+									"    pm.expect(b).to.have.property(\"objectTypes\");",
+									"    pm.expect(b).to.have.property(\"openRegisters\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "setup",
+			"item": [
+				{
+					"name": "GET /api/setup/status (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/setup/status as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/setup/status (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/setup/status as a non-admin user answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/setup/status (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/setup/status as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"completed\");",
+									"    pm.expect(b).to.have.property(\"datasets\");",
+									"    pm.expect(b).to.have.property(\"provisioned\");",
+									"    pm.expect(b).to.have.property(\"steps\");",
+									"    pm.expect(b).to.have.property(\"version\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "preferences",
+			"item": [
+				{
+					"name": "GET /api/preferences/{key} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/preferences/{{missing_key}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"preferences",
+								"{{missing_key}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/preferences/{key} as anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal returns no data', function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/preferences/{key} (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/preferences/{{missing_key}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"preferences",
+								"{{missing_key}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/preferences/{key} as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"value\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/preferences/{key} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/larpinq/api/preferences/{{missing_key}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"preferences",
+								"{{missing_key}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/preferences/{key} as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    pm.expect(b).to.have.property(\"value\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "revoke the app password of the admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "revoke the app password of the non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{reach_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
