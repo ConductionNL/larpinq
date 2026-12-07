@@ -59,7 +59,8 @@ function inDays(days: number): string {
  */
 async function chooseWorld(page: Page, label: string): Promise<void> {
 	await page.getByTestId('world-switcher-select').click()
-	await page.getByRole('option', { name: label }).click()
+	// NcSelect splits a long option label into two spans, so its accessible name gets a space: pick by text.
+	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
 }
 
 test.beforeAll(async () => {
