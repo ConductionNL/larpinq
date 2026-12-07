@@ -19,9 +19,9 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './_base-url.ts'
 import { dismissSupportDialog } from './_nav.ts'
-import { FixtureLedger, fixtureName, newApi, OR_BASE, resolveSchemaIds } from './workflows/fixtures.ts'
+import { FixtureLedger, fixtureName, newApi, OR_BASE, postInInitialState, resolveSchemaIds } from './workflows/fixtures.ts'
 
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json', 'Content-Type': 'application/json' }
 const OCS_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const RUN = Date.now().toString(36)
 const PLAYERS = ['anna', 'joris', 'mila', 'wachtlijst'].map((name) => `cmp-${name}-${RUN}`)
@@ -37,7 +37,8 @@ const ids: Record<string, string> = {}
  * @param body The object.
  */
 async function make(slug: string, body: Record<string, unknown>): Promise<string> {
-	const res = await admin.post(`${OR_BASE}/larpinq/${slug}`, { headers: JSON_HEADERS, data: body })
+	// A registration starts in its lifecycle's initial state; the helper creates it there and moves it on.
+	const res = await postInInitialState(admin, `${OR_BASE}/larpinq/${slug}`, body, JSON_HEADERS)
 	const created = await res.json().catch(() => ({}))
 	expect(res.status(), JSON.stringify(created)).toBeLessThan(300)
 
@@ -60,7 +61,9 @@ test.beforeAll(async () => {
 	ids.event = await make('larping_event', {
 		name: fixtureName('Winter Court 2026'),
 		setting: ids.world,
-		approvalRequired: false,
+		// Sign-ups wait for a game master, so each seed keeps the status it names
+		// (without approval a new registration is accepted at once and cannot be waitlisted).
+		approvalRequired: true,
 	})
 	for (const [index, uid] of PLAYERS.entries()) {
 		const player = await make('player', { name: fixtureName(uid), userUid: uid })
@@ -94,12 +97,14 @@ test('a game master writes to the accepted participants, sees 3 recipients, send
 
 	await page.goto(`${BASE_URL}/index.php/apps/larpinq/events/${ids.event}`)
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: 'Email participants' }).first().click({ timeout: 30_000 })
+	// A header action: it sits in the page's Actions menu, as Award XP does.
+	await page.getByTestId('cn-detail-page-actions').getByRole('button', { name: 'Actions' }).click({ timeout: 30_000 })
+	await page.getByText('Email participants').click()
 
 	const dialog = page.getByTestId('email-participants-dialog')
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await dialog.getByTestId('email-participants-subject').locator('input').fill(subject)
-	await dialog.getByTestId('email-participants-body').locator('textarea').fill('Welcome to {event} on {date}. Gates open at ten.')
+	await dialog.getByTestId('email-participants-subject').fill(subject)
+	await dialog.getByTestId('email-participants-body').fill('Welcome to {event} on {date}. Gates open at ten.')
 
 	// Accepted is the default audience; the waitlisted player is not counted.
 	const preview = page.waitForResponse((resp) => resp.url().includes('/api/') && resp.url().includes('preview'))
@@ -125,7 +130,12 @@ test('a game master writes to the accepted participants, sees 3 recipients, send
 		ledger.track('larping_event_message', String(row.id ?? row['@self']?.id))
 	}
 
-	await dialog.getByRole('button', { name: 'Close' }).click()
+	await dialog.getByRole('button', { name: 'Close' }).last().click()
 	await page.reload()
-	await expect(page.getByText(subject).first()).toBeVisible({ timeout: 30_000 })
+	// The Messages widget sits low on the event page; widgets mount as they
+	// scroll into view, so scroll down until the message shows.
+	await expect(async () => {
+		await page.mouse.wheel(0, 1200)
+		await expect(page.getByText(subject).first()).toBeVisible({ timeout: 1_000 })
+	}).toPass({ timeout: 30_000 })
 })
