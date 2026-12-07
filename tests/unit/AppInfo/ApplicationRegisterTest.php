@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\AppInfo;
 
 use OCA\Larpinq\AppInfo\Application;
+use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
@@ -91,7 +92,9 @@ class ApplicationRegisterTest extends TestCase {
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', CastingPreferenceListener::class],
 		['OCA\OpenRegister\Event\ObjectUpdatingEvent', CastingPreferenceListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', XpAwardProvenanceListener::class],
+		['OCA\OpenRegister\Event\ObjectCreatingEvent', AttendanceStampListener::class],
 		['OCA\OpenRegister\Event\ObjectUpdatingEvent', XpAwardProvenanceListener::class],
+		['OCA\OpenRegister\Event\ObjectUpdatingEvent', AttendanceStampListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', PortalProfileListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', SignupFormBindingListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatedEvent', PortalProfileListener::class],

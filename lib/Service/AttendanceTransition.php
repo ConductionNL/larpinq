@@ -38,6 +38,13 @@ final class AttendanceTransition {
 	public const CHECKED_OUT = 'checked-out';
 
 	/**
+	 * The server-stamped provenance fields of an attendance record.
+	 *
+	 * @var string[]
+	 */
+	public const STAMP_FIELDS = ['checkedInAt', 'checkedInBy', 'checkedOutAt', 'checkedOutBy'];
+
+	/**
 	 * Whether a status may be recorded over the current record.
 	 *
 	 * @param array<string,mixed> $prior The current record, or an empty array.
@@ -99,4 +106,40 @@ final class AttendanceTransition {
 
 		return null;
 	}//end recordId()
+
+	/**
+	 * The stamp fields a write must store, whoever made it.
+	 *
+	 * A write that changes the status (or creates the record) gets the stamps
+	 * payload() gives that status for the acting user. A write that keeps the
+	 * status keeps the stored stamps. Either way a stamp the write carried
+	 * itself never lands: only fields whose value must change are returned,
+	 * and a stamp the record must not carry comes back as null.
+	 *
+	 * @param array<string,mixed> $prior The stored record, or an empty array on create.
+	 * @param array<string,mixed> $data The record as written.
+	 * @param array{uid: string, at: string} $stamp The acting user and the server time.
+	 *
+	 * @return array<string,mixed> The stamp fields to write over the record.
+	 *
+	 * @spec openspec/specs/larpinq-mcp-adoption/spec.md#requirement-req-004-attendance-exposes-search-get-and-a-bounded-update
+	 */
+	public function stamps(array $prior, array $data, array $stamp): array {
+		$status = (string)($data['status'] ?? 'registered');
+		$wanted = $prior;
+		if ($prior === [] || (string)($prior['status'] ?? 'registered') !== $status) {
+			$ids = ['event' => (string)($data['event'] ?? ''), 'character' => (string)($data['character'] ?? '')];
+			$wanted = $this->payload(ids: $ids, status: $status, stamp: $stamp, prior: $prior);
+		}
+
+		$fields = [];
+		foreach (self::STAMP_FIELDS as $field) {
+			$value = $wanted[$field] ?? null;
+			if (($data[$field] ?? null) !== $value) {
+				$fields[$field] = $value;
+			}
+		}
+
+		return $fields;
+	}//end stamps()
 }//end class

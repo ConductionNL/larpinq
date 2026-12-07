@@ -21,7 +21,7 @@ prerequisite OpenRegister objects across all seven schemas, and teardown deletes
 everything created. Register slug `larpingapp` (live id 8) with schema slugs
 `character`/`item`/`skill`/`condition`/`effect`/`event`/`player`.
 
-Result: **27 requests / 43 assertions / 0 failures.**
+Result: **44 requests / 103 assertions / 0 failures** (NC 34 + PostgreSQL 16 with APCu, 7 Dec 2026; MCP sessions need a shared cache such as APCu).
 
 ## ADR-022 — larpinq is a thin OpenRegister client
 
