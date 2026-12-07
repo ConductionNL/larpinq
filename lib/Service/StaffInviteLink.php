@@ -105,6 +105,11 @@ class StaffInviteLink {
 	/**
 	 * The lock key of an invite: by its token hash, never the plain token.
 	 *
+	 * At most 64 characters: Nextcloud's database locking provider stores the key in
+	 * oc_file_locks.key, a varchar(64), so a longer key fails every redeem with a 500 on
+	 * an instance without a memory-cache locking provider. 40 hex characters of the
+	 * sha256 (160 bits) keep two invites apart.
+	 *
 	 * @param string $token The plain token.
 	 *
 	 * @return string The key.
@@ -114,6 +119,6 @@ class StaffInviteLink {
 	 * @SuppressWarnings(PHPMD.StaticAccess) StaffInviteService::hashToken() is a pure hash helper.
 	 */
 	public static function lockKey(string $token): string {
-		return 'larpinq/staff-invite/' . StaffInviteService::hashToken(token: $token);
+		return 'larpinq/staff-invite/' . substr(StaffInviteService::hashToken(token: $token), 0, 40);
 	}//end lockKey()
 }//end class

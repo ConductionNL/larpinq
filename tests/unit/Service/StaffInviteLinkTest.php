@@ -53,8 +53,10 @@ class StaffInviteLinkTest extends TestCase {
 	 * @return void
 	 */
 	public function testLockKeyedByHash(): void {
-		$key = 'larpinq/staff-invite/' . hash('sha256', self::CODE);
+		$key = 'larpinq/staff-invite/' . substr(hash('sha256', self::CODE), 0, 40);
 		$this->assertSame(expected: $key, actual: StaffInviteLink::lockKey(token: self::CODE));
+		// oc_file_locks.key is a varchar(64): a longer key fails every redeem on the database locking provider.
+		$this->assertLessThanOrEqual(expected: 64, actual: strlen($key));
 		$this->assertStringNotContainsString(needle: self::CODE, haystack: $key);
 
 		$locks = $this->createMock(originalClassName: ILockingProvider::class);
