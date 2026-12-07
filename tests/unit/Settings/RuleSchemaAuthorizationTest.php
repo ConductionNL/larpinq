@@ -196,7 +196,9 @@ class RuleSchemaAuthorizationTest extends TestCase {
 			]
 		);
 
-		return $handler->hasPermission(schema: $schema, action: $action, userId: 'anna', objectOwner: $owner);
+		$ask = (new \OCA\OpenRegister\Service\Object\PermissionAsk(schema: $schema, action: $action))
+			->askedBy(userId: 'anna', objectOwner: $owner);
+		return $handler->hasPermission(ask: $ask);
 	}//end verdict()
 
 	/**

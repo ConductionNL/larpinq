@@ -187,7 +187,9 @@ trait RealEvaluatorRegister {
 				// A distinct id per schema: the evaluator caches its verdicts by schema id.
 				$entity->setId((int)(array_search($schema, array_keys($this->blocks), true) + 100));
 				$entity->setAuthorization($this->blocks[$schema] ?? []);
-				return $this->handler->hasPermission(schema: $entity, action: 'read', userId: $this->uid, objectOwner: $row['@self']['owner'], _rbac: $rbac);
+				$ask = (new \OCA\OpenRegister\Service\Object\PermissionAsk(schema: $entity, action: 'read'))
+					->askedBy(userId: $this->uid, objectOwner: $row['@self']['owner']);
+				return $this->handler->hasPermission(ask: $ask, _rbac: $rbac);
 			}
 
 			/**
