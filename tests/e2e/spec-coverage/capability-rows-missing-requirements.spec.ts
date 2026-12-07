@@ -125,7 +125,7 @@ test.beforeAll(async () => {
 	ids.secret = await seed('larping_history_entry', {
 		setting: ids.world, date: '0900-01-01', title: names.secret, visibility: 'gamemasters',
 	})
-	ids.siege = await seed('larping_event', { name: names.siege, setting: ids.world, startDate: '2025-07-12', endDate: '2025-07-14' })
+	ids.siege = await seed('larping_event', { name: names.siege, setting: ids.world, startDate: '2025-07-12T10:00:00Z', endDate: '2025-07-14T16:00:00Z' })
 
 	ids.anna = await seed('player', { name: names.anna, userUid: annaUid })
 	ids.mirela = await seed('character', { name: names.mirela, ocName: ids.anna, ownerUid: annaUid, setting: ids.world })
