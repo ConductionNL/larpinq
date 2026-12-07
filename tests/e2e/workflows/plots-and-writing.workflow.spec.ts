@@ -155,9 +155,15 @@ test.describe('plots and writing', () => {
 		expect(characters.sort()).toEqual([ids.mirela, ids.bertram].sort())
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.mirela}`)
-		await expect(
-			page.getByText('You dream of a crown you never wore.'),
-		).toBeVisible()
+		// The character's plot widget sits low on the page and mounts as it
+		// scrolls into view: scroll the content until the text shows.
+		await page.mouse.move(800, 400)
+		await expect(async () => {
+			await page.mouse.wheel(0, 1200)
+			await expect(
+				page.getByText('You dream of a crown you never wore.'),
+			).toBeVisible({ timeout: 1_000 })
+		}).toPass({ timeout: 30_000 })
 	})
 
 	// @e2e openspec/specs/story-writing/spec.md#anna-reads-her-dream-not-her-secret
@@ -188,7 +194,12 @@ test.describe('plots and writing', () => {
 	// @e2e openspec/specs/story-writing/spec.md#a-plot-is-marked-ready
 	test('a plot moves from draft to ready', async ({ page }) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/plots/${ids.plot}`)
-		await page.getByRole('button', { name: /ready/i }).first().click()
+		// Lifecycle transitions are offered in the page header's Actions menu.
+		await page
+			.getByTestId('cn-detail-page-actions')
+			.getByRole('button', { name: 'Actions' })
+			.click()
+		await page.getByRole('menuitem', { name: /ready/i }).first().click()
 		await expect
 			.poll(
 				async () =>
