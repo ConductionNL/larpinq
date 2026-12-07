@@ -35,6 +35,22 @@ the setup calls and the made-up-id lookups). Nothing depends on demo data.
 
 Happy paths with seeded objects (create, then read back) are the next step.
 
+## larpinq-api-flows
+
+Seeded success paths over the staff invites. `10` creates a single-use writers
+invite (3 days), the non-admin user inspects it (valid) and redeems it (joined),
+the team shows the member and the recorded use, a second redeem answers 410
+used-up, the admin removes the member (a second removal 404) and the team no longer
+lists them. `11` creates a rules invite (default 7 days), a non-admin revoke is
+refused, the admin revokes it, inspect says revoked, redeem answers 410 revoked and
+the rules role stays empty. Business refusals: unknown role 400, 500 days 400,
+unknown token 404. Each folder starts by removing the user from the role and
+deletes its invites (OpenRegister objects API), so the collection reruns.
+
+Inspect and redeem carry `#[UserRateLimit]` (20 and 10 per user per 5 minutes).
+One pass of this collection makes 5 inspects and 3 redeems as the non-admin user;
+running it several times within 5 minutes trips the limit (429).
+
 ## larpinq.postman_collection.json
 
 The older contract collection: the LARP objects through the OpenRegister object
