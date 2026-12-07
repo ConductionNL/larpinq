@@ -16,6 +16,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { runBackgroundJobs } from '../_background-jobs.ts'
 import { BASE_URL } from '../_base-url.ts'
 import {
 	cleanupLedger,
@@ -115,6 +116,13 @@ test.beforeAll(async () => {
 		name: fixtureName('Player'),
 		role: 'player',
 		amount: 8500,
+		currency: 'EUR',
+	})
+	ids.fullTicket = await make('larping_ticket_type', {
+		event: ids.fullEvent,
+		name: fixtureName('Player'),
+		role: 'player',
+		amount: 6000,
 		currency: 'EUR',
 	})
 	ids.meals = await make('larping_registration_option', {
@@ -227,19 +235,29 @@ test.describe.serial('payment of an accepted registration', () => {
 			paymentReminderAt: new Date().toISOString(),
 		})
 
-		await expect
-			.poll(
-				async () => {
-					const res = await admin.get(
-						`${BASE_URL}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json`,
-						{ headers: { ...JSON_HEADERS, 'OCS-APIRequest': 'true' } },
-					)
-					const body = await res.json().catch(() => ({}))
-					return JSON.stringify(body?.ocs?.data ?? [])
-				},
-				{ timeout: 15000 },
+		// OpenRegister sends notification rules from a background job that the
+		// update queues when its request ends, so each poll runs the job queue.
+		const reminder = async (): Promise<string> => {
+			runBackgroundJobs()
+			const res = await admin.get(
+				`${BASE_URL}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json`,
+				{ headers: { ...JSON_HEADERS, 'OCS-APIRequest': 'true' } },
 			)
-			.toContain('WC26-')
+			const body = await res.json().catch(() => ({}))
+			const rows = (body?.ocs?.data ?? []) as Array<{
+				object_id?: string
+				subject?: string
+			}>
+			return rows.find((one) => one.object_id === ids.reminded)?.subject ?? ''
+		}
+		await expect.poll(reminder, { timeout: 30000 }).not.toBe('')
+
+		// With shillinq the reminder carries the payment reference. Without it
+		// no request is open, so the daily job reminds no one; the rule still
+		// sends for the moment this test wrote.
+		if ((await registration(ids.reminded)).paymentState === 'open') {
+			expect(await reminder()).toContain('WC26-')
+		}
 	})
 
 	// @e2e openspec/specs/event-registration/spec.md#the-place-goes-to-pieter
@@ -247,7 +265,7 @@ test.describe.serial('payment of an accepted registration', () => {
 		const first = await make('larping_registration', {
 			event: ids.fullEvent,
 			player: ids.sanne,
-			ticketType: ids.ticket,
+			ticketType: ids.fullTicket,
 		})
 		const pieters = await make('larping_registration', {
 			event: ids.fullEvent,
