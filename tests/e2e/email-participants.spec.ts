@@ -21,7 +21,7 @@ import { BASE_URL } from './_base-url.ts'
 import { dismissSupportDialog } from './_nav.ts'
 import { FixtureLedger, fixtureName, newApi, OR_BASE, resolveSchemaIds } from './workflows/fixtures.ts'
 
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json', 'Content-Type': 'application/json' }
 const OCS_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const RUN = Date.now().toString(36)
 const PLAYERS = ['anna', 'joris', 'mila', 'wachtlijst'].map((name) => `cmp-${name}-${RUN}`)
