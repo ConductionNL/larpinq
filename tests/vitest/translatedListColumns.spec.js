@@ -41,10 +41,15 @@ describe.each([
 ])('the %s list', (pageId, schemaKey) => {
 	it('sets the translatedName widget on the name column and declares no columns of its own', async () => {
 		const page = (await effectiveManifest()).pages.find((candidate) => candidate.id === pageId)
+		const overrides = page.config.columnOverrides
 
 		expect(page.type).toBe('index')
 		expect(page.config.columns).toBeUndefined()
-		expect(page.config.columnOverrides).toStrictEqual({ name: { widget: 'translatedName' } })
+		expect(overrides.name).toStrictEqual({ widget: 'translatedName' })
+		// Reference columns may resolve their uuid to a name (fkResolve); only name translates.
+		Object.entries(overrides)
+			.filter(([key]) => key !== 'name')
+			.forEach(([, override]) => expect(override.widget).toBe('fkResolve'))
 	})
 
 	it('keeps every schema-derived column, with the widget on name only', async () => {
