@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\AppInfo;
 
+use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
@@ -86,6 +87,8 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', CharacterStatusListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', CastingPreferenceListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', XpAwardProvenanceListener::class);
+			// Attendance stamps are server-made on every write path (larpinq-mcp-adoption REQ-004).
+			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', AttendanceStampListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', PortalProfileListener::class);
 			// A sign-up form binding is checked against the registration (forms-registration-is-checked-at-binding).
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', SignupFormBindingListener::class);
@@ -108,6 +111,7 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', CharacterStatusListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', CastingPreferenceListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', XpAwardProvenanceListener::class);
+			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', AttendanceStampListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', PlayerReviewListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', SignupFormBindingListener::class);
 		}

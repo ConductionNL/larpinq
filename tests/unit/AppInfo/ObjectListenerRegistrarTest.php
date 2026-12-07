@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\AppInfo;
 
 use OCA\Larpinq\AppInfo\ObjectListenerRegistrar;
+use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
@@ -84,6 +85,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 				[self::CREATING, CharacterStatusListener::class],
 				[self::CREATING, CastingPreferenceListener::class],
 				[self::CREATING, XpAwardProvenanceListener::class],
+				[self::CREATING, AttendanceStampListener::class],
 				[self::CREATING, PortalProfileListener::class],
 				[self::CREATING, SignupFormBindingListener::class],
 				[self::CREATING, HelpMessageListener::class],
@@ -95,6 +97,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 				[self::UPDATING, CharacterStatusListener::class],
 				[self::UPDATING, CastingPreferenceListener::class],
 				[self::UPDATING, XpAwardProvenanceListener::class],
+				[self::UPDATING, AttendanceStampListener::class],
 				[self::UPDATING, PlayerReviewListener::class],
 				[self::UPDATING, SignupFormBindingListener::class],
 				[self::CREATING, RegistrationListener::class],

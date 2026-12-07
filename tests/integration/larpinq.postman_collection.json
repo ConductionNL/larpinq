@@ -254,6 +254,10 @@
 									"// asserted directly: a denial that nonetheless created a character",
 									"// would satisfy any status assertion while being the exact bug this",
 									"// case exists to catch.",
+									"//",
+									"// OCS-APIRequest is sent so Nextcloud's CSRF check lets the request",
+									"// through: without it Nextcloud answers 412 'CSRF check failed' before",
+									"// OpenRegister's RBAC is ever asked, and this case would test nothing.",
 									"pm.test('anonymous OR write is denied', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
 									"pm.test('anonymous OR write is not a success', () => pm.expect(pm.response.code).to.be.at.least(400));",
 									"pm.test('anonymous OR write created no object', () => {",
@@ -269,7 +273,7 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ],
+						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
 						"body": { "mode": "raw", "raw": "{\n  \"name\": \"anon\",\n  \"ocName\": \"anon\"\n}" },
 						"url": { "raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}" ] }
 					}
@@ -432,7 +436,12 @@
 								"exec": [
 									"pm.test('tools/list answers 200', () => pm.expect(pm.response.code).to.equal(200));",
 									"const tools = (pm.response.json().result || {}).tools || [];",
-									"const names = tools.map((t) => t.name);",
+									"// OpenRegister lists each tool under an MCP-safe wire `name` (character_create)",
+									"// and keeps the namespaced registry id (larpinq.character.create) in `id`",
+									"// (ai-mcp REQ-005). The id says which app a tool is; a call uses the name.",
+									"const idOf = (t) => t.id || t.name;",
+									"const names = tools.map(idOf);",
+									"const wireName = (id) => { const t = tools.find((x) => idOf(x) === id); return t ? t.name : ''; };",
 									"const derived = names.filter((n) => /^larpinq\\.[^.]+\\.(search|get|create|update|delete)$/.test(n));",
 									"pm.test('exactly 21 derived larpinq tools (9 x search/get + 3 writes)', () => pm.expect(derived, derived.join(', ')).to.have.lengthOf(21));",
 									"pm.test('no derived larpinq tool deletes', () => pm.expect(derived.filter((n) => n.endsWith('.delete'))).to.be.empty);",
@@ -444,8 +453,8 @@
 									"  pm.expect(writes.some((n) => /\\.xpAward\\.create$/.test(n))).to.equal(true);",
 									"  pm.expect(writes.some((n) => /attendance\\.update$/.test(n))).to.equal(true);",
 									"});",
-									"pm.collectionVariables.set('mcpCharacterCreate', writes.find((n) => /\\.character\\.create$/.test(n)) || '');",
-									"pm.collectionVariables.set('mcpAttendanceUpdate', writes.find((n) => /attendance\\.update$/.test(n)) || '');"
+									"pm.collectionVariables.set('mcpCharacterCreate', wireName(writes.find((n) => /\\.character\\.create$/.test(n))));",
+									"pm.collectionVariables.set('mcpAttendanceUpdate', wireName(writes.find((n) => /attendance\\.update$/.test(n))));"
 								]
 							}
 						}
@@ -513,10 +522,10 @@
 									"pm.test('a JSON-RPC result, not an error', () => pm.expect(env.error, JSON.stringify(env.error)).to.be.undefined);",
 									"pm.test('the tool call succeeded', () => pm.expect(env.result.isError).to.equal(false));",
 									"const obj = JSON.parse(env.result.content[0].text);",
-									"const data = obj.object || obj;",
+									"const payload = obj.object || obj;",
 									"const id = obj.id || obj.uuid || (obj['@self'] && obj['@self'].id);",
 									"pm.test('the created character has an id', () => pm.expect(id).to.be.a('string').and.not.empty);",
-									"pm.test('an agent-created character waits for approval (approved = no)', () => pm.expect(data.approved).to.equal('no'));",
+									"pm.test('an agent-created character waits for approval (approved = no)', () => pm.expect(payload.approved).to.equal('no'));",
 									"pm.collectionVariables.set('mcpCharId', id);"
 								]
 							}
@@ -652,11 +661,11 @@
 									"pm.test('a JSON-RPC result, not an error', () => pm.expect(env.error, JSON.stringify(env.error)).to.be.undefined);",
 									"pm.test('the tool call succeeded', () => pm.expect(env.result.isError).to.equal(false));",
 									"const obj = JSON.parse(env.result.content[0].text);",
-									"const data = obj.object || obj;",
+									"const payload = obj.object || obj;",
 									"const id = obj.id || obj.uuid || (obj['@self'] && obj['@self'].id);",
-									"pm.test('the status changed', () => pm.expect(data.status).to.equal('checked-in'));",
-									"pm.test('checkedInBy is not taken from the call', () => pm.expect(data.checkedInBy).to.not.equal('newman-forged'));",
-									"pm.test('checkedInAt is not taken from the call', () => pm.expect(String(data.checkedInAt || '')).to.not.match(/^2000-01-01/));"
+									"pm.test('the status changed', () => pm.expect(payload.status).to.equal('checked-in'));",
+									"pm.test('checkedInBy is not taken from the call', () => pm.expect(payload.checkedInBy).to.not.equal('newman-forged'));",
+									"pm.test('checkedInAt is not taken from the call', () => pm.expect(String(payload.checkedInAt || '')).to.not.match(/^2000-01-01/));"
 								]
 							}
 						}
@@ -731,11 +740,13 @@
 									"const sheet = tools.find((t) => /getCharacterSheet$/.test(t.name));",
 									"pm.test('awardXpToAttendees is listed', () => pm.expect(award, tools.map((t) => t.name).join(', ')).to.be.an('object'));",
 									"pm.test('getCharacterSheet is listed', () => pm.expect(sheet).to.be.an('object'));",
-									"const hint = (t, k) => ((t && t.annotations) || {})[k];",
+									"// The MCP tool hints are top-level descriptor keys; `annotations` carries only an",
+									"// app's own free-form marks and may not hold a hint key (ai-mcp REQ-ATTR-007).",
+									"const hint = (t, k) => (t || {})[k];",
 									"pm.test('awardXpToAttendees is a write (readOnlyHint false): Hermiq gates it behind approval', () => pm.expect(hint(award, 'readOnlyHint')).to.equal(false));",
 									"pm.test('awardXpToAttendees is not destructive', () => pm.expect(hint(award, 'destructiveHint')).to.equal(false));",
 									"pm.test('getCharacterSheet is a read (readOnlyHint true): ungated', () => pm.expect(hint(sheet, 'readOnlyHint')).to.equal(true));",
-									"const larpinq = tools.map((t) => t.name).filter((n) => /^larpinq\\./.test(n) || /(awardXpToAttendees|getCharacterSheet)$/.test(n));",
+									"const larpinq = tools.map((t) => t.id || t.name).filter((n) => /^larpinq\\./.test(n));",
 									"pm.test('the larpinq catalog is the 21 derived tools plus the 2 curated ones', () => pm.expect(larpinq, larpinq.join(', ')).to.have.lengthOf(23));",
 									"pm.collectionVariables.set('mcpAwardTool', award ? award.name : '');",
 									"pm.collectionVariables.set('mcpSheetTool', sheet ? sheet.name : '');"

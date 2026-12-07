@@ -123,4 +123,51 @@ class AttendanceTransitionTest extends TestCase {
 			actual: $payload
 		);
 	}//end testACheckInClearsTheCheckOut()
+
+	/**
+	 * A status change through any write path is stamped for the acting user;
+	 * forged stamps in the write never land.
+	 *
+	 * @return void
+	 */
+	public function testAStatusChangeIsStampedWhateverTheWriteSent(): void {
+		$stamps = (new AttendanceTransition())->stamps(
+			prior: ['status' => 'registered', 'event' => 'e1', 'character' => 'isolde'],
+			data: ['status' => 'checked-in', 'event' => 'e1', 'character' => 'isolde', 'checkedInAt' => '2000-01-01T00:00:00Z', 'checkedInBy' => 'forged'],
+			stamp: ['uid' => 'anna', 'at' => 'now']
+		);
+
+		self::assertSame(expected: ['checkedInAt' => 'now', 'checkedInBy' => 'anna'], actual: $stamps);
+	}//end testAStatusChangeIsStampedWhateverTheWriteSent()
+
+	/**
+	 * A write that keeps the status keeps the stored stamps, and drops stamps
+	 * the record did not carry.
+	 *
+	 * @return void
+	 */
+	public function testAnUnchangedStatusKeepsTheStoredStamps(): void {
+		$stamps = (new AttendanceTransition())->stamps(
+			prior: ['status' => 'checked-in', 'checkedInAt' => 'then', 'checkedInBy' => 'joris'],
+			data: ['status' => 'checked-in', 'checkedInAt' => 'later', 'checkedInBy' => 'forged', 'checkedOutBy' => 'forged'],
+			stamp: ['uid' => 'anna', 'at' => 'now']
+		);
+
+		self::assertSame(expected: ['checkedInAt' => 'then', 'checkedInBy' => 'joris', 'checkedOutBy' => null], actual: $stamps);
+	}//end testAnUnchangedStatusKeepsTheStoredStamps()
+
+	/**
+	 * A roster write that already carries the right stamps needs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithTheRightStampsNeedsNothing(): void {
+		$stamps = (new AttendanceTransition())->stamps(
+			prior: ['status' => 'checked-in', 'checkedInAt' => 'then', 'checkedInBy' => 'joris'],
+			data: ['status' => 'checked-out', 'checkedInAt' => 'then', 'checkedInBy' => 'joris', 'checkedOutAt' => 'now', 'checkedOutBy' => 'anna'],
+			stamp: ['uid' => 'anna', 'at' => 'now']
+		);
+
+		self::assertSame(expected: [], actual: $stamps);
+	}//end testAWriteWithTheRightStampsNeedsNothing()
 }//end class
