@@ -351,6 +351,51 @@ else
 	echo "[ci-seed] no walkthrough.completionConfigKey in src/manifest.json; nothing to suppress."
 fi
 
+# ── 2c. Point OpenRegister's archival at its destruction-list register ──────
+# care-erasure.spec.ts checks that a care record past its erase date lands on a
+# destruction list and that its execution leaves a certificate. OpenRegister
+# ships the `destruction-lists` register, but a fresh install leaves
+# `destructionListRegister` / `destructionListSchema` in its archival settings
+# empty until an administrator picks them (the destruction-list endpoints then
+# answer `configured: false`), and it stores a certificate only when
+# `archivalRegister` is set too (DestructionListRun::saveCertificate, with the
+# destruction-list schema). Fill only the empty ones, so an instance an
+# administrator configured stays as is.
+ARCHIVAL_URL="${BASE}/index.php/apps/openregister/api/settings/archival"
+ARCHIVAL_PATCH="$(curl -sS -u "${USER_NAME}:${USER_PASS}" -H 'OCS-APIRequest: true' "$ARCHIVAL_URL" \
+	| python3 -c '
+import json, sys, urllib.request, base64
+try:
+    current = json.load(sys.stdin)
+except Exception:
+    current = {}
+keys = ("destructionListRegister", "destructionListSchema", "archivalRegister")
+if all(current.get(key) for key in keys):
+    sys.exit(0)
+base, user, password = sys.argv[1], sys.argv[2], sys.argv[3]
+req = urllib.request.Request(base + "/index.php/apps/openregister/api/registers?_limit=200")
+req.add_header("Authorization", "Basic " + base64.b64encode((user + ":" + password).encode()).decode())
+req.add_header("OCS-APIRequest", "true")
+body = json.load(urllib.request.urlopen(req))
+for register in body.get("results", body):
+    if register.get("slug") == "destruction-lists" and register.get("schemas"):
+        schema = register["schemas"][0]
+        schema = schema.get("id") if isinstance(schema, dict) else schema
+        wanted = {"destructionListRegister": register["id"], "destructionListSchema": schema, "archivalRegister": register["id"]}
+        # The settings endpoint stores what it is sent, so send all three.
+        print(json.dumps({key: current.get(key) or value for key, value in wanted.items()}))
+        break
+' "$BASE" "$USER_NAME" "$USER_PASS" || true)"
+if [ -n "$ARCHIVAL_PATCH" ]; then
+	ARCHIVAL_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+		-u "${USER_NAME}:${USER_PASS}" -X PATCH \
+		-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
+		--data "$ARCHIVAL_PATCH" "$ARCHIVAL_URL" || echo 000)"
+	echo "[ci-seed] destruction-list register configured ${ARCHIVAL_PATCH} -> HTTP ${ARCHIVAL_CODE}"
+else
+	echo "[ci-seed] destruction-list register already configured (or not shipped); left as is."
+fi
+
 # ── 3. Warm the SPA so the first spec doesn't pay the cold start ─────────────
 # The shared workflow serves Nextcloud with `php -S 0.0.0.0:8080`. It sets
 # PHP_CLI_SERVER_WORKERS=8, but the first hit still pays a cold opcache and the
