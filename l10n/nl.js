@@ -225,7 +225,7 @@ OC.L10N.register(
         "No skills to show": "Geen skills om te tonen",
         "No-show": "Niet verschenen",
         "Nobody is holding this item yet.": "Niemand heeft dit voorwerp nog in bezit.",
-        "None — this is a root skill.": "Geen — dit is een basisskill.",
+        "None. This is a root skill.": "Geen: dit is een basisskill.",
         "Notes about items and money": "Notities over voorwerpen en geld",
         "Notes about the player": "Notities over de speler",
         "Open Flows in the menu": "Open Flows in het menu",

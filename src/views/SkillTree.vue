@@ -183,7 +183,7 @@
 					<template v-if="!hasAnyRequirement(selectedNode)">
 						<dt>{{ t('larpinq', 'Prerequisites') }}</dt>
 						<dd>
-							{{ t('larpinq', 'None — this is a root skill.') }}
+							{{ t('larpinq', 'None. This is a root skill.') }}
 						</dd>
 					</template>
 				</dl>
