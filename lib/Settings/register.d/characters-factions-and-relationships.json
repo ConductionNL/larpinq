@@ -177,6 +177,10 @@
 					"x-openregister-lifecycle": {
 						"field": "status",
 						"initial": "requested",
+						"createStates": [
+							"invited",
+							"active"
+						],
 						"final": [
 							"declined",
 							"left",

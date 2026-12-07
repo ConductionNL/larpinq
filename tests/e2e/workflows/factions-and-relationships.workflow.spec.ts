@@ -213,7 +213,15 @@ test.describe('factions, groups and relationships', () => {
 			),
 		).toContain(ids.bertram)
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.bertram}`)
-		await expect(page.getByText('Factions and groups')).toBeVisible()
+		// The character's factions widget sits low on the page and mounts as
+		// it scrolls into view: scroll the content until its title shows.
+		await page.mouse.move(800, 400)
+		await expect(async () => {
+			await page.mouse.wheel(0, 1200)
+			await expect(page.getByText('Factions and groups')).toBeVisible({
+				timeout: 1_000,
+			})
+		}).toPass({ timeout: 30_000 })
 	})
 
 	// @e2e openspec/specs/character-connections/spec.md#a-player-looks-for-the-ash-circle

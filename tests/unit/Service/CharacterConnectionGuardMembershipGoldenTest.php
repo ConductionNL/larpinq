@@ -66,15 +66,16 @@ class CharacterConnectionGuardMembershipGoldenTest extends TestCase {
 	 */
 	private function guard(array $objects): CharacterConnectionGuard {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$fetcher->method('getObject')->willReturnCallback(
-			function (string $objectType, string $id) use ($objects): array {
-				if (isset($objects[$objectType . ':' . $id]) === false) {
-					throw new \RuntimeException('not found');
-				}
-
-				return $objects[$objectType . ':' . $id];
+		// The guard reads as the caller, and with the app's authority where it must.
+		$read = function (string $objectType, string $id) use ($objects): array {
+			if (isset($objects[$objectType . ':' . $id]) === false) {
+				throw new \RuntimeException('not found');
 			}
-		);
+
+			return $objects[$objectType . ':' . $id];
+		};
+		$fetcher->method('getObject')->willReturnCallback($read);
+		$fetcher->method('getObjectWithAppAuthority')->willReturnCallback($read);
 
 		return new CharacterConnectionGuard(objectFetcher: $fetcher);
 	}//end guard()
