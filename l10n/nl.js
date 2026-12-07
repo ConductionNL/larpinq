@@ -50,7 +50,7 @@ OC.L10N.register(
         "Approved": "Goedgekeurd",
         "Are you sure you want to delete this?": "Weet u zeker dat u dit wilt verwijderen?",
         "Attendance": "Aanwezigheid",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Aanwezigheidsregistratie is niet beschikbaar — de deelnemerslijst wordt alleen-lezen getoond.",
+        "Attendance tracking is unavailable — showing the participant list read-only.": "Aanwezigheidsregistratie is niet beschikbaar. De deelnemerslijst wordt alleen-lezen getoond.",
         "Attendees": "Deelnemers",
         "Automatic system notices": "Automatische systeemmeldingen",
         "Available": "Beschikbaar",
