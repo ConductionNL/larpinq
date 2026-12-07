@@ -82,6 +82,7 @@ class AttendanceStampListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/larpinq-mcp-adoption/spec.md#requirement-req-004-attendance-exposes-search-get-and-a-bounded-update
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatingEvent) {
 			$prior = [];
