@@ -21,18 +21,9 @@
 					}
 				],
 				"columns": [
-					{
-						"key": "event",
-						"label": "Event"
-					},
-					{
-						"key": "player",
-						"label": "Player"
-					},
-					{
-						"key": "character",
-						"label": "Character"
-					},
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
+					{ "key": "player", "label": "Player", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "player", "labelField": "name" } },
+					{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 					{
 						"key": "status",
 						"label": "Status"
@@ -83,14 +74,8 @@
 				"allowExport": false,
 				"showMassImport": false,
 				"columns": [
-					{
-						"key": "event",
-						"label": "Event"
-					},
-					{
-						"key": "character",
-						"label": "Character"
-					},
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
+					{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 					{
 						"key": "status",
 						"label": "Status"

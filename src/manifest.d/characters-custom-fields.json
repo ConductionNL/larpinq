@@ -14,7 +14,7 @@
 					{ "key": "label", "label": "Label" },
 					{ "key": "fieldType", "label": "Field type" },
 					{ "key": "visibility", "label": "Visible to" },
-					{ "key": "setting", "label": "World" },
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } },
 					{ "key": "order", "label": "Order" }
 				],
 				"documentationUrl": "https://larpinq.conduction.nl"

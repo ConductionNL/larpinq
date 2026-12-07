@@ -12,8 +12,8 @@
 				"showMassImport": false,
 				"columns": [
 					{ "key": "subject", "label": "Subject" },
-					{ "key": "event", "label": "Event" },
-					{ "key": "character", "label": "Character" },
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
+					{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 					{ "key": "status", "label": "Status", "widget": "badge" },
 					{ "key": "lastMessageAt", "label": "Last message", "formatter": "date" }
 				],
@@ -31,8 +31,8 @@
 						],
 						"columns": [
 							{ "key": "subject", "label": "Subject" },
-							{ "key": "player", "label": "Player" },
-							{ "key": "event", "label": "Event" },
+							{ "key": "player", "label": "Player", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "player", "labelField": "name" } },
+							{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
 							{ "key": "status", "label": "Status", "widget": "badge" },
 							{ "key": "assignee", "label": "Assigned to" },
 							{ "key": "lastMessageAt", "label": "Last message", "widget": "age", "widgetProps": { "olderThanDays": 3 } }
