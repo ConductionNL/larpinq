@@ -15,10 +15,7 @@
 						"key": "name",
 						"label": "Name"
 					},
-					{
-						"key": "event",
-						"label": "Event"
-					},
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
 					{
 						"key": "role",
 						"label": "Role"
@@ -102,10 +99,7 @@
 						"key": "name",
 						"label": "Name"
 					},
-					{
-						"key": "event",
-						"label": "Event"
-					},
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
 					{
 						"key": "category",
 						"label": "Category"
@@ -185,10 +179,7 @@
 						"key": "code",
 						"label": "Code"
 					},
-					{
-						"key": "event",
-						"label": "Event"
-					},
+					{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
 					{
 						"key": "validUntil",
 						"label": "Valid until"

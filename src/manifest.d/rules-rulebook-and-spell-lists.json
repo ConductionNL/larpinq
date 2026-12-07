@@ -16,8 +16,8 @@
 				"columns": [
 					{ "key": "name", "label": "Name" },
 					{ "key": "kind", "label": "Kind" },
-					{ "key": "costAbility", "label": "Paid from" },
-					{ "key": "setting", "label": "World" },
+					{ "key": "costAbility", "label": "Paid from", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "ability", "labelField": "name" } },
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } },
 					{ "key": "order", "label": "Order" }
 				],
 				"defaultSort": [{ "field": "order" }],

@@ -608,7 +608,7 @@
 					{ "key": "status", "label": "Status" },
 					{ "key": "approved", "label": "Approved" },
 					{ "key": "rejectionReason", "label": "Rejection reason" },
-					{ "key": "setting", "label": "World" }
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } }
 				],
 				"selectable": true,
 				"bulkActions": [
@@ -697,10 +697,7 @@
 								"character": "@objectId"
 							},
 							"columns": [
-								{
-									"key": "plot",
-									"label": "Plot"
-								},
+								{ "key": "plot", "label": "Plot", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_plot", "labelField": "title" } },
 								{
 									"key": "playerText",
 									"label": "Player text"
@@ -770,10 +767,7 @@
 								"from": "@objectId"
 							},
 							"columns": [
-								{
-									"key": "to",
-									"label": "Character"
-								},
+								{ "key": "to", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 								{
 									"key": "kind",
 									"label": "Kind"
@@ -801,10 +795,7 @@
 								"to": "@objectId"
 							},
 							"columns": [
-								{
-									"key": "from",
-									"label": "Character"
-								},
+								{ "key": "from", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 								{
 									"key": "kind",
 									"label": "Kind"
@@ -926,7 +917,7 @@
 							"filter": { "character": "@objectId" },
 							"sort": { "field": "awardedAt", "dir": "desc" },
 							"columns": [
-								{ "key": "event", "label": "Event" },
+								{ "key": "event", "label": "Event", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "larping_event", "labelField": "name" } },
 								{ "key": "amount", "label": "XP" },
 								{ "key": "reason", "label": "Reason" },
 								{ "key": "awardedAt", "label": "Awarded" }
@@ -1380,7 +1371,7 @@
 					{ "key": "name", "label": "Name" },
 					{ "key": "list", "label": "List" },
 					{ "key": "effect", "label": "Effect" },
-					{ "key": "setting", "label": "World" }
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } }
 				],
 				"documentationUrl": "https://larpinq.conduction.nl"
 			}
@@ -2054,7 +2045,7 @@
 							"filter": { "events": "@objectId" },
 							"columns": [
 								{ "key": "name", "label": "Character" },
-								{ "key": "ocName", "label": "Player" },
+								{ "key": "ocName", "label": "Player", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "player", "labelField": "name" } },
 								{ "key": "type", "label": "Type" },
 								{ "key": "approved", "label": "Approved" }
 							],
@@ -2075,7 +2066,7 @@
 							"filter": { "event": "@objectId" },
 							"sort": { "field": "awardedAt", "dir": "desc" },
 							"columns": [
-								{ "key": "character", "label": "Character" },
+								{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 								{ "key": "amount", "label": "XP" },
 								{ "key": "reason", "label": "Reason" }
 							],
@@ -2102,8 +2093,8 @@
 							"schema": "larping_registration",
 							"filter": { "event": "@objectId" },
 							"columns": [
-								{ "key": "player", "label": "Player" },
-								{ "key": "character", "label": "Character" },
+								{ "key": "player", "label": "Player", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "player", "labelField": "name" } },
+								{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 								{ "key": "status", "label": "Status" },
 								{ "key": "paymentState", "label": "Payment" },
 								{ "key": "paymentReference", "label": "Reference" },
@@ -2321,10 +2312,7 @@
 								"event": "@objectId"
 							},
 							"columns": [
-								{
-									"key": "player",
-									"label": "Player"
-								},
+								{ "key": "player", "label": "Player", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "player", "labelField": "name" } },
 								{
 									"key": "allergies",
 									"label": "Allergies"
@@ -3357,10 +3345,7 @@
 									"key": "awardedAt",
 									"label": "Date"
 								},
-								{
-									"key": "character",
-									"label": "Character"
-								},
+								{ "key": "character", "label": "Character", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "character", "labelField": "name" } },
 								{
 									"key": "amount",
 									"label": "Experience"

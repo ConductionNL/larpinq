@@ -14,7 +14,7 @@
 				"columns": [
 					{ "key": "title", "label": "Title" },
 					{ "key": "category", "label": "Category" },
-					{ "key": "setting", "label": "World" },
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } },
 					{ "key": "visibility", "label": "Visible to" },
 					{ "key": "revealFrom", "label": "Reveal moment" }
 				],

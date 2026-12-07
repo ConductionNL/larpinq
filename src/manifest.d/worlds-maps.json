@@ -15,10 +15,7 @@
 						"key": "title",
 						"label": "Title"
 					},
-					{
-						"key": "setting",
-						"label": "World"
-					},
+					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } },
 					{
 						"key": "visibility",
 						"label": "Visibility"
