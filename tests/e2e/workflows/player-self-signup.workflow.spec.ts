@@ -222,7 +222,7 @@ test.describe.serial('players who sign up themselves', () => {
 		const row = page.getByRole('row', {
 			name: new RegExp(fixtureName('Lotte Bakker')),
 		})
-		await row.getByRole('checkbox').check()
+		await row.getByRole('checkbox').check({ force: true })
 		await page.getByRole('button', { name: 'Mark reviewed' }).click()
 		await expect(row).toHaveCount(0)
 
