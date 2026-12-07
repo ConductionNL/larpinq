@@ -1134,6 +1134,7 @@
 							"register": "larpinq",
 							"schema": "character",
 							"filter": { "ocName": "@objectId" },
+							"rowRoute": "CharacterDetail",
 							"columns": [
 								{ "key": "name", "label": "Character" },
 								{ "key": "type", "label": "Type" },
