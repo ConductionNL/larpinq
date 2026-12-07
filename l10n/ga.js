@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Cláraithe",
         "Checked in": "Cláraithe isteach",
         "No confirmed participants for this event yet.": "Níl aon rannpháirtithe deimhnithe don imeacht seo go fóill.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Níl rianú tinrimh ar fáil — tá liosta na rannpháirtithe á thaispeáint inléite amháin.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Níl rianú tinrimh ar fáil — tá liosta na rannpháirtithe á thaispeáint inléite amháin.",
         "Skill tree": "Crann scileanna",
         "No character (uncoloured)": "Gan charachtar (gan dath)",
         "All worlds": "Gach saol cluiche",

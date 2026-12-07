@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Inscrit",
         "Checked in": "Annunzià",
         "No confirmed participants for this event yet.": "Anc nagins participants confermads per quest eveniment.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "La registraziun da la preschientscha n'è betg disponibla — la glista dals participants vegn mussada mo per leger.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "La registraziun da la preschientscha n'è betg disponibla — la glista dals participants vegn mussada mo per leger.",
         "Skill tree": "Planta da cumpetenzas",
         "No character (uncoloured)": "Nagin persunaj (betg colurà)",
         "All worlds": "Tut ils munds da gieu",

@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Přihlášen",
         "Checked in": "Zaregistrován",
         "No confirmed participants for this event yet.": "Pro tuto událost zatím nejsou žádní potvrzení účastníci.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Sledování účasti není dostupné — seznam účastníků se zobrazuje pouze pro čtení.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Sledování účasti není dostupné — seznam účastníků se zobrazuje pouze pro čtení.",
         "Skill tree": "Strom dovedností",
         "No character (uncoloured)": "Žádná postava (bez obarvení)",
         "All worlds": "Všechny herní světy",

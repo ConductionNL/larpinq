@@ -191,7 +191,7 @@
         "Registered": "Зареєстрований",
         "Checked in": "Прибув",
         "No confirmed participants for this event yet.": "Для цієї події ще немає підтверджених учасників.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Облік присутності недоступний — список учасників показано лише для читання.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Облік присутності недоступний — список учасників показано лише для читання.",
         "Skill tree": "Дерево навичок",
         "No character (uncoloured)": "Без персонажа (без кольору)",
         "All worlds": "Усі світи гри",

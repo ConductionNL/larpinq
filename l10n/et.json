@@ -190,7 +190,7 @@
         "Registered": "Registreeritud",
         "Checked in": "Kohal",
         "No confirmed participants for this event yet.": "Sellel sündmusel pole veel kinnitatud osalejaid.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Kohaloleku jälgimine pole saadaval — osalejate loend kuvatakse ainult lugemiseks.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Kohaloleku jälgimine pole saadaval — osalejate loend kuvatakse ainult lugemiseks.",
         "Skill tree": "Oskuste puu",
         "No character (uncoloured)": "Tegelane puudub (värvimata)",
         "All worlds": "Kõik mängumaailmad",

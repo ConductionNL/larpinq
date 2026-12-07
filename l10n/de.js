@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Angemeldet",
         "Checked in": "Eingecheckt",
         "No confirmed participants for this event yet.": "Noch keine bestätigten Teilnehmer für diese Veranstaltung.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Die Anwesenheitserfassung ist nicht verfügbar — die Teilnehmerliste wird schreibgeschützt angezeigt.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Die Anwesenheitserfassung ist nicht verfügbar — die Teilnehmerliste wird schreibgeschützt angezeigt.",
         "Skill tree": "Fähigkeitsbaum",
         "No character (uncoloured)": "Kein Charakter (ohne Färbung)",
         "All worlds": "Alle Spielwelten",

@@ -190,7 +190,7 @@
         "Registered": "Пријавен",
         "Checked in": "Пристигнат",
         "No confirmed participants for this event yet.": "Сè уште нема потврдени учесници за овој настан.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Следењето на присуството не е достапно — списокот на учесници се прикажува само за читање.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Следењето на присуството не е достапно — списокот на учесници се прикажува само за читање.",
         "Skill tree": "Дрво на вештини",
         "No character (uncoloured)": "Без лик (без боење)",
         "All worlds": "Сите светови на играта",

@@ -190,7 +190,7 @@
         "Registered": "Inscrito",
         "Checked in": "Presente",
         "No confirmed participants for this event yet.": "Ainda não há participantes confirmados para este evento.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "O registo de presenças não está disponível — a lista de participantes é apresentada apenas para leitura.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "O registo de presenças não está disponível — a lista de participantes é apresentada apenas para leitura.",
         "Skill tree": "Árvore de habilidades",
         "No character (uncoloured)": "Sem personagem (sem cor)",
         "All worlds": "Todos os cenários",

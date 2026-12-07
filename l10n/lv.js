@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Pieteicies",
         "Checked in": "Reģistrējies",
         "No confirmed participants for this event yet.": "Šim notikumam vēl nav apstiprinātu dalībnieku.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Apmeklējuma uzskaite nav pieejama — dalībnieku saraksts tiek rādīts tikai lasīšanas režīmā.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Apmeklējuma uzskaite nav pieejama — dalībnieku saraksts tiek rādīts tikai lasīšanas režīmā.",
         "Skill tree": "Prasmju koks",
         "No character (uncoloured)": "Nav tēla (bez krāsojuma)",
         "All worlds": "Visas spēles pasaules",

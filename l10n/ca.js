@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Inscrit",
         "Checked in": "Present",
         "No confirmed participants for this event yet.": "Encara no hi ha participants confirmats per a aquest esdeveniment.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "El seguiment d'assistència no està disponible — la llista de participants es mostra només de lectura.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "El seguiment d'assistència no està disponible — la llista de participants es mostra només de lectura.",
         "Skill tree": "Arbre d'aptituds",
         "No character (uncoloured)": "Sense personatge (sense color)",
         "All worlds": "Totes les ambientacions",

@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Irreġistrat",
         "Checked in": "Wasal",
         "No confirmed participants for this event yet.": "Għad m'hemm l-ebda parteċipant ikkonfermat għal dan l-avveniment.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "It-traċċar tal-attendenza mhux disponibbli — il-lista tal-parteċipanti qed tintwera għall-qari biss.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "It-traċċar tal-attendenza mhux disponibbli — il-lista tal-parteċipanti qed tintwera għall-qari biss.",
         "Skill tree": "Siġra tal-ħiliet",
         "No character (uncoloured)": "L-ebda karattru (mingħajr kulur)",
         "All worlds": "Id-dinjiet kollha tal-logħba",
