@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Registriran",
         "Checked in": "Prijavljen",
         "No confirmed participants for this event yet.": "Još nema potvrđenih sudionika za ovaj događaj.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Praćenje prisutnosti nije dostupno — popis sudionika prikazuje se samo za čitanje.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Praćenje prisutnosti nije dostupno — popis sudionika prikazuje se samo za čitanje.",
         "Skill tree": "Stablo vještina",
         "No character (uncoloured)": "Bez lika (bez boje)",
         "All worlds": "Svi svjetovi igre",

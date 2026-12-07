@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Regisztrált",
         "Checked in": "Belépett",
         "No confirmed participants for this event yet.": "Ehhez az eseményhez még nincsenek megerősített résztvevők.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "A jelenlét nyilvántartása nem érhető el — a résztvevőlista csak olvasható módban jelenik meg.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "A jelenlét nyilvántartása nem érhető el — a résztvevőlista csak olvasható módban jelenik meg.",
         "Skill tree": "Készségfa",
         "No character (uncoloured)": "Nincs karakter (színezés nélkül)",
         "All worlds": "Minden játékvilág",

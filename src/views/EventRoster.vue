@@ -29,7 +29,7 @@
 			{{
 				t(
 					'larpinq',
-					'Attendance tracking is unavailable — showing the participant list read-only.',
+					'Attendance tracking is unavailable. Showing the participant list read-only.',
 				)
 			}}
 		</div>

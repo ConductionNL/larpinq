@@ -131,7 +131,7 @@ describe('manifest ↔ registry reachability', () => {
 			'No-show',
 			'Checked in',
 			'Registered',
-			'Attendance tracking is unavailable — showing the participant list read-only.',
+			'Attendance tracking is unavailable. Showing the participant list read-only.',
 			'No confirmed participants for this event yet.',
 		]) {
 			expect(

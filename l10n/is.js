@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Skráður",
         "Checked in": "Mættur",
         "No confirmed participants for this event yet.": "Engir staðfestir þátttakendur á þessum viðburði enn.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Skráning mætingar er ekki í boði — þátttakendalistinn er sýndur skrifvarinn.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Skráning mætingar er ekki í boði — þátttakendalistinn er sýndur skrifvarinn.",
         "Skill tree": "Færnitré",
         "No character (uncoloured)": "Engin persóna (ólituð)",
         "All worlds": "Allir söguheimar",

@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "I regjistruar",
         "Checked in": "Ka mbërritur",
         "No confirmed participants for this event yet.": "Ende nuk ka pjesëmarrës të konfirmuar për këtë ngjarje.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Ndjekja e pjesëmarrjes nuk është e disponueshme — lista e pjesëmarrësve shfaqet vetëm për lexim.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Ndjekja e pjesëmarrjes nuk është e disponueshme — lista e pjesëmarrësve shfaqet vetëm për lexim.",
         "Skill tree": "Pema e shkathtësive",
         "No character (uncoloured)": "Asnjë personazh (pa ngjyrosje)",
         "All worlds": "Të gjitha botët e lojës",

@@ -190,7 +190,7 @@
         "Registered": "Påmeldt",
         "Checked in": "Sjekket inn",
         "No confirmed participants for this event yet.": "Ingen bekreftede deltakere for dette arrangementet ennå.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Oppmøteregistrering er ikke tilgjengelig — deltakerlisten vises skrivebeskyttet.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Oppmøteregistrering er ikke tilgjengelig — deltakerlisten vises skrivebeskyttet.",
         "Skill tree": "Ferdighetstre",
         "No character (uncoloured)": "Ingen karakter (uten farge)",
         "All worlds": "Alle spillverdener",

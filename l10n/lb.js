@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Ageschriwwen",
         "Checked in": "Ugemellt",
         "No confirmed participants for this event yet.": "Nach keng bestätegt Participanten fir dëst Evenement.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "D'Präsenzerfaassung ass net verfügbar — d'Participantelëscht gëtt nëmme liesbar ugewisen.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "D'Präsenzerfaassung ass net verfügbar — d'Participantelëscht gëtt nëmme liesbar ugewisen.",
         "Skill tree": "Kompetenzbaum",
         "No character (uncoloured)": "Kee Personnage (net gefierft)",
         "All worlds": "All Spillwelten",

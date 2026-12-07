@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Зарегистрирован",
         "Checked in": "Прибыл",
         "No confirmed participants for this event yet.": "Для этого события пока нет подтверждённых участников.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Учёт посещаемости недоступен — список участников показан только для чтения.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Учёт посещаемости недоступен — список участников показан только для чтения.",
         "Skill tree": "Дерево навыков",
         "No character (uncoloured)": "Без персонажа (без окраски)",
         "All worlds": "Все игровые миры",

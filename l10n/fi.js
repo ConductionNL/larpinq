@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Ilmoittautunut",
         "Checked in": "Kirjattu sisään",
         "No confirmed participants for this event yet.": "Tälle tapahtumalle ei ole vielä vahvistettuja osallistujia.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Läsnäolon seuranta ei ole käytettävissä — osallistujaluettelo näytetään vain luettavassa muodossa.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Läsnäolon seuranta ei ole käytettävissä — osallistujaluettelo näytetään vain luettavassa muodossa.",
         "Skill tree": "Taitopuu",
         "No character (uncoloured)": "Ei hahmoa (värittämätön)",
         "All worlds": "Kaikki pelimaailmat",

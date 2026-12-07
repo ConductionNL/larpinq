@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Tilmeldt",
         "Checked in": "Tjekket ind",
         "No confirmed participants for this event yet.": "Ingen bekræftede deltagere til denne begivenhed endnu.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Registrering af fremmøde er ikke tilgængelig — deltagerlisten vises skrivebeskyttet.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Registrering af fremmøde er ikke tilgængelig — deltagerlisten vises skrivebeskyttet.",
         "Skill tree": "Færdighedstræ",
         "No character (uncoloured)": "Ingen karakter (uden farve)",
         "All worlds": "Alle spilverdener",

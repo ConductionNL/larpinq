@@ -188,7 +188,7 @@ OC.L10N.register(
         "Registered": "Kayıtlı",
         "Checked in": "Giriş yapıldı",
         "No confirmed participants for this event yet.": "Bu etkinlik için henüz onaylanmış katılımcı yok.",
-        "Attendance tracking is unavailable — showing the participant list read-only.": "Katılım takibi kullanılamıyor — katılımcı listesi salt okunur olarak gösteriliyor.",
+        "Attendance tracking is unavailable. Showing the participant list read-only.": "Katılım takibi kullanılamıyor — katılımcı listesi salt okunur olarak gösteriliyor.",
         "Skill tree": "Beceri ağacı",
         "No character (uncoloured)": "Karakter yok (renklendirilmemiş)",
         "All worlds": "Tüm oyun dünyaları",
