@@ -235,7 +235,7 @@ class StaffInvitesControllerTest extends TestCase {
 	 */
 	public function testRedeemRunsUnderTheInviteLock(): void {
 		$controller = $this->controllerFor(groups: [], params: ['token' => self::CODE]);
-		$key = 'larpinq/staff-invite/' . hash('sha256', self::CODE);
+		$key = 'larpinq/staff-invite/' . substr(hash('sha256', self::CODE), 0, 40);
 		$order = [];
 		$this->locks->expects($this->once())->method('acquireLock')->with($key, ILockingProvider::LOCK_EXCLUSIVE)
 			->willReturnCallback(static function () use (&$order): void {
