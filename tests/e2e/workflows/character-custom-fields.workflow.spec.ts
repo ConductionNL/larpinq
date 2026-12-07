@@ -102,12 +102,18 @@ test.beforeAll(async () => {
 		visibility: 'gamemasters',
 		order: 4,
 	})
+	// ownerUid is derived from the linked player (read-only), so Anna owns
+	// Mirela through her player record.
+	const annaPlayer = ledger.track(
+		'player',
+		await createObject(admin, 'player', { name: fixtureName('Anna'), userUid: annaUid }),
+	)
 	mirelaId = ledger.track(
 		'character',
 		await createObject(admin, 'character', {
 			name: fixtureName('Mirela the Wanderer'),
 			setting: worldId,
-			ownerUid: annaUid,
+			ocName: annaPlayer,
 			customFieldsPrivate: { 'true-allegiance': 'rebels' },
 		}),
 	)
