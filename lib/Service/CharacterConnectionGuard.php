@@ -136,7 +136,9 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 		}
 
 		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
-		$character = $this->read(objectType: 'character', id: ($membership['character'] ?? null));
+		// A leader invites characters of other players, which the leader may
+		// not read; whose character it is, is the guard's to check.
+		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
 		if ($faction === null || $character === null) {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
@@ -355,6 +357,29 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * Read one object with the app's own authority, or null when it does not exist.
+	 *
+	 * For what the guard itself must know about an object the caller may not
+	 * read, such as whose character a leader invites. Nothing read here is
+	 * returned to the caller.
+	 *
+	 * @param string $objectType The object type.
+	 * @param mixed $id The relation value (a UUID, or an object carrying one).
+	 *
+	 * @return array<string, mixed>|null The object.
+	 *
+	 * @spec openspec/specs/character-connections/spec.md#requirement-players-run-their-own-groups-req-cfr-003
+	 */
+	private function readWithAppAuthority(string $objectType, mixed $id): ?array {
+		try {
+			// The fetcher refuses anything that is not a UUID, an empty id included.
+			return $this->objectFetcher->getObjectWithAppAuthority(objectType: $objectType, id: $this->idOf(value: $id));
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end readWithAppAuthority()
 
 	/**
 	 * The refusal payload for a code.

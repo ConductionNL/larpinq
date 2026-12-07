@@ -115,15 +115,16 @@ class FactionMembershipListenerTest extends TestCase {
 	 */
 	private function listener(?string $uid, bool $gameMaster = false, bool $fetcherThrows = false): FactionMembershipListener {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$fetcher->method('getObject')->willReturnCallback(
-			function (string $objectType, string $id) use ($fetcherThrows): array {
-				if ($fetcherThrows === true || isset($this->objects[$id]) === false) {
-					throw new \RuntimeException('not found');
-				}
-
-				return $this->objects[$id];
+		// The guard reads as the caller, and with the app's authority where it must.
+		$read = function (string $objectType, string $id) use ($fetcherThrows): array {
+			if ($fetcherThrows === true || isset($this->objects[$id]) === false) {
+				throw new \RuntimeException('not found');
 			}
-		);
+
+			return $this->objects[$id];
+		};
+		$fetcher->method('getObject')->willReturnCallback($read);
+		$fetcher->method('getObjectWithAppAuthority')->willReturnCallback($read);
 
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
