@@ -95,7 +95,7 @@ test.beforeAll(async () => {
 		expect(made.ok(), await made.text()).toBe(true)
 		as[who] = await request.newContext({
 			storageState: EMPTY_STATE,
-			httpCredentials: { username: uid(who), password: password(who) },
+			httpCredentials: { username: uid(who), password: password(who), send: 'always' },
 		})
 	}
 
