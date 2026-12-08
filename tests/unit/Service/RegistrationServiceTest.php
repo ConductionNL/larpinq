@@ -46,6 +46,7 @@ use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -573,4 +574,162 @@ class RegistrationServiceTest extends TestCase {
 		$this->fetcher()->saveObject('registration', ['character' => self::MIRELA], $anna['id']);
 		$this->assertSame(expected: self::MIRELA, actual: $this->registration(id: $anna['id'])['character']);
 	}//end testAPlayerChoosesOnlyTheirOwnActiveCharacterOfTheWorld()
+
+	/**
+	 * The service over a mocked fetcher, for the paths the in-memory register cannot fail on.
+	 *
+	 * @param RegisterObjectFetcher $fetcher The fetcher.
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return RegistrationService
+	 */
+	private function serviceOver(RegisterObjectFetcher $fetcher, LoggerInterface $logger): RegistrationService {
+		return new RegistrationService(
+			fetcher: $fetcher,
+			locking: $this->createMock(originalClassName: ILockingProvider::class),
+			logger: $logger,
+			lockAttempts: 1,
+			lockWaitMicros: 0
+		);
+	}//end serviceOver()
+
+	/**
+	 * Accepting a registration whose event cannot be read only stamps the
+	 * decision: no place is decided and no check-in code is issued, and the
+	 * failed read is logged.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 *
+	 * @return void
+	 */
+	public function testAcceptingWithAnUnreadableEventOnlyStampsTheDecision(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->expects($this->once())
+			->method('getObject')
+			->with('event', self::EVENT)
+			->willThrowException(new \RuntimeException('gone'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains('could not be read'),
+				$this->callback(static fn (array $context): bool => $context['event'] === self::EVENT && $context['exception'] instanceof \RuntimeException)
+			);
+
+		$changes = $this->serviceOver(fetcher: $fetcher, logger: $logger)->beforeUpdate(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted'],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'pending'],
+			actingUid: 'gm'
+		);
+
+		$this->assertSame(expected: ['decidedAt', 'decidedBy'], actual: array_keys($changes));
+		$this->assertSame(expected: 'gm', actual: $changes['decidedBy']);
+	}//end testAcceptingWithAnUnreadableEventOnlyStampsTheDecision()
+
+	/**
+	 * When the participants cannot be updated the failure is logged and the
+	 * registration's write is not failed.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 *
+	 * @return void
+	 */
+	public function testAFailingParticipantsUpdateIsLoggedNotThrown(): void {
+		$failure = new \RuntimeException('write refused');
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObject')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
+		$fetcher->expects($this->once())
+			->method('saveObjectWithAppAuthority')
+			->with('event', ['players' => [self::HARROW, self::MIRELA]], self::EVENT)
+			->willThrowException($failure);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('participants of event {event} did not follow'),
+				['event' => self::EVENT, 'exception' => $failure]
+			);
+
+		$this->serviceOver(fetcher: $fetcher, logger: $logger)->afterWrite(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA],
+			old: null
+		);
+	}//end testAFailingParticipantsUpdateIsLoggedNotThrown()
+
+	/**
+	 * The event is not written when it cannot be read, nor when its
+	 * participants already are what the registration asks.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 *
+	 * @return void
+	 */
+	public function testTheEventIsNotWrittenWhenUnreadableOrUnchanged(): void {
+		$accepted = ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA];
+
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->expects($this->exactly(2))
+			->method('getObject')
+			->with('event', self::EVENT)
+			->willReturnOnConsecutiveCalls(
+				$this->throwException(new \RuntimeException('gone')),
+				['id' => self::EVENT, 'players' => [self::MIRELA]]
+			);
+		$fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		$logger->expects($this->never())->method('error');
+
+		$service = $this->serviceOver(fetcher: $fetcher, logger: $logger);
+		$service->afterWrite(new: $accepted, old: null);
+		$service->afterWrite(new: $accepted, old: null);
+	}//end testTheEventIsNotWrittenWhenUnreadableOrUnchanged()
+
+	/**
+	 * When moving the waiting list up fails, the failure is logged and the
+	 * registration that freed the place is not failed.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 *
+	 * @return void
+	 */
+	public function testAFailingPromotionIsLoggedNotThrown(): void {
+		$failure = new \RuntimeException('write refused');
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->expects($this->once())
+			->method('getObjectsWithAppAuthority')
+			->with('registration', ['event' => self::EVENT, 'status' => 'waitlisted'], 2000)
+			->willReturn([['id' => 'r-late', 'event' => self::EVENT, 'submittedAt' => '2026-11-02'], ['id' => 'r-early', 'event' => self::EVENT, 'submittedAt' => '2026-11-01']]);
+		$fetcher->expects($this->once())
+			->method('saveObjectWithAppAuthority')
+			->with('registration', ['status' => 'accepted'], 'r-early')
+			->willThrowException($failure);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('waiting list of event {event} did not move up'),
+				['event' => self::EVENT, 'exception' => $failure]
+			);
+
+		$service = $this->serviceOver(fetcher: $fetcher, logger: $logger);
+		$service->afterWrite(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'cancelled'],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted']
+		);
+
+		// The promotion flag is cleared again: a later decision by a user is stamped with that user.
+		$this->assertSame(
+			expected: 'gm',
+			actual: $service->beforeUpdate(new: ['status' => 'declined'], old: ['status' => 'pending'], actingUid: 'gm')['decidedBy']
+		);
+	}//end testAFailingPromotionIsLoggedNotThrown()
 }//end class
