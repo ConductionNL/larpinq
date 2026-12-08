@@ -546,7 +546,7 @@ class RegistrationServiceTest extends TestCase {
 	public function testTheEventIsReadWithTheAppsOwnAuthority(): void {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->expects($this->never())->method('getObject');
-		$fetcher->expects($this->exactly(2))
+		$fetcher->expects($this->exactly(count: 2))
 			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willReturn(['id' => self::EVENT, 'capacity' => 3, 'players' => []]);
