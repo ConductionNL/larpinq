@@ -530,25 +530,45 @@ class RegistrationServiceTest extends TestCase {
 
 	/**
 	 * The event behind a registration is read with the app's own authority,
-	 * so a player who cannot read the event still gets a place, a check-in
-	 * code and their character in the event.
+	 * never under the acting user's rights: an accept by someone who cannot
+	 * read the event still gets a place and a check-in code, and the character
+	 * still goes into the event.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 * @uses   \OCA\Larpinq\Service\CheckinCode
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 *
 	 * @return void
 	 */
 	public function testTheEventIsReadWithTheAppsOwnAuthority(): void {
-		$this->signedIn = 'anna';
-		$this->signUp(player: self::ANNA, uid: 'anna', character: self::MIRELA);
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->expects($this->never())->method('getObject');
+		$fetcher->expects($this->exactly(2))
+			->method('getObjectWithAppAuthority')
+			->with('event', self::EVENT)
+			->willReturn(['id' => self::EVENT, 'capacity' => 3, 'players' => []]);
+		$fetcher->method('getObjectsWithAppAuthority')->willReturn([]);
+		$fetcher->expects($this->once())
+			->method('saveObjectWithAppAuthority')
+			->with('event', ['players' => [self::MIRELA]], self::EVENT)
+			->willReturn([]);
 
-		$eventReads = array_values(array_filter($this->store->finds, static fn (array $find): bool => $find['id'] === self::EVENT));
-		$this->assertNotSame(expected: [], actual: $eventReads);
-		foreach ($eventReads as $read) {
-			$this->assertFalse(condition: $read['rbac']);
-			$this->assertFalse(condition: $read['multitenancy']);
-		}
+		$service = $this->serviceOver(fetcher: $fetcher, logger: new NullLogger());
+		$changes = $service->beforeUpdate(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'pending', 'character' => self::MIRELA],
+			actingUid: 'player'
+		);
+		$this->assertSame(expected: 'accepted', actual: $changes['status']);
+		$this->assertNotSame(expected: '', actual: (string)($changes['checkinCode'] ?? ''));
 
-		$this->assertSame(expected: [self::MIRELA], actual: $this->store->objects['event'][self::EVENT]['players']);
+		$service->afterWrite(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'pending', 'character' => self::MIRELA]
+		);
 	}//end testTheEventIsReadWithTheAppsOwnAuthority()
 
 	/**
