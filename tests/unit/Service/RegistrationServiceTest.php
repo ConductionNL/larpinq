@@ -529,6 +529,29 @@ class RegistrationServiceTest extends TestCase {
 	}//end testAnAcceptedRegistrationPutsItsCharacterInTheEvent()
 
 	/**
+	 * The event behind a registration is read with the app's own authority,
+	 * so a player who cannot read the event still gets a place, a check-in
+	 * code and their character in the event.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheEventIsReadWithTheAppsOwnAuthority(): void {
+		$this->signedIn = 'anna';
+		$this->signUp(player: self::ANNA, uid: 'anna', character: self::MIRELA);
+
+		$eventReads = array_values(array_filter($this->store->finds, static fn (array $find): bool => $find['id'] === self::EVENT));
+		$this->assertNotSame(expected: [], actual: $eventReads);
+		foreach ($eventReads as $read) {
+			$this->assertFalse(condition: $read['rbac']);
+			$this->assertFalse(condition: $read['multitenancy']);
+		}
+
+		$this->assertSame(expected: [self::MIRELA], actual: $this->store->objects['event'][self::EVENT]['players']);
+	}//end testTheEventIsReadWithTheAppsOwnAuthority()
+
+	/**
 	 * Leaving accepted takes the character out and gives the place to the oldest waitlisted.
 	 *
 	 * @return void
@@ -607,7 +630,7 @@ class RegistrationServiceTest extends TestCase {
 	public function testAcceptingWithAnUnreadableEventOnlyStampsTheDecision(): void {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())
-			->method('getObject')
+			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willThrowException(new \RuntimeException('gone'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -641,7 +664,7 @@ class RegistrationServiceTest extends TestCase {
 	public function testAFailingParticipantsUpdateIsLoggedNotThrown(): void {
 		$failure = new \RuntimeException('write refused');
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$fetcher->method('getObject')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
+		$fetcher->method('getObjectWithAppAuthority')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
 		$fetcher->expects($this->once())
 			->method('saveObjectWithAppAuthority')
 			->with('event', ['players' => [self::HARROW, self::MIRELA]], self::EVENT)
@@ -675,7 +698,7 @@ class RegistrationServiceTest extends TestCase {
 
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->expects($this->exactly(2))
-			->method('getObject')
+			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willReturnOnConsecutiveCalls(
 				$this->throwException(new \RuntimeException('gone')),
