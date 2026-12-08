@@ -235,4 +235,48 @@ class EventMessagesControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		$this->assertSame('This message was already sent; send a copy instead.', $response->getData()['error']);
 	}//end testASecondSendIsRefused()
+
+	/**
+	 * An audience that is no map is saved as no audience.
+	 *
+	 * @return void
+	 */
+	public function testAnAudienceThatIsNoMapIsSavedEmpty(): void {
+		$this->params = ['subject' => 'Practical letter', 'body' => 'See you there', 'audience' => 'everyone'];
+		$this->messages->expects($this->once())->method('createDraft')->with(
+			self::EVENT,
+			['subject' => 'Practical letter', 'body' => 'See you there', 'audience' => []],
+			'gm'
+		)->willReturn(['id' => self::MESSAGE, 'state' => 'draft']);
+
+		$this->assertSame(Http::STATUS_CREATED, $this->controller()->create(id: self::EVENT)->getStatus());
+	}//end testAnAudienceThatIsNoMapIsSavedEmpty()
+
+	/**
+	 * A message is not sent through an event that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testSendingThroughAnUnknownEventIsNotFound(): void {
+		$this->messages->expects($this->never())->method('queue');
+
+		$response = $this->controller()->send(id: self::OTHER_EVENT, messageId: self::MESSAGE);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testSendingThroughAnUnknownEventIsNotFound()
+
+	/**
+	 * A list filter that is neither a list nor a comma string is read as no filter.
+	 *
+	 * @return void
+	 */
+	public function testAListFilterThatIsNoListIsEmpty(): void {
+		$this->params = ['statuses' => 7, 'ticketRoles' => true];
+		$this->messages->expects($this->once())->method('preview')->with(
+			self::EVENT,
+			['statuses' => [], 'checkedIn' => false, 'paymentOpen' => false, 'ticketRoles' => []]
+		)->willReturn(['count' => 0]);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller()->preview(id: self::EVENT)->getStatus());
+	}//end testAListFilterThatIsNoListIsEmpty()
 }//end class

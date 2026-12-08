@@ -152,4 +152,56 @@ class FormsFeedbackAnswersTest extends TestCase {
 
 		$this->assertNull(actual: $this->reader(mapper: $mapper, logger: $logger)->answeredBy(formId: 12));
 	}//end testAFailingReadIsUnknown()
+
+	/**
+	 * A Forms that answers something other than a list of submissions is unknown.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoListIsUnknown(): void {
+		$mapper = new class {
+			/**
+			 * Not a list of submissions.
+			 *
+			 * @param int $formId The form.
+			 *
+			 * @return string
+			 */
+			public function findByForm(int $formId): string {
+				return 'form ' . $formId;
+			}
+		};
+
+		$this->assertNull(actual: $this->reader(mapper: $mapper)->answeredBy(formId: 12));
+	}//end testAnAnswerThatIsNoListIsUnknown()
+
+	/**
+	 * Rows that are no submission, or carry no user, name nobody.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAUserAreSkipped(): void {
+		$mapper = new class([['userId' => 'anna'], new \stdClass(), 'pieter', self::submission('sanne')]) {
+			/**
+			 * Constructor.
+			 *
+			 * @param list<mixed> $rows The rows.
+			 */
+			public function __construct(private readonly array $rows) {
+			}
+
+			/**
+			 * The rows of a form.
+			 *
+			 * @param int $formId The form.
+			 *
+			 * @return list<mixed>
+			 */
+			public function findByForm(int $formId): array {
+				return $this->rows;
+			}
+		};
+
+		$this->assertSame(expected: ['sanne'], actual: $this->reader(mapper: $mapper)->answeredBy(formId: 12));
+	}//end testRowsWithoutAUserAreSkipped()
 }//end class

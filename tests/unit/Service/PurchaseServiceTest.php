@@ -209,4 +209,46 @@ class PurchaseServiceTest extends TestCase {
 		$this->assertNull($service->price(item: ['price' => ['silver' => -1, 'gold' => 2]]));
 		$this->assertNull($service->price(item: ['price' => ['silver' => '2']]));
 	}//end testPriceReading()
+
+	/**
+	 * A stored `items` that is no list counts as empty; the bought item becomes the only one.
+	 */
+	public function testAnItemsValueThatIsNoListIsReadAsEmpty(): void {
+		$this->fetcher->method('saveObjectWithAppAuthority')
+			->willReturnCallback(static fn (string $type, array $data): array => $data);
+		$character = $this->objects[self::MIRELA]['data'];
+		$character['items'] = 'lantern';
+
+		$saved = $this->service()->buy(character: $character, itemId: self::ROPE);
+
+		$this->assertSame([self::ROPE], $saved['items']);
+	}//end testAnItemsValueThatIsNoListIsReadAsEmpty()
+
+	/**
+	 * Related-object entries count by their `id`; entries without a usable id are dropped.
+	 */
+	public function testItemEntriesAreReadByTheirIdAndEmptyOnesDropped(): void {
+		$this->fetcher->method('saveObjectWithAppAuthority')
+			->willReturnCallback(static fn (string $type, array $data): array => $data);
+		$character = $this->objects[self::MIRELA]['data'];
+		$character['items'] = [['id' => self::LANTERN, 'name' => 'Lantern'], ['name' => 'no id'], '', ['id' => ['nested']]];
+
+		$saved = $this->service()->buy(character: $character, itemId: self::ROPE);
+
+		$this->assertSame([self::LANTERN, self::ROPE], $saved['items']);
+	}//end testItemEntriesAreReadByTheirIdAndEmptyOnesDropped()
+
+	/**
+	 * An item already carried as an `{id}` object is refused like one carried as a bare id.
+	 */
+	public function testAnItemCarriedAsAnObjectIsNotBoughtTwice(): void {
+		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
+		$character = $this->objects[self::MIRELA]['data'];
+		$character['items'] = [['id' => self::ROPE]];
+
+		$this->expectException(PurchaseRefusedException::class);
+		$this->expectExceptionMessage('The character already carries this item');
+
+		$this->service()->buy(character: $character, itemId: self::ROPE);
+	}//end testAnItemCarriedAsAnObjectIsNotBoughtTwice()
 }//end class

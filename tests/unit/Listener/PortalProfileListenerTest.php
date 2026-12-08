@@ -332,6 +332,33 @@ class PortalProfileListenerTest extends TestCase {
 	}//end testOtherCreatedObjectsSendNoClaim()
 
 	/**
+	 * Without portaliq there is no claim event to send: the profile stays
+	 * unlinked, nothing is dispatched, and that is logged. Runs in its own
+	 * process, where the portaliq stub is taken off the autoloader.
+	 *
+	 * @covers \OCA\Larpinq\Listener\PortalProfileListener
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testWithoutPortaliqTheProfileStaysUnlinked(): void {
+		foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $loader) {
+			$loader->setPsr4('OCA\\Portaliq\\', []);
+		}
+
+		$this->assertFalse(condition: class_exists(PortalAccountClaimRequestedEvent::class), message: 'portaliq is absent in this process');
+
+		$this->listener()->handle(
+			new ObjectCreatedEvent(new PortalObjectEntity(self::PLAYER_SCHEMA, ['portalSubjectRef' => self::SUBJECT], self::PLAYER_UUID))
+		);
+
+		$this->assertSame(expected: [], actual: $this->dispatched);
+		$this->assertSame(expected: ['Larpinq: portaliq has no claim event; the new player profile stays unlinked.'], actual: $this->warnings);
+	}//end testWithoutPortaliqTheProfileStaysUnlinked()
+
+	/**
 	 * The exact payloads the portal writes, after this listener, validate
 	 * against the merged register schemas: the subject reference is not a uuid,
 	 * and the character's owner and player are the player's uuid.

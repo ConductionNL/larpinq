@@ -313,4 +313,17 @@ class EventFeedbackServiceTest extends TestCase {
 		self::assertNull($service->event(id: 'gone'));
 	}//end testTheEventIsReadOrNullWhenItCannotBe()
 
+	/**
+	 * An unparseable stored moment counts as none: the window falls back to the event's end.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparseableMomentIsIgnored(): void {
+		$window = EventFeedbackService::window(event: self::event(['feedbackOpensAt' => 'next full moon', 'feedbackClosesAt' => 'not a date']));
+
+		self::assertSame('2025-08-17T16:00:00+00:00', $window['opens']->format(DATE_ATOM));
+		self::assertSame('2025-09-07T16:00:00+00:00', $window['closes']->format(DATE_ATOM));
+		self::assertNull(EventFeedbackService::window(event: ['endDate' => 'sometime']));
+	}//end testAnUnparseableMomentIsIgnored()
+
 }//end class

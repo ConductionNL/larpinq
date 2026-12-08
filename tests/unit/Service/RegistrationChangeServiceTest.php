@@ -196,6 +196,26 @@ class RegistrationChangeServiceTest extends TestCase {
 	}//end testOnlyTheBookerAddsParticipants()
 
 	/**
+	 * A player the booker booked before is added again by id, without a new player.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationChangeService
+	 *
+	 * @return void
+	 */
+	public function testTheBookerAddsAPlayerTheyBookedBefore(): void {
+		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'accepted', more: ['submitterUid' => 'joris']);
+		$this->world->signedIn = 'joris';
+		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: 'Mila');
+		$players = count($this->world->store->objects['player']);
+
+		$again = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: '', playerId: (string)$mila['player']);
+
+		$this->assertSame(expected: $mila['player'], actual: $again['player']);
+		$this->assertSame(expected: $mila['bookingGroup'], actual: $again['bookingGroup']);
+		$this->assertCount(expectedCount: $players, haystack: $this->world->store->objects['player'], message: 'no new player is made');
+	}//end testTheBookerAddsAPlayerTheyBookedBefore()
+
+	/**
 	 * Scenario "Mila's fee becomes credit": larpinq asks shillinq for a credit of
 	 * the paid amount for Mila's player and records the request.
 	 *

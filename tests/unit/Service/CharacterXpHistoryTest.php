@@ -195,6 +195,22 @@ class CharacterXpHistoryTest extends TestCase {
 	}//end testRowsWithoutARemovalGiveNoLine()
 
 	/**
+	 * Skills cleared to a value that is no list refund every skill held before.
+	 *
+	 * @return void
+	 */
+	public function testSkillsClearedToNoListRefundEverySkill(): void {
+		$this->fetcher->method('getObjectLogs')->willReturn([
+			['changed' => ['skills' => ['old' => ['sk-sword', 'sk-herb'], 'new' => null]], 'created' => '2026-04-01T08:00:00+00:00'],
+		]);
+
+		$lines = $this->history()->refunds(character: ['id' => 'char-1', 'skills' => 'none']);
+
+		$this->assertSame(expected: ['sk-sword', 'sk-herb'], actual: array_column($lines, 'skillId'));
+		$this->assertSame(expected: [10, 6], actual: array_column($lines, 'xp'));
+	}//end testSkillsClearedToNoListRefundEverySkill()
+
+	/**
 	 * A skill that can no longer be read keeps its line with an empty name.
 	 *
 	 * @return void

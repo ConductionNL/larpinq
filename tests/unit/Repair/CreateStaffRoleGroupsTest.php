@@ -24,6 +24,8 @@ use RuntimeException;
 
 /**
  * The four role groups are created when missing, and nothing else happens.
+ *
+ * @covers \OCA\Larpinq\Repair\CreateStaffRoleGroups
  */
 class CreateStaffRoleGroupsTest extends TestCase {
 	/**
@@ -91,5 +93,16 @@ class CreateStaffRoleGroupsTest extends TestCase {
 		(new CreateStaffRoleGroups($groups, $logger))->run($this->createMock(IOutput::class));
 
 		self::assertSame([AppIdentity::ROLE_TREASURERS, AppIdentity::ROLE_STEWARDS], $created);
+	}
+
+	/**
+	 * The step names what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$step = new CreateStaffRoleGroups($this->createMock(IGroupManager::class), $this->createMock(LoggerInterface::class));
+
+		self::assertSame('Create the Larpinq staff role groups', $step->getName());
 	}
 }

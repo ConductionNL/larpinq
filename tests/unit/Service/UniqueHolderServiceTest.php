@@ -292,4 +292,20 @@ class UniqueHolderServiceTest extends TestCase {
 
 		self::assertSame(expected: $crown, actual: $this->reader(answer: $crown)->readObject(kind: 'item', id: self::CROWN));
 	}//end testReadObjectReturnsAReadableObject()
+
+	/**
+	 * The id comes from `id`, else from `@self.id`; an `@self.id` that is no scalar is no id.
+	 *
+	 * @covers \OCA\Larpinq\Service\UniqueHolderService
+	 *
+	 * @return void
+	 */
+	public function testObjectIdReadsIdOrSelfAndRefusesANonScalar(): void {
+		$service = new UniqueHolderService(objectFetcher: $this->createMock(RegisterObjectFetcher::class), idNormaliser: new IdListNormaliser());
+
+		self::assertSame(expected: self::CROWN, actual: $service->objectId(object: ['id' => self::CROWN]));
+		self::assertSame(expected: self::CROWN, actual: $service->objectId(object: ['id' => '', '@self' => ['id' => self::CROWN]]));
+		self::assertSame(expected: '', actual: $service->objectId(object: ['@self' => ['id' => ['nested' => self::CROWN]]]));
+		self::assertSame(expected: '', actual: $service->objectId(object: ['@self' => 'not-a-map']));
+	}//end testObjectIdReadsIdOrSelfAndRefusesANonScalar()
 }//end class

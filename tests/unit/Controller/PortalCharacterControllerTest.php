@@ -224,6 +224,26 @@ class PortalCharacterControllerTest extends TestCase {
 	}//end testAForgedAssertionIsRefused()
 
 	/**
+	 * A throttler that fails does not turn the refusal into an error: still 401, nothing written.
+	 *
+	 * @covers \OCA\Larpinq\Controller\PortalCharacterController
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerStillRefuses(): void {
+		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
+		$this->throttler->expects($this->once())->method('registerAttempt')->willThrowException(new \RuntimeException('cache down'));
+
+		$response = $this->controller(
+			assertion: $this->mint(secret: 'attacker-secret-9876543210abcd'),
+			params: ['name' => 'Aldric']
+		)->create();
+
+		$this->assertSame(expected: 401, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'unauthorized'], actual: $response->getData());
+	}//end testAFailingThrottlerStillRefuses()
+
+	/**
 	 * A missing header is refused 401.
 	 *
 	 * @return void

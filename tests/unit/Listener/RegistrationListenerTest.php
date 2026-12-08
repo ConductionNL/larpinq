@@ -78,11 +78,13 @@ class RegistrationListenerTest extends TestCase {
 	/**
 	 * The listener with the registration schema configured and "gm" signed in.
 	 *
+	 * @param string $schema The configured registration schema, '' for none.
+	 *
 	 * @return RegistrationListener
 	 */
-	private function listener(): RegistrationListener {
+	private function listener(string $schema = self::SCHEMA): RegistrationListener {
 		$config = $this->createMock(originalClassName: IAppConfig::class);
-		$config->method('getValueString')->willReturnMap([['larpinq', 'registration_schema', '', self::SCHEMA]]);
+		$config->method('getValueString')->willReturnMap([['larpinq', 'registration_schema', '', $schema]]);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('gm');
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -171,4 +173,22 @@ class RegistrationListenerTest extends TestCase {
 		$this->service->expects($this->once())->method('afterWrite')->with(['id' => 'r1', 'event' => 'e1'], null);
 		$listener->handle(new ObjectCreatedEvent(new RegistrationObjectEntity(self::SCHEMA, ['event' => 'e1'])));
 	}//end testOtherSchemasAreIgnoredAndAfterWriteRuns()
+
+	/**
+	 * Without a configured registration schema no write is a registration: nothing is checked or moved.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARegistrationSchemaNothingIsARegistration(): void {
+		$listener = $this->listener(schema: '');
+		$this->writeCheck->expects($this->never())->method('check');
+		$this->service->expects($this->never())->method('afterWrite');
+		$creating = new ObjectCreatingEvent(new RegistrationObjectEntity('', ['event' => 'e1']));
+
+		$listener->handle($creating);
+		$listener->handle(new ObjectCreatedEvent(new RegistrationObjectEntity('', ['event' => 'e1'])));
+
+		$this->assertSame([], $creating->getModifiedData());
+		$this->assertFalse($creating->isPropagationStopped());
+	}//end testWithoutARegistrationSchemaNothingIsARegistration()
 }//end class

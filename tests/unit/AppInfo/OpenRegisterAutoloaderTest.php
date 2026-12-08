@@ -208,6 +208,25 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	}//end testDoesNothingWhenDisabled()
 
 	/**
+	 * An enabled app whose directory has no lib/ is not wired.
+	 *
+	 * @covers \OCA\Larpinq\AppInfo\OpenRegisterAutoloader
+	 *
+	 * @return void
+	 */
+	public function testAnAppWithoutLibIsNotWired(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
+
+		$before = count(spl_autoload_functions());
+		OpenRegisterAutoloader::register(appManager: $appManager);
+
+		$this->assertSame(expected: $before, actual: count(spl_autoload_functions()));
+
+	}//end testAnAppWithoutLibIsNotWired()
+
+	/**
 	 * An app manager that throws is swallowed.
 	 *
 	 * @return void
