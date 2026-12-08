@@ -474,9 +474,16 @@ class RegistrationService implements RegistrationServiceInterface {
 	/**
 	 * The event, or null when it cannot be read.
 	 *
+	 * Read with the app's own authority, like the registrations and the
+	 * event write around it: the registration write was already allowed, and
+	 * whoever triggers it (a player who cancels, a waiting-list move) need not
+	 * be able to read the event. Nothing read here is returned to the caller.
+	 *
 	 * @param string $eventId The event.
 	 *
 	 * @return array<string, mixed>|null The event.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function event(string $eventId): ?array {
 		if ($eventId === '') {
@@ -484,7 +491,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		}
 
 		try {
-			return $this->fetcher->getObject(objectType: 'event', id: $eventId);
+			return $this->fetcher->getObjectWithAppAuthority(objectType: 'event', id: $eventId);
 		} catch (Throwable $e) {
 			$this->logger->warning('Larpinq: event {event} of a registration could not be read.', ['event' => $eventId, 'exception' => $e]);
 			return null;
