@@ -17,6 +17,7 @@ use OCA\Larpinq\Repair\GiveAcceptedRegistrationsACheckinCode;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -78,4 +79,35 @@ class GiveAcceptedRegistrationsACheckinCodeTest extends TestCase {
 		$this->assertSame(['gamemasters'], $property['authorization']['update']);
 		$this->assertSame('explicit', $property['authorization']['reveal']);
 	}//end testOnlyGameMastersAndThePlayerReadTheCode()
+
+	public function testTheStepIsNamed(): void {
+		$step = new GiveAcceptedRegistrationsACheckinCode(objectFetcher: $this->createMock(RegisterObjectFetcher::class), logger: new NullLogger());
+
+		$this->assertSame('Give accepted Larpinq registrations a check-in code', $step->getName());
+	}//end testTheStepIsNamed()
+
+	public function testARefusedSaveIsLoggedAndNotCounted(): void {
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
+		$fetcher->method('getObjectsWithAppAuthority')->willReturn([
+			['id' => 'reg-1', 'status' => 'accepted'],
+			['id' => 'reg-2', 'status' => 'accepted'],
+		]);
+		$fetcher->method('saveObjectWithAppAuthority')->willReturnCallback(
+			static function (string $objectType, array $data, ?string $uuid = null): array {
+				if ($uuid === 'reg-1') {
+					throw new \RuntimeException('locked');
+				}
+
+				return $data;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with($this->stringContains('could not give registration'), ['id' => 'reg-1', 'exception' => 'locked']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('1 of 2 accepted registrations without a check-in code now have one.');
+
+		(new GiveAcceptedRegistrationsACheckinCode(objectFetcher: $fetcher, logger: $logger))->run($output);
+	}//end testARefusedSaveIsLoggedAndNotCounted()
 }//end class

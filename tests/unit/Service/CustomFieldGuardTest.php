@@ -224,6 +224,24 @@ class CustomFieldGuardTest extends TestCase {
 	}//end testClearingAValueIsAllowed()
 
 	/**
+	 * A values property that is no map changes nothing; a stored one that is no map counts as empty.
+	 *
+	 * @covers \OCA\Larpinq\Service\CustomFieldGuard
+	 *
+	 * @return void
+	 */
+	public function testAValuesPropertyThatIsNoMapIsReadAsEmpty(): void {
+		$candidate = $this->mirela();
+		$candidate['customFields'] = 'scars: many';
+		$this->assertNull(actual: $this->guard()->check(candidate: $candidate, old: $this->mirela(public: ['scars' => 2])));
+
+		$old = $this->mirela();
+		$old['customFields'] = 'scars: 2';
+		$errors = $this->guard()->check(candidate: $this->mirela(public: ['scars' => 'many']), old: $old);
+		$this->assertSame(expected: ['scars'], actual: $this->sortedKeys(errors: $errors));
+	}//end testAValuesPropertyThatIsNoMapIsReadAsEmpty()
+
+	/**
 	 * The keys of an error payload, sorted.
 	 *
 	 * @param array<string, mixed>|null $errors The payload.

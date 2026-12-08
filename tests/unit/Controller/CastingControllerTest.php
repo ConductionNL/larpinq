@@ -109,4 +109,14 @@ class CastingControllerTest extends TestCase {
 
 		self::assertSame(400, $this->controller('gm', isGm: true)->confirm('e-1')->getStatus());
 	}
+
+	public function testARefusedConfirmationIsUnprocessable(): void {
+		$this->params = ['pairs' => [['registration' => 'r-anna', 'character' => 'heir']]];
+		$this->casting->expects(self::once())->method('confirm')->willThrowException(new CastingRefusedException('The casting is locked'));
+
+		$response = $this->controller('gm', isGm: true)->confirm('e-1');
+
+		self::assertSame(422, $response->getStatus());
+		self::assertSame(['error' => 'The casting is locked'], $response->getData());
+	}
 }//end class

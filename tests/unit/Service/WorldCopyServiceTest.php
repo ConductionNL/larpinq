@@ -256,6 +256,27 @@ class WorldCopyServiceTest extends TestCase {
 	}//end copyOf()
 
 	/**
+	 * A lore page whose parent is stored empty is copied as a top-level page, without a parent.
+	 *
+	 * @covers \OCA\Larpinq\Service\WorldCopyService
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyParentIsLeftOutOfTheCopy(): void {
+		$this->store->seed(
+			'lorepage',
+			['id' => 'aaaaaaaa-0000-4000-8000-000000000016', 'title' => 'The marshes', 'visibility' => 'players', 'parent' => '', 'setting' => self::WORLD]
+		);
+
+		$result = $this->service()->copy(worldId: self::WORLD, name: 'Aldmoor season 2');
+
+		$marshes = $this->copyOf(type: 'lorepage', world: (string)$result['world']['id'], field: 'title', name: 'The marshes');
+		$this->assertArrayNotHasKey(key: 'parent', array: $marshes);
+		$this->assertSame(expected: 3, actual: $result['counts']['lorePages']);
+
+	}//end testAnEmptyParentIsLeftOutOfTheCopy()
+
+	/**
 	 * A new season on the same rules: every rule object is copied into the
 	 * new world, characters and events are not, and the world ends active.
 	 *

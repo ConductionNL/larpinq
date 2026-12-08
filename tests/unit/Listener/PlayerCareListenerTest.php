@@ -40,12 +40,14 @@ class PlayerCareListenerTest extends TestCase {
 	 *
 	 * @param array<int, string> $refreshed The player ids expected to be refreshed.
 	 *
+	 * @param string $playerSchema The configured player schema, '' for none.
+	 *
 	 * @return PlayerCareListener
 	 */
-	private function listener(array $refreshed): PlayerCareListener {
+	private function listener(array $refreshed, string $playerSchema = 'player'): PlayerCareListener {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'player_schema') ? 'player' : $default
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'player_schema') ? $playerSchema : $default
 		);
 		$care = $this->createMock(EventCareRecords::class);
 		$care->expects($this->exactly(count($refreshed)))->method('refreshForPlayer')->willReturnCallback(
@@ -105,4 +107,15 @@ class PlayerCareListenerTest extends TestCase {
 
 		$this->assertFalse(PlayerCareListener::careChanged(before: ['name' => 'a', 'allergies' => 'x'], after: ['name' => 'b', 'allergies' => 'x']));
 	}//end testEveryCareFieldCounts()
+
+	/**
+	 * Without a configured player schema no update is a player's: nothing is refreshed.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPlayerSchemaNothingIsRefreshed(): void {
+		$this->listener(refreshed: [], playerSchema: '')->handle(
+			$this->updated(before: ['allergies' => 'hazelnuts'], after: ['allergies' => 'peanuts'], schema: '')
+		);
+	}//end testWithoutAPlayerSchemaNothingIsRefreshed()
 }//end class

@@ -69,6 +69,12 @@ class HelpMessageListenerTest extends TestCase {
 	/** @var list<array{0:string,1:array<string,mixed>,2:?string}> The writes through the fetcher. */
 	private array $saved = [];
 
+	/** @var bool Whether the question write fails. */
+	private bool $saveFails = false;
+
+	/** @var list<array{0:string,1:array<string,mixed>}> The warnings logged. */
+	private array $warnings = [];
+
 	/**
 	 * A question names a player: the asker and owner reference are copied from it.
 	 *
@@ -408,6 +414,25 @@ class HelpMessageListenerTest extends TestCase {
 	}
 
 	/**
+	 * A question that cannot be written after a message is logged, and the message stands.
+	 *
+	 * @covers \OCA\Larpinq\Listener\HelpMessageListener
+	 *
+	 * @return void
+	 */
+	public function testAFailingQuestionWriteIsLogged(): void {
+		$this->saveFails = true;
+
+		$this->listener()->handle(new ObjectCreatedEvent(new HelpObjectEntity(self::MESSAGE_SCHEMA, ['question' => self::QUESTION, 'fromOrganiser' => true])));
+
+		$this->assertSame([], $this->saved);
+		$this->assertSame(
+			[['Larpinq: a help question did not follow its thread', ['question' => self::QUESTION, 'exception' => 'register offline']]],
+			$this->warnings
+		);
+	}
+
+	/**
 	 * The listener over mocks of its collaborators.
 	 *
 	 * @return HelpMessageListener
@@ -446,11 +471,22 @@ class HelpMessageListenerTest extends TestCase {
 		);
 		$objects->method('saveObjectWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $data, ?string $uuid = null): array {
+				if ($this->saveFails === true) {
+					throw new \RuntimeException('register offline');
+				}
+
 				$this->saved[] = [$objectType, $data, $uuid];
 				return $data;
 			}
 		);
 
-		return new HelpMessageListener(objects: $objects, config: $config, caller: new HelpDeskCaller(userSession: $session, groupManager: $groups), logger: $this->createMock(LoggerInterface::class));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message, array $context = []): void {
+				$this->warnings[] = [$message, $context];
+			}
+		);
+
+		return new HelpMessageListener(objects: $objects, config: $config, caller: new HelpDeskCaller(userSession: $session, groupManager: $groups), logger: $logger);
 	}
 }

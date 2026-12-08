@@ -253,6 +253,23 @@ class WorldsControllerTest extends TestCase {
 	}//end testThePreviewIsForGameMasters()
 
 	/**
+	 * A preview of an unknown world is 404, of a malformed id 400.
+	 *
+	 * @covers \OCA\Larpinq\Controller\WorldsController
+	 *
+	 * @return void
+	 */
+	public function testThePreviewOfAnUnknownWorldIsRefused(): void {
+		$gm = $this->controller(uid: 'gm', gm: true);
+
+		$unknown = $gm->preview(id: '99999999-9999-4999-8999-999999999999');
+		$this->assertSame(expected: 404, actual: $unknown->getStatus());
+		$this->assertArrayHasKey(key: 'error', array: $unknown->getData());
+		$this->assertSame(expected: 400, actual: $gm->preview(id: 'not-a-uuid')->getStatus());
+
+	}//end testThePreviewOfAnUnknownWorldIsRefused()
+
+	/**
 	 * The access answer drives whether the page shows the action.
 	 *
 	 * @return void

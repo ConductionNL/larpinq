@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\OpenRegister\Service\Form\FormDestinationValidatorInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -184,4 +186,28 @@ class SignupFormBindingTest extends TestCase {
 		$this->expectExceptionMessage(message: 'Larpinq has no registration schema.');
 		$binding->findings(event: ['signupForm' => 12]);
 	}//end testWithoutARegistrationSchemaTheBindingCannotBeJudged()
+
+	/**
+	 * Without OpenRegister's form validator the binding cannot be judged, and nothing is read.
+	 * Runs in its own process, where the OpenRegister stubs are taken off the autoloader.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testWithoutOpenRegistersValidatorTheBindingCannotBeJudged(): void {
+		foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $loader) {
+			$loader->setPsr4('OCA\\OpenRegister\\', []);
+		}
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$lookup = $this->createMock(originalClassName: RegisterSchemaLookup::class);
+		$lookup->expects($this->never())->method('resolve');
+		$binding = new SignupFormBinding(container: $container, schemas: $lookup);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'OpenRegister has no form destination validator.');
+		$binding->findings(event: ['signupForm' => 12]);
+	}//end testWithoutOpenRegistersValidatorTheBindingCannotBeJudged()
 }//end class

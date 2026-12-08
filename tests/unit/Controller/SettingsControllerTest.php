@@ -152,6 +152,44 @@ class SettingsControllerTest extends TestCase {
 	}//end testIndexReturnsConfigurationForAdmin()
 
 	/**
+	 * OpenRegister disabled between the installed-apps check and the mapper lookup:
+	 * the admin gets no registers and the container is never asked for a mapper.
+	 *
+	 * @covers \OCA\Larpinq\Controller\SettingsController
+	 *
+	 * @return void
+	 */
+	public function testIndexListsNoRegistersWhenOpenRegisterGoesAwayMidRequest(): void {
+		$mockUser = $this->createMock(originalClassName: \OCP\IUser::class);
+		$mockUser->method('getUID')->willReturn('admin');
+		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession->method('getUser')->willReturn($mockUser);
+		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getInstalledApps')->willReturnOnConsecutiveCalls(['openregister'], [], []);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->settingsService->method('getSettings')->willReturn([]);
+
+		$adminController = new SettingsController(
+			request: $this->request,
+			container: $container,
+			appManager: $appManager,
+			settingsService: $this->settingsService,
+			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $groupManager),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$data = $adminController->index()->getData();
+
+		self::assertTrue(condition: $data['openRegisters']);
+		self::assertSame(expected: [], actual: $data['availableRegisters']);
+
+	}//end testIndexListsNoRegistersWhenOpenRegisterGoesAwayMidRequest()
+
+	/**
 	 * Test that index() includes all expected object types.
 	 *
 	 * @return void

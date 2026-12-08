@@ -265,6 +265,24 @@ class FormSubmissionListenerTest extends TestCase {
 	}//end testAKnownUserSignsUp()
 
 	/**
+	 * A submission Forms gives no moment for is stamped with the time of the intake.
+	 *
+	 * @covers \OCA\Larpinq\Listener\FormSubmissionListener
+	 *
+	 * @return void
+	 */
+	public function testASubmissionWithoutAMomentIsStampedNow(): void {
+		$before = time();
+
+		$this->listener()->handle(new FormSubmittedEvent(new Form(12, 'Winter Court sign-up'), new Submission(502, 12, 'anna')));
+
+		$rows = array_values($this->store->objects['registration'] ?? []);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', string: $rows[0]['submittedAt']);
+		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($rows[0]['submittedAt']));
+	}//end testASubmissionWithoutAMomentIsStampedNow()
+
+	/**
 	 * A user without a player record still gets a registration, with no player.
 	 *
 	 * @return void

@@ -472,4 +472,31 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertSame(expected: 'unresolvable', actual: $result['requirements'][0]['status']);
 		$this->assertFalse(condition: $result['valid']);
 	}
+
+	/**
+	 * A stat engine that answers no stats map leaves the budget unenforced, not broken.
+	 *
+	 * @covers \OCA\Larpinq\Service\SkillRequirementService
+	 *
+	 * @return void
+	 */
+	public function testAnEngineWithoutStatsLeavesTheBudgetOpen(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturn([]);
+		$engine = $this->createMock(originalClassName: CharacterService::class);
+		$engine->expects($this->once())->method('calculateCharacter')->with(['skills' => []])->willReturn(['stats' => 'not computed']);
+		$idList = new IdListNormaliser();
+		$service = new SkillRequirementService(
+			characterService: $engine,
+			objectFetcher: $fetcher,
+			logger: $this->logger,
+			checker: new SkillRequirementChecker(idList: $idList),
+			idList: $idList
+		);
+
+		$result = $service->validate(['skills' => []], []);
+
+		$this->assertTrue(condition: $result['valid']);
+		$this->assertSame(expected: ['ability' => '', 'value' => 0, 'shortfall' => 0, 'ok' => true], actual: $result['budget']);
+	}
 }

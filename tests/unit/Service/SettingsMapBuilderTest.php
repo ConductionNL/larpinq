@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsMapBuilder.
+ *
+ * @covers \OCA\Larpinq\Service\SettingsMapBuilder
  */
 class SettingsMapBuilderTest extends TestCase {
 
@@ -176,5 +178,34 @@ class SettingsMapBuilderTest extends TestCase {
 		$result = $this->builder->findRegisterIdBySlug($registers);
 
 		self::assertNull(actual: $result);
+	}
+
+	/**
+	 * A schema entry that is neither an array nor JSON-serialisable is skipped.
+	 *
+	 * @return void
+	 */
+	public function testBuildSchemaSlugMapSkipsEntriesThatAreNotArrays(): void {
+		$schemas = [
+			'not-a-schema',
+			new \stdClass(),
+			['slug' => 'character', 'id' => 7],
+		];
+
+		self::assertSame(['character' => 7], $this->builder->buildSchemaSlugMap($schemas));
+	}
+
+	/**
+	 * A register entry that is neither an array nor JSON-serialisable is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFindRegisterIdBySlugSkipsEntriesThatAreNotArrays(): void {
+		$registers = [
+			42,
+			['slug' => 'larpinq', 'id' => 'reg-9'],
+		];
+
+		self::assertSame('reg-9', $this->builder->findRegisterIdBySlug($registers));
 	}
 }

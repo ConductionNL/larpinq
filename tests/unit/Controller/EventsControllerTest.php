@@ -334,4 +334,20 @@ class EventsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		self::assertSame(expected: 401, actual: $this->controller()->runsheetAccess()->getStatus());
 	}
+
+	/**
+	 * Check-in by code without the check-in service answers 503 to a game master.
+	 *
+	 * @covers \OCA\Larpinq\Controller\EventsController
+	 *
+	 * @return void
+	 */
+	public function testCheckinByCodeWithoutTheServiceIsUnavailable(): void {
+		$this->asUser(uid: 'gm1', isGm: true);
+
+		$result = $this->controller()->checkinByCode(self::EVT);
+
+		self::assertSame(expected: 503, actual: $result->getStatus());
+		self::assertSame(expected: ['status' => 'unavailable'], actual: $result->getData());
+	}
 }
