@@ -261,4 +261,85 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 		self::assertNull(actual: $this->renderer->render(['content' => ''], []));
 	}
+
+	/**
+	 * The templates are read from the frozen namespace; rows that are not a
+	 * record or have no id are dropped, and a template without a name is
+	 * named by its id.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesReducesRowsToIdAndName(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->expects(self::once())
+			->method('getTemplatesByNamespace')
+			->with(DocuDeskPdfRenderer::TEMPLATE_NAMESPACE)
+			->willReturn([
+				'not a record',
+				['@self' => 'not a record', 'id' => 'a'],
+				['uuid' => 'b', 'title' => 'Sheet B'],
+				['@self' => ['id' => 'c'], 'name' => ''],
+				['name' => 'No id'],
+			]);
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(
+			expected: [['id' => 'a', 'name' => 'a'], ['id' => 'b', 'name' => 'Sheet B'], ['id' => 'c', 'name' => 'c']],
+			actual: $this->renderer->listTemplates()
+		);
+	}
+
+	/**
+	 * Without the document app's template service there are no templates.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWithoutTheDocumentApp(): void {
+		$this->container->method('get')->willThrowException(new Exception('missing'));
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
+	 * An answer that is not a list of rows gives no templates.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWhenTheAnswerIsNotAList(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willReturn('nothing');
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
+	 * Without the document app's PDF service nothing is rendered and nothing logged.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testRenderIsNullWithoutTheDocumentApp(): void {
+		$this->container->method('get')->willThrowException(new Exception('missing'));
+		$this->logger->expects(self::never())->method('error');
+
+		self::assertNull(actual: $this->renderer->render(['content' => '<p>hi</p>'], []));
+	}
 }

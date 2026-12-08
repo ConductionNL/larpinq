@@ -59,12 +59,13 @@ class ParticipantContactTest extends TestCase {
 	 * @param bool                       $withContainer Whether OpenRegister's contact service can be reached.
 	 * @param LoggerInterface|null       $logger        The logger.
 	 * @param bool                       $failing       Whether reading the links throws.
+	 * @param bool                       $playerFails   Whether reading the player throws.
 	 *
 	 * @return ParticipantContact
 	 */
-	private function contact(array $accounts, array $links, bool $withContainer = true, ?LoggerInterface $logger = null, bool $failing = false): ParticipantContact {
+	private function contact(array $accounts, array $links, bool $withContainer = true, ?LoggerInterface $logger = null, bool $failing = false, bool $playerFails = false): ParticipantContact {
 		$fetcher = $this->createMock(RegisterObjectFetcher::class);
-		$fetcher->method('getObject')->willReturnCallback(static fn (string $objectType, string $id): array => ['id' => $id, 'name' => 'Cees de Wit', 'userUid' => 'cees']);
+		$fetcher->method('getObject')->willReturnCallback(static fn (string $objectType, string $id): array => $playerFails === true ? throw new RuntimeException('player unreadable') : ['id' => $id, 'name' => 'Cees de Wit', 'userUid' => 'cees']);
 
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid) use ($accounts): ?IUser {
@@ -161,4 +162,22 @@ class ParticipantContactTest extends TestCase {
 		$this->assertSame('', $person['email']);
 		$this->assertSame([], $this->asked);
 	}//end testARegistrationWithoutAPlayerReadsNoCard()
+
+	public function testAPlayerThatCannotBeReadIsKeyedAndNamedByItsIdAndLogged(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('debug')->with('Larpinq: the player of a registration could not be read for a message.');
+
+		$person = $this->contact(accounts: [], links: [], logger: $logger, playerFails: true)
+			->forRegistration(registration: ['id' => 'r3', 'player' => 'p3']);
+
+		$this->assertSame(['key' => 'player:p3', 'name' => 'p3', 'email' => ''], $person);
+		$this->assertSame(['p3'], $this->asked);
+	}//end testAPlayerThatCannotBeReadIsKeyedAndNamedByItsIdAndLogged()
+
+	public function testARegistrationWithoutPlayerOrAccountIsKeyedByItself(): void {
+		$person = $this->contact(accounts: [], links: [])->forRegistration(registration: ['id' => 'r9']);
+
+		$this->assertSame(['key' => 'registration:r9', 'name' => '', 'email' => ''], $person);
+		$this->assertSame([], $this->asked);
+	}//end testARegistrationWithoutPlayerOrAccountIsKeyedByItself()
 }//end class

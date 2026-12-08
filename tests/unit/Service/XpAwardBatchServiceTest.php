@@ -45,6 +45,15 @@ class XpAwardBatchServiceTest extends TestCase {
 	/** @var array<int, array{type: string, data: array<string, mixed>}> Every save. */
 	private array $saved = [];
 
+	/** @var bool Whether reading the awards throws. */
+	private bool $awardsFail = false;
+
+	/** @var list<mixed>|null The award rows the register answers with, unfiltered; null to filter the stored ones. */
+	private ?array $awardRows = null;
+
+	/** @var bool Whether saving an award throws. */
+	private bool $saveFails = false;
+
 	/** @var XpAwardBatchService The service. */
 	private XpAwardBatchService $service;
 
@@ -76,6 +85,14 @@ class XpAwardBatchServiceTest extends TestCase {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []): array {
+				if ($objectType === XpAwardBatchService::OBJECT_TYPE && $this->awardsFail === true) {
+					throw new \RuntimeException('awards unreadable');
+				}
+
+				if ($objectType === XpAwardBatchService::OBJECT_TYPE && $this->awardRows !== null) {
+					return $this->awardRows;
+				}
+
 				$rows = $this->objects[$objectType] ?? [];
 				foreach (($filters ?? []) as $field => $value) {
 					// An array field matches by containment, as OpenRegister's search does.
@@ -87,6 +104,10 @@ class XpAwardBatchServiceTest extends TestCase {
 		);
 		$fetcher->method('saveObject')->willReturnCallback(
 			function (string $objectType, array $data, ?string $uuid = null): array {
+				if ($this->saveFails === true) {
+					throw new \RuntimeException('register down');
+				}
+
 				$this->saved[] = ['type' => $objectType, 'data' => $data];
 				$object = ['id' => 'award-' . count($this->saved)] + $data;
 				$this->objects[$objectType][] = $object;
@@ -320,4 +341,62 @@ class XpAwardBatchServiceTest extends TestCase {
 		$this->assertNull(actual: $read('lots'));
 		$this->assertSame(expected: 4, actual: $read(4));
 	}//end testNumericStringAmountsKeepTheirKind()
+
+	/**
+	 * A save the register refuses is reported per row as not saved.
+	 *
+	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
+	 * @uses   \OCA\Larpinq\Service\EventRosterService
+	 *
+	 * @return void
+	 */
+	public function testASaveThatFailsIsRefusedAsNotSaved(): void {
+		$this->saveFails = true;
+
+		$result = $this->service->award(eventId: self::EVENT, rows: [['character' => self::MIRELA, 'amount' => 3]], actingUid: 'joris');
+
+		$this->assertSame(expected: [], actual: $result['created']);
+		$this->assertSame(expected: [['character' => self::MIRELA, 'reason' => 'not-saved']], actual: $result['refused']);
+	}//end testASaveThatFailsIsRefusedAsNotSaved()
+
+	/**
+	 * Awards that cannot be read count as none: every checked-in row starts ticked.
+	 *
+	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
+	 * @uses   \OCA\Larpinq\Service\EventRosterService
+	 *
+	 * @return void
+	 */
+	public function testUnreadableAwardsCountAsNone(): void {
+		$this->awardsFail = true;
+		$this->objects['xpAward'][] = ['id' => 'x1', 'event' => self::EVENT, 'character' => self::BERTRAM, 'amount' => 5];
+
+		$rows = $this->rosterByName();
+
+		$this->assertTrue(condition: $rows['Sir Bertram']['ticked']);
+		$this->assertSame(expected: [], actual: $rows['Sir Bertram']['awards']);
+	}//end testUnreadableAwardsCountAsNone()
+
+	/**
+	 * An award row that is not an array, or of another event, is ignored even
+	 * when the register returns it.
+	 *
+	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
+	 * @uses   \OCA\Larpinq\Service\EventRosterService
+	 *
+	 * @return void
+	 */
+	public function testAwardsOfAnotherEventOrNotARecordAreIgnored(): void {
+		$this->awardRows = [
+			'not a record',
+			['id' => 'x2', 'event' => 'another-event', 'character' => self::MIRELA, 'amount' => 3],
+			['id' => 'x1', 'event' => self::EVENT, 'character' => self::BERTRAM, 'amount' => 5],
+		];
+
+		$rows = $this->rosterByName();
+
+		$this->assertTrue(condition: $rows['Mirela the Wanderer']['ticked']);
+		$this->assertSame(expected: [], actual: $rows['Mirela the Wanderer']['awards']);
+		$this->assertSame(expected: 'x1', actual: $rows['Sir Bertram']['awards'][0]['id']);
+	}//end testAwardsOfAnotherEventOrNotARecordAreIgnored()
 }//end class

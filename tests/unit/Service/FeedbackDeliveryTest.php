@@ -186,6 +186,17 @@ class FeedbackDeliveryTest extends TestCase {
 	}//end testFallbacks()
 
 	/**
+	 * The results link adds `/results` to the form's link; without Forms it
+	 * opens Forms itself, with nothing appended.
+	 *
+	 * @return void
+	 */
+	public function testTheResultsLinkFollowsTheFormLink(): void {
+		self::assertSame('https://cloud.example.org/apps/forms/aBc123/results', $this->delivery()->resultsLink(formId: 42));
+		self::assertSame('https://cloud.example.org/apps/forms/', $this->delivery(hasForms: false)->resultsLink(formId: 42));
+	}//end testTheResultsLinkFollowsTheFormLink()
+
+	/**
 	 * An account that does not exist gets nothing.
 	 *
 	 * @return void

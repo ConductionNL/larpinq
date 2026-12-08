@@ -185,4 +185,46 @@ class CastingServiceTest extends TestCase {
 		self::assertSame([], $result['written']);
 		self::assertSame('character-not-written', $result['refused'][0]['reason']);
 	}
+
+	public function testARegistrationWhoseCharacterCannotBeWrittenIsRefused(): void {
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(fn (string $objectType): array => $this->rows[$objectType] ?? []);
+		$this->fetcher->expects(self::exactly(2))->method('updateObject')->willReturnCallback(
+			function (string $objectType, array $data, string $uuid): array {
+				if ($objectType === 'registration') {
+					throw new \RuntimeException('locked');
+				}
+
+				$this->saves[] = ['type' => $objectType, 'data' => $data, 'uuid' => $uuid];
+				return $data;
+			}
+		);
+
+		$result = $this->service()->confirm(self::EVENT, [['registration' => 'r-anna', 'character' => 'heir']]);
+
+		self::assertSame([], $result['written']);
+		self::assertSame([['registration' => 'r-anna', 'character' => 'heir', 'reason' => 'registration-not-written']], $result['refused']);
+		self::assertSame([['type' => 'character', 'data' => ['ocName' => 'pl-anna', 'castingEvent' => null], 'uuid' => 'heir']], $this->saves);
+	}
+
+	public function testARegistrationWithoutAPlayerIsRefusedAndNothingWritten(): void {
+		$this->rows['registration'][] = ['id' => 'r-entered', 'submittedAt' => '2026-09-05T10:00:00+00:00'];
+
+		$result = $this->service()->confirm(self::EVENT, [['registration' => 'r-entered', 'character' => 'bard']]);
+
+		self::assertSame([], $result['written']);
+		self::assertSame([['registration' => 'r-entered', 'character' => 'bard', 'reason' => 'registration-without-player']], $result['refused']);
+		self::assertSame([], $this->saves);
+	}
+
+	public function testMoreCharactersThanTheSolverTakesRefusesTheProposal(): void {
+		$this->rows['character'] = [];
+		for ($i = 0; $i <= CastingSolver::MAX_SIZE; $i++) {
+			$this->rows['character'][] = ['id' => 'c' . $i, 'name' => 'Character ' . $i];
+		}
+
+		$this->expectException(CastingRefusedException::class);
+		$this->expectExceptionMessage('A casting proposal takes at most 500 players and 500 characters.');
+		$this->service()->propose(self::EVENT);
+	}
 }//end class

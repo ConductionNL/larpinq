@@ -61,6 +61,30 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	}
 
 	/**
+	 * A configuration file that is not a JSON object is refused with the parse error.
+	 *
+	 * @return void
+	 */
+	public function testLoadConfigurationFileThrowsOnInvalidJson(): void {
+		$appPath = sys_get_temp_dir() . '/larpinq-config-' . bin2hex(random_bytes(4));
+		mkdir($appPath . '/lib/Settings', 0777, true);
+		file_put_contents($appPath . '/lib/Settings/larpinq_register.json', '{"openapi": ');
+		$this->appManager->method('getAppPath')->with('larpinq')->willReturn($appPath);
+
+		try {
+			$this->service->loadConfigurationFile();
+			self::fail('An invalid configuration file must be refused.');
+		} catch (RuntimeException $exception) {
+			self::assertSame(expected: 'Invalid JSON in configuration file: Syntax error', actual: $exception->getMessage());
+		} finally {
+			unlink($appPath . '/lib/Settings/larpinq_register.json');
+			rmdir($appPath . '/lib/Settings');
+			rmdir($appPath . '/lib');
+			rmdir($appPath);
+		}
+	}
+
+	/**
 	 * Ensure source type sets default source type.
 	 *
 	 * @return void

@@ -718,4 +718,160 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		self::assertSame(expected: 'player-anna', actual: $saved['ocName']);
 	}//end testAnUpdateKeepsTheFieldsItDoesNotName()
+
+	/**
+	 * A reveal service without a trusted scope (an older OpenRegister) is
+	 * ignored: the read runs plainly with the app's authority.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
+	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
+	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
+	 *
+	 * @return void
+	 */
+	public function testARevealServiceWithoutATrustedScopeIsIgnored(): void {
+		$objects = new class {
+			public array $configs = [];
+
+			public function findAll(array $config, bool $_rbac, bool $_multitenancy): array {
+				$this->configs[] = $config;
+				return [['id' => 'r-1', 'checkinCode' => 'XYZ']];
+			}
+		};
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $key
+		);
+		$this->container->method('get')->willReturnCallback(
+			function (string $id) use ($objects): object {
+				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+					return $objects;
+				}
+
+				// A reveal service, but one that offers no trustedDuring().
+				return new \stdClass();
+			}
+		);
+
+		$rows = $this->service->getObjectsByRevealedValue(objectType: 'registration', filters: ['checkinCode' => 'XYZ'], limit: 1);
+
+		self::assertSame(expected: [['id' => 'r-1', 'checkinCode' => 'XYZ']], actual: $rows);
+		self::assertCount(expectedCount: 1, haystack: $objects->configs);
+		self::assertSame(expected: 'XYZ', actual: $objects->configs[0]['filters']['checkinCode']);
+		self::assertSame(expected: 1, actual: $objects->configs[0]['limit']);
+	}//end testARevealServiceWithoutATrustedScopeIsIgnored()
+
+	/**
+	 * Reading by id returns the readable objects in the order asked, once
+	 * each, and skips blank, non-uuid and missing ids.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
+	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
+	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
+	 *
+	 * @return void
+	 */
+	public function testGetObjectsByIdSkipsWhatCannotBeRead(): void {
+		$first  = '00000000-0000-4000-8000-000000000001';
+		$second = '00000000-0000-4000-8000-000000000002';
+		$gone   = '00000000-0000-4000-8000-000000000003';
+
+		$mapper = new class($first, $second) {
+			public array $asked = [];
+
+			public function __construct(private string $first, private string $second) {
+			}
+
+			public function find(string $id): array {
+				$this->asked[] = $id;
+				if ($id === $this->first || $id === $this->second) {
+					return ['id' => $id];
+				}
+
+				throw new DoesNotExistException('gone');
+			}
+		};
+		$objectService = new class($mapper) {
+			public function __construct(private object $mapper) {
+			}
+
+			public function getMapper(string $register, string $schema): object {
+				return $this->mapper;
+			}
+		};
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $key
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$result = $this->service->getObjectsById(objectType: 'character', ids: [$second, '', $gone, 'not-a-uuid', $first, $second]);
+
+		self::assertSame(expected: [['id' => $second], ['id' => $first]], actual: $result);
+		self::assertSame(expected: [$second, $gone, $first], actual: $mapper->asked);
+	}//end testGetObjectsByIdSkipsWhatCannotBeRead()
+
+	/**
+	 * The audit trail of an object is read by its lower-cased uuid and
+	 * returned as arrays; a non-uuid id is refused before OpenRegister is asked.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
+	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
+	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
+	 *
+	 * @return void
+	 */
+	public function testGetObjectLogsReadsTheAuditTrailByUuid(): void {
+		$objectService = new class {
+			public array $asked = [];
+
+			public function getLogs(string $uuid): array {
+				$this->asked[] = $uuid;
+				return [
+					['action' => 'create'],
+					new class implements \JsonSerializable {
+						public function jsonSerialize(): array {
+							return ['action' => 'update'];
+						}
+					},
+				];
+			}
+		};
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->container->method('get')->willReturn($objectService);
+
+		$logs = $this->service->getObjectLogs(id: 'ABCDEF00-0000-4000-8000-000000000001');
+
+		self::assertSame(expected: [['action' => 'create'], ['action' => 'update']], actual: $logs);
+		self::assertSame(expected: ['abcdef00-0000-4000-8000-000000000001'], actual: $objectService->asked);
+
+		try {
+			$this->service->getObjectLogs(id: 'not-a-uuid');
+			self::fail(message: 'A non-uuid id must be refused');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame(expected: 'Invalid object ID: expected a UUID', actual: $e->getMessage());
+		}
+
+		self::assertCount(expectedCount: 1, haystack: $objectService->asked);
+	}//end testGetObjectLogsReadsTheAuditTrailByUuid()
+
+	/**
+	 * A read with the app's authority refuses a non-uuid id before
+	 * OpenRegister is asked.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
+	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
+	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
+	 *
+	 * @return void
+	 */
+	public function testAnAppAuthorityReadRefusesANonUuidId(): void {
+		$this->appManager->expects($this->never())->method('getInstalledApps');
+		$this->container->expects($this->never())->method('get');
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Invalid object ID: expected a UUID');
+
+		$this->service->getObjectWithAppAuthority(objectType: 'player', id: 'https://example.com/api/objects/abc');
+	}//end testAnAppAuthorityReadRefusesANonUuidId()
 }//end class

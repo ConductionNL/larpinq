@@ -231,4 +231,51 @@ class EventCareRecordsTest extends TestCase {
 		$this->assertFalse($this->care(logger: $logger)->copyForRegistration(registration: $missingPlayer));
 		$this->assertSame([], $this->records());
 	}//end testNothingIsWrittenWithoutWhatTheCopyNeeds()
+
+	/**
+	 * An event without a usable date has no end to count the erasure from, so
+	 * no copy is made: neither without dates nor with dates that do not parse.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAUsableDateGetsNoCopy(): void {
+		$registration = $this->store->objects['registration'][self::REGISTRATION];
+		$event = $this->store->objects['event'][self::WINTER_COURT];
+
+		foreach ([[], ['startDate' => 'not a date', 'endDate' => 'the thirteenth']] as $dates) {
+			$this->store->objects['event'][self::WINTER_COURT] = array_merge(
+				array_diff_key($event, ['startDate' => true, 'endDate' => true]),
+				$dates
+			);
+
+			$this->assertFalse($this->care()->copyForRegistration(registration: $registration));
+			$this->assertSame([], $this->records());
+		}
+
+		$this->assertNull(EventCareRecords::recordFor(event: ['endDate' => '31-31-2026 99:99'], registration: $registration, player: []));
+	}//end testAnEventWithoutAUsableDateGetsNoCopy()
+
+	/**
+	 * When a player's registrations cannot be read, nothing is refreshed and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegistrationListRefreshesNothing(): void {
+		$failure = new \RuntimeException('register down');
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
+		$fetcher->expects($this->once())
+			->method('getObjectsWithAppAuthority')
+			->with('registration', ['player' => self::ANNA, 'status' => 'accepted'], 200)
+			->willThrowException($failure);
+		$fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			$this->stringContains('could not be read to refresh their care copies'),
+			['player' => self::ANNA, 'exception' => $failure]
+		);
+
+		$care = new EventCareRecords($fetcher, $this->createMock(ITimeFactory::class), $logger);
+
+		$this->assertSame(0, $care->refreshForPlayer(playerId: self::ANNA));
+	}//end testAnUnreadableRegistrationListRefreshesNothing()
 }//end class
