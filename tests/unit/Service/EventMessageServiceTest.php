@@ -71,6 +71,9 @@ class EventMessageServiceTest extends TestCase {
 	/** @var list<string> Addresses the mailer refuses. */
 	private array $refuse = [];
 
+	/** @var list<string> Addresses at which the mailer throws. */
+	private array $throwFor = [];
+
 	/** @var list<array{0: string, 1: array}> Jobs added. */
 	private array $jobs = [];
 
@@ -170,6 +173,10 @@ class EventMessageServiceTest extends TestCase {
 		$mailer->method('send')->willReturnCallback(
 			function (IMessage $message): array {
 				$to = array_keys($message->getTo());
+				if (in_array($to[0], $this->throwFor, true) === true) {
+					throw new RuntimeException('smtp down');
+				}
+
 				if (in_array($to[0], $this->refuse, true) === true) {
 					return $to;
 				}
@@ -490,6 +497,87 @@ class EventMessageServiceTest extends TestCase {
 		$this->assertSame([], $this->sent);
 		$this->assertSame([], $this->saved);
 	}//end testAMessageThatIsNotQueuedSendsNothing()
+
+	/**
+	 * A mailer that throws for one recipient counts that mail as failed and
+	 * still sends the others.
+	 *
+	 * @return void
+	 */
+	public function testAMailerThatThrowsCountsTheMailAsFailed(): void {
+		$this->rows['eventmessage'] = [array_merge($this->draft(), ['state' => 'queued'])];
+		$this->throwFor = ['anna@example.org'];
+
+		$result = $this->service()->sendBatch(argument: $this->jobArgument());
+
+		$this->assertSame(['sent' => 1, 'failed' => 1, 'done' => true], $result);
+		$this->assertSame([['bram@example.org' => 'Bram']], array_column($this->sent, 'to'));
+		$final = end($this->saved);
+		$this->assertSame('sent', $final['data']['state']);
+		$this->assertSame(1, $final['data']['failedCount']);
+	}//end testAMailerThatThrowsCountsTheMailAsFailed()
+
+	/**
+	 * The queued message is found by id among the event's messages, also when
+	 * its id is only in `@self`; another message is passed over.
+	 *
+	 * @return void
+	 */
+	public function testTheQueuedMessageIsFoundAmongOthersByItsSelfId(): void {
+		$queued = array_merge($this->draft(), ['state' => 'queued']);
+		unset($queued['id']);
+		$queued['@self'] = ['id' => self::MESSAGE];
+		$this->rows['eventmessage'] = [
+			['id' => 'b0000000-0000-4000-8000-000000000002', 'event' => self::EVENT, 'state' => 'queued', 'subject' => 'Other', 'body' => 'Other'],
+			$queued,
+		];
+
+		$result = $this->service()->sendBatch(argument: $this->jobArgument());
+
+		$this->assertSame(['sent' => 2, 'failed' => 0, 'done' => true], $result);
+		$this->assertSame(['Practical letter', 'Practical letter'], array_column($this->sent, 'subject'));
+		$this->assertSame(self::MESSAGE, end($this->saved)['uuid']);
+	}//end testTheQueuedMessageIsFoundAmongOthersByItsSelfId()
+
+	/**
+	 * A message id the event does not hold, or a job without ids, sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownMessageOrAJobWithoutIdsSendsNothing(): void {
+		$this->rows['eventmessage'] = [['id' => 'b0000000-0000-4000-8000-000000000002', 'event' => self::EVENT, 'state' => 'queued']];
+		$service = $this->service();
+		$nothing = ['sent' => 0, 'failed' => 0, 'done' => true];
+
+		$this->assertSame($nothing, $service->sendBatch(argument: $this->jobArgument()));
+		$this->assertSame($nothing, $service->sendBatch(argument: ['eventId' => self::EVENT]));
+		$this->assertSame($nothing, $service->sendBatch(argument: ['messageId' => self::MESSAGE]));
+		$this->assertSame([], $this->sent);
+		$this->assertSame([], $this->saved);
+	}//end testAnUnknownMessageOrAJobWithoutIdsSendsNothing()
+
+	/**
+	 * Without an event there is nobody to reach, and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnEventThereAreNoRecipients(): void {
+		$this->assertSame(['recipients' => [], 'noAddress' => []], $this->service()->recipients(eventId: '', audience: []));
+	}//end testWithoutAnEventThereAreNoRecipients()
+
+	/**
+	 * An audience that is not an object is stored as the default audience.
+	 *
+	 * @return void
+	 */
+	public function testADraftWithAnAudienceThatIsNotAnObjectGetsTheDefault(): void {
+		$this->service()->createDraft(eventId: self::EVENT, input: ['subject' => 'Hi', 'body' => 'B', 'audience' => 'everyone'], uid: 'gm');
+
+		$this->assertSame(
+			['statuses' => ['accepted'], 'checkedIn' => false, 'paymentOpen' => false, 'ticketRoles' => []],
+			$this->saved[0]['data']['audience']
+		);
+	}//end testADraftWithAnAudienceThatIsNotAnObjectGetsTheDefault()
 
 	/**
 	 * The placeholders take the event's name and day; an unreadable date is kept.

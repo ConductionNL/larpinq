@@ -53,6 +53,9 @@ class CheckinByCodeTest extends TestCase {
 	/** @var list<array<string, mixed>> The attendance records the fetcher holds. */
 	private array $attendance = [];
 
+	/** @var list<string> The fetcher reads that throw: 'reveal', 'attendance', 'object'. */
+	private array $failing = [];
+
 	protected function setUp(): void {
 		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		// OpenRegister refuses a filter on the reveal-only checkinCode outside
@@ -61,19 +64,19 @@ class CheckinByCodeTest extends TestCase {
 			new \RuntimeException('\'checkinCode\' is shown only on request, so it cannot be filtered or sorted on.')
 		);
 		$this->fetcher->method('getObjectsByRevealedValue')->willReturnCallback(
-			fn (string $objectType, array $filters, ?int $limit = null): array => array_values(array_filter(
+			fn (string $objectType, array $filters, ?int $limit = null): array => in_array('reveal', $this->failing, true) ? throw new \RuntimeException('register down') : array_values(array_filter(
 				$this->registrations,
 				static fn (array $row): bool => ($row['checkinCode'] ?? '') === ($filters['checkinCode'] ?? null)
 			))
 		);
 		$this->fetcher->method('getObjects')->willReturnCallback(
-			fn (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []): array => array_values(array_filter(
+			fn (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []): array => in_array('attendance', $this->failing, true) ? throw new \RuntimeException('no attendance schema') : array_values(array_filter(
 				$this->attendance,
 				static fn (array $row): bool => $row['event'] === $filters['event'] && $row['character'] === $filters['character']
 			))
 		);
 		$this->fetcher->method('getObject')->willReturnCallback(
-			static fn (string $objectType, string $id): array => match ($objectType) {
+			fn (string $objectType, string $id): array => in_array('object', $this->failing, true) ? throw new \RuntimeException('not found') : match ($objectType) {
 				'player' => ['id' => $id, 'name' => 'Anna de Vries (player record)'],
 				default => ['id' => self::MIRELA, 'name' => 'Mirela the Wanderer'],
 			}
@@ -191,6 +194,69 @@ class CheckinByCodeTest extends TestCase {
 
 		$this->assertSame([424, ['status' => 'unavailable']], $this->service()->checkIn(eventId: self::EVENT, code: self::CODE, actingUid: 'gm'));
 	}//end testMissingAttendanceStorageIsSaid()
+
+	public function testAnUnreadableRegisterReadsAsAnUnknownCode(): void {
+		$this->anna();
+		$this->failing = ['reveal'];
+		$this->roster->expects($this->never())->method('recordAttendance');
+
+		$this->assertSame([404, ['status' => 'unknown']], $this->service()->checkIn(eventId: self::EVENT, code: self::CODE, actingUid: 'gm'));
+	}//end testAnUnreadableRegisterReadsAsAnUnknownCode()
+
+	/**
+	 * When the earlier attendance cannot be read the check-in is still recorded.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableAttendanceStillChecksIn(): void {
+		$this->anna();
+		$this->failing = ['attendance'];
+		$this->roster->expects($this->once())->method('recordAttendance')
+			->with(self::EVENT, self::MIRELA, 'checked-in', 'gm')
+			->willReturn(['status' => 'checked-in']);
+
+		[$status, $answer] = $this->service()->checkIn(eventId: self::EVENT, code: self::CODE, actingUid: 'gm');
+
+		$this->assertSame([200, 'checked-in'], [$status, $answer['status']]);
+	}//end testUnreadableAttendanceStillChecksIn()
+
+	/**
+	 * An account without a display name is named by its uid; a character
+	 * that is missing or cannot be read answers with an empty name.
+	 *
+	 * @return void
+	 */
+	public function testNamesFallBackToTheUidAndToEmpty(): void {
+		$this->anna();
+		$this->registrations[0]['playerUid'] = 'karel';
+		$this->failing = ['object'];
+		$this->roster->method('recordAttendance')->willReturn(['status' => 'checked-in']);
+
+		$this->assertSame(
+			[200, ['status' => 'checked-in', 'name' => 'karel', 'character' => '']],
+			$this->service()->checkIn(eventId: self::EVENT, code: self::CODE, actingUid: 'gm')
+		);
+	}//end testNamesFallBackToTheUidAndToEmpty()
+
+	/**
+	 * A registration without an account, a player or a character answers with
+	 * empty names and reads no record.
+	 *
+	 * @return void
+	 */
+	public function testARegistrationWithoutPeopleAnswersWithEmptyNames(): void {
+		$this->anna();
+		unset($this->registrations[0]['playerUid']);
+		$this->registrations[0]['character'] = '';
+		$this->roster->expects($this->once())->method('recordAttendance')
+			->with(self::EVENT, '', 'checked-in', 'gm')
+			->willReturn(['status' => 'checked-in']);
+
+		$this->assertSame(
+			[200, ['status' => 'checked-in', 'name' => '', 'character' => '']],
+			$this->service()->checkIn(eventId: self::EVENT, code: self::CODE, actingUid: 'gm')
+		);
+	}//end testARegistrationWithoutPeopleAnswersWithEmptyNames()
 
 	public function testCodesAreBase32OfSixteenBytes(): void {
 		$this->assertSame(str_repeat('A', 26), CheckinCode::encode(bytes: str_repeat("\0", 16)));
