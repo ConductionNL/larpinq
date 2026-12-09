@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunklarpinq_docs)?globalThis.webpackChunklarpinq_docs:globalThis.webpackChunklarpinq_docs=[]).push([[3192],{3192(a,r,c){c.d(r,{createArchitectureServices:()=>s.S});var s=c(4549);c(184)}}]);
