@@ -850,7 +850,10 @@
               "type": "scheduled",
               "intervalSec": 86400,
               "filter": {
-                "field": "startDate"
+                "startDate": {
+                  "operator": "withinNext",
+                  "value": "P1D"
+                }
               }
             },
             "enabled": true,
