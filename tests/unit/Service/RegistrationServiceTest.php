@@ -529,6 +529,49 @@ class RegistrationServiceTest extends TestCase {
 	}//end testAnAcceptedRegistrationPutsItsCharacterInTheEvent()
 
 	/**
+	 * The event behind a registration is read with the app's own authority,
+	 * never under the acting user's rights: an accept by someone who cannot
+	 * read the event still gets a place and a check-in code, and the character
+	 * still goes into the event.
+	 *
+	 * @covers \OCA\Larpinq\Service\RegistrationService
+	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
+	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
+	 * @uses   \OCA\Larpinq\Service\CheckinCode
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheEventIsReadWithTheAppsOwnAuthority(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->expects($this->never())->method('getObject');
+		$fetcher->expects($this->exactly(count: 2))
+			->method('getObjectWithAppAuthority')
+			->with('event', self::EVENT)
+			->willReturn(['id' => self::EVENT, 'capacity' => 3, 'players' => []]);
+		$fetcher->method('getObjectsWithAppAuthority')->willReturn([]);
+		$fetcher->expects($this->once())
+			->method('saveObjectWithAppAuthority')
+			->with('event', ['players' => [self::MIRELA]], self::EVENT)
+			->willReturn([]);
+
+		$service = $this->serviceOver(fetcher: $fetcher, logger: new NullLogger());
+		$changes = $service->beforeUpdate(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'pending', 'character' => self::MIRELA],
+			actingUid: 'player'
+		);
+		$this->assertSame(expected: 'accepted', actual: $changes['status']);
+		$this->assertNotSame(expected: '', actual: (string)($changes['checkinCode'] ?? ''));
+
+		$service->afterWrite(
+			new: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA],
+			old: ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'pending', 'character' => self::MIRELA]
+		);
+	}//end testTheEventIsReadWithTheAppsOwnAuthority()
+
+	/**
 	 * Leaving accepted takes the character out and gives the place to the oldest waitlisted.
 	 *
 	 * @return void
@@ -607,7 +650,7 @@ class RegistrationServiceTest extends TestCase {
 	public function testAcceptingWithAnUnreadableEventOnlyStampsTheDecision(): void {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())
-			->method('getObject')
+			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willThrowException(new \RuntimeException('gone'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -641,7 +684,7 @@ class RegistrationServiceTest extends TestCase {
 	public function testAFailingParticipantsUpdateIsLoggedNotThrown(): void {
 		$failure = new \RuntimeException('write refused');
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$fetcher->method('getObject')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
+		$fetcher->method('getObjectWithAppAuthority')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
 		$fetcher->expects($this->once())
 			->method('saveObjectWithAppAuthority')
 			->with('event', ['players' => [self::HARROW, self::MIRELA]], self::EVENT)
@@ -675,7 +718,7 @@ class RegistrationServiceTest extends TestCase {
 
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->expects($this->exactly(2))
-			->method('getObject')
+			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willReturnOnConsecutiveCalls(
 				$this->throwException(new \RuntimeException('gone')),
