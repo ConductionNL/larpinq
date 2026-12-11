@@ -32,6 +32,8 @@
 - [Event registration spec](openspec/specs/event-registration/spec.md): sign-ups, registration status and capacity
 - [Event XP awards spec](openspec/specs/event-xp-awards/spec.md): per-participant XP awards after an event
 - [PDF export spec](openspec/specs/pdf-export/spec.md): character sheets and run-sheets rendered through DocuDesk
+- [All capability specs](openspec/specs/): one directory per capability; the specs above are a selection
+- [Archived changes](openspec/changes/archive/): shipped changes with their proposals, designs and tasks
 - [ADR-001 Integrate, don't build](openspec/architecture/adr-001-integrate-dont-build.md): consume OpenRegister abstractions and integration apps
 - [ADR-002 GM authorization](openspec/architecture/adr-002-gm-authorization-single-group.md): one canonical game-master group
 - [ADR-003 Lore pages](openspec/architecture/adr-003-lore-pages-are-register-objects.md): lore pages are register objects, not a wiki
