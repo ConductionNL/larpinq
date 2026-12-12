@@ -112,7 +112,6 @@ The skill usage data MUST be retrieved using a single GraphQL query that leverag
 
 Skill popularity counts MUST be extracted from the GraphQL faceting response, which provides pre-aggregated server-side counts.
 
-@e2e exclude Facet bucket aggregation is pure JS transformation logic tested via Jest unit tests; requires mocked GraphQL response data not available in browser E2E
 
 #### Scenario: Process facet buckets into chart data
 - **GIVEN** the GraphQL response contains `data.character.facets.skills.data.buckets` as an array of `{label, value, count}` objects
