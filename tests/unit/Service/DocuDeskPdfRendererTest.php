@@ -8,6 +8,9 @@
  * @author   Ruben Linde <ruben@larpingapp.com>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -31,38 +34,79 @@ use Psr\Log\LoggerInterface;
  */
 class DocuDeskPdfRendererTest extends TestCase {
 
+	/** @var IAppManager&MockObject The app manager. */
 	private IAppManager&MockObject $appManager;
+	/** @var ContainerInterface&MockObject The container. */
 	private ContainerInterface&MockObject $container;
+	/** @var LoggerInterface&MockObject The logger. */
 	private LoggerInterface&MockObject $logger;
+	/** @var DocuDeskPdfRenderer The renderer. */
 	private DocuDeskPdfRenderer $renderer;
 
+	/**
+	 * Build the doubles and the subject every test starts from.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(IAppManager::class);
-		$this->container = $this->createMock(ContainerInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$this->renderer = new DocuDeskPdfRenderer(
-			$this->appManager,
-			$this->container,
-			$this->logger,
+			appManager: $this->appManager,
+			container: $this->container,
+			logger: $this->logger,
 		);
 	}
 
-	public function testIsDocuDeskAvailableReflectsAppManager(): void {
+	/**
+	 * The document app resolves under either of its names.
+	 *
+	 * Pinned to 'docudesk' alone, this assertion passed while the production
+	 * lookup answered false on every instance running the renamed app — both
+	 * PDF exports returned 424 and no test noticed. Both names are exercised.
+	 *
+	 * @param string $installedId The id this instance answers to.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider documentAppIdProvider
+	 */
+	public function testIsDocuDeskAvailableResolvesEitherAppId(string $installedId): void {
+		$this->appManager->method('isInstalled')
+			->willReturnCallback(static fn (string $id): bool => $id === $installedId);
 		$this->appManager->expects(self::once())
 			->method('isEnabledForUser')
-			->with('docudesk')
+			->with($installedId)
 			->willReturn(true);
 
-		self::assertTrue($this->renderer->isDocuDeskAvailable());
+		self::assertTrue(condition: $this->renderer->isDocuDeskAvailable());
 	}
 
+	/**
+	 * Every id the document app has registered under.
+	 *
+	 * @return array<string, array{0:string}>
+	 */
+	public static function documentAppIdProvider(): array {
+		return [
+			'current name' => ['filinq'],
+			'retired name' => ['docudesk'],
+		];
+	}
+
+	/**
+	 * Is docu desk available false when app disabled.
+	 *
+	 * @return void
+	 */
 	public function testIsDocuDeskAvailableFalseWhenAppDisabled(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
 
-		self::assertFalse($this->renderer->isDocuDeskAvailable());
+		self::assertFalse(condition: $this->renderer->isDocuDeskAvailable());
 	}
 
 	/**
@@ -81,16 +125,28 @@ class DocuDeskPdfRendererTest extends TestCase {
 	}
 
 	/**
+	 * A template id is normalised to a UUID, or refused.
+	 *
+	 * @param string $input The template id as requested.
+	 * @param ?string $expected The normalised id, or null when it is refused.
+	 *
 	 * @dataProvider templateIdProvider
+	 *
+	 * @return void
 	 */
 	public function testNormaliseTemplateId(string $input, ?string $expected): void {
-		self::assertSame($expected, $this->renderer->normaliseTemplateId($input));
+		self::assertSame(expected: $expected, actual: $this->renderer->normaliseTemplateId($input));
 	}
 
+	/**
+	 * Get template returns template data.
+	 *
+	 * @return void
+	 */
 	public function testGetTemplateReturnsTemplateData(): void {
 		$templateData = ['content' => '<p>hi</p>', 'format' => 'A4', 'orientation' => 'P'];
 
-		$templateService = $this->getMockBuilder(\stdClass::class)
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
 			->addMethods(['getTemplate'])
 			->getMock();
 		$templateService->expects(self::once())
@@ -100,11 +156,16 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 		$this->container->method('get')->willReturn($templateService);
 
-		self::assertSame($templateData, $this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
+		self::assertSame(expected: $templateData, actual: $this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
 	}
 
+	/**
+	 * Get template returns null when lookup throws.
+	 *
+	 * @return void
+	 */
 	public function testGetTemplateReturnsNullWhenLookupThrows(): void {
-		$templateService = $this->getMockBuilder(\stdClass::class)
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
 			->addMethods(['getTemplate'])
 			->getMock();
 		$templateService->method('getTemplate')
@@ -112,17 +173,27 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 		$this->container->method('get')->willReturn($templateService);
 
-		self::assertNull($this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
+		self::assertNull(actual: $this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
 	}
 
+	/**
+	 * Get template returns null when docu desk service is absent.
+	 *
+	 * @return void
+	 */
 	public function testGetTemplateReturnsNullWhenDocuDeskServiceIsAbsent(): void {
 		$this->container->method('get')
 			->willThrowException(new class('missing') extends Exception implements \Psr\Container\NotFoundExceptionInterface {
 			});
 
-		self::assertNull($this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
+		self::assertNull(actual: $this->renderer->getTemplate('3f2504e0-4f89-11d3-9a0c-0305e82c3301'));
 	}
 
+	/**
+	 * Render passes content context and options through.
+	 *
+	 * @return void
+	 */
 	public function testRenderPassesContentContextAndOptionsThrough(): void {
 		$templateData = [
 			'content' => '<h1>{{ character.name }}</h1>',
@@ -131,7 +202,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 		];
 		$context = ['character' => ['name' => 'Sir Lancelot']];
 
-		$pdfService = $this->getMockBuilder(\stdClass::class)
+		$pdfService = $this->getMockBuilder(className: \stdClass::class)
 			->addMethods(['renderPdf'])
 			->getMock();
 		$pdfService->expects(self::once())
@@ -145,15 +216,17 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 		$this->container->method('get')->willReturn($pdfService);
 
-		self::assertSame('%PDF-1.4 bytes', $this->renderer->render($templateData, $context));
+		self::assertSame(expected: '%PDF-1.4 bytes', actual: $this->renderer->render($templateData, $context));
 	}
 
 	/**
 	 * A template that omits format/orientation must still render, on the A4/portrait
 	 * defaults — the shape DocuDesk templates most commonly ship with.
+	 *
+	 * @return void
 	 */
 	public function testRenderAppliesA4PortraitDefaults(): void {
-		$pdfService = $this->getMockBuilder(\stdClass::class)
+		$pdfService = $this->getMockBuilder(className: \stdClass::class)
 			->addMethods(['renderPdf'])
 			->getMock();
 		$pdfService->expects(self::once())
@@ -163,11 +236,16 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 		$this->container->method('get')->willReturn($pdfService);
 
-		self::assertSame('%PDF-1.4', $this->renderer->render([], []));
+		self::assertSame(expected: '%PDF-1.4', actual: $this->renderer->render([], []));
 	}
 
+	/**
+	 * Render returns null and logs when render throws.
+	 *
+	 * @return void
+	 */
 	public function testRenderReturnsNullAndLogsWhenRenderThrows(): void {
-		$pdfService = $this->getMockBuilder(\stdClass::class)
+		$pdfService = $this->getMockBuilder(className: \stdClass::class)
 			->addMethods(['renderPdf'])
 			->getMock();
 		$pdfService->method('renderPdf')
@@ -181,6 +259,87 @@ class DocuDeskPdfRendererTest extends TestCase {
 			->method('error')
 			->with('PDF generation failed', self::anything());
 
-		self::assertNull($this->renderer->render(['content' => ''], []));
+		self::assertNull(actual: $this->renderer->render(['content' => ''], []));
+	}
+
+	/**
+	 * The templates are read from the frozen namespace; rows that are not a
+	 * record or have no id are dropped, and a template without a name is
+	 * named by its id.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesReducesRowsToIdAndName(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->expects(self::once())
+			->method('getTemplatesByNamespace')
+			->with(DocuDeskPdfRenderer::TEMPLATE_NAMESPACE)
+			->willReturn([
+				'not a record',
+				['@self' => 'not a record', 'id' => 'a'],
+				['uuid' => 'b', 'title' => 'Sheet B'],
+				['@self' => ['id' => 'c'], 'name' => ''],
+				['name' => 'No id'],
+			]);
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(
+			expected: [['id' => 'a', 'name' => 'a'], ['id' => 'b', 'name' => 'Sheet B'], ['id' => 'c', 'name' => 'c']],
+			actual: $this->renderer->listTemplates()
+		);
+	}
+
+	/**
+	 * Without the document app's template service there are no templates.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWithoutTheDocumentApp(): void {
+		$this->container->method('get')->willThrowException(new Exception('missing'));
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
+	 * An answer that is not a list of rows gives no templates.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWhenTheAnswerIsNotAList(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willReturn('nothing');
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
+	 * Without the document app's PDF service nothing is rendered and nothing logged.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testRenderIsNullWithoutTheDocumentApp(): void {
+		$this->container->method('get')->willThrowException(new Exception('missing'));
+		$this->logger->expects(self::never())->method('error');
+
+		self::assertNull(actual: $this->renderer->render(['content' => '<p>hi</p>'], []));
 	}
 }
