@@ -1,0 +1,25 @@
+{
+	"app": "larpinq",
+	"pages": [
+		{ "name": "Dashboard", "path": "/index.php/apps/larpinq/" },
+		{ "name": "Characters", "path": "/index.php/apps/larpinq/characters" },
+		{ "name": "Players", "path": "/index.php/apps/larpinq/players" },
+		{ "name": "Events", "path": "/index.php/apps/larpinq/events" },
+		{ "name": "Items", "path": "/index.php/apps/larpinq/items" },
+		{ "name": "Skills", "path": "/index.php/apps/larpinq/skills" }
+	],
+	"exceptions": [
+		{ "request": "app password (non-admin)", "budgetMs": 2190, "expires": "2027-03-01", "reason": "Newman setup only (larpinq-api-standard-routes): the first login of the freshly created user also sets up their account; up to 4104 ms, measured on a clean NC34+PG16 php -S stack (10 Dec 2026, max of three larpinq-api-standard-routes runs)." },
+		{ "request": "create the non-admin user", "budgetMs": 680, "expires": "2027-03-01", "reason": "Newman setup only (larpinq-api-standard-routes): Nextcloud core hashes the new user password; up to 1260 ms, measured on a clean NC34+PG16 php -S stack (10 Dec 2026, max of three larpinq-api-standard-routes runs)." },
+		{ "request": "POST /ocs/v2.php/cloud/users", "budgetMs": 400, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core hashes the new test user's password; not a larpinq route and not on any page." },
+		{ "request": "GET /ocs/v2.php/core/getapppassword", "budgetMs": 800, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses." },
+		{ "request": "GET /index.php/apps/larpinq/*00000000-0000-4000-8000-000000000000*", "budgetMs": 250, "expires": "2027-03-01", "reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured up to 443 ms on a clean NC34+PG16 php -S stack (7 Dec 2026); the lookup needs an OpenRegister speed pass." },
+		{ "request": "POST /index.php/apps/larpinq/api/staff-invites", "budgetMs": 210, "expires": "2027-03-01", "reason": "Newman seeded flows (larpinq-api-flows): creating a staff invite saves an OpenRegister object. Measured up to 378 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass." },
+		{ "request": "POST /index.php/apps/larpinq/api/staff-invites/redeem", "budgetMs": 310, "expires": "2027-03-01", "reason": "Newman seeded flows (larpinq-api-flows): redeeming takes a lock, adds the user to the role's group and records the use on the OpenRegister invite. Measured up to 576 ms on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass." },
+		{ "request": "POST /index.php/apps/larpinq/api/staff-invites/*/revoke", "budgetMs": 200, "expires": "2027-03-01", "reason": "Newman seeded flows (larpinq-api-flows): revoking updates the OpenRegister invite. Measured up to 371 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass." },
+		{ "request": "DELETE /index.php/apps/openregister/api/objects/*", "budgetMs": 240, "expires": "2027-03-01", "reason": "Newman seeded flows (larpinq-api-flows): cleanup delete of a seeded invite, an OpenRegister object delete with its audit trail. Measured up to 438 ms over 3 runs on a clean NC34+PG16 php -S stack (7 Dec 2026); the write path needs an OpenRegister speed pass." },
+		{ "request": "GET /index.php/apps/larpinq/api/store/items*", "budgetMs": 710, "expires": "2027-03-01", "reason": "OpenRegister AppHost store listing (not larpinq code) reads every store source on each call; up to 1326 ms; needs an OpenRegister speed pass, measured on a clean NC34+PG16 php -S stack (10 Dec 2026, max of three larpinq-api-standard-routes runs)." },
+		{ "request": "POST /index.php/apps/larpinq/api/store/items/*/install", "budgetMs": 720, "expires": "2027-03-01", "reason": "OpenRegister AppHost store install resolves the item against every store source first; up to 1350 ms for an unknown item; needs an OpenRegister speed pass, measured on a clean NC34+PG16 php -S stack (10 Dec 2026, max of three larpinq-api-standard-routes runs)." },
+		{ "request": "DELETE /ocs/v2.php/cloud/users/*", "budgetMs": 420, "expires": "2027-03-01", "reason": "Newman teardown only: Nextcloud core deletes the test user and their files; up to 769 ms, measured on a clean NC34+PG16 php -S stack (10 Dec 2026, max of three larpinq-api-standard-routes runs)." }
+	]
+}
