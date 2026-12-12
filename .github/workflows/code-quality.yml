@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   # This repo and `softwarecatalog` were the ONLY two of the sixteen fleet apps
   # without a manual trigger — checked on 2026-08-10 by reading
   # `.github/workflows/code-quality.yml` on `development` in all sixteen; the
@@ -71,7 +71,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
     # ConductionNL, NOT Conduction. e2faa092 ("org rename") pointed all eight
     # reusable-workflow calls in this repo at `Conduction/.github`, which
     # Actions cannot resolve — so from 2026-06-01 every run of this workflow

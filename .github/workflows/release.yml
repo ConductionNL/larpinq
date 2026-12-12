@@ -17,8 +17,14 @@ name: Release
 
 on:
   push:
-    branches: [main, beta, development]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      release-type:
+        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
+        required: true
+        type: choice
+        options: [beta, rc, stable]
 
 # Releases publish artifacts. A cancelled release is neither a success nor a
 # rollback — it is a half-published version — so queued runs wait rather than
@@ -38,49 +44,27 @@ permissions:
 # the `larpingapp` entry is retired.
 jobs:
   unstable:
-    if: github.ref == 'refs/heads/development'
-    # Permission CEILING for the called release workflow, not a grant. The
-    # callee's `release` job declares `contents: write` (cut the tag, publish
-    # the prerelease + .tar.gz the App Versions app installs from) and
-    # `pull-requests: write` (the version bump is routed through a PR rather
-    # than pushed at a protected branch). This restates today's effective
-    # token and changes nothing that runs.
-    #
-    # ⚠️ Do not lower these. A caller block CAPS the callee, and GitHub checks
-    # that statically — a ceiling below what the callee declares makes the call
-    # fail to START rather than run with less.
+    if: github.event_name == 'push'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
       release-type: unstable
+      branch-model: main
       app-name: larpinq
       previous-app-id: larpingapp
     secrets: inherit
 
-  beta:
-    if: github.ref == 'refs/heads/beta'
-    # See the `unstable` job above for why this ceiling is exactly these two.
+  release:
+    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
-      release-type: beta
-      app-name: larpinq
-      previous-app-id: larpingapp
-    secrets: inherit
-
-  stable:
-    if: github.ref == 'refs/heads/main'
-    # See the `unstable` job above for why this ceiling is exactly these two.
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
-    with:
-      release-type: stable
+      release-type: ${{ inputs.release-type }}
+      branch-model: main
       app-name: larpinq
       previous-app-id: larpingapp
     secrets: inherit
