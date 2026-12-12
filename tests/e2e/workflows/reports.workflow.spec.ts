@@ -217,6 +217,8 @@ test.describe.serial('reports', () => {
 			})
 			await expect(widget(page, id).locator('.apexcharts-legend-text')).toHaveCount(0)
 		}
+		// A refetch still in flight would otherwise fail the next test.
+		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 
 	// @e2e reports::what-characters-actually-carry
@@ -300,6 +302,7 @@ test.describe.serial('reports', () => {
 			timeout: 30_000,
 		})
 		await expect(widget(page, 'xp-per-character').locator('path[val]')).toHaveCount(0)
+		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 
 	// @e2e reports::counts-use-the-registered-slugs
