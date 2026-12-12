@@ -19,8 +19,6 @@ Game masters read and edit the automations behind their campaign (a reminder bef
 
 Capability row: `adm-workflows`.
 
-@e2e exclude covered in the browser by tests/e2e/app-chrome.spec.ts ("the settings foldout carries Personal settings, Admin settings and Flows"), which proves the entry renders; opening and saving a flow on the canvas has no browser test yet, and per-scenario @e2e anchors belong in a code change, not in this docs-only spec round.
-
 ## Requirements
 
 ### Requirement: The app MUST list its own flows
