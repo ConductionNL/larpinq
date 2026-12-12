@@ -114,6 +114,7 @@ test.afterAll(async () => {
 test.describe('admin-configuration-store', () => {
 	/**
 	 * @e2e store::no-registry-is-connected
+	 * @e2e admin-configuration-store::no-registry-is-connected
 	 */
 	test('with no registry the Marketplace renders and calls no registry', async ({ page }) => {
 		const origin = new URL(BASE_URL).origin
@@ -132,6 +133,7 @@ test.describe('admin-configuration-store', () => {
 
 	/**
 	 * @e2e store::a-player-sees-no-install-action
+	 * @e2e admin-configuration-store::a-player-sees-no-install-action
 	 */
 	test('a player who is not an administrator is offered no Install', async ({ browser }) => {
 		const page = await signedInPage(browser, sem.username, sem.password)
@@ -260,6 +262,7 @@ test.describe('admin-configuration-store', () => {
 
 	/**
 	 * @e2e store::the-list-shows-what-fits-the-active-world
+	 * @e2e admin-configuration-store::the-list-shows-what-fits-the-active-world
 	 */
 	test('the list narrows to the bundles that fit the active world', async ({ page }) => {
 		await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, { headers: JSON_HEADERS, data: { value: worldIds.south } })
