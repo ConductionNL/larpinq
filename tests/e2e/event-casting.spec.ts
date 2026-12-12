@@ -173,6 +173,36 @@ test.describe('events-casting-and-crew-roles', () => {
 	})
 
 	/**
+	 * Anna's ranking from the test above is stored, and Pieter, another
+	 * player of the event, reads none of it.
+	 *
+	 * @e2e event-casting::anna-wants-to-be-the-heir
+	 */
+	test("Anna's ranking is saved and Pieter cannot read it", async () => {
+		const prefs = `${OBJECTS}/larping_casting_preference?registration=${registrations.anna}&_limit=50`
+		const stored = ((await (await admin.get(prefs, { headers: OCS })).json()).results ?? []) as Array<Record<string, any>>
+		const rankOf = (key: string) => stored.find((row) => row.character === characters[key])?.rank
+		expect(rankOf('heir'), 'The Heir ranked first').toBe(1)
+		expect(rankOf('spy'), 'The Spy ranked second').toBe(2)
+
+		const pieter = await request.newContext({
+			baseURL: BASE_URL,
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: uid('pieter'), password: password('pieter'), send: 'always' },
+			extraHTTPHeaders: OCS,
+		})
+		try {
+			const listed = await pieter.get(prefs)
+			const rows = listed.ok() ? ((await listed.json()).results ?? []) : []
+			expect(rows, 'Pieter lists none of Anna\'s ranks').toEqual([])
+			const one = await pieter.get(`${OBJECTS}/larping_casting_preference/${stored[0].id ?? stored[0]['@self']?.id}`)
+			expect(one.ok(), 'Pieter cannot open one of Anna\'s ranks').toBe(false)
+		} finally {
+			await pieter.dispose()
+		}
+	})
+
+	/**
 	 * @e2e casting::only-a-game-master-sees-the-proposal
 	 */
 	test('a player cannot read the casting proposal', async () => {
