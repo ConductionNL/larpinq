@@ -99,12 +99,12 @@
         }
       },
       "skill": {
-        "version": "1.3.0",
+        "version": "1.3.1",
         "properties": {
           "list": {
             "type": "string",
             "format": "uuid",
-            "$ref": "skillList",
+            "$ref": "larping_skill_list",
             "title": "List",
             "description": "The list this skill belongs to. A skill without a list is a general skill paid from XP.",
             "visible": true
