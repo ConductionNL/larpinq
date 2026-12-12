@@ -14,8 +14,6 @@ pickers, and the guarded archive/delete lifecycle. Scoping is an
 organisational lens, not a security boundary; authorization stays
 OR-delegated (ADR-022).
 
-@e2e exclude The repurposed setting schema shape, entity scoping, and the guarded archive/delete lifecycle are server-authoritative (OpenRegister schema + lifecycle); proven by PHPUnit (SettingSchemaTest). The per-user active-setting lens (switcher, persistence, index and dashboard filtering in the list query) is built by events-world-scope-and-upcoming and covered by tests/e2e/workflows/active-world.workflow.spec.ts. Two parts stay open: shared (world-less) entities are not yet listed beside the active world's own, because an OpenRegister list filter cannot say "this world or none" in one query (draft for OpenRegister in the change's design.md, D4), and the picker defaults are not built. The shipped browser surface (the type:index Settings page) is covered by tests/e2e/spec-coverage/setting-management.spec.ts.
-
 ## Requirements
 
 ### Requirement: Setting MUST be a managed campaign entity

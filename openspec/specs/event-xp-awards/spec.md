@@ -15,8 +15,6 @@ income side of the XP ledger; the spend side is `skill-requirement-
 enforcement`. Ambient event effects (EVT-007/008) keep working for
 world-level modifiers and are not changed.
 
-@e2e exclude xpAward write/validation/RBAC and the fifth stat-engine application stage are server-authoritative (OpenRegister schema RBAC + CharacterService); proven by PHPUnit CharacterServiceXpAwardTest. The batch "Award XP" surface on the event detail page is covered by tests/e2e/workflows/xp-batch-award.workflow.spec.ts (events-xp-batch-award). The shipped browser surface (the type:index XP Awards page) is covered by tests/e2e/spec-coverage/event-xp-award-workflow.spec.ts.
-
 ## Requirements
 
 ### Requirement: XP awards MUST be recorded as first-class objects
@@ -38,6 +36,8 @@ standard OpenRegister object audit trail.
 - AND awardedBy MUST be "alice" and awardedAt the server time, regardless of any client-supplied values
 
 #### Scenario: Non-positive amount is rejected
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - WHEN a GM submits an award with amount 0 or a negative amount
 - THEN the write MUST be rejected by schema validation
@@ -111,12 +111,16 @@ presentation only.
 
 #### Scenario: Non-GM write is rejected at the API
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN user "bob" is not in the GM group
 - WHEN bob POSTs an xpAward via the OpenRegister objects API
 - THEN the write MUST be rejected with an authorization error
 - AND no award MUST be stored
 
 #### Scenario: A player cannot read other awards through the objects API
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN player-user "carol" is not in the GM group and owns no award
 - WHEN carol GETs an xpAward via the OpenRegister objects API

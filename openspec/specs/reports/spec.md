@@ -18,8 +18,6 @@ Game masters read three reports over the campaign's own data: the character rost
 
 Capability rows: `ins-roster-report`, `ins-progression-report`, `ins-content-report`.
 
-@e2e exclude covered in the browser by tests/e2e/app-chrome.spec.ts ("Reports lists the three reports", "the roster report renders real numbers, not empty cards", "the world report reads the prefixed schema slugs, not the seed keys", "the progression report is reachable and titled") and tests/e2e/workflows/plots-and-writing.workflow.spec.ts (the writing-step widgets); those tests do not yet carry per-scenario @e2e anchors, which belong in a code change, not in this docs-only spec round.
-
 ## Requirements
 
 ### Requirement: The app MUST offer a reports landing page that lists every report

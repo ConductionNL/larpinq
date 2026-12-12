@@ -6,8 +6,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude CharactersController.downloadPdf backend, run-sheet and DocuDesk integration scenarios are PHPUnit and Newman scope; the frontend download flow is covered by tests/e2e/workflows/character-pdf.workflow.spec.ts
-
 Enables game masters and players to export character data as downloadable PDF files. PDF rendering and template management are delegated to the DocuDesk app -- Larpinq's `CharactersController` resolves DocuDesk's `PdfService` and `TemplateService` via Nextcloud's DI container. Templates are managed in DocuDesk, scoped to Larpinq via the `namespace=larpingapp` filter. The PDF download flow gracefully degrades when DocuDesk is not installed, hiding the download button and returning a 424 error if accessed directly.
 
 **Key source files:**
@@ -90,6 +88,8 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 | PDF-024 | The frontend MUST check DocuDesk availability by probing DocuDesk's template API on component mount | MUST | Implemented |
 
 #### Scenario: DocuDesk not installed -- API access
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
 - GIVEN DocuDesk is not installed or not enabled for the current user
 - WHEN the user navigates directly to `/characters/{id}/download/{templateId}`
@@ -402,6 +402,8 @@ GM-group members only, as presentation over the server check.
 
 #### Scenario: Non-GM direct request is rejected
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN user "bob" is authenticated but not in the GM group
 - WHEN bob GETs `/events/{id}/runsheet/{template}` directly
 - THEN the response MUST be 403
@@ -496,6 +498,8 @@ player in the register.
   `events` array references the target event, and no others
 
 #### Scenario: Player lookup is scoped to the cast, not the whole register
+
+@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
 
 - GIVEN a `player` register containing players unrelated to the target event's cast
 - WHEN the runsheet context is built

@@ -8,8 +8,6 @@ status: done
 
 Provides a settings dialog accessible from the navigation footer, allowing users to re-import configuration. Uses `NcAppSettingsDialog` from `@nextcloud/vue`.
 
-@e2e exclude The settings dialog's re-import round-trip is covered by Jest/vitest unit tests (tests/vitest/settingsStore.spec.js — reimportConfiguration POSTs to /api/settings/reimport); the dialog wiring, loading state, and feedback are component-level concerns not exercisable in the bare test-env (re-import requires OpenRegister configured with the Larpinq schemas).
-
 ## Requirements
 
 ### Requirement: Settings Dialog
