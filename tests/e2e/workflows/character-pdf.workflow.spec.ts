@@ -82,6 +82,7 @@ async function openActions(page: Page): Promise<void> {
 // @e2e openspec/specs/pdf-export/spec.md#the-pdf-download-flow-has-a-real-playwright-test-not-an-exclusion
 test.describe('larpinq-pdf-frontend-download-action', () => {
 	// @e2e openspec/specs/pdf-export/spec.md#docudesk-not-installed-hides-the-action-entirely
+	// @e2e pdf-export::docudesk-not-installed-ui
 	test('without the document app the action is absent', async ({ page }) => {
 		test.skip(
 			pdfState.available,
