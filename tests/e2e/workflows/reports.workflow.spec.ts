@@ -217,6 +217,33 @@ test.describe.serial('reports', () => {
 			})
 			await expect(widget(page, id).locator('.apexcharts-legend-text')).toHaveCount(0)
 		}
+		// A refetch still in flight would otherwise fail the next test.
+		await page.unrouteAll({ behavior: 'ignoreErrors' })
+	})
+
+	// @e2e reports::what-characters-actually-carry
+	test('the content report counts each carried item once per character', async ({ page }) => {
+		const potion = fixtureName('Healing potion')
+		const rope = fixtureName('Rope')
+		const potionId = await make('item', { name: potion, unique: false })
+		const ropeId = await make('item', { name: rope, unique: false })
+		await make('character', { name: fixtureName('Mila'), type: 'player', items: [potionId, ropeId] })
+		await make('character', { name: fixtureName('Sanne'), type: 'player', items: [potionId] })
+		await make('character', { name: fixtureName('Joris'), type: 'player', items: [potionId] })
+
+		await openReport(page, '/reports/content')
+		const chart = widget(page, 'world-items-carried')
+		const legend = chart.locator('.apexcharts-legend-text')
+		// Each item is its own slice, labelled by name: an array field groups
+		// per element, not per whole array.
+		await expect(legend.filter({ hasText: potion })).toHaveCount(1, { timeout: 30_000 })
+		await expect(legend.filter({ hasText: rope })).toHaveCount(1)
+		const names = await legend.allTextContents()
+		const values = await chart.locator('.apexcharts-pie-series path').evaluateAll((paths) =>
+			paths.map((p) => Number(p.getAttribute('data:value'))),
+		)
+		expect(values[names.findIndex((n) => n.includes(potion))], potion).toBe(3)
+		expect(values[names.findIndex((n) => n.includes(rope))], rope).toBe(1)
 	})
 
 	// @e2e reports::experience-is-summed-per-character
@@ -275,6 +302,7 @@ test.describe.serial('reports', () => {
 			timeout: 30_000,
 		})
 		await expect(widget(page, 'xp-per-character').locator('path[val]')).toHaveCount(0)
+		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 
 	// @e2e reports::counts-use-the-registered-slugs
