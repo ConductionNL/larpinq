@@ -99,6 +99,7 @@ test.describe('app chrome (ADR-114)', () => {
 		}
 	})
 
+	// @e2e reports::a-game-master-opens-the-reports-list
 	test('Reports lists the three reports', async ({ page }) => {
 		const nav = page.locator('[data-testid="cn-nav"]')
 		// Reports sits in the Advanced foldout, so open it first.
