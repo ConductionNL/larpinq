@@ -156,8 +156,6 @@ The dashboard MUST have CSS infrastructure in place for future analytics widgets
 
 #### Scenario: Dashboard layout adapts to viewport
 
-@e2e exclude CSS grid column count requires computed-style inspection across multiple viewport widths; CSS unit tests via Jest/JSDOM cover the breakpoint rules without a full browser matrix
-
 - GIVEN the dashboard page is loaded
 - WHEN the viewport is wider than 1590px
 - THEN the KPI card grid MUST display 3 columns
@@ -172,23 +170,17 @@ The dashboard MUST have CSS infrastructure in place for future analytics widgets
 
 #### Scenario: Dashboard respects Nextcloud dark theme
 
-@e2e exclude CSS variable/rgba value assertions require computed-style inspection across theme states; CSS theming tested via Jest snapshots not browser E2E
-
 - GIVEN the user has set Nextcloud to dark mode (`body[data-theme-dark]`)
 - WHEN they view the dashboard
 - THEN card backgrounds MUST use `rgba(255, 255, 255, 0.1)` for visibility
 
 #### Scenario: Dashboard respects Nextcloud light theme
 
-@e2e exclude CSS variable/rgba value assertions require computed-style inspection across theme states; CSS theming tested via Jest snapshots not browser E2E
-
 - GIVEN the user has set Nextcloud to light mode (`body[data-theme-light]`)
 - WHEN they view the dashboard
 - THEN card backgrounds MUST use `rgba(0, 0, 0, 0.07)` for visibility
 
 #### Scenario: Dashboard respects OS color scheme preference
-
-@e2e exclude prefers-color-scheme media query is not reliably settable in headless Playwright; OS media state tested via Jest/matchMedia mock
 
 - GIVEN no Nextcloud theme override is set
 - AND the OS prefers dark mode
