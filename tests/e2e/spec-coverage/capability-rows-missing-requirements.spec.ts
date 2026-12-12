@@ -226,7 +226,7 @@ test('a game-master history entry is in the game master\'s timeline and not in a
 	await anna.context().close()
 })
 
-// @e2e openspec/specs/events-players/spec.md#a-game-master-links-anna-s-account
+// @e2e events-players::a-game-master-links-annas-account
 test('the player page shows the linked Nextcloud account', async ({ page }) => {
 	await open(page, `/players/${ids.anna}`)
 	await expect(page.getByText(names.anna).first()).toBeVisible({ timeout: 30_000 })
@@ -235,7 +235,7 @@ test('the player page shows the linked Nextcloud account', async ({ page }) => {
 	await expect(page.getByText(annaUid).first()).toBeVisible()
 })
 
-// @e2e openspec/specs/events-players/spec.md#anna-s-characters
+// @e2e events-players::annas-characters
 test('the player page lists the player\'s characters and opens one', async ({ page }) => {
 	await open(page, `/players/${ids.anna}`)
 	// The Characters played list (manifest id player-characters); Related lists them too.
