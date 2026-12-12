@@ -879,6 +879,7 @@
 								"type",
 								"status",
 								"approved",
+								"rejectionReason",
 								"gold",
 								"silver",
 								"copper",

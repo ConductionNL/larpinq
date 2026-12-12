@@ -103,6 +103,7 @@
             "description": "Approval status by game master",
             "enum": [
               "no",
+              "rejected",
               "approved"
             ],
             "default": "no",
