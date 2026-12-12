@@ -47,14 +47,18 @@ class CharacterRejectionFragmentTest extends TestCase {
 	}//end character()
 
 	/**
-	 * Approval reads not yet approved, approved or rejected, and starts as not yet approved.
+	 * Approval reads not yet approved, rejected or approved, and starts as not yet approved.
+	 * "approved" stays the last value: the form's Approved switch stores the
+	 * first value when off and the last when on, so a switched-on character
+	 * must be approved, never rejected.
 	 *
 	 * @return void
 	 */
 	public function testApprovalHasARejectedState(): void {
 		$approved = $this->character()['properties']['approved'];
 
-		self::assertSame(expected: ['no', 'approved', 'rejected'], actual: $approved['enum']);
+		self::assertSame(expected: ['no', 'rejected', 'approved'], actual: $approved['enum']);
+		self::assertSame(expected: 'switch', actual: $approved['widget']);
 		self::assertSame(expected: 'no', actual: $approved['default']);
 	}//end testApprovalHasARejectedState()
 
