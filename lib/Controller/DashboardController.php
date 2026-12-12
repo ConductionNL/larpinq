@@ -181,7 +181,7 @@ class DashboardController extends Controller {
 		}
 
 		$read = function (string $key) use ($user): ?string {
-			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 64);
+			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 59);
 			$value   = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
 			if ($value === '') {
 				return null;
