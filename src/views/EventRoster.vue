@@ -262,6 +262,9 @@ function applyRoster(view, data) {
 		: []
 	view.attendanceAvailable = data.attendanceAvailable !== false
 	view.isGm = data.isGm === true
+	// A steward is no game master but may check people in (REQ-ASR-003); the
+	// server answers that as canCheckIn.
+	view.checkInAllowed = data.canCheckIn === true || view.isGm
 	view.loadFailed = false
 }
 
@@ -337,6 +340,7 @@ export default {
 			participants: [],
 			attendanceAvailable: true,
 			isGm: false,
+			checkInAllowed: false,
 			loading: false,
 			saving: null,
 			loadFailed: false,
@@ -387,7 +391,7 @@ export default {
 		 * @spec openspec/specs/event-checkin-roster/spec.md
 		 */
 		canCheckIn() {
-			return this.isGm === true && this.attendanceAvailable === true
+			return this.checkInAllowed === true && this.attendanceAvailable === true
 		},
 
 		/**
