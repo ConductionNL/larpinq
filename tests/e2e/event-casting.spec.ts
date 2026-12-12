@@ -193,6 +193,8 @@ test.describe('events-casting-and-crew-roles', () => {
 
 	/**
 	 * @e2e casting::the-game-master-confirms-the-proposed-casting
+	 * @e2e event-casting::three-players-one-popular-heir
+	 * @e2e event-casting::the-heir-is-cast
 	 */
 	test('the game master confirms the proposal and Anna owns The Heir', async ({ page }) => {
 		await page.goto(`${BASE}/events/${eventId}`, { waitUntil: 'domcontentloaded' })
