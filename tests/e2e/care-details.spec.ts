@@ -155,6 +155,7 @@ test.describe('players-care-details-and-erasure pages', () => {
 
 	/**
 	 * @e2e care::a-game-master-sees-the-care-details-on-the-player-page
+	 * @e2e player-care-details::anna-records-her-allergy
 	 */
 	test('a game master sees them on her player page', async ({ page }) => {
 		await page.goto(`${BASE}/players/${playerId}`, { waitUntil: 'domcontentloaded' })
@@ -165,6 +166,7 @@ test.describe('players-care-details-and-erasure pages', () => {
 
 	/**
 	 * @e2e care::karel-gets-no-care-field
+	 * @e2e player-care-details::anna-records-her-allergy
 	 */
 	test('player Karel sees no care field on her page', async ({ browser }) => {
 		const page = await pageAs(browser, karel)
@@ -180,6 +182,7 @@ test.describe('players-care-details-and-erasure pages', () => {
 
 	/**
 	 * @e2e care::first-aid-checks-the-list
+	 * @e2e player-care-details::first-aid-checks-the-list
 	 */
 	test('a game master finds Anna in the Care details list of the event', async ({ page }) => {
 		await page.goto(`${BASE}/events/${eventId}`, { waitUntil: 'domcontentloaded' })
