@@ -292,7 +292,9 @@ test('a treasurer removed on the Staff page no longer reads the payment state', 
 	try {
 		// As a treasurer she reads the registration with its payment state.
 		await lottePage.goto(`${BASE_URL}/index.php${BASE}/registrations/${ids.registration}`)
-		await expect(lottePage.getByText('Payment state').first()).toBeVisible({ timeout: 30_000 })
+		const data = lottePage.getByRole('region', { name: 'Registration', exact: true })
+		await expect(data).toContainText('Payment method', { timeout: 30_000 })
+		await expect(data).toContainText(`${RUN} Winter Court 2026`)
 
 		await page.goto(`${BASE}/staff`)
 		const treasurers = roleSection(page, 'Treasurer')
@@ -302,7 +304,7 @@ test('a treasurer removed on the Staff page no longer reads the payment state', 
 		expect(await groupsOf(lotte.username)).not.toContain('larpinq-treasurers')
 
 		await lottePage.reload()
-		await expect(lottePage.getByText('Payment state')).toHaveCount(0, { timeout: 30_000 })
+		await expect(lottePage.getByRole('region', { name: 'Registration', exact: true })).toHaveCount(0, { timeout: 30_000 })
 		const lotteApi = await apiAs(lotte)
 		const read = await lotteApi.get(`${OBJECTS}/larping_registration/${ids.registration}`, { headers: OCS })
 		if (read.ok()) {
