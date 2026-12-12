@@ -94,19 +94,33 @@ function rowOf(page: Page, name: string) {
 }
 
 /**
- * The attendance record of one character at the event, read as the admin.
+ * The roster row of one character as the app's roster endpoint returns it:
+ * the attendance status and the server's check-in and check-out stamps.
  *
  * @param character The character id.
- * @return The record, or undefined.
+ * @return The row, or undefined.
  */
 async function attendanceOf(character: string): Promise<Record<string, any> | undefined> {
-	const res = await admin.get(`${OBJECTS}/larping_attendance?event=${ids.event}&character=${character}`, { headers: OCS })
+	const res = await admin.get(`/index.php/apps/larpinq/api/events/${ids.event}/roster`, { headers: OCS })
 	expect(res.ok(), await res.text()).toBe(true)
-	const rows = (await res.json()).results ?? []
-	return rows.find((row: Record<string, any>) => row.character === character)
+	const body = await res.json()
+	const rows: Record<string, any>[] = Array.isArray(body) ? body : (body.participants ?? body.rows ?? body.results ?? [])
+	return rows.find((row) => row.character === character || row.id === character)
 }
 
 test.describe.configure({ mode: 'serial' })
+
+// The first-run setup wizard opens over every page for an admin on a fresh
+// instance until it was dismissed in this browser; it is not under test here.
+test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		try {
+			window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1')
+		} catch {
+			// No storage: the wizard then follows the server state.
+		}
+	})
+})
 
 test.beforeAll(async () => {
 	admin = await apiAs(ADMIN)
