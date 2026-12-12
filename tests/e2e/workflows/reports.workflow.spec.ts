@@ -223,8 +223,8 @@ test.describe.serial('reports', () => {
 	test('the content report counts each carried item once per character', async ({ page }) => {
 		const potion = fixtureName('Healing potion')
 		const rope = fixtureName('Rope')
-		const potionId = await make('item', { name: potion })
-		const ropeId = await make('item', { name: rope })
+		const potionId = await make('item', { name: potion, unique: false })
+		const ropeId = await make('item', { name: rope, unique: false })
 		await make('character', { name: fixtureName('Mila'), type: 'player', items: [potionId, ropeId] })
 		await make('character', { name: fixtureName('Sanne'), type: 'player', items: [potionId] })
 		await make('character', { name: fixtureName('Joris'), type: 'player', items: [potionId] })
