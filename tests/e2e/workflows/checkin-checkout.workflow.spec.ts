@@ -30,7 +30,6 @@ const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: proces
 const OBJECTS = `${OR_BASE}/larpinq`
 
 const anna = { username: `${RUN}-anna`, password: `Anna-${RUN}-pw!1`, displayName: 'Anna de Vries' }
-type User = typeof anna
 
 let admin: APIRequestContext
 const created: string[] = []
