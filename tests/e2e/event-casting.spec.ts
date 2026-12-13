@@ -147,7 +147,7 @@ test.afterAll(async () => {
 
 test.describe('events-casting-and-crew-roles', () => {
 	/**
-	 * @e2e casting::players-rank-the-characters-they-want
+	 * @e2e event-casting::anna-wants-to-be-the-heir
 	 */
 	test('three players rank the characters on their registration', async ({ browser }) => {
 		for (const p of Object.keys(players) as Player[]) {
@@ -203,7 +203,7 @@ test.describe('events-casting-and-crew-roles', () => {
 	})
 
 	/**
-	 * @e2e casting::only-a-game-master-sees-the-proposal
+	 * @e2e event-casting::only-a-game-master-sees-the-proposal
 	 */
 	test('a player cannot read the casting proposal', async () => {
 		const anna = await request.newContext({
@@ -222,7 +222,6 @@ test.describe('events-casting-and-crew-roles', () => {
 	})
 
 	/**
-	 * @e2e casting::the-game-master-confirms-the-proposed-casting
 	 * @e2e event-casting::three-players-one-popular-heir
 	 * @e2e event-casting::the-heir-is-cast
 	 */
