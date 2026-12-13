@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Sumokėta iš žaidėjo kredito shillinq, centais",
         "Still open after the credit, in cents": "Dar atvira po kredito, centais",
         "openregister.configset": "Konfigūracijos rinkinys",
-        "openregister.flows": "Srautai"
+        "openregister.flows": "Srautai",
+        "Remove a skill": "Pašalinti įgūdį",
+        "Remove skill": "Pašalinti įgūdį",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Pašalinkite įgūdį iš personažo {character}. Jo XP kaina nebeskaičiuojama kaip išleista.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} pašalintas iš personažo {character}. Jo XP grąžinti.",
+        "The character has no skills.": "Personažas neturi įgūdžių.",
+        "The skill was not removed: {reason}": "Įgūdis nepašalintas: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

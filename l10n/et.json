@@ -1118,7 +1118,13 @@
         "Paid from the player's credit in shillinq, in cents": "Makstud mängija ettemaksust shillinqis, sentides",
         "Still open after the credit, in cents": "Pärast ettemaksu veel avatud, sentides",
         "openregister.configset": "Konfiguratsioonikomplekt",
-        "openregister.flows": "Vood"
+        "openregister.flows": "Vood",
+        "Remove a skill": "Eemalda oskus",
+        "Remove skill": "Eemalda oskus",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Eemalda tegelaselt {character} oskus. Selle XP hinda ei loeta enam kulutatuks.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} on tegelaselt {character} eemaldatud. Selle XP on tagastatud.",
+        "The character has no skills.": "Tegelasel pole oskusi.",
+        "The skill was not removed: {reason}": "Oskust ei eemaldatud: {reason}"
     },
     "plurals": {}
 }

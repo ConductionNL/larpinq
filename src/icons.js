@@ -65,6 +65,7 @@ import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import MapOutline from 'vue-material-design-icons/MapOutline.vue'
 import MedicalBag from 'vue-material-design-icons/MedicalBag.vue'
 import MessageReplyTextOutline from 'vue-material-design-icons/MessageReplyTextOutline.vue'
+import MinusCircleOutline from 'vue-material-design-icons/MinusCircleOutline.vue'
 import Package from 'vue-material-design-icons/Package.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
@@ -143,6 +144,7 @@ export default {
 	MapOutline,
 	MedicalBag,
 	MessageReplyTextOutline,
+	MinusCircleOutline,
 	Package,
 	PencilOutline,
 	Plus,

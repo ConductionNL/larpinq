@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Maksettu pelaajan hyvityksellä shillinqissä, sentteinä",
         "Still open after the credit, in cents": "Avoinna hyvityksen jälkeen, sentteinä",
         "openregister.configset": "Määrityspaketti",
-        "openregister.flows": "Työnkulut"
+        "openregister.flows": "Työnkulut",
+        "Remove a skill": "Poista taito",
+        "Remove skill": "Poista taito",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Poista taito hahmolta {character}. Sen XP-hintaa ei enää lasketa käytetyksi.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} on poistettu hahmolta {character}. Sen XP on palautettu.",
+        "The character has no skills.": "Hahmolla ei ole taitoja.",
+        "The skill was not removed: {reason}": "Taitoa ei poistettu: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

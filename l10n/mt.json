@@ -1120,7 +1120,13 @@
         "Paid from the player's credit in shillinq, in cents": "Imħallas mill-kreditu tal-plejer f'shillinq, f'ċenteżmi",
         "Still open after the credit, in cents": "Għadu miftuħ wara l-kreditu, f'ċenteżmi",
         "openregister.configset": "Sett ta' konfigurazzjoni",
-        "openregister.flows": "Flussi"
+        "openregister.flows": "Flussi",
+        "Remove a skill": "Neħħi ħila",
+        "Remove skill": "Neħħi l-ħila",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Neħħi ħila minn {character}. L-ispiża tagħha f'XP ma tibqax tgħodd bħala minfuqa.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} tneħħiet minn {character}. L-XP tagħha ġew irritornati.",
+        "The character has no skills.": "Il-karattru m'għandu l-ebda ħila.",
+        "The skill was not removed: {reason}": "Il-ħila ma tneħħietx: {reason}"
     },
     "plurals": {}
 }

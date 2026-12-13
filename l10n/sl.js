@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Plačano z dobroimetjem igralca v shillinq, v centih",
         "Still open after the credit, in cents": "Še odprto po dobroimetju, v centih",
         "openregister.configset": "Konfiguracijski nabor",
-        "openregister.flows": "Tokovi"
+        "openregister.flows": "Tokovi",
+        "Remove a skill": "Odstrani veščino",
+        "Remove skill": "Odstrani veščino",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Odstranite veščino liku {character}. Njena cena v XP se ne šteje več kot porabljena.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} je odstranjena liku {character}. Njen XP je vrnjen.",
+        "The character has no skills.": "Lik nima veščin.",
+        "The skill was not removed: {reason}": "Veščina ni bila odstranjena: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

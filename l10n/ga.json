@@ -1119,7 +1119,13 @@
         "Paid from the player's credit in shillinq, in cents": "Íoctha ó chreidmheas an imreora in shillinq, i gceintí",
         "Still open after the credit, in cents": "Fós oscailte tar éis an chreidmheasa, i gceintí",
         "openregister.configset": "Tacar cumraíochta",
-        "openregister.flows": "Sruthanna"
+        "openregister.flows": "Sruthanna",
+        "Remove a skill": "Bain scil",
+        "Remove skill": "Bain an scil",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Bain scil de {character}. Ní áirítear a costas XP mar chaite a thuilleadh.",
+        "{skill} is removed from {character}. Its XP is returned.": "Baineadh {skill} de {character}. Tugadh a XP ar ais.",
+        "The character has no skills.": "Níl aon scileanna ag an gcarachtar.",
+        "The skill was not removed: {reason}": "Níor baineadh an scil: {reason}"
     },
     "plurals": {}
 }

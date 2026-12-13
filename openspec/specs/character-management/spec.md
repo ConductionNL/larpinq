@@ -703,6 +703,7 @@ the current user) and opens a character's page from its card.
 ### Requirement: Removing a skill returns its XP (REQ-CSP-005)
 
 When a skill is removed from a character, its XP cost SHALL stop counting as spent on the next calculation, so XP left goes up by that cost. A remaining skill that needed the removed one SHALL be flagged, not removed.
+A game master SHALL remove a skill on the character page through the header action "Remove a skill", which lists the skills the character holds by name and writes the character's skills without the chosen one; other users do not see the action.
 
 #### Scenario: A player unlearns herb lore
 
@@ -710,6 +711,13 @@ When a skill is removed from a character, its XP cost SHALL stop counting as spe
 - WHEN a game master removes "Kruidenkunde" from her
 - THEN her Stats tab shows 36 XP left
 - AND XP spent is 6 lower
+
+#### Scenario: The game master removes a skill on the character page
+
+- GIVEN game master Anna opens "Mirela the Wanderer", who has the skill "Kruidenkunde"
+- WHEN she chooses "Remove a skill", picks "Kruidenkunde" and confirms
+- THEN Mirela no longer has "Kruidenkunde"
+- AND a player opening Mirela's page does not see "Remove a skill"
 
 ### Requirement: The refund shows in the XP history (REQ-CSP-006)
 

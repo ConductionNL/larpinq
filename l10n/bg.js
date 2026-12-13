@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Платено с кредита на играча в shillinq, в центове",
         "Still open after the credit, in cents": "Все още отворено след кредита, в центове",
         "openregister.configset": "Конфигурационен набор",
-        "openregister.flows": "Потоци"
+        "openregister.flows": "Потоци",
+        "Remove a skill": "Премахване на умение",
+        "Remove skill": "Премахни умението",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Премахнете умение от {character}. Цената му в XP вече не се брои за изразходвана.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} е премахнато от {character}. XP за него са върнати.",
+        "The character has no skills.": "Героят няма умения.",
+        "The skill was not removed: {reason}": "Умението не е премахнато: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

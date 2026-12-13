@@ -32,6 +32,7 @@ import CopyWorldDialog from './dialogs/CopyWorldDialog.vue'
 import EmailParticipantsDialog from './dialogs/EmailParticipantsDialog.vue'
 import OverrideRequirementDialog from './dialogs/OverrideRequirementDialog.vue'
 import RejectCharacterDialog from './dialogs/RejectCharacterDialog.vue'
+import RemoveSkillDialog from './dialogs/RemoveSkillDialog.vue'
 import RunsheetDownloadDialog from './dialogs/RunsheetDownloadDialog.vue'
 import XpAwardDialog from './dialogs/XpAwardDialog.vue'
 import BuildReport from './views/BuildReport.vue'
@@ -144,6 +145,13 @@ export default {
 	EmailParticipantsDialog: {
 		kind: 'modal',
 		component: EmailParticipantsDialog,
+		propsSchema: {},
+	},
+	// CharacterDetail "Remove a skill" header action, game masters only.
+	// @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
+	RemoveSkillDialog: {
+		kind: 'modal',
+		component: RemoveSkillDialog,
 		propsSchema: {},
 	},
 	// BuildDetail "Apply to character" header action (characters-multiple-builds).

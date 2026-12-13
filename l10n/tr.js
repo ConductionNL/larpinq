@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Oyuncunun shillinq'teki kredisinden ödendi, sent olarak",
         "Still open after the credit, in cents": "Krediden sonra hâlâ açık, sent olarak",
         "openregister.configset": "Yapılandırma seti",
-        "openregister.flows": "Akışlar"
+        "openregister.flows": "Akışlar",
+        "Remove a skill": "Bir beceriyi kaldır",
+        "Remove skill": "Beceriyi kaldır",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "{character} karakterinden bir beceri kaldırın. XP maliyeti artık harcanmış sayılmaz.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill}, {character} karakterinden kaldırıldı. XP'si geri verildi.",
+        "The character has no skills.": "Karakterin hiç becerisi yok.",
+        "The skill was not removed: {reason}": "Beceri kaldırılmadı: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

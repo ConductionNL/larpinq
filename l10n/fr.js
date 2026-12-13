@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Payé avec l'avoir du joueur dans shillinq, en centimes",
         "Still open after the credit, in cents": "Reste ouvert après l'avoir, en centimes",
         "openregister.configset": "Ensemble de configuration",
-        "openregister.flows": "Flux"
+        "openregister.flows": "Flux",
+        "Remove a skill": "Retirer une compétence",
+        "Remove skill": "Retirer la compétence",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Retirez une compétence à {character}. Son coût en XP ne compte plus comme dépensé.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} a été retirée à {character}. Ses XP sont rendus.",
+        "The character has no skills.": "Le personnage n'a aucune compétence.",
+        "The skill was not removed: {reason}": "La compétence n'a pas été retirée : {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

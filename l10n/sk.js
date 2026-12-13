@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Zaplatené z kreditu hráča v shillinq, v centoch",
         "Still open after the credit, in cents": "Stále otvorené po kredite, v centoch",
         "openregister.configset": "Konfiguračná sada",
-        "openregister.flows": "Toky"
+        "openregister.flows": "Toky",
+        "Remove a skill": "Odobrať zručnosť",
+        "Remove skill": "Odobrať zručnosť",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Odoberte zručnosť postave {character}. Jej cena v XP sa už nepočíta ako minutá.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} bola odobraná postave {character}. Jej XP boli vrátené.",
+        "The character has no skills.": "Postava nemá žiadne zručnosti.",
+        "The skill was not removed: {reason}": "Zručnosť nebola odobraná: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -674,6 +674,19 @@
 						}
 					},
 					{
+						"id": "remove-skill",
+						"type": "open-modal",
+						"target": "RemoveSkillDialog",
+						"label": "Remove a skill",
+						"icon": "MinusCircleOutline",
+						"visibleWhen": {
+							"endpoint": "/apps/larpinq/api/characters/game-master-access",
+							"field": "allowed",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
 						"id": "download-pdf",
 						"type": "open-modal",
 						"target": "CharacterPdfDownloadDialog",

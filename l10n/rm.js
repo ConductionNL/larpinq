@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Pajà cun il credit dal giugader en shillinq, en centims",
         "Still open after the credit, in cents": "Anc avert suenter il credit, en centims",
         "openregister.configset": "Set da configuraziun",
-        "openregister.flows": "Flussi"
+        "openregister.flows": "Flussi",
+        "Remove a skill": "Allontanar ina cumpetenza",
+        "Remove skill": "Allontanar la cumpetenza",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Allontanai ina cumpetenza da {character}. Ses custs en XP na vegnan betg pli quintads sco consumads.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} è vegnida allontanada da {character}. Ses XP èn vegnids restituids.",
+        "The character has no skills.": "Il persunaj n'ha naginas cumpetenzas.",
+        "The skill was not removed: {reason}": "La cumpetenza n'è betg vegnida allontanada: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

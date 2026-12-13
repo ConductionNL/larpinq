@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Plătit din creditul jucătorului în shillinq, în cenți",
         "Still open after the credit, in cents": "Încă deschis după credit, în cenți",
         "openregister.configset": "Set de configurare",
-        "openregister.flows": "Fluxuri"
+        "openregister.flows": "Fluxuri",
+        "Remove a skill": "Elimină o abilitate",
+        "Remove skill": "Elimină abilitatea",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Eliminați o abilitate de la {character}. Costul ei în XP nu mai este socotit cheltuit.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} a fost eliminată de la {character}. XP-ul ei a fost returnat.",
+        "The character has no skills.": "Personajul nu are abilități.",
+        "The skill was not removed: {reason}": "Abilitatea nu a fost eliminată: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

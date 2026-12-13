@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Mam Guthaben vum Spiller an shillinq bezuelt, a Cent",
         "Still open after the credit, in cents": "Nom Guthaben nach op, a Cent",
         "openregister.configset": "Konfiguratiounsset",
-        "openregister.flows": "Oflaf"
+        "openregister.flows": "Oflaf",
+        "Remove a skill": "Eng Kompetenz ewechhuelen",
+        "Remove skill": "Kompetenz ewechhuelen",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Huelt eng Kompetenz vum {character} ewech. Hir XP-Käschte zielen net méi als ausginn.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} gouf vum {character} ewechgeholl. Hir XP goufen zeréckginn.",
+        "The character has no skills.": "De Personnage huet keng Kompetenzen.",
+        "The skill was not removed: {reason}": "D'Kompetenz gouf net ewechgeholl: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

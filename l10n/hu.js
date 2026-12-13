@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "A játékos shillinq-jóváírásából fizetve, centben",
         "Still open after the credit, in cents": "A jóváírás után még nyitott, centben",
         "openregister.configset": "Konfigurációs csomag",
-        "openregister.flows": "Folyamatok"
+        "openregister.flows": "Folyamatok",
+        "Remove a skill": "Készség eltávolítása",
+        "Remove skill": "Készség eltávolítása",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Távolítson el egy készséget {character} karaktertől. Az XP-költsége többé nem számít elköltöttnek.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} eltávolítva {character} karaktertől. Az XP visszajárt.",
+        "The character has no skills.": "A karakternek nincsenek készségei.",
+        "The skill was not removed: {reason}": "A készség nem lett eltávolítva: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

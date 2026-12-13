@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Pago com o crédito do jogador no shillinq, em cêntimos",
         "Still open after the credit, in cents": "Ainda em aberto após o crédito, em cêntimos",
         "openregister.configset": "Conjunto de configuração",
-        "openregister.flows": "Fluxos"
+        "openregister.flows": "Fluxos",
+        "Remove a skill": "Remover uma habilidade",
+        "Remove skill": "Remover habilidade",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Remova uma habilidade de {character}. O seu custo em XP deixa de contar como gasto.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} foi removida de {character}. O seu XP foi devolvido.",
+        "The character has no skills.": "A personagem não tem habilidades.",
+        "The skill was not removed: {reason}": "A habilidade não foi removida: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

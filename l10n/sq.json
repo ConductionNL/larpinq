@@ -1118,7 +1118,13 @@
         "Paid from the player's credit in shillinq, in cents": "Paguar nga krediti i lojtarit në shillinq, në cent",
         "Still open after the credit, in cents": "Ende e hapur pas kreditit, në cent",
         "openregister.configset": "Grup konfigurimi",
-        "openregister.flows": "Rrjedha"
+        "openregister.flows": "Rrjedha",
+        "Remove a skill": "Hiq një shkathtësi",
+        "Remove skill": "Hiq shkathtësinë",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Hiqni një shkathtësi nga {character}. Kostoja e saj në XP nuk llogaritet më si e shpenzuar.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} u hoq nga {character}. XP e saj u kthyen.",
+        "The character has no skills.": "Personazhi nuk ka shkathtësi.",
+        "The skill was not removed: {reason}": "Shkathtësia nuk u hoq: {reason}"
     },
     "plurals": {}
 }

@@ -315,10 +315,10 @@ test.describe('approval, player link and refunds of a character', () => {
 		await page.context().close()
 	})
 
-	// character-management "A player unlearns herb lore" is not anchored: the
-	// character page offers no way to remove a skill (the edit form has no
-	// skills field, the Build & world card no item actions), so its WHEN step
-	// has no screen. The removal below is this scenario's GIVEN.
+	// character-management "A player unlearns herb lore" is not anchored yet:
+	// its WHEN step now has a screen (CharacterDetail header action "Remove a
+	// skill", RemoveSkillDialog, game masters only), not driven here. The
+	// removal below is this scenario's GIVEN.
 	// @e2e character-management::the-game-master-sees-why-xp-went-up
 	test('after Kruidenkunde was removed, the Stats tab shows 6 XP back and why', async ({ page }) => {
 		ids.xp = ledger.track('ability', await createObject(api, 'ability', { name: names.xp, base: 36 }))
