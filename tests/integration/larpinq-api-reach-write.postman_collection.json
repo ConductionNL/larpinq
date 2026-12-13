@@ -1154,6 +1154,17 @@
 								"exec": [
 									"pm.test(\"POST /api/events/{id}/attendance as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1433,6 +1444,17 @@
 								"exec": [
 									"pm.test(\"POST /api/events/{id}/casting/confirm as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1646,6 +1668,17 @@
 								"exec": [
 									"pm.test(\"POST /api/events/{id}/messages as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1860,6 +1893,17 @@
 								"exec": [
 									"pm.test(\"POST /api/events/{id}/messages/{messageId}/send as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2073,6 +2117,17 @@
 								"exec": [
 									"pm.test(\"POST /api/events/{id}/xp-awards as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2211,6 +2266,17 @@
 								"exec": [
 									"pm.test(\"POST /api/characters/{id}/purchases as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2281,6 +2347,17 @@
 								"exec": [
 									"pm.test(\"POST /api/characters/{id}/purchases as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2419,6 +2496,17 @@
 								"exec": [
 									"pm.test(\"POST /api/characters/{id}/resubmit as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2489,6 +2577,17 @@
 								"exec": [
 									"pm.test(\"POST /api/characters/{id}/resubmit as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2702,6 +2801,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/payment-request as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2840,6 +2950,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/cancel as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2910,6 +3031,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/cancel as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3043,6 +3175,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/participants as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3113,6 +3256,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/participants as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3246,6 +3400,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3316,6 +3481,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3451,6 +3627,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer/accept as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3522,6 +3709,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer/accept as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3657,6 +3855,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer/withdraw as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3728,6 +3937,17 @@
 								"exec": [
 									"pm.test(\"POST /api/registrations/{id}/transfer/withdraw as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -3941,6 +4161,17 @@
 								"exec": [
 									"pm.test(\"POST /api/worlds/{id}/copy as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -4148,6 +4379,17 @@
 								"exec": [
 									"pm.test(\"POST /api/staff-invites as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -4480,6 +4722,17 @@
 								"exec": [
 									"pm.test(\"POST /api/staff-invites/{id}/revoke as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -4691,6 +4944,17 @@
 								"exec": [
 									"pm.test(\"DELETE /api/staff/{role}/members/{uid} as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -5040,6 +5304,18 @@
 								"exec": [
 									"pm.test(\"POST /api/setup/action/{actionId} as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -5281,6 +5557,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -5346,6 +5631,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
