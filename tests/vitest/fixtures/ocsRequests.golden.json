@@ -4,7 +4,7 @@
 			"[\"/apps/larpinq/api/events/{id}/roster {\\\"id\\\":\\\"e1\\\"}\",{\"headers\":{\"requesttoken\":\"token-1\",\"OCS-APIREQUEST\":\"true\"}}]"
 		],
 		"result": null,
-		"state": "{\"eventId\":\"e1\",\"loading\":false,\"participants\":[{\"character\":\"c1\"}],\"attendanceAvailable\":true,\"isGm\":true,\"loadFailed\":false}"
+		"state": "{\"eventId\":\"e1\",\"loading\":false,\"participants\":[{\"character\":\"c1\"}],\"attendanceAvailable\":true,\"isGm\":true,\"checkInAllowed\":true,\"loadFailed\":false}"
 	},
 	"roster fetch failing": {
 		"calls": [
