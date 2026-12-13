@@ -63,7 +63,6 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - THEN the page posts to `/api/settings/reimport`
 - AND the register and schemas are imported again
 - AND the result message is shown on the page
-- @e2e exclude admin settings button calling an existing setup action; the action is covered by tests/unit/Controller/SetupControllerTest.php
 
 #### Scenario: The wizard no longer asks
 

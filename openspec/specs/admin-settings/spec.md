@@ -156,7 +156,6 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 
 Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs following a consistent naming convention.
 
-@e2e exclude PHP/IAppConfig persistence is tested via PHPUnit with mocked IAppConfig; not browser-navigable
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
