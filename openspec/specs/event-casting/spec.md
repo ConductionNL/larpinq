@@ -27,7 +27,7 @@ On request, larpinq SHALL propose an assignment of open characters to
 registered players that gives each player at most one character and each
 character at most one player, and minimises the total rank over all matched
 players. Players without a ranked match MUST be listed. The proposal MUST NOT
-change any data.
+change any data, and only a game master SHALL be able to read it.
 
 #### Scenario: Three players, one popular heir
 
@@ -35,6 +35,12 @@ change any data.
 - WHEN a game master asks for a proposal on the Casting tab
 - THEN every player gets a character they ranked, and no two players get the same character
 - AND the total of the ranks given is the lowest possible for these rankings
+
+#### Scenario: Only a game master sees the proposal
+
+- GIVEN Anna is registered for "Winter Court 2026" and has ranked characters
+- WHEN Anna asks for the event's casting proposal
+- THEN she is refused (403) and sees no proposal
 
 ### Requirement: Game masters confirm the casting (REQ-ECC-003)
 
