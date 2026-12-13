@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Betalt med spelarens tillgodohavande i shillinq, i cent",
         "Still open after the credit, in cents": "Fortfarande öppet efter tillgodohavandet, i cent",
         "openregister.configset": "Konfigurationspaket",
-        "openregister.flows": "Flöden"
+        "openregister.flows": "Flöden",
+        "Remove a skill": "Ta bort en färdighet",
+        "Remove skill": "Ta bort färdighet",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Ta bort en färdighet från {character}. Dess XP-kostnad räknas inte längre som spenderad.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} är borttagen från {character}. Dess XP har återlämnats.",
+        "The character has no skills.": "Karaktären har inga färdigheter.",
+        "The skill was not removed: {reason}": "Färdigheten togs inte bort: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

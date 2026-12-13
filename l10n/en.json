@@ -1085,7 +1085,13 @@
         "Paid from the player's credit in shillinq, in cents": "Paid from the player's credit in shillinq, in cents",
         "Still open after the credit, in cents": "Still open after the credit, in cents",
         "openregister.configset": "Configuration set",
-        "openregister.flows": "Flows"
+        "openregister.flows": "Flows",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} is removed from {character}. Its XP is returned.",
+        "Remove a skill": "Remove a skill",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Remove a skill from {character}. Its XP cost no longer counts as spent.",
+        "Remove skill": "Remove skill",
+        "The character has no skills.": "The character has no skills.",
+        "The skill was not removed: {reason}": "The skill was not removed: {reason}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

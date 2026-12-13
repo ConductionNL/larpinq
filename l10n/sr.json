@@ -1119,7 +1119,13 @@
         "Paid from the player's credit in shillinq, in cents": "Плаћено из кредита играча у shillinq, у центима",
         "Still open after the credit, in cents": "Још отворено након кредита, у центима",
         "openregister.configset": "Конфигурациони скуп",
-        "openregister.flows": "Токови"
+        "openregister.flows": "Токови",
+        "Remove a skill": "Уклони вештину",
+        "Remove skill": "Уклони вештину",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Уклоните вештину лику {character}. Њена цена у XP се више не рачуна као потрошена.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} је уклоњена лику {character}. Њен XP је враћен.",
+        "The character has no skills.": "Лик нема вештина.",
+        "The skill was not removed: {reason}": "Вештина није уклоњена: {reason}"
     },
     "plurals": {}
 }

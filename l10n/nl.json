@@ -1207,7 +1207,13 @@
         "Paid from the player's credit in shillinq, in cents": "Betaald met het tegoed van de speler in shillinq, in centen",
         "Still open after the credit, in cents": "Nog open na het tegoed, in centen",
         "openregister.configset": "Configuratieset",
-        "openregister.flows": "Flows"
+        "openregister.flows": "Flows",
+        "Remove a skill": "Een skill verwijderen",
+        "Remove skill": "Skill verwijderen",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Verwijder een skill van {character}. De XP-kosten tellen dan niet meer als uitgegeven.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} is verwijderd van {character}. De XP is teruggegeven.",
+        "The character has no skills.": "Het karakter heeft geen skills.",
+        "The skill was not removed: {reason}": "De skill is niet verwijderd: {reason}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

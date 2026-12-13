@@ -1119,7 +1119,13 @@
         "Paid from the player's credit in shillinq, in cents": "Samaksāts no spēlētāja kredīta shillinq, centos",
         "Still open after the credit, in cents": "Vēl atvērts pēc kredīta, centos",
         "openregister.configset": "Konfigurācijas kopa",
-        "openregister.flows": "Plūsmas"
+        "openregister.flows": "Plūsmas",
+        "Remove a skill": "Noņemt prasmi",
+        "Remove skill": "Noņemt prasmi",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Noņemiet prasmi tēlam {character}. Tās XP cena vairs netiek skaitīta kā iztērēta.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} ir noņemta tēlam {character}. Tās XP ir atdoti.",
+        "The character has no skills.": "Tēlam nav prasmju.",
+        "The skill was not removed: {reason}": "Prasme netika noņemta: {reason}"
     },
     "plurals": {}
 }

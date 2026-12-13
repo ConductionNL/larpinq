@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Pagat amb el crèdit del jugador a shillinq, en cèntims",
         "Still open after the credit, in cents": "Pendent després del crèdit, en cèntims",
         "openregister.configset": "Conjunt de configuració",
-        "openregister.flows": "Fluxos"
+        "openregister.flows": "Fluxos",
+        "Remove a skill": "Treu una aptitud",
+        "Remove skill": "Treu l'aptitud",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Treu una aptitud de {character}. El seu cost en XP ja no compta com a gastat.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} s'ha tret de {character}. Se n'ha retornat l'XP.",
+        "The character has no skills.": "El personatge no té aptituds.",
+        "The skill was not removed: {reason}": "L'aptitud no s'ha tret: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1118,7 +1118,13 @@
         "Paid from the player's credit in shillinq, in cents": "Greitt með inneign leikmannsins í shillinq, í sentum",
         "Still open after the credit, in cents": "Enn opið eftir inneignina, í sentum",
         "openregister.configset": "Stillingasafn",
-        "openregister.flows": "Ferli"
+        "openregister.flows": "Ferli",
+        "Remove a skill": "Fjarlægja færni",
+        "Remove skill": "Fjarlægja færni",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Fjarlægðu færni af {character}. XP-kostnaður hennar telst ekki lengur eyddur.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} hefur verið fjarlægð af {character}. XP hennar hefur verið skilað.",
+        "The character has no skills.": "Persónan hefur enga færni.",
+        "The skill was not removed: {reason}": "Færnin var ekki fjarlægð: {reason}"
     },
     "plurals": {}
 }

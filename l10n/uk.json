@@ -1119,7 +1119,13 @@
         "Paid from the player's credit in shillinq, in cents": "Сплачено з кредиту гравця в shillinq, у центах",
         "Still open after the credit, in cents": "Ще відкрито після кредиту, у центах",
         "openregister.configset": "Набір конфігурацій",
-        "openregister.flows": "Потоки"
+        "openregister.flows": "Потоки",
+        "Remove a skill": "Прибрати навичку",
+        "Remove skill": "Прибрати навичку",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Приберіть навичку в {character}. Її вартість у XP більше не вважається витраченою.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} прибрано в {character}. Її XP повернуто.",
+        "The character has no skills.": "Персонаж не має навичок.",
+        "The skill was not removed: {reason}": "Навичку не прибрано: {reason}"
     },
     "plurals": {}
 }

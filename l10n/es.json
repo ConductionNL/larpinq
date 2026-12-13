@@ -1118,7 +1118,13 @@
         "Paid from the player's credit in shillinq, in cents": "Pagado con el saldo del jugador en shillinq, en céntimos",
         "Still open after the credit, in cents": "Pendiente tras el saldo, en céntimos",
         "openregister.configset": "Conjunto de configuración",
-        "openregister.flows": "Flujos"
+        "openregister.flows": "Flujos",
+        "Remove a skill": "Quitar una habilidad",
+        "Remove skill": "Quitar habilidad",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Quita una habilidad a {character}. Su coste en XP deja de contar como gastado.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} se ha quitado a {character}. Se ha devuelto su XP.",
+        "The character has no skills.": "El personaje no tiene habilidades.",
+        "The skill was not removed: {reason}": "No se ha quitado la habilidad: {reason}"
     },
     "plurals": {}
 }

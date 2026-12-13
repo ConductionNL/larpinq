@@ -1116,7 +1116,13 @@ OC.L10N.register(
         "Paid from the player's credit in shillinq, in cents": "Πληρώθηκε από την πίστωση του παίκτη στο shillinq, σε λεπτά",
         "Still open after the credit, in cents": "Ακόμη ανοιχτό μετά την πίστωση, σε λεπτά",
         "openregister.configset": "Σύνολο ρυθμίσεων",
-        "openregister.flows": "Ροές"
+        "openregister.flows": "Ροές",
+        "Remove a skill": "Αφαίρεση δεξιότητας",
+        "Remove skill": "Αφαίρεση δεξιότητας",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Αφαιρέστε μια δεξιότητα από τον χαρακτήρα {character}. Το κόστος της σε XP δεν μετράει πλέον ως δαπανημένο.",
+        "{skill} is removed from {character}. Its XP is returned.": "Η δεξιότητα {skill} αφαιρέθηκε από τον χαρακτήρα {character}. Τα XP της επιστράφηκαν.",
+        "The character has no skills.": "Ο χαρακτήρας δεν έχει δεξιότητες.",
+        "The skill was not removed: {reason}": "Η δεξιότητα δεν αφαιρέθηκε: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1118,7 +1118,13 @@
         "Paid from the player's credit in shillinq, in cents": "Betalt med spillerens tilgodehavende i shillinq, i cent",
         "Still open after the credit, in cents": "Fortsatt åpent etter tilgodehavendet, i cent",
         "openregister.configset": "Konfigurasjonssett",
-        "openregister.flows": "Flyter"
+        "openregister.flows": "Flyter",
+        "Remove a skill": "Fjern en ferdighet",
+        "Remove skill": "Fjern ferdighet",
+        "Remove a skill from {character}. Its XP cost no longer counts as spent.": "Fjern en ferdighet fra {character}. XP-prisen teller ikke lenger som brukt.",
+        "{skill} is removed from {character}. Its XP is returned.": "{skill} er fjernet fra {character}. XP-en er gitt tilbake.",
+        "The character has no skills.": "Karakteren har ingen ferdigheter.",
+        "The skill was not removed: {reason}": "Ferdigheten ble ikke fjernet: {reason}"
     },
     "plurals": {}
 }
