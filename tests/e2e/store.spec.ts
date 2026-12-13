@@ -113,7 +113,7 @@ test.afterAll(async () => {
 
 test.describe('admin-configuration-store', () => {
 	/**
-	 * @e2e store::no-registry-is-connected
+	 * @e2e admin-configuration-store::no-registry-is-connected
 	 * @e2e admin-configuration-store::no-registry-is-connected
 	 */
 	test('with no registry the Marketplace renders and calls no registry', async ({ page }) => {
@@ -132,7 +132,7 @@ test.describe('admin-configuration-store', () => {
 	})
 
 	/**
-	 * @e2e store::a-player-sees-no-install-action
+	 * @e2e admin-configuration-store::a-player-sees-no-install-action
 	 * @e2e admin-configuration-store::a-player-sees-no-install-action
 	 */
 	test('a player who is not an administrator is offered no Install', async ({ browser }) => {
@@ -214,7 +214,7 @@ test.describe('admin-configuration-store', () => {
 		})
 
 		/**
-		 * @e2e store::a-game-master-browses-the-store
+		 * @e2e admin-configuration-store::a-game-master-browses-the-store
 		 */
 		test('a published bundle shows its kind, publisher and contents', async ({ page }) => {
 			const card = await seededCard(page)
@@ -224,7 +224,7 @@ test.describe('admin-configuration-store', () => {
 		})
 
 		/**
-		 * @e2e store::a-skill-tree-from-another-campaign-goes-into-one-world
+		 * @e2e admin-configuration-store::a-skill-tree-from-another-campaign-goes-into-one-world
 		 */
 		test('the administrator installs a seeded bundle into one world', async ({ page }) => {
 			const card = await seededCard(page)
@@ -245,7 +245,7 @@ test.describe('admin-configuration-store', () => {
 	})
 
 	/**
-	 * @e2e store::part-of-a-bundle-is-refused
+	 * @e2e admin-configuration-store::part-of-a-bundle-is-refused
 	 */
 	test.fixme('a partly refused install keeps the skills and names the refused part', async ({ page }) => {
 		await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
@@ -261,7 +261,7 @@ test.describe('admin-configuration-store', () => {
 	})
 
 	/**
-	 * @e2e store::the-list-shows-what-fits-the-active-world
+	 * @e2e admin-configuration-store::the-list-shows-what-fits-the-active-world
 	 * @e2e admin-configuration-store::the-list-shows-what-fits-the-active-world
 	 */
 	test('the list narrows to the bundles that fit the active world', async ({ page }) => {

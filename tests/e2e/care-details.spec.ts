@@ -138,7 +138,7 @@ test.afterAll(async () => {
 
 test.describe('players-care-details-and-erasure pages', () => {
 	/**
-	 * @e2e care::anna-records-her-allergy
+	 * @e2e player-care-details::anna-records-her-allergy
 	 */
 	test('Anna sees her care details on her player page', async ({ browser }) => {
 		const page = await pageAs(browser, anna)
@@ -181,7 +181,7 @@ test.describe('players-care-details-and-erasure pages', () => {
 	})
 
 	/**
-	 * @e2e care::first-aid-checks-the-list
+	 * @e2e player-care-details::first-aid-checks-the-list
 	 * @e2e player-care-details::first-aid-checks-the-list
 	 */
 	test('a game master finds Anna in the Care details list of the event', async ({ page }) => {

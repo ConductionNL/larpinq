@@ -137,9 +137,9 @@ test.afterAll(async () => {
 const NEEDS_DOCUDESK = 'needs DocuDesk with a larpinq template: without it every caller gets 424 before the access check'
 
 test.describe('player-character-sheet-access', () => {
-	// @e2e player-character-sheet-access::owner-downloads-their-own-character-sheet
-	// @e2e player-character-sheet-access::non-admin-owner-download-succeeds
-	// @e2e player-character-sheet-access::csrf-not-required-for-download
+	// @e2e pdf-export::owner-downloads-their-own-character-sheet
+	// @e2e pdf-export::non-admin-owner-download-succeeds
+	// @e2e pdf-export::csrf-not-required-for-download
 	test('the owner downloads their own sheet, without a CSRF token', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		const res = await download(as.alice!, ownedId)
@@ -147,7 +147,7 @@ test.describe('player-character-sheet-access', () => {
 		expect(res.headers()['content-type']).toContain('application/pdf')
 	})
 
-	// @e2e player-character-sheet-access::non-owner-player-is-denied-without-id-disclosure
+	// @e2e pdf-export::non-owner-player-is-denied-without-id-disclosure
 	test('another player is refused with 403, not 404', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		const res = await download(as.bob!, ownedId)
@@ -155,7 +155,7 @@ test.describe('player-character-sheet-access', () => {
 		expect(await res.json()).toEqual({ error: 'Access denied' })
 	})
 
-	// @e2e player-character-sheet-access::gm-group-member-downloads-any-character-sheet
+	// @e2e pdf-export::gm-group-member-downloads-any-character-sheet
 	test('a game master who is not an admin downloads any sheet', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		for (const id of [ownedId, unownedId]) {
@@ -164,7 +164,7 @@ test.describe('player-character-sheet-access', () => {
 		}
 	})
 
-	// @e2e player-character-sheet-access::character-without-owneruid-grants-no-player-access
+	// @e2e pdf-export::character-without-owneruid-grants-no-player-access
 	test('a character without an owner is refused to every player', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		for (const who of ['alice', 'bob'] as Who[]) {
@@ -173,7 +173,7 @@ test.describe('player-character-sheet-access', () => {
 		}
 	})
 
-	// @e2e player-character-sheet-access::non-owner-player-is-denied-without-id-disclosure
+	// @e2e pdf-export::non-owner-player-is-denied-without-id-disclosure
 	test('a player cannot tell an existing character from a missing one', async () => {
 		const existing = await download(as.bob!, ownedId)
 		const missing = await download(as.bob!, MISSING_ID)
@@ -182,7 +182,7 @@ test.describe('player-character-sheet-access', () => {
 		expect([403, 424]).toContain(existing.status())
 	})
 
-	// @e2e player-character-sheet-access::unauthenticated-user-denied
+	// @e2e pdf-export::unauthenticated-user-denied
 	test('an anonymous request is refused', async () => {
 		const anonymous = await request.newContext({ storageState: EMPTY_STATE })
 		try {
