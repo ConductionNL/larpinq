@@ -85,7 +85,6 @@ The system MUST support creating, reading, updating, and deleting LARP events wi
 
 When a character has events in their `events[]` array, the stat calculation engine MUST apply those events' effects to the character's ability scores.
 
-@e2e exclude PHPUnit scope — CharacterService.applyEntityEffects() is PHP stat engine logic; no browser UI surface for effect calculation scenarios
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
