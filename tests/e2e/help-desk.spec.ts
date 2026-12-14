@@ -90,6 +90,7 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		await Promise.all([admin, asAnna, asJoris].map((api) => api?.dispose()))
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#anna-asks-about-her-bow
 	test('Anna asks and her question is open, with her as the asker', async () => {
 		const res = await asAnna.post(questions, {
 			headers: JSON_HEADERS,
@@ -102,6 +103,7 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		expect(question.askerUid).toBe(anna.username)
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#joris-answers
 	test('Joris answers: the question is answered and Anna is notified', async () => {
 		// cron.php runs every queued job of the instance, not only this one.
 		test.setTimeout(240_000)
@@ -122,6 +124,7 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		expect(subjects.some((s) => s.includes(`Can I bring a real bow? ${RUN}`))).toBe(true)
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#a-follow-up
 	test('Anna replies and the question is open again', async () => {
 		const res = await asAnna.post(messages, {
 			headers: JSON_HEADERS,
