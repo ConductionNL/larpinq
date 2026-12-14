@@ -55,6 +55,7 @@ test.afterAll(async () => {
 })
 
 test.describe('skill-requirement-enforcement through the object API', () => {
+	// @e2e skill-requirement-enforcement::missing-required-skill-blocks-assignment
 	test('Missing required skill blocks assignment', async () => {
 		let failure = ''
 		try {
@@ -71,6 +72,7 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 		expect(JSON.stringify(stored.skills ?? [])).not.toContain(advanced)
 	})
 
+	// @e2e skill-requirement-enforcement::prerequisite-satisfied-within-the-same-write
 	test('Prerequisite satisfied within the same write', async () => {
 		const stored = await assign([basic, advanced])
 		const skills = JSON.stringify(stored.skills ?? [])
@@ -78,6 +80,7 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 		expect(skills).toContain(advanced)
 	})
 
+	// @e2e skill-requirement-enforcement::override-without-a-reason-is-rejected
 	test('Override without a reason is rejected', async () => {
 		const fresh = ledger.track('character', await createObject(api, 'character', { name: fixtureName('Squire') }))
 		const row = await getObject(api, 'character', fresh)
@@ -98,6 +101,7 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 		expect(JSON.stringify(stored.skills ?? [])).not.toContain(advanced)
 	})
 
+	// @e2e skill-requirement-enforcement::dangling-prerequisite-reference-does-not-crash-validation
 	test('Dangling prerequisite reference does not crash validation', async () => {
 		const gone = '00000000-0000-4000-8000-00000000dead'
 		const relic = ledger.track(
