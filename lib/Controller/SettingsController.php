@@ -282,7 +282,7 @@ class SettingsController extends Controller {
 			}
 
 			// @psalm-suppress MixedMethodCall RegisterMapper from OpenRegister.
-			$registers = $registerMapper->findAll(_rbac: false, _multitenancy: false);
+			$registers = $registerMapper->findAll(_multitenancy: false);
 			return $this->enrichRegistersWithSchemas(registers: $registers, schemaMapper: $schemaMapper);
 		} catch (\Exception $e) {
 			$this->logger->warning('Failed to load available registers for settings', ['exception' => $e->getMessage()]);
