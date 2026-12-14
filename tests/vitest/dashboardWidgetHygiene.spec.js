@@ -20,7 +20,9 @@ import { fileURLToPath } from 'url'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const registrySource = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 
 const BUILT_IN = ['stat', 'object-table', 'object-list', 'chart']
@@ -35,7 +37,8 @@ const HEX = /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/
  */
 function strings(value, at = '') {
 	if (typeof value === 'string') return [[at, value]]
-	if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${at}[${i}]`))
+	if (Array.isArray(value))
+		return value.flatMap((v, i) => strings(v, `${at}[${i}]`))
 	if (value && typeof value === 'object') {
 		return Object.entries(value).flatMap(([k, v]) => strings(v, `${at}.${k}`))
 	}
@@ -61,21 +64,29 @@ describe('dashboard widget hygiene', () => {
 
 	it('ships no bespoke dashboard widget components', () => {
 		expect(fs.existsSync(path.join(ROOT, 'src/views/dashboard'))).toBe(false)
-		for (const name of ['DashboardKpi', 'DashboardRecentList', 'DashboardActions', 'SkillUsageChart']) {
+		for (const name of [
+			'DashboardKpi',
+			'DashboardRecentList',
+			'DashboardActions',
+			'SkillUsageChart',
+		]) {
 			expect(registrySource).not.toMatch(new RegExp(`\\b${name}\\b`))
 		}
 	})
 
 	it('detects a hex literal when one is present (positive control)', () => {
-		const hits = strings({ widgets: [{ content: { valueColor: '#0082c9' } }] })
-			.filter(([, s]) => HEX.test(s))
+		const hits = strings({
+			widgets: [{ content: { valueColor: '#0082c9' } }],
+		}).filter(([, s]) => HEX.test(s))
 		expect(hits).toEqual([['.widgets[0].content.valueColor', '#0082c9']])
 	})
 
 	it('carries no hex colour literal on any dashboard page', () => {
 		expect(dashboardPages.length).toBeGreaterThan(0)
 		const hits = dashboardPages.flatMap((p) =>
-			strings(p.config, p.id).filter(([, s]) => HEX.test(s)).map(([at, s]) => `${at}=${s}`),
+			strings(p.config, p.id)
+				.filter(([, s]) => HEX.test(s))
+				.map(([at, s]) => `${at}=${s}`),
 		)
 		expect(hits).toEqual([])
 	})

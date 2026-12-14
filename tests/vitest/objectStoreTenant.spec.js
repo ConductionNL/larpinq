@@ -124,7 +124,7 @@ describe('larpinq object store — multi-tenancy wiring', () => {
 	// Phase 3 (i18n-language-negotiation-getters): reads carry `?_lang=`,
 	// writes carry `X-Translation-Target-Language`, both the user's base
 	// language with the region stripped.
-	it('passes the user\'s base language as both language getters', () => {
+	it("passes the user's base language as both language getters", () => {
 		nextcloudLanguage = 'de_DE'
 		expect(capturedOptions.languageGetter()).toBe('de')
 		expect(capturedOptions.targetLanguageGetter()).toBe('de')

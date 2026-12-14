@@ -226,8 +226,7 @@ const STATE_META = {
 function liveTypesOf(store) {
 	return ['skill', 'character'].filter(
 		(type) =>
-			Array.isArray(store.objectTypes)
-			&& store.objectTypes.includes(type),
+			Array.isArray(store.objectTypes) && store.objectTypes.includes(type),
 	)
 }
 
@@ -245,7 +244,9 @@ const SKILL_TREE_TYPES = ['skill', 'character', 'ability', 'condition', 'effect'
  */
 function fetchSkillTreeData(store) {
 	return Promise.all(
-		SKILL_TREE_TYPES.map((type) => store.fetchCollection(type, { _limit: 1000 })),
+		SKILL_TREE_TYPES.map((type) =>
+			store.fetchCollection(type, { _limit: 1000 }),
+		),
 	)
 }
 

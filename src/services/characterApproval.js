@@ -29,11 +29,16 @@ export const WAITING = 'no'
  */
 export async function rejectCharacter(characterId, reason) {
 	const response = await fetch(
-		generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(characterId)}/transition`),
+		generateUrl(
+			`/apps/openregister/api/objects/${encodeURIComponent(characterId)}/transition`,
+		),
 		{
 			method: 'POST',
 			headers: jsonHeaders(),
-			body: JSON.stringify({ action: 'reject', data: { rejectionReason: reason.trim() } }),
+			body: JSON.stringify({
+				action: 'reject',
+				data: { rejectionReason: reason.trim() },
+			}),
 		},
 	)
 	if (response.ok) {

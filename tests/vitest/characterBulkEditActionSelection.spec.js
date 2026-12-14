@@ -10,10 +10,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const spawnDialog = vi.fn()
-vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: (...args) => spawnDialog(...args) }))
-vi.mock('../../src/dialogs/CharacterBulkEditDialog.vue', () => ({ default: { name: 'CharacterBulkEditDialog' } }))
+vi.mock('@nextcloud/vue/functions/dialog', () => ({
+	spawnDialog: (...args) => spawnDialog(...args),
+}))
+vi.mock('../../src/dialogs/CharacterBulkEditDialog.vue', () => ({
+	default: { name: 'CharacterBulkEditDialog' },
+}))
 
-const { bulkEditCharactersAction } = await import('../../src/services/characterBulkEditAction.js')
+const { bulkEditCharactersAction } =
+	await import('../../src/services/characterBulkEditAction.js')
 
 let reload
 
@@ -39,7 +44,10 @@ describe('bulkEditCharactersAction', () => {
 	it('opens the bulk edit dialog with the selected ids', async () => {
 		spawnDialog.mockResolvedValue(0)
 		await bulkEditCharactersAction({ selectedIds: ['c-1', 'c-2'] })
-		expect(spawnDialog).toHaveBeenCalledWith({ name: 'CharacterBulkEditDialog' }, { selectedIds: ['c-1', 'c-2'] })
+		expect(spawnDialog).toHaveBeenCalledWith(
+			{ name: 'CharacterBulkEditDialog' },
+			{ selectedIds: ['c-1', 'c-2'] },
+		)
 	})
 
 	it('reloads the list when a character changed', async () => {
@@ -49,7 +57,10 @@ describe('bulkEditCharactersAction', () => {
 	})
 
 	it('does not reload when nothing changed or the dialog was cancelled', async () => {
-		spawnDialog.mockResolvedValueOnce(0).mockResolvedValueOnce(undefined).mockResolvedValueOnce('0')
+		spawnDialog
+			.mockResolvedValueOnce(0)
+			.mockResolvedValueOnce(undefined)
+			.mockResolvedValueOnce('0')
 		await bulkEditCharactersAction({ selectedIds: ['c-1'] })
 		await bulkEditCharactersAction({ selectedIds: ['c-1'] })
 		await bulkEditCharactersAction({ selectedIds: ['c-1'] })

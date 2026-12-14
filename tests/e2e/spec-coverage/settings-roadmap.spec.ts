@@ -84,16 +84,27 @@ test.describe('storage settings on the admin page', () => {
 		page,
 	}) => {
 		const errs = trackLarpErrors(page)
-		await page.goto('/index.php/settings/admin/larpinq', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/larpinq', {
+			waitUntil: 'domcontentloaded',
+		})
 
 		await expect(
-			page.getByRole('heading', { name: /Version Information|Versie-informatie/i }).first(),
+			page
+				.getByRole('heading', {
+					name: /Version Information|Versie-informatie/i,
+				})
+				.first(),
 		).toBeVisible({ timeout: 10_000 })
 		await expect(
-			page.getByRole('heading', { name: /Data storage|Gegevensopslag/i }).first(),
+			page
+				.getByRole('heading', { name: /Data storage|Gegevensopslag/i })
+				.first(),
 		).toBeVisible()
 		await expect(
-			page.locator('button').filter({ hasText: /Save All|Alles opslaan/i }).first(),
+			page
+				.locator('button')
+				.filter({ hasText: /Save All|Alles opslaan/i })
+				.first(),
 		).toBeVisible()
 
 		expect(errs.filter((e) => e.startsWith('pageerror'))).toHaveLength(0)
@@ -105,7 +116,9 @@ test.describe('storage settings on the admin page', () => {
 		await dismissSupportDialog(page)
 		await expect(page.locator('.app-content')).toBeVisible({ timeout: 10_000 })
 		await expect(
-			page.locator('#app-navigation-vue, .app-navigation').getByText(/Game Settings|Spelinstellingen/i),
+			page
+				.locator('#app-navigation-vue, .app-navigation')
+				.getByText(/Game Settings|Spelinstellingen/i),
 		).toHaveCount(0)
 	})
 })

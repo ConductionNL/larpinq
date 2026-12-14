@@ -26,11 +26,23 @@
 			v-else-if="status === 'removed'"
 			type="success"
 			data-testid="remove-skill-done">
-			{{ t('larpinq', '{skill} is removed from {character}. Its XP is returned.', { character: characterName, skill: removedName }) }}
+			{{
+				t(
+					'larpinq',
+					'{skill} is removed from {character}. Its XP is returned.',
+					{ character: characterName, skill: removedName },
+				)
+			}}
 		</NcNoteCard>
 		<template v-else>
 			<p>
-				{{ t('larpinq', 'Remove a skill from {character}. Its XP cost no longer counts as spent.', { character: characterName }) }}
+				{{
+					t(
+						'larpinq',
+						'Remove a skill from {character}. Its XP cost no longer counts as spent.',
+						{ character: characterName },
+					)
+				}}
 			</p>
 			<p v-if="skills.length === 0" data-testid="remove-skill-none">
 				{{ t('larpinq', 'The character has no skills.') }}
@@ -53,7 +65,11 @@
 
 		<template #actions>
 			<NcButton data-testid="remove-skill-cancel" @click="$emit('close')">
-				{{ status === 'removed' ? t('larpinq', 'Close') : t('larpinq', 'Cancel') }}
+				{{
+					status === 'removed'
+						? t('larpinq', 'Close')
+						: t('larpinq', 'Cancel')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="status !== 'removed'"
@@ -175,7 +191,11 @@ export default {
 			}
 			this.busy = true
 			this.refusal = ''
-			const outcome = await removeSkill(this.id, this.character, this.selected.id)
+			const outcome = await removeSkill(
+				this.id,
+				this.character,
+				this.selected.id,
+			)
 			this.busy = false
 			if (!outcome.ok) {
 				this.refusal = t('larpinq', 'The skill was not removed: {reason}', {

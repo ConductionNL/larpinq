@@ -29,7 +29,9 @@ export async function fetchEventFeedback(eventId) {
 	if (!eventId) {
 		return { state: 'failed' }
 	}
-	const url = generateUrl(`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/feedback`)
+	const url = generateUrl(
+		`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/feedback`,
+	)
 	return outcomeOf(await fetch(url, { headers: jsonHeaders() }))
 }
 

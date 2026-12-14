@@ -134,10 +134,16 @@ test.beforeAll(async () => {
 			reason: fixtureName(reason),
 		})
 	}
-	const learned = await api.patch(`${OR_BASE}/${REGISTER_ID}/${SCHEMA_IDS.character}/${ids.mirela}`, {
-		headers: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-		data: { skills: [sword] },
-	})
+	const learned = await api.patch(
+		`${OR_BASE}/${REGISTER_ID}/${SCHEMA_IDS.character}/${ids.mirela}`,
+		{
+			headers: {
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: { skills: [sword] },
+		},
+	)
 	expect(learned.ok(), await learned.text()).toBe(true)
 })
 

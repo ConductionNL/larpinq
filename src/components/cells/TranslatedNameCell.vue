@@ -54,7 +54,11 @@ export default {
 			if (text !== null) {
 				return text
 			}
-			if (this.value === null || this.value === undefined || typeof this.value === 'object') {
+			if (
+				this.value === null
+				|| this.value === undefined
+				|| typeof this.value === 'object'
+			) {
 				return ''
 			}
 			return String(this.value)

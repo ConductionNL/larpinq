@@ -15,7 +15,10 @@
 		size="large"
 		data-testid="email-participants-dialog"
 		@closing="$emit('close')">
-		<NcNoteCard v-if="result" type="success" data-testid="email-participants-sent">
+		<NcNoteCard
+			v-if="result"
+			type="success"
+			data-testid="email-participants-sent">
 			{{ t('larpinq', 'The message is being sent.') }}
 		</NcNoteCard>
 		<template v-else>
@@ -28,7 +31,12 @@
 				v-model="body"
 				data-testid="email-participants-body"
 				:label="t('larpinq', 'Message')"
-				:helperText="t('larpinq', '{event} and {date} are replaced by the event\'s name and date.')"
+				:helperText="
+					t(
+						'larpinq',
+						'{event} and {date} are replaced by the event\'s name and date.',
+					)
+				"
 				resize="vertical"
 				:disabled="busy" />
 
@@ -71,20 +79,47 @@
 				{{ t('larpinq', 'Payment open only') }}
 			</NcCheckboxRadioSwitch>
 
-			<div v-if="preview" class="email-participants__preview" data-testid="email-participants-preview">
+			<div
+				v-if="preview"
+				class="email-participants__preview"
+				data-testid="email-participants-preview">
 				<p>
-					<strong>{{ t('larpinq', 'Recipients: {count}', { count: preview.count }) }}</strong>
-					<span v-if="preview.names.length > 0">: {{ preview.names.join(', ') }}<span v-if="preview.count > preview.names.length">, …</span></span>
+					<strong>{{
+						t('larpinq', 'Recipients: {count}', { count: preview.count })
+					}}</strong>
+					<span v-if="preview.names.length > 0"
+						>: {{ preview.names.join(', ')
+						}}<span v-if="preview.count > preview.names.length"
+							>, …</span
+						></span
+					>
 				</p>
-				<p v-if="preview.noAddressCount > 0" data-testid="email-participants-no-address">
-					{{ t('larpinq', 'Without an email address: {count}', { count: preview.noAddressCount }) }} —
+				<p
+					v-if="preview.noAddressCount > 0"
+					data-testid="email-participants-no-address">
+					{{
+						t('larpinq', 'Without an email address: {count}', {
+							count: preview.noAddressCount,
+						})
+					}}
+					—
 					{{ preview.noAddressNames.join(', ') }}
 				</p>
 			</div>
-			<NcNoteCard v-if="confirming" type="warning" data-testid="email-participants-confirm">
-				{{ t('larpinq', 'Send this message? Recipients: {count}', { count: preview ? preview.count : 0 }) }}
+			<NcNoteCard
+				v-if="confirming"
+				type="warning"
+				data-testid="email-participants-confirm">
+				{{
+					t('larpinq', 'Send this message? Recipients: {count}', {
+						count: preview ? preview.count : 0,
+					})
+				}}
 			</NcNoteCard>
-			<NcNoteCard v-if="error" type="error" data-testid="email-participants-error">
+			<NcNoteCard
+				v-if="error"
+				type="error"
+				data-testid="email-participants-error">
 				{{ error }}
 			</NcNoteCard>
 		</template>
@@ -198,11 +233,13 @@ export default {
 		 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 		 */
 		canSend() {
-			return !this.busy
+			return (
+				!this.busy
 				&& this.subject.trim() !== ''
 				&& this.body.trim() !== ''
 				&& this.preview !== null
 				&& this.preview.count > 0
+			)
 		},
 
 		/** @spec openspec/specs/event-messages/spec.md#requirement-game-masters-write-a-message-to-an-events-participants-req-cmp-001 */
@@ -251,7 +288,11 @@ export default {
 			this.busy = false
 			if (!preview.ok) {
 				this.preview = null
-				this.error = t('larpinq', 'The recipients could not be loaded: {error}', { error: preview.error })
+				this.error = t(
+					'larpinq',
+					'The recipients could not be loaded: {error}',
+					{ error: preview.error },
+				)
 				return
 			}
 			this.preview = preview
@@ -274,10 +315,14 @@ export default {
 			this.busy = false
 			this.confirming = false
 			if (!outcome.ok) {
-				this.error = t('larpinq', 'The message was not sent: {error}', { error: outcome.error })
+				this.error = t('larpinq', 'The message was not sent: {error}', {
+					error: outcome.error,
+				})
 				return
 			}
-			this.result = outcome.message || { recipientCount: this.preview?.count ?? 0 }
+			this.result = outcome.message || {
+				recipientCount: this.preview?.count ?? 0,
+			}
 		},
 	},
 }

@@ -124,13 +124,11 @@ describe('checkInByCode', () => {
 			name: 'Anna de Vries',
 			character: 'Mirela the Wanderer',
 		}
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce({
-				ok: true,
-				status: 200,
-				json: async () => answer,
-			})
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({
+			ok: true,
+			status: 200,
+			json: async () => answer,
+		})
 
 		expect(await checkInByCode('ev1', CODE.toLowerCase())).toEqual(answer)
 		const [url, init] = globalThis.fetch.mock.calls[0]
@@ -159,13 +157,11 @@ describe('checkInByCode', () => {
 		['unavailable', 424, { status: 'unavailable' }, { status: 'failed' }],
 	])('%s', async (name, status, body, expected) => {
 		globalThis.OC = { requestToken: 'token-1' }
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce({
-				ok: status < 300,
-				status,
-				json: async () => body,
-			})
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({
+			ok: status < 300,
+			status,
+			json: async () => body,
+		})
 		expect(await checkInByCode('ev1', CODE)).toEqual(expected)
 	})
 

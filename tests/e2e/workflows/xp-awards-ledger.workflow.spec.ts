@@ -73,7 +73,11 @@ async function awardsOf(character: string): Promise<Array<Record<string, any>>> 
 async function pick(page: Page, combobox: Locator, label: string): Promise<void> {
 	await combobox.click()
 	await page.keyboard.type(label.slice(-24))
-	await page.locator('.vs__dropdown-option').filter({ hasText: label.slice(-12) }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label.slice(-12) })
+		.first()
+		.click()
 }
 
 /**
@@ -87,7 +91,9 @@ async function xpOnStats(page: Page, character: string): Promise<Locator> {
 	await page.goto(`${BASE_URL}/index.php${BASE}/characters/${character}`)
 	await openSidebarTab(page, 'Stats')
 	const sheet = page.getByTestId('character-stat-sheet')
-	await expect(sheet.locator('.character-stat-sheet__list')).toBeVisible({ timeout: 30_000 })
+	await expect(sheet.locator('.character-stat-sheet__list')).toBeVisible({
+		timeout: 30_000,
+	})
 	return sheet.getByTestId(`character-stat-${ids.xp}`)
 }
 
@@ -105,16 +111,30 @@ async function xpOnStats(page: Page, character: string): Promise<Locator> {
  */
 async function createAward(
 	page: Page,
-	award: { character: string, event: string, amount: number, reason: string, awardedBy?: string },
+	award: {
+		character: string
+		event: string
+		amount: number
+		reason: string
+		awardedBy?: string
+	},
 ): Promise<void> {
 	await page.goto(`${BASE_URL}/index.php${BASE}/xp-awards`)
 	await page.getByRole('button', { name: 'Add XP Award' }).click()
 	const dialog = page.getByRole('dialog', { name: 'Create XP Award' })
-	await dialog.getByRole('spinbutton', { name: /XP Amount/ }).fill(String(award.amount))
+	await dialog
+		.getByRole('spinbutton', { name: /XP Amount/ })
+		.fill(String(award.amount))
 	if (award.awardedBy) {
-		await dialog.getByRole('textbox', { name: 'Awarded By' }).fill(award.awardedBy)
+		await dialog
+			.getByRole('textbox', { name: 'Awarded By' })
+			.fill(award.awardedBy)
 	}
-	await pick(page, dialog.getByRole('combobox', { name: /Character/ }), award.character)
+	await pick(
+		page,
+		dialog.getByRole('combobox', { name: /Character/ }),
+		award.character,
+	)
 	await pick(page, dialog.getByRole('combobox', { name: /Event/ }), award.event)
 	await dialog.getByRole('textbox', { name: 'Award Reason' }).fill(award.reason)
 	await dialog.getByRole('button', { name: 'Create' }).click()
@@ -126,11 +146,35 @@ test.beforeAll(async () => {
 	api = await newApi()
 	await resolveSchemaIds(api)
 	// The engine finds the XP ability by name ("xp", or containing "experience").
-	ids.xp = ledger.track('ability', await createObject(api, 'ability', { name: fixtureName('experience points'), base: 0 }))
-	ids.summer = ledger.track('event', await createObject(api, 'event', { name: names.summer }))
-	ids.autumn = ledger.track('event', await createObject(api, 'event', { name: names.autumn }))
-	ids.novice = ledger.track('character', await createObject(api, 'character', { name: names.novice, events: [ids.summer, ids.autumn] }))
-	ids.morgana = ledger.track('character', await createObject(api, 'character', { name: names.morgana, events: [ids.summer] }))
+	ids.xp = ledger.track(
+		'ability',
+		await createObject(api, 'ability', {
+			name: fixtureName('experience points'),
+			base: 0,
+		}),
+	)
+	ids.summer = ledger.track(
+		'event',
+		await createObject(api, 'event', { name: names.summer }),
+	)
+	ids.autumn = ledger.track(
+		'event',
+		await createObject(api, 'event', { name: names.autumn }),
+	)
+	ids.novice = ledger.track(
+		'character',
+		await createObject(api, 'character', {
+			name: names.novice,
+			events: [ids.summer, ids.autumn],
+		}),
+	)
+	ids.morgana = ledger.track(
+		'character',
+		await createObject(api, 'character', {
+			name: names.morgana,
+			events: [ids.summer],
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -140,9 +184,12 @@ test.afterAll(async () => {
 		}
 	}
 	for (const id of ledger.ids('xpAward')) {
-		await api.delete(`${OR_BASE}/${REGISTER_ID}/${SCHEMA_IDS.xpAward ?? 'xpAward'}/${id}`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		await api.delete(
+			`${OR_BASE}/${REGISTER_ID}/${SCHEMA_IDS.xpAward ?? 'xpAward'}/${id}`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 	}
 	await cleanupLedger(api, ledger)
 	await api.dispose()
@@ -152,18 +199,35 @@ test.describe.configure({ mode: 'serial' })
 
 test.describe('the XP award ledger', () => {
 	// @e2e event-xp-awards::award-carries-the-full-provenance
-	test("an award's page shows who granted it and when, whatever the form said", async ({ page }) => {
+	test("an award's page shows who granted it and when, whatever the form said", async ({
+		page,
+	}) => {
 		const before = Date.now()
-		await createAward(page, { character: names.novice, event: names.summer, amount: 3, reason: names.attendance, awardedBy: 'anna' })
+		await createAward(page, {
+			character: names.novice,
+			event: names.summer,
+			amount: 3,
+			reason: names.attendance,
+			awardedBy: 'anna',
+		})
 		const [award] = await awardsOf(ids.novice)
 		expect(award, 'the award is stored').toBeTruthy()
 
-		await page.goto(`${BASE_URL}/index.php${BASE}/xp-awards/${award.id ?? award['@self']?.id}`)
+		await page.goto(
+			`${BASE_URL}/index.php${BASE}/xp-awards/${award.id ?? award['@self']?.id}`,
+		)
 		const record = page.getByRole('region', { name: 'Award record' })
-		await expect(record.getByRole('button', { name: /Edit XP Amount$/ })).toHaveText('3')
+		await expect(
+			record.getByRole('button', { name: /Edit XP Amount$/ }),
+		).toHaveText('3')
 		// The server stamps the game master who saved it, not the "anna" typed in the form.
-		await expect(record.getByRole('button', { name: /Edit Awarded By$/ })).toHaveText(process.env.NC_USER || 'admin')
-		await record.getByRole('button', { name: /Show all/ }).click().catch(() => {})
+		await expect(
+			record.getByRole('button', { name: /Edit Awarded By$/ }),
+		).toHaveText(process.env.NC_USER || 'admin')
+		await record
+			.getByRole('button', { name: /Show all/ })
+			.click()
+			.catch(() => {})
 		await expect(record).toContainText(names.attendance)
 		const stamped = Date.parse(String(award.awardedAt))
 		expect(stamped).toBeGreaterThanOrEqual(before - 120_000)
@@ -174,39 +238,76 @@ test.describe('the XP award ledger', () => {
 
 	// @e2e event-xp-awards::multiple-awards-per-character-per-event
 	// @e2e event-xp-awards::awards-raise-the-computed-xp
-	test('a second award for the same event is kept, and both raise the XP', async ({ page }) => {
-		await createAward(page, { character: names.novice, event: names.summer, amount: 1, reason: names.finale })
-		const summer = (await awardsOf(ids.novice)).filter((award) => award.event === ids.summer)
+	test('a second award for the same event is kept, and both raise the XP', async ({
+		page,
+	}) => {
+		await createAward(page, {
+			character: names.novice,
+			event: names.summer,
+			amount: 1,
+			reason: names.finale,
+		})
+		const summer = (await awardsOf(ids.novice)).filter(
+			(award) => award.event === ids.summer,
+		)
 		expect(summer.map((award) => award.amount).sort()).toEqual([1, 3])
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.novice}`)
-		await expect(page.getByRole('group', { name: 'char-stats-xp-awarded' }).getByRole('link')).toHaveText(/XP awarded\s*4$/)
+		await expect(
+			page
+				.getByRole('group', { name: 'char-stats-xp-awarded' })
+				.getByRole('link'),
+		).toHaveText(/XP awarded\s*4$/)
 
-		await createAward(page, { character: names.novice, event: names.autumn, amount: 2, reason: names.autumnReason })
+		await createAward(page, {
+			character: names.novice,
+			event: names.autumn,
+			amount: 2,
+			reason: names.autumnReason,
+		})
 		const xp = await xpOnStats(page, ids.novice)
 		await expect(xp.locator('.character-stat-sheet__final')).toHaveText('6')
 		await xp.locator('.character-stat-sheet__row').click()
-		const lines = await xp.locator('.character-stat-sheet__modifiers > li').allInnerTexts()
+		const lines = await xp
+			.locator('.character-stat-sheet__modifiers > li')
+			.allInnerTexts()
 		expect(lines).toHaveLength(3)
 		for (const line of lines) {
 			expect(line).toContain('(XP award)')
 		}
-		expect(lines.map((line) => line.trim().slice(0, 2)).sort()).toEqual(['+1', '+2', '+3'])
+		expect(lines.map((line) => line.trim().slice(0, 2)).sort()).toEqual([
+			'+1',
+			'+2',
+			'+3',
+		])
 	})
 
 	// @e2e event-xp-awards::correcting-a-mistaken-award
-	test('correcting an award changes that record, not a new one, and the XP follows', async ({ page }) => {
-		await createAward(page, { character: names.morgana, event: names.summer, amount: 3, reason: names.saturday })
+	test('correcting an award changes that record, not a new one, and the XP follows', async ({
+		page,
+	}) => {
+		await createAward(page, {
+			character: names.morgana,
+			event: names.summer,
+			amount: 3,
+			reason: names.saturday,
+		})
 		const [award] = await awardsOf(ids.morgana)
 		const awardId = award.id ?? award['@self']?.id
 		await page.goto(`${BASE_URL}/index.php${BASE}/xp-awards/${awardId}`)
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog', { name: 'Edit' })
 		await dialog.getByRole('spinbutton', { name: /XP Amount/ }).fill('1')
-		await dialog.getByRole('textbox', { name: 'Award Reason' }).fill(names.dayGuest)
+		await dialog
+			.getByRole('textbox', { name: 'Award Reason' })
+			.fill(names.dayGuest)
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect(dialog).toHaveCount(0)
-		await expect(page.getByRole('region', { name: 'Award record' }).getByRole('button', { name: /Edit XP Amount$/ })).toHaveText('1')
+		await expect(
+			page
+				.getByRole('region', { name: 'Award record' })
+				.getByRole('button', { name: /Edit XP Amount$/ }),
+		).toHaveText('1')
 
 		const after = await awardsOf(ids.morgana)
 		expect(after).toHaveLength(1)
@@ -227,7 +328,9 @@ test.describe('the XP award ledger', () => {
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		const confirm = page.getByRole('dialog', { name: /Delete/ })
 		await confirm.getByRole('button', { name: 'Delete' }).click()
-		await expect(page.getByRole('row', { name: new RegExp(names.dayGuest) })).toHaveCount(0)
+		await expect(
+			page.getByRole('row', { name: new RegExp(names.dayGuest) }),
+		).toHaveCount(0)
 		await expect.poll(async () => (await awardsOf(ids.morgana)).length).toBe(0)
 
 		xp = await xpOnStats(page, ids.morgana)

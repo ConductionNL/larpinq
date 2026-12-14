@@ -1020,14 +1020,18 @@ test.describe('admin-settings — panel UI', () => {
 		// By role: a bare text match on "Larpinq" also finds the hidden rows
 		// of the notifications panel, which come first in the DOM.
 		await expect(
-			page.getByTestId('cn-admin-settings-header').getByRole('heading', { name: 'Larpinq' }),
+			page
+				.getByTestId('cn-admin-settings-header')
+				.getByRole('heading', { name: 'Larpinq' }),
 		).toBeVisible({ timeout: 15_000 })
 	}
 
 	// @e2e openspec/specs/admin-settings/spec.md#configure-character-type-for-openregister
 	test('admin panel lists per-type source configuration', async ({ page }) => {
 		await openAdmin(page)
-		await expect(page.getByRole('combobox', { name: 'Characters' })).toBeVisible()
+		await expect(
+			page.getByRole('combobox', { name: 'Characters' }),
+		).toBeVisible()
 		await expect(page.getByRole('combobox', { name: 'Skills' })).toBeVisible()
 	})
 

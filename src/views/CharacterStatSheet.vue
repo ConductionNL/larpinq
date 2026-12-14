@@ -171,7 +171,9 @@ export default {
 		 * @spec openspec/changes/characters-skill-refund/specs/character-management/spec.md#requirement-the-refund-shows-in-the-xp-history-req-csp-006
 		 */
 		historyMeta(line) {
-			return [formatHistoryDate(line.date), line.user].filter(Boolean).join(' · ')
+			return [formatHistoryDate(line.date), line.user]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		changeTone,

@@ -27,7 +27,11 @@ describe('the app pinia', () => {
 		setActivePinia(pinia)
 		const useCounter = defineStore('pinia-spec-counter', {
 			state: () => ({ count: 0 }),
-			actions: { bump() { this.count++ } },
+			actions: {
+				bump() {
+					this.count++
+				},
+			},
 		})
 
 		useCounter().bump()

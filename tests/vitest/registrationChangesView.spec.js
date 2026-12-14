@@ -36,7 +36,11 @@ function fakeFetch(answers) {
 			body: options.body ? JSON.parse(options.body) : undefined,
 		})
 		const answer = answers.shift() ?? { ok: true, body: {} }
-		return { ok: answer.ok, status: answer.ok ? 200 : 400, json: async () => answer.body }
+		return {
+			ok: answer.ok,
+			status: answer.ok ? 200 : 400,
+			json: async () => answer.body,
+		}
 	}
 	return calls
 }
@@ -61,15 +65,25 @@ afterEach(() => {
 
 describe('RegistrationChanges load', () => {
 	it('keeps what the server allows and stops loading', async () => {
-		const calls = fakeFetch([{ ok: true, body: { canCancel: true, refundable: true } }])
+		const calls = fakeFetch([
+			{ ok: true, body: { canCancel: true, refundable: true } },
+		])
 		const self = instance()
 
 		await self.load()
 
 		expect(calls).toEqual([
-			{ url: `/index.php/apps/larpinq/api/registrations/${REG}/changes`, method: 'GET', body: undefined },
+			{
+				url: `/index.php/apps/larpinq/api/registrations/${REG}/changes`,
+				method: 'GET',
+				body: undefined,
+			},
 		])
-		expect(self.allowed).toEqual({ canCancel: true, refundable: true, loaded: true })
+		expect(self.allowed).toEqual({
+			canCancel: true,
+			refundable: true,
+			loaded: true,
+		})
 		expect(self.loading).toBe(false)
 	})
 
@@ -94,15 +108,25 @@ describe('RegistrationChanges nothingToDo', () => {
 		[{ canAddParticipant: true }, false],
 		[{ canCancel: false, canAddParticipant: false }, true],
 	])('%j gives %s', (allowed, expected) => {
-		expect(RegistrationChanges.computed.nothingToDo.call({ allowed })).toBe(expected)
+		expect(RegistrationChanges.computed.nothingToDo.call({ allowed })).toBe(
+			expected,
+		)
 	})
 })
 
 describe('RegistrationChanges run', () => {
 	it('on success shows the done text, clears the inputs and reloads', async () => {
-		const calls = fakeFetch([{ ok: true, body: {} }, { ok: true, body: { canCancel: false } }])
+		const calls = fakeFetch([
+			{ ok: true, body: {} },
+			{ ok: true, body: { canCancel: false } },
+		])
 		const self = instance()
-		Object.assign(self, { account: 'bob', participant: 'Kim', confirming: true, message: 'old' })
+		Object.assign(self, {
+			account: 'bob',
+			participant: 'Kim',
+			confirming: true,
+			message: 'old',
+		})
 
 		await self.run(() => self.offerTransfer(REG, ' bob '), 'Offered.')
 
@@ -123,9 +147,15 @@ describe('RegistrationChanges run', () => {
 	})
 
 	it('on refusal shows the server message and keeps the inputs', async () => {
-		const calls = fakeFetch([{ ok: false, body: { error: 'The event is full.' } }])
+		const calls = fakeFetch([
+			{ ok: false, body: { error: 'The event is full.' } },
+		])
 		const self = instance()
-		Object.assign(self, { participant: 'Kim', confirming: true, done: 'earlier' })
+		Object.assign(self, {
+			participant: 'Kim',
+			confirming: true,
+			done: 'earlier',
+		})
 
 		await self.run(() => self.addParticipant(REG, 'Kim'), 'Added.')
 
@@ -152,7 +182,9 @@ describe('RegistrationChanges run', () => {
 describe('RegistrationChanges formatDate', () => {
 	it('formats a valid date and blanks an invalid one', () => {
 		const { formatDate } = RegistrationChanges.methods
-		expect(formatDate('2026-12-01T10:00:00Z')).toBe(new Date('2026-12-01T10:00:00Z').toLocaleDateString())
+		expect(formatDate('2026-12-01T10:00:00Z')).toBe(
+			new Date('2026-12-01T10:00:00Z').toLocaleDateString(),
+		)
 		expect(formatDate('not a date')).toBe('')
 	})
 })

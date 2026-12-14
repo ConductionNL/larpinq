@@ -13,7 +13,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import CharacterCustomFields from '../../src/views/CharacterCustomFields.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match),
+	translate: (app, key, vars = {}) =>
+		key.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({ default: {} }))
@@ -22,9 +23,30 @@ vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: {} }))
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/larpinq'
 const DEFINITIONS = [
-	{ id: 'f1', key: 'bloodline', label: 'Bloodline', fieldType: 'text', visibility: 'owner', order: 1 },
-	{ id: 'f2', key: 'sworn', label: 'Sworn', fieldType: 'yes-no', visibility: 'owner', order: 2 },
-	{ id: 'f3', key: 'secret', label: 'Secret', fieldType: 'number', visibility: 'gamemasters', order: 3 },
+	{
+		id: 'f1',
+		key: 'bloodline',
+		label: 'Bloodline',
+		fieldType: 'text',
+		visibility: 'owner',
+		order: 1,
+	},
+	{
+		id: 'f2',
+		key: 'sworn',
+		label: 'Sworn',
+		fieldType: 'yes-no',
+		visibility: 'owner',
+		order: 2,
+	},
+	{
+		id: 'f3',
+		key: 'secret',
+		label: 'Secret',
+		fieldType: 'number',
+		visibility: 'gamemasters',
+		order: 3,
+	},
 ]
 
 /**
@@ -38,11 +60,17 @@ function fakeFetch(character, patch = { ok: true, body: {} }) {
 	const calls = []
 	globalThis.fetch = async (url, options = {}) => {
 		const method = options.method ?? 'GET'
-		calls.push({ url, method, body: options.body ? JSON.parse(options.body) : undefined })
+		calls.push({
+			url,
+			method,
+			body: options.body ? JSON.parse(options.body) : undefined,
+		})
 		if (method === 'PATCH') {
 			return { ok: patch.ok, json: async () => patch.body }
 		}
-		const body = url.startsWith(`${OBJECTS}/character/`) ? character : { results: DEFINITIONS }
+		const body = url.startsWith(`${OBJECTS}/character/`)
+			? character
+			: { results: DEFINITIONS }
 		return { ok: true, json: async () => body }
 	}
 	return calls
@@ -79,7 +107,11 @@ describe('CharacterCustomFields load', () => {
 			`${OBJECTS}/character/char-1`,
 			`${OBJECTS}/larping_character_field?_limit=500`,
 		])
-		expect(self.sheet.rows.map((row) => row.key)).toEqual(['bloodline', 'sworn', 'secret'])
+		expect(self.sheet.rows.map((row) => row.key)).toEqual([
+			'bloodline',
+			'sworn',
+			'secret',
+		])
 		expect(self.edits).toEqual({ bloodline: 'elven', sworn: false, secret: 7 })
 		expect(self.loading).toBe(false)
 	})
@@ -98,8 +130,18 @@ describe('CharacterCustomFields load', () => {
 
 describe('CharacterCustomFields labelOf', () => {
 	it('marks a private field as for game masters only', () => {
-		expect(CharacterCustomFields.methods.labelOf({ label: 'Secret', private: true })).toBe('Secret (game masters only)')
-		expect(CharacterCustomFields.methods.labelOf({ label: 'Bloodline', private: false })).toBe('Bloodline')
+		expect(
+			CharacterCustomFields.methods.labelOf({
+				label: 'Secret',
+				private: true,
+			}),
+		).toBe('Secret (game masters only)')
+		expect(
+			CharacterCustomFields.methods.labelOf({
+				label: 'Bloodline',
+				private: false,
+			}),
+		).toBe('Bloodline')
 	})
 })
 
@@ -135,6 +177,10 @@ describe('CharacterCustomFields save', () => {
 		await self.save()
 
 		expect(calls.map((call) => call.method)).toEqual(['PATCH'])
-		expect(self).toMatchObject({ saving: false, saved: false, errors: { secret: 'Must be a number.' } })
+		expect(self).toMatchObject({
+			saving: false,
+			saved: false,
+			errors: { secret: 'Must be a number.' },
+		})
 	})
 })

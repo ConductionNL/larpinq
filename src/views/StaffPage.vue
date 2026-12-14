@@ -19,7 +19,10 @@
 			{{ t('larpinq', 'Could not load the staff.') }}
 		</NcNoteCard>
 		<template v-else>
-			<NcNoteCard v-if="message" :type="messageType" data-testid="staff-message">
+			<NcNoteCard
+				v-if="message"
+				:type="messageType"
+				data-testid="staff-message">
 				{{ message }}
 			</NcNoteCard>
 
@@ -29,7 +32,7 @@
 					<NcSelect
 						v-model="form.role"
 						:options="roleOptions"
-						:reduce="option => option.id"
+						:reduce="(option) => option.id"
 						label="label"
 						:inputLabel="t('larpinq', 'Role')"
 						:clearable="false" />
@@ -45,30 +48,55 @@
 						min="1"
 						max="100"
 						:label="t('larpinq', 'Uses')" />
-					<NcButton variant="primary" type="submit" :disabled="busy" data-testid="staff-create">
+					<NcButton
+						variant="primary"
+						type="submit"
+						:disabled="busy"
+						data-testid="staff-create">
 						{{ t('larpinq', 'Create invite link') }}
 					</NcButton>
 				</form>
 				<div v-if="link" class="staff-page__link" data-testid="staff-link">
-					<p>{{ t('larpinq', 'Copy this link now; it is shown only once.') }}</p>
-					<NcTextField :modelValue="link" :label="t('larpinq', 'Invite link')" readonly />
+					<p>
+						{{
+							t(
+								'larpinq',
+								'Copy this link now; it is shown only once.',
+							)
+						}}
+					</p>
+					<NcTextField
+						:modelValue="link"
+						:label="t('larpinq', 'Invite link')"
+						readonly />
 				</div>
 			</section>
 
 			<section class="staff-page__section">
 				<h3>{{ t('larpinq', 'Members') }}</h3>
-				<div v-for="group in team.roles" :key="group.role" class="staff-page__role">
+				<div
+					v-for="group in team.roles"
+					:key="group.role"
+					class="staff-page__role">
 					<h4>{{ roleLabel(group.role) }}</h4>
 					<p v-if="group.members.length === 0" class="staff-page__empty">
 						{{ t('larpinq', 'Nobody has this role yet.') }}
 					</p>
 					<ul v-else>
-						<li v-for="member in group.members" :key="member.uid" data-testid="staff-member">
+						<li
+							v-for="member in group.members"
+							:key="member.uid"
+							data-testid="staff-member">
 							<span>{{ member.displayName || member.uid }}</span>
 							<NcButton
 								variant="tertiary"
 								:disabled="busy"
-								:aria-label="t('larpinq', 'Remove {name} from {role}', { name: member.displayName || member.uid, role: roleLabel(group.role) })"
+								:aria-label="
+									t('larpinq', 'Remove {name} from {role}', {
+										name: member.displayName || member.uid,
+										role: roleLabel(group.role),
+									})
+								"
 								@click="remove(group.role, member)">
 								{{ t('larpinq', 'Remove') }}
 							</NcButton>
@@ -83,10 +111,18 @@
 					{{ t('larpinq', 'No invites yet.') }}
 				</p>
 				<ul v-else>
-					<li v-for="invite in team.invites" :key="invite.id" data-testid="staff-invite-row">
+					<li
+						v-for="invite in team.invites"
+						:key="invite.id"
+						data-testid="staff-invite-row">
 						<span>
-							{{ roleLabel(invite.role) }} · {{ stateLabel(invite.state) }}
-							· {{ t('larpinq', 'Joined: {names}', { names: joinedNames(invite) }) }}
+							{{ roleLabel(invite.role) }} ·
+							{{ stateLabel(invite.state) }} ·
+							{{
+								t('larpinq', 'Joined: {names}', {
+									names: joinedNames(invite),
+								})
+							}}
 						</span>
 						<NcButton
 							v-if="invite.state === 'valid'"
@@ -198,7 +234,11 @@ export default {
 		 */
 		async create() {
 			this.busy = true
-			const answer = await createInvite(this.form.role, Number(this.form.days), Number(this.form.maxUses))
+			const answer = await createInvite(
+				this.form.role,
+				Number(this.form.days),
+				Number(this.form.maxUses),
+			)
 			if (answer.ok) {
 				this.link = answer.link
 				this.say('', 'success')

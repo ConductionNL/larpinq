@@ -17,13 +17,25 @@ import fragment from '../../lib/Settings/register.d/players-care-details-and-era
 import icons from '../../src/icons.js'
 import manifest from '../../src/manifest.json'
 
-const CARE_FIELDS = ['allergies', 'medicalNotes', 'dietaryNeeds', 'emergencyContactName', 'emergencyContactPhone']
+const CARE_FIELDS = [
+	'allergies',
+	'medicalNotes',
+	'dietaryNeeds',
+	'emergencyContactName',
+	'emergencyContactPhone',
+]
 
 const page = (id) => manifest.pages.find((p) => p.id === id)
-const widget = (pageId, widgetId) => page(pageId).config.widgets.find((w) => w.id === widgetId)
-const placed = (pageId, widgetId) => page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
+function widget(pageId, widgetId) {
+	return page(pageId).config.widgets.find((w) => w.id === widgetId)
+}
+function placed(pageId, widgetId) {
+	return page(pageId).config.layout.some((cell) => cell.widgetId === widgetId)
+}
 const schemas = fragment.components?.schemas ?? fragment
-const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/en.json'), 'utf8')).translations
+const en = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/en.json'), 'utf8'),
+).translations
 
 describe('the care details on the player page (REQ-PCE-001)', () => {
 	const care = widget('PlayerDetail', 'player-care')
@@ -36,7 +48,9 @@ describe('the care details on the player page (REQ-PCE-001)', () => {
 	})
 
 	it('keeps the care fields out of the identity widget, so they are not shown twice', () => {
-		expect(widget('PlayerDetail', 'player-data').content.exclude).toEqual(CARE_FIELDS)
+		expect(widget('PlayerDetail', 'player-data').content.exclude).toEqual(
+			CARE_FIELDS,
+		)
 	})
 
 	it('names fields the player schema declares', () => {
@@ -55,7 +69,11 @@ describe('the care list on the event page (REQ-PCE-002)', () => {
 		expect(list.type).toBe('object-list')
 		expect(list.content.schema).toBe(schemas.eventCareRecord.slug)
 		expect(list.content.filter).toEqual({ event: '@objectId' })
-		expect(list.content.columns.map((c) => c.key)).toEqual(['player', ...CARE_FIELDS, 'eraseAfter'])
+		expect(list.content.columns.map((c) => c.key)).toEqual([
+			'player',
+			...CARE_FIELDS,
+			'eraseAfter',
+		])
 		expect(placed('EventDetail', 'event-care')).toBe(true)
 	})
 
@@ -71,20 +89,31 @@ describe('the care list on the event page (REQ-PCE-002)', () => {
 		const [entry] = due.content.entries
 		expect(entry.schema).toBe(schemas.eventCareRecord.slug)
 		expect(entry.metric).toBe('count')
-		expect(entry.filter).toEqual({ event: '@objectId', eraseAfter: { lte: '@now' } })
+		expect(entry.filter).toEqual({
+			event: '@objectId',
+			eraseAfter: { lte: '@now' },
+		})
 		expect(placed('EventDetail', 'event-stats-care-due')).toBe(true)
 	})
 })
 
 describe('labels and icons', () => {
 	it('registers every icon the care widgets name', () => {
-		for (const w of [widget('PlayerDetail', 'player-care'), widget('EventDetail', 'event-care'), widget('EventDetail', 'event-stats-care-due')]) {
+		for (const w of [
+			widget('PlayerDetail', 'player-care'),
+			widget('EventDetail', 'event-care'),
+			widget('EventDetail', 'event-stats-care-due'),
+		]) {
 			expect(icons[w.icon]).toBeDefined()
 		}
 	})
 
 	it('has an English source string for every new label', () => {
-		for (const label of ['Care details', 'Due for erasure', 'No care records yet.']) {
+		for (const label of [
+			'Care details',
+			'Due for erasure',
+			'No care records yet.',
+		]) {
 			expect(en[label]).toBe(label)
 		}
 	})

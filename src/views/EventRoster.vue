@@ -39,7 +39,10 @@
 			data-testid="event-roster-on-site">
 			{{ t('larpinq', 'On site now: {count}', { count: onSiteCount }) }}
 		</p>
-		<div v-if="canCheckIn" class="event-roster__scan" data-testid="event-roster-scan">
+		<div
+			v-if="canCheckIn"
+			class="event-roster__scan"
+			data-testid="event-roster-scan">
 			<NcButton
 				variant="primary"
 				:aria-expanded="scanOpen ? 'true' : 'false'"
@@ -54,7 +57,9 @@
 					class="event-roster__scan-video"
 					muted
 					playsinline
-					:aria-label="t('larpinq', 'Camera preview for scanning check-in codes')" />
+					:aria-label="
+						t('larpinq', 'Camera preview for scanning check-in codes')
+					" />
 				<form
 					class="event-roster__scan-form"
 					data-testid="event-roster-scan-form"
@@ -62,7 +67,12 @@
 					<NcTextField
 						v-model="scanCode"
 						:label="t('larpinq', 'Check-in code')"
-						:helperText="t('larpinq', 'Type the code or use a handheld scanner, then press Enter.')"
+						:helperText="
+							t(
+								'larpinq',
+								'Type the code or use a handheld scanner, then press Enter.',
+							)
+						"
 						autocomplete="off"
 						data-testid="event-roster-scan-code" />
 					<NcButton
@@ -153,7 +163,11 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { objectTabSource } from '../mixins/objectTab.js'
-import { checkInByCode, normaliseCode, resultMessage } from '../services/checkinCode.js'
+import {
+	checkInByCode,
+	normaliseCode,
+	resultMessage,
+} from '../services/checkinCode.js'
 import { ocsHeaders, ocsJsonHeaders } from '../services/requestHeaders.js'
 
 /**
@@ -178,10 +192,13 @@ async function qrDetector(scope) {
 		return null
 	}
 	try {
-		const formats = typeof Detector.getSupportedFormats === 'function'
-			? await Detector.getSupportedFormats()
-			: []
-		return formats.includes('qr_code') ? new Detector({ formats: ['qr_code'] }) : null
+		const formats =
+			typeof Detector.getSupportedFormats === 'function'
+				? await Detector.getSupportedFormats()
+				: []
+		return formats.includes('qr_code')
+			? new Detector({ formats: ['qr_code'] })
+			: null
 	} catch {
 		return null
 	}
@@ -225,7 +242,10 @@ export function checkOutMoment(stamp, locale) {
 	}
 	return {
 		day: date.toLocaleDateString(locale, { weekday: 'short' }),
-		time: date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+		time: date.toLocaleTimeString(locale, {
+			hour: '2-digit',
+			minute: '2-digit',
+		}),
 	}
 }
 
@@ -257,9 +277,7 @@ async function fetchRosterData(eventId) {
  * @return {void}
  */
 function applyRoster(view, data) {
-	view.participants = Array.isArray(data.participants)
-		? data.participants
-		: []
+	view.participants = Array.isArray(data.participants) ? data.participants : []
 	view.attendanceAvailable = data.attendanceAvailable !== false
 	view.isGm = data.isGm === true
 	// A steward is no game master but may check people in (REQ-ASR-003); the
@@ -527,7 +545,10 @@ export default {
 				video.srcObject = this.stream
 				await video.play?.()
 			}
-			this.detectTimer = setInterval(() => this.detectFrame(detector), DETECT_MS)
+			this.detectTimer = setInterval(
+				() => this.detectFrame(detector),
+				DETECT_MS,
+			)
 		},
 
 		/**
@@ -578,7 +599,12 @@ export default {
 		 */
 		async submitCode(raw) {
 			const code = normaliseCode(raw)
-			if (this.scanBusy || (code !== '' && code === this.lastCode && this.scanResult !== null)) {
+			if (
+				this.scanBusy
+				|| (code !== ''
+					&& code === this.lastCode
+					&& this.scanResult !== null)
+			) {
 				return
 			}
 			this.scanBusy = true
@@ -631,10 +657,13 @@ export default {
 		 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 		 */
 		checkedOutLabel(row) {
-			const moment = row.status === 'checked-out'
-				? checkOutMoment(row.checkedOutAt, getCanonicalLocale())
-				: null
-			return moment ? this.t('larpinq', 'Checked out {day} {time}', moment) : ''
+			const moment =
+				row.status === 'checked-out'
+					? checkOutMoment(row.checkedOutAt, getCanonicalLocale())
+					: null
+			return moment
+				? this.t('larpinq', 'Checked out {day} {time}', moment)
+				: ''
 		},
 
 		/**

@@ -13,10 +13,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import ApplyBuildDialog from '../../src/dialogs/ApplyBuildDialog.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
+	translate: (app, key, vars = {}) =>
+		key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default,
+}))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
 
@@ -39,9 +42,17 @@ const REPORT = {
 function fakeFetch(answers) {
 	const calls = []
 	globalThis.fetch = async (url, options = {}) => {
-		calls.push({ url, method: options.method ?? 'GET', body: options.body ? JSON.parse(options.body) : undefined })
+		calls.push({
+			url,
+			method: options.method ?? 'GET',
+			body: options.body ? JSON.parse(options.body) : undefined,
+		})
 		const answer = answers.shift()
-		return { ok: answer.status < 400, status: answer.status, json: async () => answer.body }
+		return {
+			ok: answer.status < 400,
+			status: answer.status,
+			json: async () => answer.body,
+		}
 	}
 	return calls
 }
@@ -54,7 +65,11 @@ describe('ApplyBuildDialog', () => {
 	it.each([
 		['the prop', { buildId: 'b-1', $route: { params: { id: 'b-2' } } }, 'b-1'],
 		['the route', { buildId: '', $route: { params: { id: 'b-2' } } }, 'b-2'],
-		['a placeholder skipped', { buildId: '@new', $route: { params: { id: 'b-2' } } }, 'b-2'],
+		[
+			'a placeholder skipped',
+			{ buildId: '@new', $route: { params: { id: 'b-2' } } },
+			'b-2',
+		],
 	])('reads the build id from %s', (name, self, id) => {
 		expect(ApplyBuildDialog.computed.id.call(self)).toBe(id)
 	})
@@ -81,12 +96,24 @@ describe('ApplyBuildDialog', () => {
 
 	it('lists only the lists that change, with names added and removed', () => {
 		expect(ApplyBuildDialog.computed.rows.call({ result: REPORT })).toEqual([
-			{ list: 'skills', label: 'Skills', added: ['Archery'], removed: ['Brawling'] },
-			{ list: 'conditions', label: 'Conditions', added: ['Blessed'], removed: [] },
+			{
+				list: 'skills',
+				label: 'Skills',
+				added: ['Archery'],
+				removed: ['Brawling'],
+			},
+			{
+				list: 'conditions',
+				label: 'Conditions',
+				added: ['Blessed'],
+				removed: [],
+			},
 		])
 		expect(ApplyBuildDialog.computed.rows.call({ result: null })).toEqual([])
 		expect(ApplyBuildDialog.computed.changed.call({ result: REPORT })).toBe(true)
-		expect(ApplyBuildDialog.computed.changed.call({ result: { changes: {} } })).toBe(false)
+		expect(
+			ApplyBuildDialog.computed.changed.call({ result: { changes: {} } }),
+		).toBe(false)
 	})
 
 	it('applies the build lists to the character', async () => {
@@ -106,8 +133,16 @@ describe('ApplyBuildDialog', () => {
 	})
 
 	it.each([
-		['an XP shortfall', { errors: { budget: { shortfall: 3 } } }, 'The character sheet was not changed: short by 3 XP.'],
-		['a refusal message', { message: 'Locked during the event.' }, 'The character sheet was not changed: Locked during the event.'],
+		[
+			'an XP shortfall',
+			{ errors: { budget: { shortfall: 3 } } },
+			'The character sheet was not changed: short by 3 XP.',
+		],
+		[
+			'a refusal message',
+			{ message: 'Locked during the event.' },
+			'The character sheet was not changed: Locked during the event.',
+		],
 		['no reason', {}, 'The character sheet was not changed: unknown error'],
 	])('explains %s', async (name, body, refusal) => {
 		fakeFetch([{ status: 422, body }])

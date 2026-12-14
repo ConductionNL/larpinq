@@ -12,25 +12,29 @@
 		:name="t('larpinq', 'Reject character')"
 		data-testid="reject-dialog"
 		@closing="$emit('close')">
-		<NcNoteCard
-			v-if="done"
-			type="success"
-			data-testid="reject-done">
-			{{ t('larpinq', 'The character is rejected. Its owner is notified with your reason.') }}
+		<NcNoteCard v-if="done" type="success" data-testid="reject-done">
+			{{
+				t(
+					'larpinq',
+					'The character is rejected. Its owner is notified with your reason.',
+				)
+			}}
 		</NcNoteCard>
 		<template v-else>
 			<p>
-				{{ t('larpinq', 'Tell the owner what to change. They can change the character and submit it again.') }}
+				{{
+					t(
+						'larpinq',
+						'Tell the owner what to change. They can change the character and submit it again.',
+					)
+				}}
 			</p>
 			<NcTextArea
 				v-model="reason"
 				data-testid="reject-reason"
 				:label="t('larpinq', 'Rejection reason')"
 				:required="true" />
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="reject-refused">
+			<NcNoteCard v-if="refusal" type="error" data-testid="reject-refused">
 				{{ refusal }}
 			</NcNoteCard>
 		</template>
@@ -130,9 +134,13 @@ export default {
 			const outcome = await rejectCharacter(this.id, this.reason)
 			this.busy = false
 			if (!outcome.ok) {
-				this.refusal = t('larpinq', 'The character was not rejected: {reason}', {
-					reason: outcome.message || t('larpinq', 'unknown error'),
-				})
+				this.refusal = t(
+					'larpinq',
+					'The character was not rejected: {reason}',
+					{
+						reason: outcome.message || t('larpinq', 'unknown error'),
+					},
+				)
 				return
 			}
 			this.done = true

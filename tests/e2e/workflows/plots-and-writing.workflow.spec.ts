@@ -79,11 +79,16 @@ test.beforeAll(async () => {
 	// A character names its player; ownerUid is derived from the player's userUid.
 	ids.annaPlayer = ledger.track(
 		'player',
-		await createObject(admin, 'player', { name: fixtureName('Anna'), userUid: annaUid }),
+		await createObject(admin, 'player', {
+			name: fixtureName('Anna'),
+			userUid: annaUid,
+		}),
 	)
 	ids.otherPlayer = ledger.track(
 		'player',
-		await createObject(admin, 'player', { name: fixtureName('Bertram and Tomas') }),
+		await createObject(admin, 'player', {
+			name: fixtureName('Bertram and Tomas'),
+		}),
 	)
 	ids.mirela = ledger.track(
 		'character',

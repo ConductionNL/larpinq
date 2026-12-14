@@ -51,6 +51,7 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test'
 
 import { request } from '@playwright/test'
+import { randomInt } from 'node:crypto'
 import { LARPINQ_SETTINGS_API, OR_OBJECTS_API } from '../_base-url.ts'
 
 export const BASE = '/apps/larpinq'
@@ -126,7 +127,7 @@ export async function resolveSchemaIds(api: APIRequestContext): Promise<void> {
 }
 
 /** Unique run id so parallel/serial runs never collide and cleanup is exact. */
-export const RUN_ID = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e4)}`
+export const RUN_ID = `e2e-${Date.now()}-${randomInt(1e4)}`
 
 /** Prefix every fixture name with this so afterAll can find + purge them. */
 export function fixtureName(label: string): string {
@@ -230,8 +231,12 @@ export async function createObject(
 	// reference). A fixture that gives a name, or none, gets a player made
 	// for it under that name.
 	if (type === 'character' && !UUID.test(String(body.ocName ?? ''))) {
-		const player = String(body.ocName ?? '') || `${String(body.name ?? 'character')} player`
-		body = { ...body, ocName: await createObject(api, 'player', { name: player }) }
+		const player =
+			String(body.ocName ?? '') || `${String(body.name ?? 'character')} player`
+		body = {
+			...body,
+			ocName: await createObject(api, 'player', { name: player }),
+		}
 	}
 	const url = `${OR_BASE}/${REGISTER_ID}/${schemaId(type)}`
 	// Mirror `name` into `title` (and vice versa) so a create satisfies the
@@ -764,7 +769,7 @@ function runPhpHarness(
 	if (serverRoot !== null) {
 		const script = path.join(
 			os.tmpdir(),
-			`la-calc-${Date.now()}-${Math.floor(Math.random() * 1e6)}.php`,
+			`la-calc-${Date.now()}-${randomInt(1e6)}.php`,
 		)
 		try {
 			fs.writeFileSync(script, php(path.join(serverRoot, 'lib', 'base.php')))
@@ -792,7 +797,7 @@ function runPhpHarness(
 	// container and its server root is not an ancestor of this file.
 	const localTmp = path.join(
 		os.tmpdir(),
-		`la-calc-${Date.now()}-${Math.floor(Math.random() * 1e6)}.php`,
+		`la-calc-${Date.now()}-${randomInt(1e6)}.php`,
 	)
 	const scriptName = `la-calc-${path.basename(localTmp)}`
 	// `nextcloud` is the SHARED dev container. It stays the default only because

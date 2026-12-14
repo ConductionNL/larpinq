@@ -81,7 +81,10 @@ test.beforeAll(async () => {
 			endDate: '2025-07-03T16:00:00+00:00',
 		}),
 	)
-	const player = ledger.track('player', await createObject(admin, 'player', { name: fixtureName('Karel') }))
+	const player = ledger.track(
+		'player',
+		await createObject(admin, 'player', { name: fixtureName('Karel') }),
+	)
 	for (const [key, name] of [
 		['mirela', 'Mirela the Wanderer'],
 		['bertram', 'Sir Bertram'],
@@ -131,7 +134,10 @@ test.describe('award XP to a whole event', () => {
 		page,
 	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/events/${eventId}`)
-		await page.getByTestId('cn-detail-page-actions').getByRole('button', { name: 'Actions' }).click()
+		await page
+			.getByTestId('cn-detail-page-actions')
+			.getByRole('button', { name: 'Actions' })
+			.click()
 		await page.getByText('Award XP').click()
 		const dialog = page.getByTestId('xp-award-dialog')
 		const tick = (key: string) =>

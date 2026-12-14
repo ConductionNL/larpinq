@@ -24,13 +24,20 @@
 		</NcNoteCard>
 		<template v-else>
 			<p data-testid="buy-item-purse">
-				{{ t('larpinq', '{character} has {money}.', { character: characterName, money: moneyText(purse) }) }}
+				{{
+					t('larpinq', '{character} has {money}.', {
+						character: characterName,
+						money: moneyText(purse),
+					})
+				}}
 			</p>
-			<NcNoteCard
-				v-if="bought"
-				type="success"
-				data-testid="buy-item-done">
-				{{ t('larpinq', '{character} now carries {item}.', { character: characterName, item: bought }) }}
+			<NcNoteCard v-if="bought" type="success" data-testid="buy-item-done">
+				{{
+					t('larpinq', '{character} now carries {item}.', {
+						character: characterName,
+						item: bought,
+					})
+				}}
 			</NcNoteCard>
 			<p v-if="items.length === 0" data-testid="buy-item-none">
 				{{ t('larpinq', 'No item of this world is for sale.') }}
@@ -43,14 +50,19 @@
 					:options="options"
 					label="label"
 					:clearable="false" />
-				<p v-if="selected && !affordable" data-testid="buy-item-short" role="alert">
-					{{ t('larpinq', '{character} cannot pay {price}.', { character: characterName, price: moneyText(selected.price) }) }}
+				<p
+					v-if="selected && !affordable"
+					data-testid="buy-item-short"
+					role="alert">
+					{{
+						t('larpinq', '{character} cannot pay {price}.', {
+							character: characterName,
+							price: moneyText(selected.price),
+						})
+					}}
 				</p>
 			</template>
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="buy-item-refused">
+			<NcNoteCard v-if="refusal" type="error" data-testid="buy-item-refused">
 				{{ refusal }}
 			</NcNoteCard>
 		</template>
@@ -77,7 +89,13 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { firstId } from '../services/characterBuilds.js'
-import { buyItem, canPay, COINS, fetchPurchaseOptions, purseOf } from '../services/itemPurchase.js'
+import {
+	buyItem,
+	canPay,
+	COINS,
+	fetchPurchaseOptions,
+	purseOf,
+} from '../services/itemPurchase.js'
 
 export default {
 	name: 'BuyItemDialog',
@@ -152,7 +170,10 @@ export default {
 		options() {
 			return this.items.map((item) => ({
 				...item,
-				label: t('larpinq', '{item} ({price})', { item: item.name, price: this.moneyText(item.price) }),
+				label: t('larpinq', '{item} ({price})', {
+					item: item.name,
+					price: this.moneyText(item.price),
+				}),
 			}))
 		},
 
@@ -213,7 +234,9 @@ export default {
 				silver: (count) => t('larpinq', '{count} silver', { count }),
 				copper: (count) => t('larpinq', '{count} copper', { count }),
 			}
-			const parts = COINS.filter((coin) => (money?.[coin] ?? 0) > 0).map((coin) => words[coin](money[coin]))
+			const parts = COINS.filter((coin) => (money?.[coin] ?? 0) > 0).map(
+				(coin) => words[coin](money[coin]),
+			)
 			return parts.length > 0 ? parts.join(', ') : t('larpinq', 'no money')
 		},
 
@@ -227,13 +250,33 @@ export default {
 		 */
 		refusalText(message) {
 			const known = {
-				'The character cannot pay this item': t('larpinq', 'The character cannot pay this item.'),
-				'The character already carries this item': t('larpinq', 'The character already carries this item.'),
-				'This item belongs to another world': t('larpinq', 'This item belongs to another world.'),
+				'The character cannot pay this item': t(
+					'larpinq',
+					'The character cannot pay this item.',
+				),
+
+				'The character already carries this item': t(
+					'larpinq',
+					'The character already carries this item.',
+				),
+
+				'This item belongs to another world': t(
+					'larpinq',
+					'This item belongs to another world.',
+				),
+
 				'This item has no price': t('larpinq', 'This item is not for sale.'),
-				'Only the owner and game masters buy for this character': t('larpinq', 'Only the owner and game masters buy for this character.'),
+				'Only the owner and game masters buy for this character': t(
+					'larpinq',
+					'Only the owner and game masters buy for this character.',
+				),
 			}
-			return known[message] ?? t('larpinq', 'Nothing was bought: {reason}', { reason: message || t('larpinq', 'unknown error') })
+			return (
+				known[message]
+				?? t('larpinq', 'Nothing was bought: {reason}', {
+					reason: message || t('larpinq', 'unknown error'),
+				})
+			)
 		},
 
 		/**
@@ -257,7 +300,10 @@ export default {
 				this.refusal = this.refusalText(outcome.message)
 				return
 			}
-			this.character = outcome.character && typeof outcome.character === 'object' ? { ...this.character, ...outcome.character } : this.character
+			this.character =
+				outcome.character && typeof outcome.character === 'object'
+					? { ...this.character, ...outcome.character }
+					: this.character
 			this.items = this.items.filter((candidate) => candidate.id !== item.id)
 			this.selected = null
 			this.bought = item.name
