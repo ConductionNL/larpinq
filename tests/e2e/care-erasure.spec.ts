@@ -139,6 +139,7 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
+// @e2e openspec/specs/player-care-details/spec.md#a-month-after-winter-court
 test('a care record past its erase date is put on a destruction list', async () => {
 	runBackgroundJobs()
 	let lists = await listsHolding(dueId)
