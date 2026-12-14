@@ -64,7 +64,9 @@ async function dismissSetupWizard(page: Page): Promise<void> {
  */
 async function openReport(page: Page, path: string): Promise<void> {
 	await page.goto(`${BASE}${path}`)
-	await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({
+		timeout: 30_000,
+	})
 	await dismissSetupWizard(page)
 	await expect(page.locator('.cn-stat-widget__value').first()).toHaveText(/\d/, {
 		timeout: 30_000,
@@ -124,7 +126,9 @@ test.describe.serial('reports', () => {
 		page,
 	}) => {
 		await page.goto(`${BASE}/reports`)
-		await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({
+			timeout: 30_000,
+		})
 		await dismissSetupWizard(page)
 		const card = page.getByRole('link', { name: /Progression/ }).first()
 		await expect(card).toBeVisible({ timeout: 30_000 })
@@ -180,8 +184,12 @@ test.describe.serial('reports', () => {
 		await expectTile(page, 'roster-awaiting', before.awaiting + 1)
 
 		// The "By type" donut has a slice per type it holds: player and npc.
-		const legend = widget(page, 'roster-by-type').locator('.apexcharts-legend-text')
-		await expect(legend.filter({ hasText: /^player$/ })).toHaveCount(1, { timeout: 30_000 })
+		const legend = widget(page, 'roster-by-type').locator(
+			'.apexcharts-legend-text',
+		)
+		await expect(legend.filter({ hasText: /^player$/ })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(legend.filter({ hasText: /^npc$/ })).toHaveCount(1)
 
 		// The writing table: both drafts with their writer, not the approved one.
@@ -211,37 +219,61 @@ test.describe.serial('reports', () => {
 		})
 		await page.goto(`${BASE}/reports/characters`)
 		await dismissSetupWizard(page)
-		for (const id of ['roster-by-type', 'roster-by-approval', 'roster-by-writing-step']) {
+		for (const id of [
+			'roster-by-type',
+			'roster-by-approval',
+			'roster-by-writing-step',
+		]) {
 			await expect(widget(page, id), id).toContainText('No characters yet', {
 				timeout: 30_000,
 			})
-			await expect(widget(page, id).locator('.apexcharts-legend-text')).toHaveCount(0)
+			await expect(
+				widget(page, id).locator('.apexcharts-legend-text'),
+			).toHaveCount(0)
 		}
 		// A refetch still in flight would otherwise fail the next test.
 		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 
 	// @e2e reports::what-characters-actually-carry
-	test('the content report counts each carried item once per character', async ({ page }) => {
+	test('the content report counts each carried item once per character', async ({
+		page,
+	}) => {
 		const potion = fixtureName('Healing potion')
 		const rope = fixtureName('Rope')
 		const potionId = await make('item', { name: potion, unique: false })
 		const ropeId = await make('item', { name: rope, unique: false })
-		await make('character', { name: fixtureName('Mila'), type: 'player', items: [potionId, ropeId] })
-		await make('character', { name: fixtureName('Sanne'), type: 'player', items: [potionId] })
-		await make('character', { name: fixtureName('Joris'), type: 'player', items: [potionId] })
+		await make('character', {
+			name: fixtureName('Mila'),
+			type: 'player',
+			items: [potionId, ropeId],
+		})
+		await make('character', {
+			name: fixtureName('Sanne'),
+			type: 'player',
+			items: [potionId],
+		})
+		await make('character', {
+			name: fixtureName('Joris'),
+			type: 'player',
+			items: [potionId],
+		})
 
 		await openReport(page, '/reports/content')
 		const chart = widget(page, 'world-items-carried')
 		const legend = chart.locator('.apexcharts-legend-text')
 		// Each item is its own slice, labelled by name: an array field groups
 		// per element, not per whole array.
-		await expect(legend.filter({ hasText: potion })).toHaveCount(1, { timeout: 30_000 })
+		await expect(legend.filter({ hasText: potion })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(legend.filter({ hasText: rope })).toHaveCount(1)
 		const names = await legend.allTextContents()
-		const values = await chart.locator('.apexcharts-pie-series path').evaluateAll((paths) =>
-			paths.map((p) => Number(p.getAttribute('data:value'))),
-		)
+		const values = await chart
+			.locator('.apexcharts-pie-series path')
+			.evaluateAll((paths) =>
+				paths.map((p) => Number(p.getAttribute('data:value'))),
+			)
 		expect(values[names.findIndex((n) => n.includes(potion))], potion).toBe(3)
 		expect(values[names.findIndex((n) => n.includes(rope))], rope).toBe(1)
 	})
@@ -261,9 +293,24 @@ test.describe.serial('reports', () => {
 		const event = await make('event', { name: fixtureName('Report moot') })
 		const milaId = await make('character', { name: mila, type: 'player' })
 		const sanneId = await make('character', { name: sanne, type: 'player' })
-		await make('xpAward', { event, character: milaId, amount: 3, reason: 'attendance' })
-		await make('xpAward', { event, character: milaId, amount: 2, reason: 'plot' })
-		await make('xpAward', { event, character: sanneId, amount: 4, reason: 'attendance' })
+		await make('xpAward', {
+			event,
+			character: milaId,
+			amount: 3,
+			reason: 'attendance',
+		})
+		await make('xpAward', {
+			event,
+			character: milaId,
+			amount: 2,
+			reason: 'plot',
+		})
+		await make('xpAward', {
+			event,
+			character: sanneId,
+			amount: 4,
+			reason: 'attendance',
+		})
 
 		await openReport(page, '/reports/progression')
 		await expectTile(page, 'xp-awards', before.awards + 3)
@@ -272,12 +319,14 @@ test.describe.serial('reports', () => {
 		// One bar per character, labelled by name, carrying the summed value.
 		const chart = widget(page, 'xp-per-character')
 		const labels = chart.locator('.apexcharts-xaxis-label')
-		await expect(labels.filter({ hasText: mila })).toHaveCount(1, { timeout: 30_000 })
+		await expect(labels.filter({ hasText: mila })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(labels.filter({ hasText: sanne })).toHaveCount(1)
 		const names = await labels.allTextContents()
-		const values = await chart.locator('path[val]').evaluateAll((paths) =>
-			paths.map((p) => Number(p.getAttribute('val'))),
-		)
+		const values = await chart
+			.locator('path[val]')
+			.evaluateAll((paths) => paths.map((p) => Number(p.getAttribute('val'))))
 		expect(values[names.findIndex((n) => n.includes(mila))], mila).toBe(5)
 		expect(values[names.findIndex((n) => n.includes(sanne))], sanne).toBe(4)
 	})
@@ -298,23 +347,30 @@ test.describe.serial('reports', () => {
 		})
 		await page.goto(`${BASE}/reports/progression`)
 		await dismissSetupWizard(page)
-		await expect(widget(page, 'xp-per-character')).toContainText('Nothing awarded yet', {
-			timeout: 30_000,
-		})
-		await expect(widget(page, 'xp-per-character').locator('path[val]')).toHaveCount(0)
+		await expect(widget(page, 'xp-per-character')).toContainText(
+			'Nothing awarded yet',
+			{
+				timeout: 30_000,
+			},
+		)
+		await expect(
+			widget(page, 'xp-per-character').locator('path[val]'),
+		).toHaveCount(0)
 		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 
 	// @e2e reports::counts-use-the-registered-slugs
-	test('the Skills tile counts skills under the larping_skill slug', async ({ page }) => {
+	test('the Skills tile counts skills under the larping_skill slug', async ({
+		page,
+	}) => {
 		await openReport(page, '/reports/content')
 		const before = await tile(page, 'world-skills')
 		await make('skill', { name: fixtureName('Report skill one') })
 		await make('skill', { name: fixtureName('Report skill two') })
 		await openReport(page, '/reports/content')
 		await expectTile(page, 'world-skills', before + 2)
-		await expect(widget(page, 'world-skills').locator('.cn-stat-widget__value')).toHaveText(
-			String(before + 2),
-		)
+		await expect(
+			widget(page, 'world-skills').locator('.cn-stat-widget__value'),
+		).toHaveText(String(before + 2))
 	})
 })

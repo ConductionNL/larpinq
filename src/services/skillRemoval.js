@@ -62,18 +62,24 @@ export async function fetchHeldSkills(characterId) {
 	if (character?.setting) {
 		query.set('setting', String(character.setting))
 	}
-	const listResponse = await fetch(generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`), {
-		headers: jsonHeaders(),
-	})
+	const listResponse = await fetch(
+		generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`),
+		{
+			headers: jsonHeaders(),
+		},
+	)
 	const body = listResponse.ok ? await listResponse.json() : {}
-	for (const skill of (Array.isArray(body?.results) ? body.results : [])) {
+	for (const skill of Array.isArray(body?.results) ? body.results : []) {
 		names.set(skillId(skill), String(skill?.name ?? ''))
 	}
 
 	for (const id of held.filter((candidate) => !names.has(candidate))) {
-		const response = await fetch(generateUrl(`${OBJECTS}/larping_skill/${encodeURIComponent(id)}`), {
-			headers: jsonHeaders(),
-		})
+		const response = await fetch(
+			generateUrl(`${OBJECTS}/larping_skill/${encodeURIComponent(id)}`),
+			{
+				headers: jsonHeaders(),
+			},
+		)
 		names.set(id, response.ok ? String((await response.json())?.name ?? '') : '')
 	}
 
@@ -107,11 +113,14 @@ export function removalBody(character, removedId) {
  * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
  */
 export async function removeSkill(characterId, character, removedId) {
-	const response = await fetch(generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`), {
-		method: 'PATCH',
-		headers: jsonHeaders(),
-		body: JSON.stringify(removalBody(character, removedId)),
-	})
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
+		{
+			method: 'PATCH',
+			headers: jsonHeaders(),
+			body: JSON.stringify(removalBody(character, removedId)),
+		},
+	)
 	if (response.ok) {
 		return { ok: true, message: '' }
 	}

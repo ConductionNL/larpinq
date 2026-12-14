@@ -230,8 +230,12 @@ export async function createObject(
 	// reference). A fixture that gives a name, or none, gets a player made
 	// for it under that name.
 	if (type === 'character' && !UUID.test(String(body.ocName ?? ''))) {
-		const player = String(body.ocName ?? '') || `${String(body.name ?? 'character')} player`
-		body = { ...body, ocName: await createObject(api, 'player', { name: player }) }
+		const player =
+			String(body.ocName ?? '') || `${String(body.name ?? 'character')} player`
+		body = {
+			...body,
+			ocName: await createObject(api, 'player', { name: player }),
+		}
 	}
 	const url = `${OR_BASE}/${REGISTER_ID}/${schemaId(type)}`
 	// Mirror `name` into `title` (and vice versa) so a create satisfies the

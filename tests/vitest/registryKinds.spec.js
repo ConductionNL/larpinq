@@ -19,7 +19,19 @@ import { describe, expect, it } from 'vitest'
 const SRC = resolve(__dirname, '../../src')
 
 /** The kinds the ADR-036 resolver knows, plus `handler` for action functions. */
-const KINDS = ['page', 'widget', 'tab', 'header', 'actions', 'section', 'modal', 'form-field', 'cell-renderer', 'handler', 'create-override']
+const KINDS = [
+	'page',
+	'widget',
+	'tab',
+	'header',
+	'actions',
+	'section',
+	'modal',
+	'form-field',
+	'cell-renderer',
+	'handler',
+	'create-override',
+]
 
 /**
  * The top-level entries of the registry's default export, by key, with their source text.

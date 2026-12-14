@@ -68,7 +68,9 @@ describe('check-l10n-parity source keys', () => {
 			'nl.js': js({ 'All worlds': 'Alle werelden' }),
 		})
 		expect(res.status).toBe(1)
-		expect(res.out).toContain('frontend (.js) nl: 1 missing key(s), 0 empty value(s) of 2')
+		expect(res.out).toContain(
+			'frontend (.js) nl: 1 missing key(s), 0 empty value(s) of 2',
+		)
 		expect(res.out).toContain('missing: "Save"')
 	})
 

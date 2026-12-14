@@ -23,7 +23,9 @@ vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: {} }))
 
 const TEAM = {
-	roles: [{ id: 'gamemasters', members: [{ uid: 'alice', displayName: 'Alice' }] }],
+	roles: [
+		{ id: 'gamemasters', members: [{ uid: 'alice', displayName: 'Alice' }] },
+	],
 	invites: [{ id: 'inv-1', role: 'larpinq-stewards', state: 'valid', uses: [] }],
 }
 
@@ -61,7 +63,9 @@ function instance() {
 	for (const [name, method] of Object.entries(StaffPage.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'roleOptions', { get: StaffPage.computed.roleOptions.bind(self) })
+	Object.defineProperty(self, 'roleOptions', {
+		get: StaffPage.computed.roleOptions.bind(self),
+	})
 	return self
 }
 
@@ -76,7 +80,11 @@ describe('StaffPage defaults', () => {
 
 		expect(self.loading).toBe(true)
 		expect(self.busy).toBe(false)
-		expect(self.form).toEqual({ role: 'larpinq-stewards', days: '7', maxUses: '1' })
+		expect(self.form).toEqual({
+			role: 'larpinq-stewards',
+			days: '7',
+			maxUses: '1',
+		})
 		expect(self.link).toBe('')
 	})
 
@@ -84,8 +92,14 @@ describe('StaffPage defaults', () => {
 		const self = instance()
 
 		expect(self.roleOptions.map((option) => option.id)).toEqual(STAFF_ROLES)
-		expect(self.roleOptions[0]).toEqual({ id: 'gamemasters', label: 'Game master' })
-		expect(self.roleOptions.find((option) => option.id === 'larpinq-treasurers').label).toBe('Treasurer')
+		expect(self.roleOptions[0]).toEqual({
+			id: 'gamemasters',
+			label: 'Game master',
+		})
+		expect(
+			self.roleOptions.find((option) => option.id === 'larpinq-treasurers')
+				.label,
+		).toBe('Treasurer')
 	})
 })
 
@@ -97,7 +111,11 @@ describe('StaffPage loading', () => {
 		await StaffPage.mounted.call(self)
 
 		expect(calls).toEqual([{ path: '/staff', method: 'GET', body: undefined }])
-		expect(self.team).toEqual({ state: 'ok', roles: TEAM.roles, invites: TEAM.invites })
+		expect(self.team).toEqual({
+			state: 'ok',
+			roles: TEAM.roles,
+			invites: TEAM.invites,
+		})
 		expect(self.loading).toBe(false)
 	})
 
@@ -116,7 +134,9 @@ describe('StaffPage joinedNames', () => {
 	it('lists the uids that joined with the invite', () => {
 		const self = instance()
 
-		expect(self.joinedNames({ uses: [{ uid: 'bob' }, { uid: 'carol' }] })).toBe('bob, carol')
+		expect(self.joinedNames({ uses: [{ uid: 'bob' }, { uid: 'carol' }] })).toBe(
+			'bob, carol',
+		)
 	})
 
 	it('shows a dash when nobody joined or the uses are missing', () => {
@@ -131,7 +151,13 @@ describe('StaffPage joinedNames', () => {
 describe('StaffPage create', () => {
 	it('sends the form as numbers, shows the link once and reloads the team', async () => {
 		const calls = fakeFetch([
-			{ status: 201, body: { link: 'https://cloud.example/invite/abc', invite: { id: 'inv-2' } } },
+			{
+				status: 201,
+				body: {
+					link: 'https://cloud.example/invite/abc',
+					invite: { id: 'inv-2' },
+				},
+			},
 			{ status: 200, body: TEAM },
 		])
 		const self = instance()
@@ -141,7 +167,11 @@ describe('StaffPage create', () => {
 		await self.create()
 
 		expect(calls).toEqual([
-			{ path: '/staff-invites', method: 'POST', body: { role: 'larpinq-writers', days: 3, maxUses: 5 } },
+			{
+				path: '/staff-invites',
+				method: 'POST',
+				body: { role: 'larpinq-writers', days: 3, maxUses: 5 },
+			},
 			{ path: '/staff', method: 'GET', body: undefined },
 		])
 		expect(self.link).toBe('https://cloud.example/invite/abc')
@@ -178,13 +208,20 @@ describe('StaffPage create', () => {
 
 describe('StaffPage revoke', () => {
 	it('revokes the invite by id and reloads the team', async () => {
-		const calls = fakeFetch([{ status: 200, body: {} }, { status: 200, body: TEAM }])
+		const calls = fakeFetch([
+			{ status: 200, body: {} },
+			{ status: 200, body: TEAM },
+		])
 		const self = instance()
 
 		await self.revoke({ id: 'inv 1' })
 
 		expect(calls).toEqual([
-			{ path: '/staff-invites/inv%201/revoke', method: 'POST', body: undefined },
+			{
+				path: '/staff-invites/inv%201/revoke',
+				method: 'POST',
+				body: undefined,
+			},
 			{ path: '/staff', method: 'GET', body: undefined },
 		])
 		expect(self.messageType).toBe('success')
@@ -206,13 +243,20 @@ describe('StaffPage revoke', () => {
 
 describe('StaffPage remove', () => {
 	it('removes the member from the role and reloads the team', async () => {
-		const calls = fakeFetch([{ status: 200, body: {} }, { status: 200, body: TEAM }])
+		const calls = fakeFetch([
+			{ status: 200, body: {} },
+			{ status: 200, body: TEAM },
+		])
 		const self = instance()
 
 		await self.remove('gamemasters', { uid: 'alice', displayName: 'Alice' })
 
 		expect(calls).toEqual([
-			{ path: '/staff/gamemasters/members/alice', method: 'DELETE', body: undefined },
+			{
+				path: '/staff/gamemasters/members/alice',
+				method: 'DELETE',
+				body: undefined,
+			},
 			{ path: '/staff', method: 'GET', body: undefined },
 		])
 		expect(self.messageType).toBe('success')
@@ -220,7 +264,12 @@ describe('StaffPage remove', () => {
 	})
 
 	it('shows why the member stays, without reloading', async () => {
-		const calls = fakeFetch([{ status: 409, body: { error: 'The last game master cannot be removed' } }])
+		const calls = fakeFetch([
+			{
+				status: 409,
+				body: { error: 'The last game master cannot be removed' },
+			},
+		])
 		const self = instance()
 
 		await self.remove('gamemasters', { uid: 'alice', displayName: 'Alice' })

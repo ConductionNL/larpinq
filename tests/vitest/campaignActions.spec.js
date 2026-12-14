@@ -46,9 +46,8 @@ vi.mock('../../src/services/campaignPortability.js', () => ({
 	},
 }))
 
-const { exportCampaignAction, importCampaignAction } = await import(
-	'../../src/services/campaignActions.js'
-)
+const { exportCampaignAction, importCampaignAction } =
+	await import('../../src/services/campaignActions.js')
 
 beforeEach(() => {
 	calls.length = 0
@@ -75,9 +74,12 @@ beforeEach(() => {
 })
 
 const totals = { created: 2, updated: 1, unchanged: 3, failed: 0 }
-const ACCEPT = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-const NO_EXPORT = 'The campaign could not be exported, because no register is configured.'
-const NO_IMPORT = 'The campaign could not be imported, because no register is configured.'
+const ACCEPT =
+	'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+const NO_EXPORT =
+	'The campaign could not be exported, because no register is configured.'
+const NO_IMPORT =
+	'The campaign could not be imported, because no register is configured.'
 
 describe('campaign header actions', () => {
 	it.each([
@@ -99,21 +101,42 @@ describe('campaign header actions', () => {
 			'export',
 			[['fetchSettings'], ['showError', NO_EXPORT]],
 		],
-		['import without a register', { config: {} }, 'import', [['showError', NO_IMPORT]]],
-		['import, nothing picked', { config: { register: 'r1' } }, 'import', [['pick', ACCEPT]]],
+		[
+			'import without a register',
+			{ config: {} },
+			'import',
+			[['showError', NO_IMPORT]],
+		],
+		[
+			'import, nothing picked',
+			{ config: { register: 'r1' } },
+			'import',
+			[['pick', ACCEPT]],
+		],
 		[
 			'import succeeds',
-			{ config: { register: 'r1' }, file: { name: 'c.xlsx' }, imported: totals },
+			{
+				config: { register: 'r1' },
+				file: { name: 'c.xlsx' },
+				imported: totals,
+			},
 			'import',
 			[
 				['pick', ACCEPT],
 				['importCampaign', 'c.xlsx', 'r1'],
-				['showSuccess', 'Campaign imported: 2 created, 1 updated, 3 unchanged, 0 failed'],
+				[
+					'showSuccess',
+					'Campaign imported: 2 created, 1 updated, 3 unchanged, 0 failed',
+				],
 			],
 		],
 		[
 			'import fails',
-			{ fetched: { register: 'r3' }, file: { name: 'c.xlsx' }, imported: new Error('bad sheet') },
+			{
+				fetched: { register: 'r3' },
+				file: { name: 'c.xlsx' },
+				imported: new Error('bad sheet'),
+			},
 			'import',
 			[
 				['fetchSettings'],

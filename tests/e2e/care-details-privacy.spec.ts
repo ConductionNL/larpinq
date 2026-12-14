@@ -20,9 +20,15 @@ import { BASE_URL, OR_OBJECTS_API } from './_base-url.ts'
 const RUN = `care${Date.now().toString(36)}`
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 const PLAYERS = `${OR_OBJECTS_API}/larpinq/player`
-const CARE = { allergies: `hazelnuts-${RUN}`, emergencyContactPhone: '+31 6 00000000' }
+const CARE = {
+	allergies: `hazelnuts-${RUN}`,
+	emergencyContactPhone: '+31 6 00000000',
+}
 
 const anna = { username: `${RUN}-anna`, password: `Anna-${RUN}-pw!1` }
 const pieter = { username: `${RUN}-pieter`, password: `Pieter-${RUN}-pw!1` }
@@ -33,11 +39,18 @@ const pieter = { username: `${RUN}-pieter`, password: `Pieter-${RUN}-pw!1` }
  * @param {{username: string, password: string}} user The account.
  * @return {Promise<APIRequestContext>}
  */
-function contextFor(user: { username: string, password: string }): Promise<APIRequestContext> {
+function contextFor(user: {
+	username: string
+	password: string
+}): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
+		httpCredentials: {
+			username: user.username,
+			password: user.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -51,7 +64,11 @@ test.beforeAll(async () => {
 	for (const user of [anna, pieter]) {
 		const res = await admin.post('/ocs/v2.php/cloud/users', {
 			headers: OCS,
-			form: { userid: user.username, password: user.password, 'groups[]': 'larpers' },
+			form: {
+				userid: user.username,
+				password: user.password,
+				'groups[]': 'larpers',
+			},
 		})
 		expect(res.status(), `create ${user.username}`).toBe(200)
 	}
@@ -71,13 +88,17 @@ test.afterAll(async () => {
 		await admin.delete(`${PLAYERS}/${playerId}`, { headers: OCS })
 	}
 	for (const user of [anna, pieter]) {
-		await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS })
+		await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, {
+			headers: OCS,
+		})
 	}
 	await Promise.all([admin, asAnna, asPieter].map((api) => api?.dispose()))
 })
 
 test('Anna reads her own care fields', async () => {
-	const player = await (await asAnna.get(`${PLAYERS}/${playerId}`, { headers: OCS })).json()
+	const player = await (
+		await asAnna.get(`${PLAYERS}/${playerId}`, { headers: OCS })
+	).json()
 	expect(player.allergies).toBe(CARE.allergies)
 	expect(player.emergencyContactPhone).toBe(CARE.emergencyContactPhone)
 })
@@ -91,17 +112,28 @@ test('another player reads no care field on her player, in the list, a search or
 		expect(player[field], field).toBeUndefined()
 	}
 
-	const list = await (await asPieter.get(`${PLAYERS}?_limit=500`, { headers: OCS })).json()
-	const row = (list.results as Array<Record<string, unknown>>).find((r) => r.id === playerId)
+	const list = await (
+		await asPieter.get(`${PLAYERS}?_limit=500`, { headers: OCS })
+	).json()
+	const row = (list.results as Array<Record<string, unknown>>).find(
+		(r) => r.id === playerId,
+	)
 	expect(row).toBeDefined()
 	for (const field of Object.keys(CARE)) {
 		expect(row?.[field], field).toBeUndefined()
 	}
 
-	const search = await (await asPieter.get(`${PLAYERS}?_search=${encodeURIComponent(CARE.allergies)}`, { headers: OCS })).json()
+	const search = await (
+		await asPieter.get(
+			`${PLAYERS}?_search=${encodeURIComponent(CARE.allergies)}`,
+			{ headers: OCS },
+		)
+	).json()
 	expect(search.results).toHaveLength(0)
 
-	const csv = await asPieter.get(`${PLAYERS}/export?type=csv`, { headers: { 'OCS-APIRequest': 'true' } })
+	const csv = await asPieter.get(`${PLAYERS}/export?type=csv`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(csv.status()).toBe(200)
 	const text = await csv.text()
 	expect(text).toContain(`${RUN} Anna de Vries`)

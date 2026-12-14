@@ -18,7 +18,9 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, key, vars) =>
 		key.replace(/\{(\w+)\}/g, (_, name) => String(vars?.[name] ?? `{${name}}`)),
 	translatePlural: (app, one, many, count, vars) =>
-		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (_, name) => String(vars?.[name] ?? `{${name}}`)),
+		(count === 1 ? one : many).replace(/\{(\w+)\}/g, (_, name) =>
+			String(vars?.[name] ?? `{${name}}`),
+		),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: {} }))

@@ -87,14 +87,20 @@ export async function previewAudience(eventId, audience) {
 		)
 		const body = await bodyOf(response)
 		if (!response.ok) {
-			return { ok: false, ...empty, error: String(body.error || response.status) }
+			return {
+				ok: false,
+				...empty,
+				error: String(body.error || response.status),
+			}
 		}
 		return {
 			ok: true,
 			count: Number(body.count) || 0,
 			names: Array.isArray(body.names) ? body.names : [],
 			noAddressCount: Number(body.noAddressCount) || 0,
-			noAddressNames: Array.isArray(body.noAddressNames) ? body.noAddressNames : [],
+			noAddressNames: Array.isArray(body.noAddressNames)
+				? body.noAddressNames
+				: [],
 			error: '',
 		}
 	} catch (e) {
@@ -119,7 +125,11 @@ export async function sendMessage(eventId, message) {
 		})
 		const draft = await bodyOf(created)
 		if (!created.ok) {
-			return { ok: false, message: null, error: String(draft.error || created.status) }
+			return {
+				ok: false,
+				message: null,
+				error: String(draft.error || created.status),
+			}
 		}
 		const id = String(draft.id || draft['@self']?.id || '')
 		const sent = await fetch(
@@ -128,7 +138,11 @@ export async function sendMessage(eventId, message) {
 		)
 		const queued = await bodyOf(sent)
 		if (!sent.ok) {
-			return { ok: false, message: draft, error: String(queued.error || sent.status) }
+			return {
+				ok: false,
+				message: draft,
+				error: String(queued.error || sent.status),
+			}
 		}
 		return { ok: true, message: queued, error: '' }
 	} catch (e) {

@@ -27,7 +27,10 @@ import * as path from 'path'
 function serverRoot(): string | null {
 	let dir = __dirname
 	for (let up = 0; up < 8; up++) {
-		if (fs.existsSync(path.join(dir, 'lib', 'base.php')) && fs.existsSync(path.join(dir, 'config', 'config.php'))) {
+		if (
+			fs.existsSync(path.join(dir, 'lib', 'base.php'))
+			&& fs.existsSync(path.join(dir, 'config', 'config.php'))
+		) {
 			return dir
 		}
 		const parent = path.dirname(dir)
@@ -47,12 +50,17 @@ function serverRoot(): string | null {
 export function runBackgroundJobs(): void {
 	const container = (process.env.NC_CONTAINER ?? '').trim()
 	if (container !== '') {
-		execSync(`docker exec -u www-data ${container} php -f /var/www/html/cron.php`, { stdio: 'pipe', timeout: 220_000 })
+		execSync(
+			`docker exec -u www-data ${container} php -f /var/www/html/cron.php`,
+			{ stdio: 'pipe', timeout: 220_000 },
+		)
 		return
 	}
 	const root = serverRoot()
 	if (root === null) {
-		throw new Error('Cannot run background jobs: set NC_CONTAINER to the rig\'s Nextcloud container.')
+		throw new Error(
+			"Cannot run background jobs: set NC_CONTAINER to the rig's Nextcloud container.",
+		)
 	}
 	execSync('php -f cron.php', { cwd: root, stdio: 'pipe', timeout: 220_000 })
 }

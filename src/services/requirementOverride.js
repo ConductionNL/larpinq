@@ -27,7 +27,13 @@ const OBJECTS = '/apps/openregister/api/objects/larpinq'
  */
 export function idsOf(value) {
 	return (Array.isArray(value) ? value : [])
-		.map((entry) => String(entry && typeof entry === 'object' ? (entry.id ?? '') : (entry ?? '')))
+		.map((entry) =>
+			String(
+				entry && typeof entry === 'object'
+					? (entry.id ?? '')
+					: (entry ?? ''),
+			),
+		)
 		.filter((id) => id !== '')
 }
 
@@ -55,13 +61,19 @@ export async function fetchOverrideOptions(characterId) {
 	if (character?.setting) {
 		query.set('setting', String(character.setting))
 	}
-	const skillsResponse = await fetch(generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`), {
-		headers: jsonHeaders(),
-	})
+	const skillsResponse = await fetch(
+		generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`),
+		{
+			headers: jsonHeaders(),
+		},
+	)
 	const body = skillsResponse.ok ? await skillsResponse.json() : {}
 	const held = new Set(idsOf(character?.skills))
 	const skills = (Array.isArray(body?.results) ? body.results : [])
-		.map((skill) => ({ id: String(skill?.id ?? skill?.['@self']?.id ?? ''), name: String(skill?.name ?? '') }))
+		.map((skill) => ({
+			id: String(skill?.id ?? skill?.['@self']?.id ?? ''),
+			name: String(skill?.name ?? ''),
+		}))
 		.filter((skill) => skill.id !== '' && !held.has(skill.id))
 		.sort((a, b) => a.name.localeCompare(b.name))
 	return { character, skills }
@@ -80,10 +92,15 @@ export async function fetchOverrideOptions(characterId) {
  */
 export function overrideBody(character, skillId, reason) {
 	const skills = idsOf(character?.skills)
-	const overrides = Array.isArray(character?.requirementOverrides) ? character.requirementOverrides : []
+	const overrides = Array.isArray(character?.requirementOverrides)
+		? character.requirementOverrides
+		: []
 	return {
 		skills: skills.includes(skillId) ? skills : [...skills, skillId],
-		requirementOverrides: [...overrides, { skill: skillId, reason: reason.trim() }],
+		requirementOverrides: [
+			...overrides,
+			{ skill: skillId, reason: reason.trim() },
+		],
 	}
 }
 
@@ -99,11 +116,14 @@ export function overrideBody(character, skillId, reason) {
  */
 export async function grantWithOverride(character, skillId, reason) {
 	const id = String(character?.id ?? character?.['@self']?.id ?? '')
-	const response = await fetch(generateUrl(`${OBJECTS}/character/${encodeURIComponent(id)}`), {
-		method: 'PATCH',
-		headers: jsonHeaders(),
-		body: JSON.stringify(overrideBody(character, skillId, reason)),
-	})
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(id)}`),
+		{
+			method: 'PATCH',
+			headers: jsonHeaders(),
+			body: JSON.stringify(overrideBody(character, skillId, reason)),
+		},
+	)
 	if (response.ok) {
 		return { ok: true, message: '' }
 	}

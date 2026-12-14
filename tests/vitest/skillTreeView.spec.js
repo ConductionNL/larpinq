@@ -49,7 +49,10 @@ const SKILLS = [
 function view(state = {}) {
 	const vm = { ...SkillTree.data(), ...state }
 	for (const [name, getter] of Object.entries(SkillTree.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), enumerable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			enumerable: true,
+		})
 	}
 	for (const [name, method] of Object.entries(SkillTree.methods)) {
 		vm[name] = method.bind(vm)
@@ -118,7 +121,10 @@ describe('SkillTree nodes', () => {
 	it('arranges the nodes in tiers with the prerequisite first', () => {
 		const vm = view({ skills: SKILLS, selectedSetting: { value: 'fantasy' } })
 
-		expect(vm.tiers.map((tier) => tier.map((n) => n.id))).toEqual([['s1'], ['s2']])
+		expect(vm.tiers.map((tier) => tier.map((n) => n.id))).toEqual([
+			['s1'],
+			['s2'],
+		])
 	})
 })
 
@@ -133,8 +139,10 @@ describe('SkillTree requirement report', () => {
 		expect(globalThis.fetch).not.toHaveBeenCalled()
 	})
 
-	it('loads the selected character\'s report with the OCS headers', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) })
+	it("loads the selected character's report with the OCS headers", async () => {
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) })
 		const vm = view({ selectedCharacter: { value: '7' } })
 
 		await vm.onCharacterChange()
@@ -147,7 +155,8 @@ describe('SkillTree requirement report', () => {
 	})
 
 	it('degrades a refused or failed report to an uncoloured tree and warns', async () => {
-		globalThis.fetch = vi.fn()
+		globalThis.fetch = vi
+			.fn()
 			.mockResolvedValueOnce({ ok: false, status: 403 })
 			.mockRejectedValueOnce(new Error('offline'))
 		const vm = view({ selectedCharacter: { value: '7' } })
@@ -180,12 +189,22 @@ describe('SkillTree lifecycle', () => {
 		const unsubscribed = []
 		store = { unsubscribe: (handle) => unsubscribed.push(handle) }
 		const unwatch = vi.fn()
-		const vm = view({ liveHandles: ['h1', 'h2'], liveActive: true, liveUnwatch: unwatch, liveEpoch: 3 })
+		const vm = view({
+			liveHandles: ['h1', 'h2'],
+			liveActive: true,
+			liveUnwatch: unwatch,
+			liveEpoch: 3,
+		})
 
 		vm.releaseLiveSubscriptions()
 
 		expect(unsubscribed).toEqual(['h1', 'h2'])
 		expect(unwatch).toHaveBeenCalledTimes(1)
-		expect([vm.liveHandles, vm.liveActive, vm.liveUnwatch, vm.liveEpoch]).toEqual([[], false, null, 4])
+		expect([
+			vm.liveHandles,
+			vm.liveActive,
+			vm.liveUnwatch,
+			vm.liveEpoch,
+		]).toEqual([[], false, null, 4])
 	})
 })

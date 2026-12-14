@@ -20,12 +20,20 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnTranslatedBadge: {},
 	useTenantContext: () => ({ activeOrganisationUuid: { value: null } }),
 }))
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: SidebarStub }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({ default: SidebarStub }),
+)
 vi.mock('@nextcloud/initial-state', () => ({ loadState: () => null }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, key) => key }))
 vi.mock('@nextcloud/vue', () => ({ NcAppSettingsSection: {} }))
-vi.mock('../../src/services/activeWorld.js', () => ({ startActiveWorld: () => ({}) }))
-vi.mock('../../src/store/modules/object.js', () => ({ setObjectStoreTenantUuid: () => {}, useObjectStore: () => null }))
+vi.mock('../../src/services/activeWorld.js', () => ({
+	startActiveWorld: () => ({}),
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	setObjectStoreTenantUuid: () => {},
+	useObjectStore: () => null,
+}))
 
 describe('App object sidebar', () => {
 	it('is an async component that loads the library sidebar module', async () => {
@@ -36,7 +44,9 @@ describe('App object sidebar', () => {
 
 	it('is not imported from the library index', () => {
 		const source = readFileSync(join(__dirname, '../../src/App.vue'), 'utf8')
-		const indexImport = source.match(/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/)
+		const indexImport = source.match(
+			/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/,
+		)
 		expect(indexImport).not.toBeNull()
 		expect(indexImport[1]).not.toMatch(/CnObjectSidebar/)
 	})

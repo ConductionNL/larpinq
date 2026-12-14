@@ -64,7 +64,11 @@ export default defineConfig({
 		// PR pipelines don't reshoot screenshots on every push.
 		{
 			name: 'chromium',
-			testIgnore: ['**/docs-screenshots.spec.ts', '**/visual/**', '**/phone/**'],
+			testIgnore: [
+				'**/docs-screenshots.spec.ts',
+				'**/visual/**',
+				'**/phone/**',
+			],
 			use: {
 				...devices['Desktop Chrome'],
 				// Pick up the authenticated storage state globalSetup wrote.

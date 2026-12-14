@@ -87,10 +87,16 @@
 				<h4>{{ role.name }} · {{ kindLabel(role.kind) }}</h4>
 				<p data-testid="event-casting-places">
 					{{
-						n('larpinq', '{filled} of {places} place filled', '{filled} of {places} places filled', role.places, {
-							filled: role.filled,
-							places: role.places,
-						})
+						n(
+							'larpinq',
+							'{filled} of {places} place filled',
+							'{filled} of {places} places filled',
+							role.places,
+							{
+								filled: role.filled,
+								places: role.places,
+							},
+						)
 					}}
 				</p>
 				<ul v-if="role.assignments.length > 0">

@@ -68,7 +68,9 @@ async function openBuyDialog(page: Page, id: string): Promise<Locator> {
 		await page.getByRole('menuitem', { name: 'Buy item' }).click()
 	}
 	const dialog = page.getByTestId('buy-item-dialog')
-	await expect(dialog.getByTestId('buy-item-purse')).toBeVisible({ timeout: 30_000 })
+	await expect(dialog.getByTestId('buy-item-purse')).toBeVisible({
+		timeout: 30_000,
+	})
 	return dialog
 }
 
@@ -82,7 +84,11 @@ async function openBuyDialog(page: Page, id: string): Promise<Locator> {
  */
 async function choose(page: Page, dialog: Locator, label: string): Promise<void> {
 	await dialog.getByTestId('buy-item-select').click()
-	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 }
 
 /**
@@ -117,7 +123,10 @@ test.beforeAll(async () => {
 	})
 
 	// The engine finds the XP ability by name ("xp", or containing "experience").
-	ids.xp = await make('ability', { name: fixtureName('experience points'), base: 0 })
+	ids.xp = await make('ability', {
+		name: fixtureName('experience points'),
+		base: 0,
+	})
 	ids.strength = await make('ability', { name: fixtureName('Strength'), base: 10 })
 	const moot = await make('effect', {
 		name: fixtureName('Moot XP +2'),
@@ -152,7 +161,10 @@ test.beforeAll(async () => {
 		cumulative: 'cumulative',
 		abilities: [ids.mana],
 	})
-	const curse = await make('condition', { name: fixtureName('Drained'), effects: [drain] })
+	const curse = await make('condition', {
+		name: fixtureName('Drained'),
+		effects: [drain],
+	})
 	ids.drained = await make('character', {
 		name: fixtureName('Drained mage'),
 		conditions: [curse],
@@ -168,12 +180,18 @@ test.describe('rpg-system money and XP', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	// @e2e rpg-system::not-enough-money
-	test('a crown she cannot pay is refused and changes nothing', async ({ page }) => {
+	test('a crown she cannot pay is refused and changes nothing', async ({
+		page,
+	}) => {
 		const dialog = await openBuyDialog(page, ids.mirela)
-		await expect(dialog.getByTestId('buy-item-purse')).toContainText('3 gold, 5 silver')
+		await expect(dialog.getByTestId('buy-item-purse')).toContainText(
+			'3 gold, 5 silver',
+		)
 
 		await choose(page, dialog, names.crown)
-		await expect(dialog.getByTestId('buy-item-short')).toContainText('cannot pay 500 gold')
+		await expect(dialog.getByTestId('buy-item-short')).toContainText(
+			'cannot pay 500 gold',
+		)
 		await expect(dialog.getByTestId('buy-item-buy')).toBeDisabled()
 
 		const after = await getObject(api, 'character', ids.mirela)
@@ -190,26 +208,30 @@ test.describe('rpg-system money and XP', () => {
 		await expect(dialog.getByTestId('buy-item-done')).toContainText(
 			`${names.mirela} now carries ${names.rope}.`,
 		)
-		await expect(dialog.getByTestId('buy-item-purse')).toContainText('3 gold, 3 silver')
+		await expect(dialog.getByTestId('buy-item-purse')).toContainText(
+			'3 gold, 3 silver',
+		)
 
 		const after = await getObject(api, 'character', ids.mirela)
 		expect(after?.silver).toBe(3)
-		const items = ((after?.items as Array<string | { id: string }>) ?? []).map((entry) =>
-			typeof entry === 'object' ? entry.id : entry,
+		const items = ((after?.items as Array<string | { id: string }>) ?? []).map(
+			(entry) => (typeof entry === 'object' ? entry.id : entry),
 		)
 		expect(items).toContain(ids.rope)
 	})
 
 	// @e2e rpg-system::xp-awards-applied-as-the-fifth-stage
-	test('XP is 6: the event effect first, then the two awards', async ({ page }) => {
+	test('XP is 6: the event effect first, then the two awards', async ({
+		page,
+	}) => {
 		const sheet = await openStats(page, ids.veteran)
 		const xp = sheet.getByTestId(`character-stat-${ids.xp}`)
 		await expect(xp.locator('.character-stat-sheet__final')).toHaveText('6')
 
 		await xp.locator('.character-stat-sheet__row').click()
-		const lines = (await xp.locator('.character-stat-sheet__modifiers > li').allInnerTexts()).map(
-			(text) => text.replace(/\s+/g, ' ').trim(),
-		)
+		const lines = (
+			await xp.locator('.character-stat-sheet__modifiers > li').allInnerTexts()
+		).map((text) => text.replace(/\s+/g, ' ').trim())
 		expect(lines).toHaveLength(3)
 		expect(lines[0]).toBe(`+2 from ${names.festival} (event)`)
 		expect(lines.slice(1).map((line) => line.slice(0, 2))).toEqual(['+3', '+1'])
@@ -218,15 +240,21 @@ test.describe('rpg-system money and XP', () => {
 		}
 
 		const strength = sheet.getByTestId(`character-stat-${ids.strength}`)
-		await expect(strength.locator('.character-stat-sheet__final')).toHaveText('10')
+		await expect(strength.locator('.character-stat-sheet__final')).toHaveText(
+			'10',
+		)
 		await expect(strength).toContainText('No modifiers')
 	})
 
 	// @e2e rpg-system::allowednegative-field-not-enforced
-	test('Mana goes to -2: allowed_negative is not read by the engine', async ({ page }) => {
+	test('Mana goes to -2: allowed_negative is not read by the engine', async ({
+		page,
+	}) => {
 		const sheet = await openStats(page, ids.drained)
 		const mana = sheet.getByTestId(`character-stat-${ids.mana}`)
 		await expect(mana.locator('.character-stat-sheet__final')).toHaveText('-2')
-		await expect(mana.locator('.character-stat-sheet__row')).toContainText('Base 3')
+		await expect(mana.locator('.character-stat-sheet__row')).toContainText(
+			'Base 3',
+		)
 	})
 })

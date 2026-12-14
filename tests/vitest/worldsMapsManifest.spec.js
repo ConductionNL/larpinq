@@ -20,7 +20,10 @@ import manifest from '../../src/manifest.json'
 
 // icons.js imports .vue files, which this node environment cannot load, so it
 // is read as source text.
-const ICONS = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/icons.js'), 'utf8')
+const ICONS = fs.readFileSync(
+	path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/icons.js'),
+	'utf8',
+)
 
 const page = (id) => manifest.pages.find((p) => p.id === id)
 const fragmentPage = (id) => fragment.pages.find((p) => p.id === id)
@@ -119,19 +122,32 @@ describe('the map page (REQ-WMP-002)', () => {
 	})
 
 	// tasks.md 2.2: the map's own picture from the record, pins in pixels, a pin opens its lore page.
-	it('draws the map object\'s picture with its pins (REQ-WMP-002)', () => {
+	it("draws the map object's picture with its pins (REQ-WMP-002)", () => {
 		const view = widget(detail, 'map-view')
 		expect(view.type).toBe('map')
 		expect(view.content.layers).toEqual([
-			{ type: 'image', url: '@object.image', width: '@object.width', height: '@object.height' },
+			{
+				type: 'image',
+				url: '@object.image',
+				width: '@object.width',
+				height: '@object.height',
+			},
 		])
 		const map = schemaBySlug('larping_world_map').properties
 		for (const field of ['image', 'width', 'height']) {
 			expect(Object.keys(map)).toContain(field)
 		}
 		const markers = view.content.markers
-		expect(markers.dataSource).toEqual({ register: 'larpinq', schema: 'larping_map_pin', filter: { map: '@objectId' } })
-		expect([markers.xField, markers.yField, markers.popupField]).toEqual(['x', 'y', 'label'])
+		expect(markers.dataSource).toEqual({
+			register: 'larpinq',
+			schema: 'larping_map_pin',
+			filter: { map: '@objectId' },
+		})
+		expect([markers.xField, markers.yField, markers.popupField]).toEqual([
+			'x',
+			'y',
+			'label',
+		])
 		const pin = Object.keys(schemaBySlug('larping_map_pin').properties)
 		for (const field of ['x', 'y', 'label', 'lorePage']) {
 			expect(pin).toContain(field)
@@ -167,7 +183,9 @@ describe('the world page (REQ-WMP-001)', () => {
 	it('places the maps list once, below every other widget', () => {
 		const [maps] = cells(detail, 'setting-maps')
 		expect(cells(detail, 'setting-maps')).toHaveLength(1)
-		const others = detail.config.layout.filter((cell) => cell.widgetId !== 'setting-maps')
+		const others = detail.config.layout.filter(
+			(cell) => cell.widgetId !== 'setting-maps',
+		)
 		for (const cell of others) {
 			expect(cell.gridY + cell.gridHeight).toBeLessThanOrEqual(maps.gridY)
 		}
@@ -180,7 +198,8 @@ describe('the world page (REQ-WMP-001)', () => {
 })
 
 describe('the Aldmoor seed against the pages (REQ-WMP-001, REQ-WMP-003)', () => {
-	const seed = (slug) => mock.components.objects.filter((o) => o['@self'].schema === slug)
+	const seed = (slug) =>
+		mock.components.objects.filter((o) => o['@self'].schema === slug)
 	const pins = seed('larping_map_pin')
 	const [map] = seed('larping_world_map')
 
@@ -193,7 +212,10 @@ describe('the Aldmoor seed against the pages (REQ-WMP-001, REQ-WMP-003)', () => 
 	})
 
 	it('gives every seeded pin a value in each pin column but none it does not declare', () => {
-		const columns = widget(fragmentPage('MapDetail'), 'map-pins').content.columns.map((c) => c.key)
+		const columns = widget(
+			fragmentPage('MapDetail'),
+			'map-pins',
+		).content.columns.map((c) => c.key)
 		const properties = Object.keys(schemaBySlug('larping_map_pin').properties)
 		for (const pin of pins) {
 			for (const key of columns) {
@@ -218,15 +240,15 @@ describe('the Aldmoor seed against the pages (REQ-WMP-001, REQ-WMP-003)', () => 
 		const grove = pins.find((p) => p.label === 'Ash grove')
 		expect(grove.visibility).toBe('gamemasters')
 		expect(grove.lorePage).toBeUndefined()
-		expect(pins.filter((p) => p.visibility === 'players').map((p) => p.label)).toEqual([
-			'Aldmoor city',
-			'North gate',
-		])
+		expect(
+			pins.filter((p) => p.visibility === 'players').map((p) => p.label),
+		).toEqual(['Aldmoor city', 'North gate'])
 	})
 })
 
 describe('the maps pages in the catalogues', () => {
-	const columnLabels = (columns) => (Array.isArray(columns) ? columns.map((c) => c.label) : [])
+	const columnLabels = (columns) =>
+		Array.isArray(columns) ? columns.map((c) => c.label) : []
 	const labels = new Set(fragment.menu.map((m) => m.label))
 	for (const p of fragment.pages) {
 		labels.add(p.title)
@@ -255,7 +277,11 @@ describe('the maps pages in the catalogues', () => {
 
 describe('the maps pages icons (REQ-WMP-002)', () => {
 	it('registers every widget icon of the map pages, so none falls back to the default', () => {
-		const icons = new Set(fragment.pages.flatMap((p) => (p.config?.widgets ?? []).map((w) => w.icon).filter(Boolean)))
+		const icons = new Set(
+			fragment.pages.flatMap((p) =>
+				(p.config?.widgets ?? []).map((w) => w.icon).filter(Boolean),
+			),
+		)
 		expect(icons.size).toBeGreaterThan(0)
 		for (const icon of icons) {
 			expect(ICONS).toMatch(new RegExp(`^\\t${icon},$`, 'm'))

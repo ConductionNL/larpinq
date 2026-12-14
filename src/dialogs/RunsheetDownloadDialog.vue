@@ -15,10 +15,7 @@
 		<p v-if="loading">
 			{{ t('larpinq', 'Loading templates') }}
 		</p>
-		<p
-			v-else-if="!available"
-			data-testid="runsheet-unavailable"
-			role="alert">
+		<p v-else-if="!available" data-testid="runsheet-unavailable" role="alert">
 			{{
 				t(
 					'larpinq',
@@ -26,9 +23,7 @@
 				)
 			}}
 		</p>
-		<p
-			v-else-if="templates.length === 0"
-			data-testid="runsheet-no-templates">
+		<p v-else-if="templates.length === 0" data-testid="runsheet-no-templates">
 			{{
 				t(
 					'larpinq',
@@ -116,10 +111,13 @@ export default {
 		 * @spec openspec/specs/pdf-export/spec.md
 		 */
 		downloadable() {
-			return this.id !== '' && canDownload({
-				loading: this.loading,
-				templateId: this.selected?.id ?? null,
-			})
+			return (
+				this.id !== ''
+				&& canDownload({
+					loading: this.loading,
+					templateId: this.selected?.id ?? null,
+				})
+			)
 		},
 	},
 

@@ -26,14 +26,31 @@
 			v-else-if="status === 'granted'"
 			type="success"
 			data-testid="override-done">
-			{{ t('larpinq', '{character} now has {skill}. The override and its reason are in the audit trail.', { character: characterName, skill: grantedName }) }}
+			{{
+				t(
+					'larpinq',
+					'{character} now has {skill}. The override and its reason are in the audit trail.',
+					{ character: characterName, skill: grantedName },
+				)
+			}}
 		</NcNoteCard>
 		<template v-else>
 			<p>
-				{{ t('larpinq', 'Grant {character} a skill whose requirements they do not meet. The reason is kept with the override.', { character: characterName }) }}
+				{{
+					t(
+						'larpinq',
+						'Grant {character} a skill whose requirements they do not meet. The reason is kept with the override.',
+						{ character: characterName },
+					)
+				}}
 			</p>
 			<p v-if="skills.length === 0" data-testid="override-no-skills">
-				{{ t('larpinq', 'The character already has every skill of this world.') }}
+				{{
+					t(
+						'larpinq',
+						'The character already has every skill of this world.',
+					)
+				}}
 			</p>
 			<template v-else>
 				<NcSelect
@@ -47,20 +64,26 @@
 					v-model="reason"
 					data-testid="override-reason"
 					:label="t('larpinq', 'Reason')"
-					:helperText="t('larpinq', 'Required. For example: plot reward from the summer finale.')"
+					:helperText="
+						t(
+							'larpinq',
+							'Required. For example: plot reward from the summer finale.',
+						)
+					"
 					:required="true" />
 			</template>
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="override-refused">
+			<NcNoteCard v-if="refusal" type="error" data-testid="override-refused">
 				{{ refusal }}
 			</NcNoteCard>
 		</template>
 
 		<template #actions>
 			<NcButton data-testid="override-cancel" @click="$emit('close')">
-				{{ status === 'granted' ? t('larpinq', 'Close') : t('larpinq', 'Cancel') }}
+				{{
+					status === 'granted'
+						? t('larpinq', 'Close')
+						: t('larpinq', 'Cancel')
+				}}
 			</NcButton>
 			<NcButton
 				data-testid="override-save"
@@ -81,7 +104,10 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import { firstId } from '../services/characterBuilds.js'
-import { fetchOverrideOptions, grantWithOverride } from '../services/requirementOverride.js'
+import {
+	fetchOverrideOptions,
+	grantWithOverride,
+} from '../services/requirementOverride.js'
 
 export default {
 	name: 'OverrideRequirementDialog',
@@ -144,7 +170,12 @@ export default {
 		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-a-game-master-records-an-override-on-the-character-page-req-sre-001
 		 */
 		savable() {
-			return this.status === 'ready' && this.selected !== null && this.reason.trim() !== '' && !this.busy
+			return (
+				this.status === 'ready'
+				&& this.selected !== null
+				&& this.reason.trim() !== ''
+				&& !this.busy
+			)
 		},
 	},
 
@@ -182,7 +213,11 @@ export default {
 			}
 			this.busy = true
 			this.refusal = ''
-			const outcome = await grantWithOverride({ id: this.id, ...this.character }, this.selected.id, this.reason)
+			const outcome = await grantWithOverride(
+				{ id: this.id, ...this.character },
+				this.selected.id,
+				this.reason,
+			)
 			this.busy = false
 			if (!outcome.ok) {
 				this.refusal = t('larpinq', 'The override was not saved: {reason}', {

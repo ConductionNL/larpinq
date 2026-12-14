@@ -26,10 +26,17 @@ const RUN = `cio${Date.now().toString(36)}`
 const BASE = '/apps/larpinq'
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 const OBJECTS = `${OR_BASE}/larpinq`
 
-const anna = { username: `${RUN}-anna`, password: `Anna-${RUN}-pw!1`, displayName: 'Anna de Vries' }
+const anna = {
+	username: `${RUN}-anna`,
+	password: `Anna-${RUN}-pw!1`,
+	displayName: 'Anna de Vries',
+}
 
 let admin: APIRequestContext
 const created: string[] = []
@@ -44,11 +51,18 @@ let annaCode = ''
  * @param user.password The password.
  * @return The context.
  */
-function apiAs(user: { username: string, password: string }): Promise<APIRequestContext> {
+function apiAs(user: {
+	username: string
+	password: string
+}): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
+		httpCredentials: {
+			username: user.username,
+			password: user.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -59,8 +73,14 @@ function apiAs(user: { username: string, password: string }): Promise<APIRequest
  * @param data The object.
  * @return The created object.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<Record<string, any>> {
-	const res = await admin.post(`${OBJECTS}/${schema}`, { headers: JSON_HEADERS, data })
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<Record<string, any>> {
+	const res = await admin.post(`${OBJECTS}/${schema}`, {
+		headers: JSON_HEADERS,
+		data,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const json = await res.json()
 	created.unshift(`${OBJECTS}/${schema}/${json.id}`)
@@ -77,7 +97,9 @@ async function openRoster(page: Page) {
 	await page.goto(`${BASE}/events/${ids.event}`)
 	await openSidebarTab(page, 'Check-in')
 	const roster = page.getByTestId('event-roster-table')
-	await expect(roster).toContainText(`${RUN} Mirela the Wanderer`, { timeout: 30_000 })
+	await expect(roster).toContainText(`${RUN} Mirela the Wanderer`, {
+		timeout: 30_000,
+	})
 	return roster
 }
 
@@ -89,7 +111,10 @@ async function openRoster(page: Page) {
  * @return The row locator.
  */
 function rowOf(page: Page, name: string) {
-	return page.getByTestId('event-roster-table').getByRole('row').filter({ hasText: `${RUN} ${name}` })
+	return page
+		.getByTestId('event-roster-table')
+		.getByRole('row')
+		.filter({ hasText: `${RUN} ${name}` })
 }
 
 /**
@@ -99,11 +124,18 @@ function rowOf(page: Page, name: string) {
  * @param character The character id.
  * @return The row, or undefined.
  */
-async function attendanceOf(character: string): Promise<Record<string, any> | undefined> {
-	const res = await admin.get(`/index.php/apps/larpinq/api/events/${ids.event}/roster`, { headers: OCS })
+async function attendanceOf(
+	character: string,
+): Promise<Record<string, any> | undefined> {
+	const res = await admin.get(
+		`/index.php/apps/larpinq/api/events/${ids.event}/roster`,
+		{ headers: OCS },
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 	const body = await res.json()
-	const rows: Record<string, any>[] = Array.isArray(body) ? body : (body.participants ?? body.rows ?? body.results ?? [])
+	const rows: Record<string, any>[] = Array.isArray(body)
+		? body
+		: (body.participants ?? body.rows ?? body.results ?? [])
 	return rows.find((row) => row.character === character || row.id === character)
 }
 
@@ -125,23 +157,56 @@ test.beforeAll(async () => {
 	admin = await apiAs(ADMIN)
 	const user = await admin.post('/ocs/v2.php/cloud/users', {
 		headers: OCS,
-		form: { userid: anna.username, password: anna.password, displayName: anna.displayName, 'groups[]': 'larpers' },
+		form: {
+			userid: anna.username,
+			password: anna.password,
+			displayName: anna.displayName,
+			'groups[]': 'larpers',
+		},
 	})
 	expect(user.status(), `create ${anna.username}`).toBe(200)
 
 	ids.world = (await create('setting', { name: `${RUN} Aldmoor` })).id
-	ids.annaPlayer = (await create('player', { name: `${RUN} Anna de Vries`, userUid: anna.username })).id
+	ids.annaPlayer = (
+		await create('player', {
+			name: `${RUN} Anna de Vries`,
+			userUid: anna.username,
+		})
+	).id
 	ids.isoldePlayer = (await create('player', { name: `${RUN} Isolde Raaf` })).id
 	ids.grimmPlayer = (await create('player', { name: `${RUN} Grimm` })).id
-	ids.mirela = (await create('character', { name: `${RUN} Mirela the Wanderer`, ocName: ids.annaPlayer, status: 'active', setting: ids.world })).id
-	ids.isolde = (await create('character', { name: `${RUN} Isolde`, ocName: ids.isoldePlayer, status: 'active', setting: ids.world })).id
-	ids.grimm = (await create('character', { name: `${RUN} Grimm the Smith`, ocName: ids.grimmPlayer, status: 'active', setting: ids.world })).id
-	ids.event = (await create('larping_event', {
-		name: `${RUN} Wintertocht`,
-		setting: ids.world,
-		capacity: 10,
-		approvalRequired: false,
-	})).id
+	ids.mirela = (
+		await create('character', {
+			name: `${RUN} Mirela the Wanderer`,
+			ocName: ids.annaPlayer,
+			status: 'active',
+			setting: ids.world,
+		})
+	).id
+	ids.isolde = (
+		await create('character', {
+			name: `${RUN} Isolde`,
+			ocName: ids.isoldePlayer,
+			status: 'active',
+			setting: ids.world,
+		})
+	).id
+	ids.grimm = (
+		await create('character', {
+			name: `${RUN} Grimm the Smith`,
+			ocName: ids.grimmPlayer,
+			status: 'active',
+			setting: ids.world,
+		})
+	).id
+	ids.event = (
+		await create('larping_event', {
+			name: `${RUN} Wintertocht`,
+			setting: ids.world,
+			capacity: 10,
+			approvalRequired: false,
+		})
+	).id
 
 	const annaReg = await create('larping_registration', {
 		event: ids.event,
@@ -152,10 +217,21 @@ test.beforeAll(async () => {
 	})
 	expect(annaReg.status).toBe('accepted')
 	ids.annaReg = annaReg.id
-	await create('larping_registration', { event: ids.event, player: ids.isoldePlayer, character: ids.isolde })
-	await create('larping_registration', { event: ids.event, player: ids.grimmPlayer, character: ids.grimm })
+	await create('larping_registration', {
+		event: ids.event,
+		player: ids.isoldePlayer,
+		character: ids.isolde,
+	})
+	await create('larping_registration', {
+		event: ids.event,
+		player: ids.grimmPlayer,
+		character: ids.grimm,
+	})
 
-	const revealed = await admin.get(`${OBJECTS}/larping_registration/${ids.annaReg}?_reveal=checkinCode`, { headers: OCS })
+	const revealed = await admin.get(
+		`${OBJECTS}/larping_registration/${ids.annaReg}?_reveal=checkinCode`,
+		{ headers: OCS },
+	)
 	expect(revealed.ok()).toBe(true)
 	annaCode = (await revealed.json()).checkinCode
 	expect(annaCode).toMatch(/^[A-Z2-7]{26}$/)
@@ -163,31 +239,47 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (!admin) return
-	const attendance = await admin.get(`${OBJECTS}/larping_attendance?event=${ids.event}`, { headers: OCS })
-	for (const row of attendance.ok() ? (await attendance.json()).results ?? [] : []) {
+	const attendance = await admin.get(
+		`${OBJECTS}/larping_attendance?event=${ids.event}`,
+		{ headers: OCS },
+	)
+	for (const row of attendance.ok()
+		? ((await attendance.json()).results ?? [])
+		: []) {
 		created.unshift(`${OBJECTS}/larping_attendance/${row.id}`)
 	}
 	for (const url of created) {
 		await admin.delete(url, { headers: OCS }).catch(() => undefined)
 	}
-	await admin.delete(`/ocs/v2.php/cloud/users/${anna.username}`, { headers: OCS }).catch(() => undefined)
+	await admin
+		.delete(`/ocs/v2.php/cloud/users/${anna.username}`, { headers: OCS })
+		.catch(() => undefined)
 	await admin.dispose()
 })
 
-test('a code typed at the gate checks Anna in and names her and her character', async ({ page }) => {
+test('a code typed at the gate checks Anna in and names her and her character', async ({
+	page,
+}) => {
 	// @e2e openspec/specs/event-checkin-roster/spec.md#anna-arrives-at-the-gate
 	await openRoster(page)
 	await page.getByTestId('event-roster-scan-toggle').click()
-	await page.getByTestId('event-roster-scan-form').getByRole('textbox').fill(annaCode)
+	await page
+		.getByTestId('event-roster-scan-form')
+		.getByRole('textbox')
+		.fill(annaCode)
 	await page.getByTestId('event-roster-scan-submit').click()
 
 	const result = page.getByTestId('event-roster-scan-result')
-	await expect(result).toHaveText(`Checked in: Anna de Vries, ${RUN} Mirela the Wanderer`)
+	await expect(result).toHaveText(
+		`Checked in: Anna de Vries, ${RUN} Mirela the Wanderer`,
+	)
 	await expect(rowOf(page, 'Mirela the Wanderer')).toContainText('Checked in')
 	expect((await attendanceOf(ids.mirela))?.status).toBe('checked-in')
 })
 
-test('the same code a second time says when and by whom she was checked in', async ({ page }) => {
+test('the same code a second time says when and by whom she was checked in', async ({
+	page,
+}) => {
 	// @e2e openspec/specs/event-checkin-roster/spec.md#the-same-code-twice
 	const first = await attendanceOf(ids.mirela)
 	expect(first?.checkedInBy).toBe(ADMIN.username)
@@ -196,7 +288,10 @@ test('the same code a second time says when and by whom she was checked in', asy
 
 	await openRoster(page)
 	await page.getByTestId('event-roster-scan-toggle').click()
-	await page.getByTestId('event-roster-scan-form').getByRole('textbox').fill(annaCode)
+	await page
+		.getByTestId('event-roster-scan-form')
+		.getByRole('textbox')
+		.fill(annaCode)
 	await page.getByTestId('event-roster-scan-submit').click()
 
 	const result = page.getByTestId('event-roster-scan-result')
@@ -206,7 +301,9 @@ test('the same code a second time says when and by whom she was checked in', asy
 	expect((await attendanceOf(ids.mirela))?.checkedInAt).toBe(first?.checkedInAt)
 })
 
-test('a participant who never arrived has no check-out, and the server refuses one', async ({ page }) => {
+test('a participant who never arrived has no check-out, and the server refuses one', async ({
+	page,
+}) => {
 	// @e2e openspec/specs/event-checkin-roster/spec.md#checking-out-someone-who-never-arrived
 	await openRoster(page)
 	const grimm = rowOf(page, 'Grimm the Smith')
@@ -214,16 +311,23 @@ test('a participant who never arrived has no check-out, and the server refuses o
 	await expect(grimm.getByTestId('event-roster-checkin')).toBeVisible()
 	await expect(grimm.getByTestId('event-roster-checkout')).toHaveCount(0)
 
-	const refused = await admin.post(`/index.php/apps/larpinq/api/events/${ids.event}/attendance`, {
-		headers: JSON_HEADERS,
-		data: { character: ids.grimm, status: 'checked-out' },
-	})
+	const refused = await admin.post(
+		`/index.php/apps/larpinq/api/events/${ids.event}/attendance`,
+		{
+			headers: JSON_HEADERS,
+			data: { character: ids.grimm, status: 'checked-out' },
+		},
+	)
 	expect(refused.status()).toBeGreaterThanOrEqual(400)
 	expect(refused.status()).toBeLessThan(500)
-	expect((await attendanceOf(ids.grimm))?.status ?? 'registered').not.toBe('checked-out')
+	expect((await attendanceOf(ids.grimm))?.status ?? 'registered').not.toBe(
+		'checked-out',
+	)
 })
 
-test('a game master checks Isolde out and her row shows the day and time', async ({ page }) => {
+test('a game master checks Isolde out and her row shows the day and time', async ({
+	page,
+}) => {
 	// @e2e openspec/specs/event-checkin-roster/spec.md#a-player-leaves-on-saturday-night
 	await openRoster(page)
 	const isolde = rowOf(page, 'Isolde')
@@ -237,15 +341,25 @@ test('a game master checks Isolde out and her row shows the day and time', async
 	expect(record?.checkedOutBy).toBe(ADMIN.username)
 
 	const stamp = new Date(record?.checkedOutAt)
-	const locale = await page.evaluate(() => (window as any).OC?.getLocale?.()?.replace('_', '-') || navigator.language)
+	const locale = await page.evaluate(
+		() =>
+			(window as any).OC?.getLocale?.()?.replace('_', '-')
+			|| navigator.language,
+	)
 	const day = stamp.toLocaleDateString(locale, { weekday: 'short' })
-	await expect(isolde.getByTestId('event-roster-checked-out')).toContainText(`Checked out ${day}`)
-	await expect(isolde.getByTestId('event-roster-checked-out')).toContainText(/\d{1,2}[:.]\d{2}/)
+	await expect(isolde.getByTestId('event-roster-checked-out')).toContainText(
+		`Checked out ${day}`,
+	)
+	await expect(isolde.getByTestId('event-roster-checked-out')).toContainText(
+		/\d{1,2}[:.]\d{2}/,
+	)
 
 	// Reloaded from the server, the row still reads checked out.
 	await page.reload()
 	await openSidebarTab(page, 'Check-in')
-	await expect(rowOf(page, 'Isolde').getByTestId('event-roster-checked-out')).toContainText(`Checked out ${day}`)
+	await expect(
+		rowOf(page, 'Isolde').getByTestId('event-roster-checked-out'),
+	).toContainText(`Checked out ${day}`)
 })
 
 test('the on-site count leaves out who checked out', async ({ page }) => {
@@ -255,18 +369,29 @@ test('the on-site count leaves out who checked out', async ({ page }) => {
 	await grimm.getByTestId('event-roster-checkin').click()
 	await expect(grimm).toContainText('Checked in')
 	// Mirela and Grimm are in, Isolde checked out: two on site of three.
-	await expect(page.getByTestId('event-roster-on-site')).toHaveText('On site now: 2')
+	await expect(page.getByTestId('event-roster-on-site')).toHaveText(
+		'On site now: 2',
+	)
 
 	await grimm.getByTestId('event-roster-checkout').click()
-	await expect(page.getByTestId('event-roster-on-site')).toHaveText('On site now: 1')
+	await expect(page.getByTestId('event-roster-on-site')).toHaveText(
+		'On site now: 1',
+	)
 	await expect(roster.getByTestId('event-roster-checked-out')).toHaveCount(2)
 
 	await page.reload()
 	await openSidebarTab(page, 'Check-in')
-	await expect(page.getByTestId('event-roster-on-site')).toHaveText('On site now: 1', { timeout: 30_000 })
+	await expect(page.getByTestId('event-roster-on-site')).toHaveText(
+		'On site now: 1',
+		{ timeout: 30_000 },
+	)
 })
 
-test('Anna prints her code from My registrations', async ({ browser }: { browser: Browser }) => {
+test('Anna prints her code from My registrations', async ({
+	browser,
+}: {
+	browser: Browser
+}) => {
 	// @e2e openspec/specs/event-checkin-roster/spec.md#anna-prints-her-code
 	const page = await signedInPage(browser, anna.username, anna.password)
 	try {
@@ -283,7 +408,9 @@ test('Anna prints her code from My registrations', async ({ browser }: { browser
 		await expect(row).toContainText(`${RUN} Wintertocht`)
 		await expect(row).toContainText(`${RUN} Mirela the Wanderer`)
 		// The app navigation is left out of the print.
-		await expect(page.locator('#app-navigation-vue, .app-navigation').first()).toBeHidden()
+		await expect(
+			page.locator('#app-navigation-vue, .app-navigation').first(),
+		).toBeHidden()
 	} finally {
 		await page.context().close()
 	}
