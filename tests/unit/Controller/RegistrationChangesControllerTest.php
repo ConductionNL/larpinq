@@ -109,6 +109,44 @@ class RegistrationChangesControllerTest extends TestCase {
 	 *
 	 * @return RegistrationChangesController The controller.
 	 */
+	/**
+	 * Every route answers 401 without a signed-in user, before any registration is read.
+	 *
+	 * @return void
+	 */
+	public function testEveryRouteRefusesASignedOutCaller(): void {
+		$this->world->signedIn = '';
+		$controller = $this->controller();
+
+		$answers = [
+			'changes'          => $controller->changes(id: self::SANNE_REG),
+			'cancel'           => $controller->cancel(id: self::SANNE_REG),
+			'addParticipant'   => $controller->addParticipant(id: self::SANNE_REG, name: 'Mila'),
+			'offerTransfer'    => $controller->offerTransfer(id: self::SANNE_REG, account: 'pieter'),
+			'acceptTransfer'   => $controller->acceptTransfer(id: self::SANNE_REG),
+			'withdrawTransfer' => $controller->withdrawTransfer(id: self::SANNE_REG),
+		];
+		foreach ($answers as $route => $answer) {
+			$this->assertSame(expected: 401, actual: $answer->getStatus(), message: $route);
+			$this->assertSame(expected: 'Not authenticated', actual: $answer->getData()['error'], message: $route);
+		}
+
+		$this->assertSame(expected: 'accepted', actual: $this->world->store->objects['registration'][self::SANNE_REG]['status']);
+	}//end testEveryRouteRefusesASignedOutCaller()
+
+	/**
+	 * A refusal of the read or the offer comes back with its own status.
+	 *
+	 * @return void
+	 */
+	public function testTheReadAndTheOfferPassOnTheirRefusals(): void {
+		$this->world->signedIn = 'sanne';
+		$this->assertSame(expected: 404, actual: $this->controller()->changes(id: 'e0000000-0000-4000-8000-00000000ffff')->getStatus());
+
+		$this->world->signedIn = 'anna';
+		$this->assertSame(expected: 403, actual: $this->controller()->offerTransfer(id: self::SANNE_REG, account: 'pieter')->getStatus());
+	}//end testTheReadAndTheOfferPassOnTheirRefusals()
+
 	private function controller(): RegistrationChangesController {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
