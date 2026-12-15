@@ -5,6 +5,8 @@
         "version": "1.1.0",
         "properties": {
           "status": {
+            "title": "Status",
+            "description": "The participant's day-of attendance state for this event",
             "enum": [
               "checked-out"
             ]
@@ -12,11 +14,13 @@
           "checkedOutAt": {
             "type": "string",
             "format": "date-time",
-            "title": "Checked Out At"
+            "title": "Checked Out At",
+            "description": "When the game master recorded the check-out (server-stamped; ignored from the client body)"
           },
           "checkedOutBy": {
             "type": "string",
             "title": "Checked Out By",
+            "description": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
             "maxLength": 255
           }
         }

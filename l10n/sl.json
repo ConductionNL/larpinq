@@ -1253,7 +1253,11 @@
         "Whether this is a unique artifact (only one instance can exist)": "Whether this is a unique artifact (only one instance can exist)",
         "Which participants of the event receive the message.": "Which participants of the event receive the message.",
         "Which question of the sign-up form fills which registration field. Checked against the registration when saved.": "Which question of the sign-up form fills which registration field. Checked against the registration when saved.",
-        "Who joined with this invite, and when (server-stamped)": "Who joined with this invite, and when (server-stamped)"
+        "Who joined with this invite, and when (server-stamped)": "Who joined with this invite, and when (server-stamped)",
+        "When the game master recorded the check-out (server-stamped; ignored from the client body)": "When the game master recorded the check-out (server-stamped; ignored from the client body)",
+        "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
+        "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
+        "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)"
     },
     "plurals": {}
 }

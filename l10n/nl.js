@@ -1338,7 +1338,11 @@ OC.L10N.register(
         "Whether this is a unique artifact (only one instance can exist)": "Of dit een uniek artefact is (er kan maar één exemplaar bestaan)",
         "Which participants of the event receive the message.": "Welke deelnemers van het evenement het bericht ontvangen.",
         "Which question of the sign-up form fills which registration field. Checked against the registration when saved.": "Welke vraag van het aanmeldformulier welk inschrijfveld invult. Wordt bij het opslaan gecontroleerd tegen de inschrijving.",
-        "Who joined with this invite, and when (server-stamped)": "Wie zich met deze uitnodiging heeft aangesloten, en wanneer (door de server ingevuld)"
+        "Who joined with this invite, and when (server-stamped)": "Wie zich met deze uitnodiging heeft aangesloten, en wanneer (door de server ingevuld)",
+        "When the game master recorded the check-out (server-stamped; ignored from the client body)": "Wanneer de spelleider het uitchecken heeft vastgelegd (door de server ingevuld; genegeerd als de client het meestuurt)",
+        "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud-uid van de spelleider die het uitchecken heeft vastgelegd (door de server ingevuld; genegeerd als de client het meestuurt)",
+        "When the post-event feedback invitation was sent (server-stamped)": "Wanneer de uitnodiging voor feedback na het evenement is verstuurd (door de server ingevuld)",
+        "When the post-event feedback reminder was sent (server-stamped)": "Wanneer de herinnering voor feedback na het evenement is verstuurd (door de server ingevuld)"
     },
     "nplurals=2; plural=(n != 1);"
 )
