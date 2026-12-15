@@ -6,6 +6,7 @@ import {
 	defaultPageTypes,
 	mountCnApp,
 	registerBuiltinDashboardWidgets,
+	registerIcons,
 } from '@conduction/nextcloud-vue'
 import { loadTranslations } from '@nextcloud/l10n'
 import { createRouter, createWebHistory } from 'vue-router'
@@ -18,7 +19,7 @@ import registry from './registry.js'
 import { applyImportGate, canImport } from './services/campaignPortability.js'
 
 // MDI icons referenced by the manifest (menu, KPIs, widgets) live in
-// ./icons.js and are handed to mountCnApp below, which registers them. CnIcon
+// ./icons.js and are registered with registerIcons() below, before mount. CnIcon
 // resolves names from that registry, so every icon the manifest uses must be
 // listed there — otherwise it falls back to the help-circle placeholder.
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
@@ -102,13 +103,17 @@ tryLoadTranslations()
 // #sidebar and #user-settings slots, and receives the manifest, registry and
 // page types as props.
 //
+// Register the manifest's MDI icons explicitly (ADR-077 rule 3) instead of
+// through mountCnApp's `icons` option, which does the same call internally
+// but is invisible to hydra gate-60.
+registerIcons(appIcons)
+
 // @spec openspec/specs/app-manifest/spec.md#requirement-cnapproot-shall-be-the-boot-entry-point
 mountCnApp('#content', {
 	appId: 'larpinq',
 	manifest,
 	registry,
 	pageTypes: defaultPageTypes,
-	icons: appIcons,
 	vueRouter: { createRouter, createWebHistory },
 	plugins: [pinia],
 	rootComponent: App,
