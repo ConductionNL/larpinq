@@ -12,10 +12,9 @@
  */
 
 import { generateUrl } from '@nextcloud/router'
+import { fetchCharacterWithWorldList, objectId } from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
 import { bodyOf } from './responseBody.js'
-
-const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
 /** The coins, largest first, as the character and the item price store them. */
 export const COINS = ['gold', 'silver', 'copper']
@@ -113,32 +112,15 @@ function carried(character) {
  * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
  */
 export async function fetchPurchaseOptions(characterId) {
-	if (!characterId) {
+	const read = await fetchCharacterWithWorldList(characterId, 'larping_item')
+	if (read === null) {
 		return null
 	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!characterResponse.ok) {
-		return null
-	}
-	const character = await characterResponse.json()
-	const query = new URLSearchParams({ _limit: '500' })
-	if (character?.setting) {
-		query.set('setting', String(character.setting))
-	}
-	const itemsResponse = await fetch(
-		generateUrl(`${OBJECTS}/larping_item?${query.toString()}`),
-		{
-			headers: jsonHeaders(),
-		},
-	)
-	const body = itemsResponse.ok ? await itemsResponse.json() : {}
+	const { character, results } = read
 	const held = carried(character)
-	const items = (Array.isArray(body?.results) ? body.results : [])
+	const items = results
 		.map((item) => ({
-			id: String(item?.id ?? item?.['@self']?.id ?? ''),
+			id: objectId(item),
 			name: String(item?.name ?? ''),
 			price: priceOf(item),
 		}))

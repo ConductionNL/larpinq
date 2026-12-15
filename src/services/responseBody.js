@@ -59,6 +59,23 @@ export async function refusalOf(response) {
 }
 
 /**
+ * The outcome of a write: ok, or the server's refusal message.
+ *
+ * @param {Response} response The fetch response.
+ * @return {Promise<{ok: boolean, message: string}>} The outcome.
+ *
+ * @spec openspec/specs/character-builds/spec.md
+ * @spec openspec/specs/event-registration/spec.md
+ */
+export async function outcomeOf(response) {
+	if (response.ok) {
+		return { ok: true, message: '' }
+	}
+	const { message } = await refusalOf(response)
+	return { ok: false, message }
+}
+
+/**
  * The `errors` object of a refusal body, or the body itself.
  *
  * @param {unknown} refusal The parsed refusal body.
