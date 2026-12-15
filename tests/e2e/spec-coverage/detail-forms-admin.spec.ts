@@ -453,9 +453,43 @@ test.describe('character-management — detail & forms', () => {
 	})
 
 	// @e2e openspec/specs/character-management/spec.md#delete-a-character
-	test('character detail Actions menu opens (delete path)', async ({ page }) => {
-		await gotoDetail(page, 'characters', seeded.character, 'Character')
-		await openActionsMenu(page)
+	test('deleting a character from the list removes it for good', async ({
+		page,
+	}) => {
+		// A throwaway character, so the shared fixture other specs rely on stays.
+		const api = await request.newContext({
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER || 'admin',
+				password: process.env.NC_ADMIN_PASS || 'admin',
+			},
+		})
+		const name = `la-e2e-del-${Date.now()}`
+		const id = await seedObject(api, 'character', {
+			name,
+			ocName: seeded.player,
+			type: 'npc',
+		})
+		expect(id, 'the throwaway character must be seeded').toBeTruthy()
+		const objectUrl = `${NEXTCLOUD_URL}/index.php/apps/openregister/api/objects/${registerFor('character')}/${SCHEMA_IDS.character}/${id}`
+		const headers = { 'OCS-APIRequest': 'true' }
+		expect((await api.get(objectUrl, { headers })).status()).toBe(200)
+
+		await navTo(page, 'characters')
+		const row = page.locator('.app-content tbody tr').filter({ hasText: name })
+		await expect(row).toHaveCount(1, { timeout: 15_000 })
+		await row.locator('button').last().click()
+		await page.getByRole('menuitem', { name: /^Delete$/ }).click()
+		const dialog = page.locator('[role="dialog"]').first()
+		await expect(dialog).toBeVisible({ timeout: 8_000 })
+		await dialog.getByRole('button', { name: /^Delete$/ }).click()
+
+		await expect(row).toHaveCount(0, { timeout: 15_000 })
+		await expect
+			.poll(async () => (await api.get(objectUrl, { headers })).status(), {
+				timeout: 10_000,
+			})
+			.toBe(404)
+		await api.dispose()
 	})
 
 	// @e2e openspec/specs/character-management/spec.md#approve-a-character
