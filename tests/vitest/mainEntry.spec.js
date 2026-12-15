@@ -4,11 +4,11 @@
  *
  * The app entry (src/main.js): builds the effective manifest from the bundled
  * manifest, the manifest.d fragments and the menu layout, gates the imports
- * for a user who may not import, and boots on CnAppRoot in one call through
- * the library's mountCnApp, with App.vue as the root, the kind-tagged
- * registry, the library's page types, the app's icons, pinia and vue-router's
- * factories. The router, its base, the icon and translation registration and
- * the t / n mixin are mountCnApp's work and are tested in the library.
+ * for a user who may not import, registers the app's icons, and boots on
+ * CnAppRoot in one call through the library's mountCnApp, with App.vue as the
+ * root, the kind-tagged registry, the library's page types, pinia and
+ * vue-router's factories. The router, its base, the translation registration
+ * and the t / n mixin are mountCnApp's work and are tested in the library.
  *
  * @spec openspec/specs/app-manifest/spec.md#requirement-cnapproot-shall-be-the-boot-entry-point
  */
@@ -29,6 +29,7 @@ function reset(options = {}) {
 			options.loadTranslations ?? (() => Promise.reject(new Error('404'))),
 		builds: [],
 		mounts: [],
+		icons: [],
 		gameMaster: options.gameMaster ?? false,
 		warnings: [],
 	})
@@ -59,11 +60,14 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 	defaultPageTypes: Object.freeze({ index: 'IndexType' }),
 	mountCnApp: (target, options) => {
-		seen.mounts.push({ target, options })
+		seen.mounts.push({ target, options, iconsBefore: seen.icons.length })
 		return { app: {}, router: {} }
 	},
 	registerBuiltinDashboardWidgets: () => {
 		seen.widgets++
+	},
+	registerIcons: (icons) => {
+		seen.icons.push(icons)
 	},
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
@@ -205,7 +209,11 @@ describe('main entry', () => {
 		expect(options.rootComponent).toEqual({ name: 'AppStub' })
 		expect(options.registry).toEqual({ WorldSwitcher: { kind: 'section' } })
 		expect(options.pageTypes).toEqual({ index: 'IndexType' })
-		expect(options.icons).toEqual({ Account: 'mdi-account' })
+		// gate-60 (ADR-077 rule 3): the icons are registered by an explicit
+		// registerIcons() call before mount, not through mountCnApp's option.
+		expect(seen.icons).toEqual([{ Account: 'mdi-account' }])
+		expect(seen.mounts[0].iconsBefore).toBe(1)
+		expect(options.icons).toBeUndefined()
 		expect(options.plugins).toEqual([pinia])
 		expect(options.vueRouter).toEqual({ createRouter, createWebHistory })
 		expect(options.router).toBeUndefined()
