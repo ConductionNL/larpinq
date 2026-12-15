@@ -203,8 +203,10 @@ describe('the Aldmoor seed against the pages (REQ-WMP-001, REQ-WMP-003)', () => 
 	const pins = seed('larping_map_pin')
 	const [map] = seed('larping_world_map')
 
-	it('seeds one map and three pins of the larpinq register', () => {
-		expect(seed('larping_world_map')).toHaveLength(1)
+	it('seeds three maps, the valley first, and three pins of the larpinq register', () => {
+		// ADR-111 rule 1 (hydra gate-101): three demo objects per schema.
+		expect(seed('larping_world_map')).toHaveLength(3)
+		expect(map['@self'].slug).toBe('world-map-valley-of-aldmoor')
 		expect(pins).toHaveLength(3)
 		for (const object of [map, ...pins]) {
 			expect(object['@self'].register).toBe('larpinq')
