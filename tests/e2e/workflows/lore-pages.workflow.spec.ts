@@ -18,6 +18,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from '../_base-url.ts'
+import { signedInPage } from '../_sign-in.ts'
 import {
 	BASE,
 	cleanupLedger,
@@ -182,13 +183,23 @@ test.describe('lore pages', () => {
 
 	// @e2e openspec/specs/world-lore/spec.md#anna-reads-about-the-war
 	test('the article renders with the pages the reader may see', async ({
-		page,
+		browser,
 	}) => {
-		await page.goto(`${BASE_URL}/index.php${BASE}/lore/${ids.war}`)
-		await expect(page.getByTestId('cn-wiki-page')).toBeVisible()
-		await expect(
-			page.getByRole('heading', { name: 'The war of the two queens' }),
-		).toBeVisible()
-		await expect(page.getByText('The city of Aldmoor')).toBeVisible()
+		// Anna in a real browser session, not the admin the suite starts with:
+		// the sidebar must hide what only a game master may read.
+		const page = await signedInPage(browser, annaUid, annaPass)
+		try {
+			await page.goto(`${BASE_URL}/index.php${BASE}/lore/${ids.war}`)
+			await expect(page.getByTestId('cn-wiki-page')).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.getByRole('heading', { name: 'The war of the two queens' }),
+			).toBeVisible()
+			await expect(page.getByText('Two sisters, one crown.')).toBeVisible()
+			await expect(page.getByText('The city of Aldmoor').first()).toBeVisible()
+			// The gamemasters-only page stays out of her sidebar.
+			await expect(page.getByText('The Ash Circle')).toHaveCount(0)
+		} finally {
+			await page.context().close()
+		}
 	})
 })
