@@ -330,6 +330,55 @@ async function closeDialog(page: Page): Promise<void> {
 	await page.waitForTimeout(150)
 }
 
+/** A signed-in admin API context for seeding and read-back checks. */
+async function adminApi(): Promise<APIRequestContext> {
+	return request.newContext({
+		httpCredentials: {
+			username: process.env.NC_ADMIN_USER || 'admin',
+			password: process.env.NC_ADMIN_PASS || 'admin',
+		},
+	})
+}
+
+/** REST URL of one stored object. */
+function objectUrl(type: string, id: string): string {
+	return `${NEXTCLOUD_URL}/index.php/apps/openregister/api/objects/${registerFor(type)}/${SCHEMA_IDS[type]}/${id}`
+}
+
+/**
+ * The list row called `name`. Rows are paged (20 a page) and earlier fixtures
+ * may fill the first pages, so walk forward until it shows up.
+ */
+async function findRow(page: Page, name: string): Promise<ReturnType<Page['locator']>> {
+	const row = page.locator('.app-content tbody tr').filter({ hasText: name })
+	await expect(page.locator('.app-content tbody tr').first()).toBeVisible({ timeout: 15_000 })
+	const next = page.locator('.app-content').getByRole('button', { name: /^Next$/ })
+	for (let i = 0; i < 20 && (await row.count()) === 0; i++) {
+		if (!(await next.isEnabled().catch(() => false))) {
+			break
+		}
+		await next.click()
+		await page.waitForTimeout(500)
+	}
+	await expect(row).toHaveCount(1, { timeout: 15_000 })
+	return row
+}
+
+/**
+ * Delete the row called `name` through the list's row action and confirm
+ * dialog, then assert it left the list. The caller checks the store itself.
+ */
+async function deleteRowViaUi(page: Page, slug: string, name: string): Promise<void> {
+	await navTo(page, slug)
+	const row = await findRow(page, name)
+	await row.locator('button').last().click()
+	await page.getByRole('menuitem', { name: /^Delete$/ }).click()
+	const dialog = page.locator('[role="dialog"]').first()
+	await expect(dialog).toBeVisible({ timeout: 8_000 })
+	await dialog.getByRole('button', { name: /^Delete$/ }).click()
+	await expect(row).toHaveCount(0, { timeout: 15_000 })
+}
+
 /** Best-effort REST seed of one object so detail routes have a fixture. */
 async function seedObject(
 	api: APIRequestContext,
@@ -457,12 +506,7 @@ test.describe('character-management — detail & forms', () => {
 		page,
 	}) => {
 		// A throwaway character, so the shared fixture other specs rely on stays.
-		const api = await request.newContext({
-			httpCredentials: {
-				username: process.env.NC_ADMIN_USER || 'admin',
-				password: process.env.NC_ADMIN_PASS || 'admin',
-			},
-		})
+		const api = await adminApi()
 		const name = `la-e2e-del-${Date.now()}`
 		const id = await seedObject(api, 'character', {
 			name,
@@ -470,22 +514,13 @@ test.describe('character-management — detail & forms', () => {
 			type: 'npc',
 		})
 		expect(id, 'the throwaway character must be seeded').toBeTruthy()
-		const objectUrl = `${NEXTCLOUD_URL}/index.php/apps/openregister/api/objects/${registerFor('character')}/${SCHEMA_IDS.character}/${id}`
 		const headers = { 'OCS-APIRequest': 'true' }
-		expect((await api.get(objectUrl, { headers })).status()).toBe(200)
+		expect((await api.get(objectUrl('character', id!), { headers })).status()).toBe(200)
 
-		await navTo(page, 'characters')
-		const row = page.locator('.app-content tbody tr').filter({ hasText: name })
-		await expect(row).toHaveCount(1, { timeout: 15_000 })
-		await row.locator('button').last().click()
-		await page.getByRole('menuitem', { name: /^Delete$/ }).click()
-		const dialog = page.locator('[role="dialog"]').first()
-		await expect(dialog).toBeVisible({ timeout: 8_000 })
-		await dialog.getByRole('button', { name: /^Delete$/ }).click()
+		await deleteRowViaUi(page, 'characters', name)
 
-		await expect(row).toHaveCount(0, { timeout: 15_000 })
 		await expect
-			.poll(async () => (await api.get(objectUrl, { headers })).status(), {
+			.poll(async () => (await api.get(objectUrl('character', id!), { headers })).status(), {
 				timeout: 10_000,
 			})
 			.toBe(404)
@@ -672,9 +707,39 @@ test.describe('events-players — detail & forms', () => {
 	})
 
 	// @e2e openspec/specs/events-players/spec.md#delete-an-event
-	test('event detail Actions menu opens (delete path)', async ({ page }) => {
-		await gotoDetail(page, 'events', seeded.event, 'Event')
-		await openActionsMenu(page)
+	test('deleting an event removes it but a character keeps the stale reference', async ({
+		page,
+	}) => {
+		const api = await adminApi()
+		const headers = { 'OCS-APIRequest': 'true' }
+		const name = `la-e2e-del-event-${Date.now()}`
+		// The list opens on "Upcoming", so the event needs a future start date.
+		const eventId = await seedObject(api, 'event', {
+			name,
+			startDate: '2099-06-14T10:00:00+00:00',
+			endDate: '2099-06-15T16:00:00+00:00',
+		})
+		expect(eventId, 'the throwaway event must be seeded').toBeTruthy()
+		const charId = await seedObject(api, 'character', {
+			name: `la-e2e-del-event-char-${Date.now()}`,
+			ocName: seeded.player,
+			type: 'npc',
+			events: [eventId],
+		})
+		expect(charId, 'the character holding the event must be seeded').toBeTruthy()
+
+		await deleteRowViaUi(page, 'events', name)
+
+		await expect
+			.poll(async () => (await api.get(objectUrl('event', eventId!), { headers })).status(), {
+				timeout: 10_000,
+			})
+			.toBe(404)
+		// The character is untouched and still lists the now-missing event.
+		const charRes = await api.get(objectUrl('character', charId!), { headers })
+		expect(charRes.status()).toBe(200)
+		expect((await charRes.json()).events).toContain(eventId)
+		await api.dispose()
 	})
 
 	// @e2e openspec/specs/events-players/spec.md#view-event-participants-via-relations-tab
@@ -695,9 +760,36 @@ test.describe('events-players — detail & forms', () => {
 	})
 
 	// @e2e openspec/specs/events-players/spec.md#delete-a-player-with-character-references
-	test('player detail Actions menu opens (delete path)', async ({ page }) => {
-		await gotoDetail(page, 'players', seeded.player, 'Player')
-		await openActionsMenu(page)
+	test('deleting a referenced player leaves its character listed', async ({
+		page,
+	}) => {
+		const api = await adminApi()
+		const headers = { 'OCS-APIRequest': 'true' }
+		const playerName = `la-e2e-del-player-${Date.now()}`
+		const playerId = await seedObject(api, 'player', { name: playerName })
+		expect(playerId, 'the throwaway player must be seeded').toBeTruthy()
+		const charName = `la-e2e-del-player-char-${Date.now()}`
+		const charId = await seedObject(api, 'character', {
+			name: charName,
+			ocName: playerId,
+			type: 'player',
+		})
+		expect(charId, 'the character played by that player must be seeded').toBeTruthy()
+
+		await deleteRowViaUi(page, 'players', playerName)
+
+		await expect
+			.poll(async () => (await api.get(objectUrl('player', playerId!), { headers })).status(), {
+				timeout: 10_000,
+			})
+			.toBe(404)
+		// The character is still there, with its (now stale) ocName.
+		await navTo(page, 'characters')
+		await findRow(page, charName)
+		const charRes = await api.get(objectUrl('character', charId!), { headers })
+		expect(charRes.status()).toBe(200)
+		expect((await charRes.json()).ocName).toBe(playerId)
+		await api.dispose()
 	})
 
 	// @e2e openspec/specs/events-players/spec.md#player-selector-in-character-modal
@@ -765,9 +857,33 @@ test.describe('game-mechanics — detail & forms', () => {
 	})
 
 	// @e2e openspec/specs/game-mechanics/spec.md#delete-an-ability-referenced-by-effects
-	test('ability detail Actions menu opens (delete path)', async ({ page }) => {
-		await gotoDetail(page, 'abilities', seeded.ability, 'Ability')
-		await openActionsMenu(page)
+	test('deleting an ability leaves the effects that target it in place', async ({
+		page,
+	}) => {
+		const api = await adminApi()
+		const headers = { 'OCS-APIRequest': 'true' }
+		const name = `la-e2e-del-ability-${Date.now()}`
+		const abilityId = await seedObject(api, 'ability', { name, base: 10 })
+		expect(abilityId, 'the throwaway ability must be seeded').toBeTruthy()
+		const effectId = await seedObject(api, 'effect', {
+			name: `la-e2e-del-ability-effect-${Date.now()}`,
+			modifier: 2,
+			ability: abilityId,
+		})
+		expect(effectId, 'the effect targeting the ability must be seeded').toBeTruthy()
+
+		await deleteRowViaUi(page, 'abilities', name)
+
+		await expect
+			.poll(async () => (await api.get(objectUrl('ability', abilityId!), { headers })).status(), {
+				timeout: 10_000,
+			})
+			.toBe(404)
+		// The effect still exists and still points at the missing ability.
+		const effRes = await api.get(objectUrl('effect', effectId!), { headers })
+		expect(effRes.status()).toBe(200)
+		expect(JSON.stringify(await effRes.json())).toContain(abilityId!)
+		await api.dispose()
 	})
 
 	// @e2e openspec/specs/game-mechanics/spec.md#create-a-negative-effect
