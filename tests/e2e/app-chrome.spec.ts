@@ -201,6 +201,9 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(nav.locator('[data-testid="cn-nav-settings"]')).toBeAttached({
 			timeout: 15_000,
 		})
+		// The foldout builds its entries the first time it opens (nextcloud-vue
+		// CnAppNav: a closed foldout renders none), so open it first, as a user does.
+		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		await expect(
 			nav.locator('[data-testid="cn-nav-personal-settings"]'),
 		).toBeAttached()
