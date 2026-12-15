@@ -147,7 +147,10 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-	await admin.put(PREF_URL, { data: { value: '' } })
+	await admin.put(PREF_URL, {
+		headers: { 'OCS-APIRequest': 'true' },
+		data: { value: '' },
+	})
 	await cleanupLedger(admin, ledger)
 	for (const id of worldIds) {
 		await deleteObject(admin, 'setting', id).catch(() => false)
