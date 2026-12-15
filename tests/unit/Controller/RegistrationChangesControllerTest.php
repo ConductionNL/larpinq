@@ -105,11 +105,6 @@ class RegistrationChangesControllerTest extends TestCase {
 	}//end testRefusalsCarryTheirStatusAndReason()
 
 	/**
-	 * The controller.
-	 *
-	 * @return RegistrationChangesController The controller.
-	 */
-	/**
 	 * Every route answers 401 without a signed-in user, before any registration is read.
 	 *
 	 * @return void
@@ -147,6 +142,11 @@ class RegistrationChangesControllerTest extends TestCase {
 		$this->assertSame(expected: 403, actual: $this->controller()->offerTransfer(id: self::SANNE_REG, account: 'pieter')->getStatus());
 	}//end testTheReadAndTheOfferPassOnTheirRefusals()
 
+	/**
+	 * The controller.
+	 *
+	 * @return RegistrationChangesController The controller.
+	 */
 	private function controller(): RegistrationChangesController {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
