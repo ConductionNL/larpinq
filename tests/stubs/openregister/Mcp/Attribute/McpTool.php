@@ -53,13 +53,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-ATTR-001 — The #[McpTool] service-method attribute)
- * @spec openspec/specs/ai-mcp/spec.md
+ * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-ATTR-005 — Attribute-declared hints/scope reach both MCP surfaces)
- * @spec openspec/specs/ai-mcp/spec.md
+ * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-ATTR-006 — A curated attribute tool declares its reach)
- * @spec openspec/specs/ai-mcp/spec.md
+ * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-ATTR-007 — A curated attribute tool forwards free-form annotations)
  */
 
@@ -122,9 +122,9 @@ final class McpTool {
 	 * every field is one named argument at the call site, and grouping them in a value
 	 * object would break every `#[McpTool(...)]` already written.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-ATTR-001 — The #[McpTool] service-method attribute)
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-ATTR-005 — Attribute-declared hints/scope reach both MCP surfaces)
 	 */
 	public function __construct(
@@ -148,7 +148,7 @@ final class McpTool {
 	 *
 	 * @return string|null The declared title.
 	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
+	 * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
 	 */
 	public function titleOn(ReflectionMethod $method): ?string {
 		$attributes = $method->getAttributes(McpToolTitle::class);

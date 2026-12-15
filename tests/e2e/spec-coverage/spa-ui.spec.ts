@@ -239,7 +239,7 @@ test.describe('dashboard', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e openspec/specs/dashboard/spec.md#empty-dashboard-with-no-data-planned
+	// @e2e openspec/specs/dashboard/spec.md#view-dashboard-content
 	test('dashboard KPI and recent list report the real character count (0 + empty state when empty)', async ({
 		page,
 	}) => {
