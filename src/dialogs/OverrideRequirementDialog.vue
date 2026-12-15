@@ -103,7 +103,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
-import { firstId } from '../services/characterBuilds.js'
+import { characterDialog } from '../mixins/characterDialog.js'
 import {
 	fetchOverrideOptions,
 	grantWithOverride,
@@ -114,16 +114,7 @@ export default {
 
 	components: { NcButton, CnDialog, NcNoteCard, NcSelect, NcTextArea },
 
-	props: {
-		/**
-		 * The character. Falls back to the route: an `open-modal` header
-		 * action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
@@ -141,17 +132,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The character this dialog grants a skill to.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-a-game-master-records-an-override-on-the-character-page-req-sre-001
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
 		/**
 		 * The character's name.
 		 *

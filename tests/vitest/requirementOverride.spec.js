@@ -200,13 +200,13 @@ describe('the override write', () => {
 describe('OverrideRequirementDialog', () => {
 	it('reads the character id from the prop, else the route', () => {
 		expect(
-			OverrideRequirementDialog.computed.id.call({
+			OverrideRequirementDialog.mixins[0].computed.id.call({
 				characterId: 'char-1',
 				$route: { params: { id: 'char-2' } },
 			}),
 		).toBe('char-1')
 		expect(
-			OverrideRequirementDialog.computed.id.call({
+			OverrideRequirementDialog.mixins[0].computed.id.call({
 				characterId: '@objectId',
 				$route: { params: { id: 'char-2' } },
 			}),

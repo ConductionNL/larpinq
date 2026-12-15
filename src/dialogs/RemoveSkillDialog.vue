@@ -89,7 +89,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
+import { characterDialog } from '../mixins/characterDialog.js'
 import { fetchHeldSkills, removeSkill } from '../services/skillRemoval.js'
 
 export default {
@@ -97,16 +97,7 @@ export default {
 
 	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
-	props: {
-		/**
-		 * The character. Falls back to the route: an `open-modal` header
-		 * action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
@@ -123,17 +114,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The character this dialog changes.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
 		/**
 		 * The character's name, for the text.
 		 *
