@@ -34,18 +34,31 @@ let base: Record<string, unknown> = {}
 
 /** PUT replaces the object, so send the stored required fields back with the skills. */
 function assign(skills: string[]): Promise<Record<string, unknown>> {
-	return updateObject(api, 'character', character, { name: base.name, ocName: base.ocName, skills })
+	return updateObject(api, 'character', character, {
+		name: base.name,
+		ocName: base.ocName,
+		skills,
+	})
 }
 
 test.beforeAll(async () => {
 	api = await newApi()
 	await resolveSchemaIds(api)
-	basic = ledger.track('skill', await createObject(api, 'skill', { name: fixtureName('Basic Swordplay') }))
+	basic = ledger.track(
+		'skill',
+		await createObject(api, 'skill', { name: fixtureName('Basic Swordplay') }),
+	)
 	advanced = ledger.track(
 		'skill',
-		await createObject(api, 'skill', { name: fixtureName('Advanced Swordplay'), requiredSkills: [basic] }),
+		await createObject(api, 'skill', {
+			name: fixtureName('Advanced Swordplay'),
+			requiredSkills: [basic],
+		}),
 	)
-	character = ledger.track('character', await createObject(api, 'character', { name: fixtureName('Page') }))
+	character = ledger.track(
+		'character',
+		await createObject(api, 'character', { name: fixtureName('Page') }),
+	)
 	base = await getObject(api, 'character', character)
 })
 
@@ -82,7 +95,10 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 
 	// @e2e skill-requirement-enforcement::override-without-a-reason-is-rejected
 	test('Override without a reason is rejected', async () => {
-		const fresh = ledger.track('character', await createObject(api, 'character', { name: fixtureName('Squire') }))
+		const fresh = ledger.track(
+			'character',
+			await createObject(api, 'character', { name: fixtureName('Squire') }),
+		)
 		const row = await getObject(api, 'character', fresh)
 		let failure = ''
 		try {
@@ -106,13 +122,23 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 		const gone = '00000000-0000-4000-8000-00000000dead'
 		const relic = ledger.track(
 			'skill',
-			await createObject(api, 'skill', { name: fixtureName('Relic Lore'), requiredSkills: [gone] }),
+			await createObject(api, 'skill', {
+				name: fixtureName('Relic Lore'),
+				requiredSkills: [gone],
+			}),
 		)
-		const fresh = ledger.track('character', await createObject(api, 'character', { name: fixtureName('Acolyte') }))
+		const fresh = ledger.track(
+			'character',
+			await createObject(api, 'character', { name: fixtureName('Acolyte') }),
+		)
 		const row = await getObject(api, 'character', fresh)
 		let failure = ''
 		try {
-			await updateObject(api, 'character', fresh, { name: row.name, ocName: row.ocName, skills: [relic] })
+			await updateObject(api, 'character', fresh, {
+				name: row.name,
+				ocName: row.ocName,
+				skills: [relic],
+			})
 		} catch (e) {
 			failure = String(e)
 		}

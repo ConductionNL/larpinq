@@ -27,7 +27,10 @@ import {
 } from '../workflows/fixtures.ts'
 
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
-const SANNE = { username: `sanne${Date.now() % 100000}`, password: 'Larp-Sanne-2026!x' }
+const SANNE = {
+	username: `sanne${Date.now() % 100000}`,
+	password: 'Larp-Sanne-2026!x',
+}
 
 let admin: APIRequestContext
 const made: Array<[string, string]> = []
@@ -39,7 +42,11 @@ test.beforeAll(async () => {
 	await resolveSchemaIds(admin)
 	const res = await admin.post('/ocs/v2.php/cloud/users', {
 		headers: OCS,
-		form: { userid: SANNE.username, password: SANNE.password, 'groups[]': 'larpers' },
+		form: {
+			userid: SANNE.username,
+			password: SANNE.password,
+			'groups[]': 'larpers',
+		},
 	})
 	expect(res.status(), 'create sanne').toBe(200)
 
@@ -54,8 +61,14 @@ test.beforeAll(async () => {
 	made.push(['player', sannePlayer], ['player', otherPlayer])
 	mine = fixtureName('Elandra van de Wilgen')
 	theirs = fixtureName('Brandt Ijzerhand')
-	const c1 = await createObject(admin, 'character', { name: mine, ocName: sannePlayer })
-	const c2 = await createObject(admin, 'character', { name: theirs, ocName: otherPlayer })
+	const c1 = await createObject(admin, 'character', {
+		name: mine,
+		ocName: sannePlayer,
+	})
+	const c2 = await createObject(admin, 'character', {
+		name: theirs,
+		ocName: otherPlayer,
+	})
 	made.push(['character', c1], ['character', c2])
 })
 
@@ -71,9 +84,13 @@ test.afterAll(async () => {
 
 test.describe('my character sheet', () => {
 	// @e2e openspec/specs/character-management/spec.md#sanne-plays-one-character
-	test('a player sees only her own character and a click opens its page', async ({ browser }) => {
+	test('a player sees only her own character and a click opens its page', async ({
+		browser,
+	}) => {
 		const page = await signedInPage(browser, SANNE.username, SANNE.password)
-		await page.goto(`${BASE_URL}${BASE}/my-characters`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${BASE_URL}${BASE}/my-characters`, {
+			waitUntil: 'domcontentloaded',
+		})
 		await expect(page.locator('.app-content')).toBeVisible({ timeout: 30_000 })
 
 		const card = page.locator('.app-content').getByText(mine).first()
@@ -82,7 +99,9 @@ test.describe('my character sheet', () => {
 
 		await card.click()
 		await expect(page).toHaveURL(/\/characters\//, { timeout: 15_000 })
-		await expect(page.locator('.app-content').getByText(mine).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('.app-content').getByText(mine).first(),
+		).toBeVisible({ timeout: 15_000 })
 		await page.context().close()
 	})
 })
