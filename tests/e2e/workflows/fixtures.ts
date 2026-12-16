@@ -191,9 +191,19 @@ export async function postInInitialState(
 	return api.post(url, { headers, data: initial })
 }
 
-/** Build an authenticated APIRequestContext against the OpenRegister REST API. */
+/**
+ * Build an authenticated APIRequestContext against the OpenRegister REST API.
+ *
+ * Basic auth only, with an empty storage state: the project's stored admin
+ * session would otherwise ride along, and Nextcloud asks a cookie session for
+ * a password confirmation before it creates a user or a group ("Password
+ * confirmation is required", 403), while a basic-auth request needs none.
+ */
 export async function newApi(): Promise<APIRequestContext> {
-	return request.newContext({ httpCredentials: AUTH })
+	return request.newContext({
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { ...AUTH, send: 'always' },
+	})
 }
 
 /**
