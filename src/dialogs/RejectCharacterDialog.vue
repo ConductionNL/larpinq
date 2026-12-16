@@ -61,24 +61,15 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import { characterDialog } from '../mixins/characterDialog.js'
 import { rejectCharacter } from '../services/characterApproval.js'
-import { firstId } from '../services/characterBuilds.js'
 
 export default {
 	name: 'RejectCharacterDialog',
 
 	components: { NcButton, CnDialog, NcNoteCard, NcTextArea },
 
-	props: {
-		/**
-		 * The character. Falls back to the route: an `open-modal` header
-		 * action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
@@ -92,17 +83,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The character this dialog rejects.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/character-management/spec.md#requirement-a-game-master-rejects-a-submitted-character-with-a-reason-req-cta-001
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
 		/**
 		 * Whether Reject may be pressed: a reason that is more than spaces, and nothing posting.
 		 *

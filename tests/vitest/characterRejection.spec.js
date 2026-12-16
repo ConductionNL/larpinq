@@ -111,13 +111,13 @@ describe('rejectCharacter', () => {
 describe('RejectCharacterDialog', () => {
 	it('reads the character id from the prop, else the route', () => {
 		expect(
-			RejectCharacterDialog.computed.id.call({
+			RejectCharacterDialog.mixins[0].computed.id.call({
 				characterId: 'char-1',
 				$route: { params: { id: 'char-2' } },
 			}),
 		).toBe('char-1')
 		expect(
-			RejectCharacterDialog.computed.id.call({
+			RejectCharacterDialog.mixins[0].computed.id.call({
 				characterId: '@objectId',
 				$route: { params: { id: 'char-2' } },
 			}),

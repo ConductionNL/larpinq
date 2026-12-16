@@ -156,13 +156,13 @@ describe('the removal write', () => {
 describe('RemoveSkillDialog', () => {
 	it('reads the character id from the prop, else the route', () => {
 		expect(
-			RemoveSkillDialog.computed.id.call({
+			RemoveSkillDialog.mixins[0].computed.id.call({
 				characterId: 'char-1',
 				$route: { params: { id: 'char-2' } },
 			}),
 		).toBe('char-1')
 		expect(
-			RemoveSkillDialog.computed.id.call({
+			RemoveSkillDialog.mixins[0].computed.id.call({
 				characterId: '@objectId',
 				$route: { params: { id: 'char-2' } },
 			}),
