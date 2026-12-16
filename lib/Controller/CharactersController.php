@@ -417,9 +417,10 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
 		}
 
-		// Treat the persisted state as both old and candidate: this surfaces
-		// dependents and budget drift for the character as it currently stands.
-		$report = $this->requirementService->validate(candidate: $character, oldCharacter: $character);
+		// Validate every assigned skill as if newly added (no old state): with the
+		// stored character as its own old state nothing counts as added, so an
+		// unmet prerequisite or a later-tightened skill was never reported.
+		$report = $this->requirementService->validate(candidate: $character, oldCharacter: []);
 
 		return new JSONResponse(data: $report);
 	}//end requirementReport()
