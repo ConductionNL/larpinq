@@ -25,7 +25,8 @@ import {
 	updateObject,
 } from '../workflows/fixtures.ts'
 
-const REPORT = (id: string) => `${BASE_URL}/index.php/apps/larpinq/api/characters/${id}/requirement-report`
+const REPORT = (id: string) =>
+	`${BASE_URL}/index.php/apps/larpinq/api/characters/${id}/requirement-report`
 
 let api: APIRequestContext
 const ledger = new FixtureLedger()
@@ -35,8 +36,13 @@ let advancedName = ''
 let advanced = ''
 
 /** A fresh character, returned with the fields a PUT must send back. */
-async function newCharacter(label: string): Promise<{ id: string; name: unknown; ocName: unknown }> {
-	const id = ledger.track('character', await createObject(api, 'character', { name: fixtureName(label) }))
+async function newCharacter(
+	label: string,
+): Promise<{ id: string; name: unknown; ocName: unknown }> {
+	const id = ledger.track(
+		'character',
+		await createObject(api, 'character', { name: fixtureName(label) }),
+	)
 	const row = await getObject(api, 'character', id)
 	return { id, name: row?.name, ocName: row?.ocName }
 }
@@ -45,9 +51,18 @@ test.beforeAll(async () => {
 	api = await newApi()
 	await resolveSchemaIds(api)
 	basicName = fixtureName('Basic Swordplay')
-	basic = ledger.track('skill', await createObject(api, 'skill', { name: basicName }))
+	basic = ledger.track(
+		'skill',
+		await createObject(api, 'skill', { name: basicName }),
+	)
 	advancedName = fixtureName('Advanced Swordplay')
-	advanced = ledger.track('skill', await createObject(api, 'skill', { name: advancedName, requiredSkills: [basic] }))
+	advanced = ledger.track(
+		'skill',
+		await createObject(api, 'skill', {
+			name: advancedName,
+			requiredSkills: [basic],
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -61,7 +76,11 @@ test.describe('skill-requirement-enforcement: direct writes and the report', () 
 		const squire = await newCharacter('Squire')
 		let failure = ''
 		try {
-			await updateObject(api, 'character', squire.id, { name: squire.name, ocName: squire.ocName, skills: [advanced] })
+			await updateObject(api, 'character', squire.id, {
+				name: squire.name,
+				ocName: squire.ocName,
+				skills: [advanced],
+			})
 		} catch (e) {
 			failure = String(e)
 		}
@@ -76,7 +95,11 @@ test.describe('skill-requirement-enforcement: direct writes and the report', () 
 	// @e2e skill-requirement-enforcement::prerequisite-removal-flags-the-dependent-skill
 	test('Prerequisite removal flags the dependent skill', async () => {
 		const duellist = await newCharacter('Duellist')
-		await updateObject(api, 'character', duellist.id, { name: duellist.name, ocName: duellist.ocName, skills: [basic, advanced] })
+		await updateObject(api, 'character', duellist.id, {
+			name: duellist.name,
+			ocName: duellist.ocName,
+			skills: [basic, advanced],
+		})
 
 		// Removing the prerequisite succeeds and does not cascade to the dependent skill.
 		const after = await updateObject(api, 'character', duellist.id, {
@@ -98,9 +121,16 @@ test.describe('skill-requirement-enforcement: direct writes and the report', () 
 
 	// @e2e skill-requirement-enforcement::requirement-report-catches-later-prerequisite-tightening
 	test('Requirement report catches later prerequisite tightening', async () => {
-		const veteranSkill = ledger.track('skill', await createObject(api, 'skill', { name: fixtureName('War Veteran') }))
+		const veteranSkill = ledger.track(
+			'skill',
+			await createObject(api, 'skill', { name: fixtureName('War Veteran') }),
+		)
 		const oldGuard = await newCharacter('Old Guard')
-		await updateObject(api, 'character', oldGuard.id, { name: oldGuard.name, ocName: oldGuard.ocName, skills: [veteranSkill] })
+		await updateObject(api, 'character', oldGuard.id, {
+			name: oldGuard.name,
+			ocName: oldGuard.ocName,
+			skills: [veteranSkill],
+		})
 
 		const before = await (await api.get(REPORT(oldGuard.id))).json()
 		expect(before.valid).toBe(true)
@@ -108,7 +138,10 @@ test.describe('skill-requirement-enforcement: direct writes and the report', () 
 
 		// A GM later makes the skill require a prerequisite the character does not hold.
 		const skill = await getObject(api, 'skill', veteranSkill)
-		await updateObject(api, 'skill', veteranSkill, { name: skill?.name, requiredSkills: [basic] })
+		await updateObject(api, 'skill', veteranSkill, {
+			name: skill?.name,
+			requiredSkills: [basic],
+		})
 
 		const report = await (await api.get(REPORT(oldGuard.id))).json()
 		expect(report.valid).toBe(false)
