@@ -124,7 +124,7 @@ larpinq/
 | Dependency | Version |
 |-----------|---------|
 | Nextcloud | 28 – 33 |
-| PHP | 8.1+ |
+| PHP | 8.4+ |
 | Database | PostgreSQL 10+, MySQL 8.0+, SQLite |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | optional |
 
@@ -216,7 +216,7 @@ catch real regressions rather than absorbing pre-existing issues.
 | Frontend | Vue 2.7, Pinia, @nextcloud/vue, @conduction/nextcloud-vue |
 | Validation | Zod (runtime schema validation for entities) |
 | Build | Webpack 5, @nextcloud/webpack-vue-config |
-| Backend | PHP 8.1+, Nextcloud App Framework |
+| Backend | PHP 8.4+, Nextcloud App Framework |
 | Data | Nextcloud DB (internal) or OpenRegister (optional) |
 | PDF | mPDF 8 + Twig 3 |
 | Quality | PHPCS, PHPMD, PHPStan, phpmetrics, Psalm, ESLint, Stylelint |
