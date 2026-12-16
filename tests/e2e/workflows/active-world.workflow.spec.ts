@@ -98,6 +98,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, {
+		headers: { 'OCS-APIRequest': 'true' },
 		data: { value: '' },
 	})
 	await cleanupLedger(admin, ledger)
