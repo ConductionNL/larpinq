@@ -349,9 +349,14 @@ function objectUrl(type: string, id: string): string {
  * The list row called `name`. Rows are paged (20 a page) and earlier fixtures
  * may fill the first pages, so walk forward until it shows up.
  */
-async function findRow(page: Page, name: string): Promise<ReturnType<Page['locator']>> {
+async function findRow(
+	page: Page,
+	name: string,
+): Promise<ReturnType<Page['locator']>> {
 	const row = page.locator('.app-content tbody tr').filter({ hasText: name })
-	await expect(page.locator('.app-content tbody tr').first()).toBeVisible({ timeout: 15_000 })
+	await expect(page.locator('.app-content tbody tr').first()).toBeVisible({
+		timeout: 15_000,
+	})
 	const next = page.locator('.app-content').getByRole('button', { name: /^Next$/ })
 	for (let i = 0; i < 20 && (await row.count()) === 0; i++) {
 		if (!(await next.isEnabled().catch(() => false))) {
@@ -368,7 +373,11 @@ async function findRow(page: Page, name: string): Promise<ReturnType<Page['locat
  * Delete the row called `name` through the list's row action and confirm
  * dialog, then assert it left the list. The caller checks the store itself.
  */
-async function deleteRowViaUi(page: Page, slug: string, name: string): Promise<void> {
+async function deleteRowViaUi(
+	page: Page,
+	slug: string,
+	name: string,
+): Promise<void> {
 	await navTo(page, slug)
 	const row = await findRow(page, name)
 	await row.locator('button').last().click()
@@ -515,14 +524,22 @@ test.describe('character-management — detail & forms', () => {
 		})
 		expect(id, 'the throwaway character must be seeded').toBeTruthy()
 		const headers = { 'OCS-APIRequest': 'true' }
-		expect((await api.get(objectUrl('character', id!), { headers })).status()).toBe(200)
+		expect(
+			(await api.get(objectUrl('character', id!), { headers })).status(),
+		).toBe(200)
 
 		await deleteRowViaUi(page, 'characters', name)
 
 		await expect
-			.poll(async () => (await api.get(objectUrl('character', id!), { headers })).status(), {
-				timeout: 10_000,
-			})
+			.poll(
+				async () =>
+					(
+						await api.get(objectUrl('character', id!), { headers })
+					).status(),
+				{
+					timeout: 10_000,
+				},
+			)
 			.toBe(404)
 		await api.dispose()
 	})
@@ -731,9 +748,15 @@ test.describe('events-players — detail & forms', () => {
 		await deleteRowViaUi(page, 'events', name)
 
 		await expect
-			.poll(async () => (await api.get(objectUrl('event', eventId!), { headers })).status(), {
-				timeout: 10_000,
-			})
+			.poll(
+				async () =>
+					(
+						await api.get(objectUrl('event', eventId!), { headers })
+					).status(),
+				{
+					timeout: 10_000,
+				},
+			)
 			.toBe(404)
 		// The character is untouched and still lists the now-missing event.
 		const charRes = await api.get(objectUrl('character', charId!), { headers })
@@ -774,14 +797,23 @@ test.describe('events-players — detail & forms', () => {
 			ocName: playerId,
 			type: 'player',
 		})
-		expect(charId, 'the character played by that player must be seeded').toBeTruthy()
+		expect(
+			charId,
+			'the character played by that player must be seeded',
+		).toBeTruthy()
 
 		await deleteRowViaUi(page, 'players', playerName)
 
 		await expect
-			.poll(async () => (await api.get(objectUrl('player', playerId!), { headers })).status(), {
-				timeout: 10_000,
-			})
+			.poll(
+				async () =>
+					(
+						await api.get(objectUrl('player', playerId!), { headers })
+					).status(),
+				{
+					timeout: 10_000,
+				},
+			)
 			.toBe(404)
 		// The character is still there, with its (now stale) ocName.
 		await navTo(page, 'characters')
@@ -870,14 +902,23 @@ test.describe('game-mechanics — detail & forms', () => {
 			modifier: 2,
 			ability: abilityId,
 		})
-		expect(effectId, 'the effect targeting the ability must be seeded').toBeTruthy()
+		expect(
+			effectId,
+			'the effect targeting the ability must be seeded',
+		).toBeTruthy()
 
 		await deleteRowViaUi(page, 'abilities', name)
 
 		await expect
-			.poll(async () => (await api.get(objectUrl('ability', abilityId!), { headers })).status(), {
-				timeout: 10_000,
-			})
+			.poll(
+				async () =>
+					(
+						await api.get(objectUrl('ability', abilityId!), { headers })
+					).status(),
+				{
+					timeout: 10_000,
+				},
+			)
 			.toBe(404)
 		// The effect still exists and still points at the missing ability.
 		const effRes = await api.get(objectUrl('effect', effectId!), { headers })
