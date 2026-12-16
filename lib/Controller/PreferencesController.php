@@ -70,15 +70,20 @@ class PreferencesController extends Controller {
 	 * @NoCSRFRequired
 	 */
 	public function getPreference(string $key): JSONResponse {
-		$slot = $this->slotFor(key: $key);
-		if ($slot instanceof JSONResponse) {
-			return $slot;
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		$configKey = $this->configKeyFor(key: $key);
+		if ($configKey === '') {
+			return $this->invalidKey();
 		}
 
 		$value = $this->config->getUserValue(
-			userId: $slot->userId,
+			userId: $uid,
 			appName: AppIdentity::APP_ID,
-			key: $slot->configKey,
+			key: $configKey,
 			default: ''
 		);
 
@@ -106,26 +111,31 @@ class PreferencesController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function setPreference(string $key, string $value = ''): JSONResponse {
-		$slot = $this->slotFor(key: $key);
-		if ($slot instanceof JSONResponse) {
-			return $slot;
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		$configKey = $this->configKeyFor(key: $key);
+		if ($configKey === '') {
+			return $this->invalidKey();
 		}
 
 		$stored = null;
 		if ($value === '') {
 			$this->config->deleteUserValue(
-				userId: $slot->userId,
+				userId: $uid,
 				appName: AppIdentity::APP_ID,
-				key: $slot->configKey
+				key: $configKey
 			);
 
 			return new JSONResponse(data: ['value' => $stored]);
 		}
 
 		$this->config->setUserValue(
-			userId: $slot->userId,
+			userId: $uid,
 			appName: AppIdentity::APP_ID,
-			key: $slot->configKey,
+			key: $configKey,
 			value: $value
 		);
 		$stored = $value;
@@ -134,26 +144,38 @@ class PreferencesController extends Controller {
 	}//end setPreference()
 
 	/**
-	 * The user value a request may use, or the refusal: 401 with nobody
-	 * signed in, 400 for a key that sanitises to nothing.
+	 * The 401 for a request without a signed-in user.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function notSignedIn(): JSONResponse {
+		return new JSONResponse(data: ['message' => 'Not logged in'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end notSignedIn()
+
+	/**
+	 * The 400 for a key that sanitises to nothing.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function invalidKey(): JSONResponse {
+		return new JSONResponse(data: ['message' => 'Invalid key'], statusCode: Http::STATUS_BAD_REQUEST);
+	}//end invalidKey()
+
+	/**
+	 * The IConfig key a preference key maps to: `pref_` plus the sanitised key, or '' when nothing safe remains.
 	 *
 	 * @param string $key The raw preference key.
 	 *
-	 * @return PreferenceSlot|JSONResponse The slot, or the refusal response.
+	 * @return string The config key, or ''.
 	 */
-	private function slotFor(string $key): PreferenceSlot|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['message' => 'Not logged in'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
+	private function configKeyFor(string $key): string {
 		$safeKey = $this->sanitizeKey(key: $key);
 		if ($safeKey === '') {
-			return new JSONResponse(data: ['message' => 'Invalid key'], statusCode: Http::STATUS_BAD_REQUEST);
+			return '';
 		}
 
-		return new PreferenceSlot(userId: $user->getUID(), configKey: 'pref_' . $safeKey);
-	}//end slotFor()
+		return 'pref_' . $safeKey;
+	}//end configKeyFor()
 
 	/**
 	 * Restrict keys to a safe charset so callers cannot reach arbitrary

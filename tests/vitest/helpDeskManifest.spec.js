@@ -39,14 +39,20 @@ describe('the Help desk (REQ-CHD-002)', () => {
 	const desk = page('Help').config.queryPresets.find((p) => p.id === 'help-desk')
 
 	it('is no second index page over the questions', () => {
-		const indexes = fragment.pages.filter((p) => p.type === 'index' && p.config.schema === 'larping_help_question')
+		const indexes = fragment.pages.filter(
+			(p) => p.type === 'index' && p.config.schema === 'larping_help_question',
+		)
 		expect(indexes.map((p) => p.id)).toEqual(['Help'])
 		expect(desk.match).toEqual({ _lens: 'desk' })
 		expect(desk.title).toBe('Help desk')
 	})
 
 	it('shows open questions first and can switch to answered and closed ones', () => {
-		expect(desk.quickFilters.map((f) => f.filter.status)).toEqual(['open', 'answered', 'closed'])
+		expect(desk.quickFilters.map((f) => f.filter.status)).toEqual([
+			'open',
+			'answered',
+			'closed',
+		])
 		expect(desk.quickFilters[0].default).toBe(true)
 	})
 
@@ -77,7 +83,9 @@ describe('the question page (REQ-CHD-002, REQ-CHD-003)', () => {
 	})
 
 	it('shows the thread of messages under the question, and lays out every widget', () => {
-		const thread = detail.config.widgets.find((w) => w.id === 'help-question-thread')
+		const thread = detail.config.widgets.find(
+			(w) => w.id === 'help-question-thread',
+		)
 		expect(thread.type).toBe('object-list')
 		expect(thread.content.schema).toBe('larping_help_message')
 		expect(thread.content.filter).toEqual({ question: '@objectId' })
@@ -90,16 +98,25 @@ describe('the Dashboard count (REQ-CHD-002)', () => {
 	const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
 
 	it('counts the open questions and leads to the Help desk', () => {
-		const stat = dashboard.config.widgets.find((w) => w.id === 'kpi-open-questions')
+		const stat = dashboard.config.widgets.find(
+			(w) => w.id === 'kpi-open-questions',
+		)
 		expect(stat.type).toBe('stat')
-		expect(stat.content.route).toEqual({ name: 'Help', query: { _lens: 'desk' } })
+		expect(stat.content.route).toEqual({
+			name: 'Help',
+			query: { _lens: 'desk' },
+		})
 		expect(stat.content.source).toEqual({
 			register: 'larpinq',
 			schema: 'larping_help_question',
 			metric: 'count',
 			filter: { status: 'open' },
 		})
-		expect(dashboard.config.layout.filter((cell) => cell.widgetId === 'kpi-open-questions')).toHaveLength(1)
+		expect(
+			dashboard.config.layout.filter(
+				(cell) => cell.widgetId === 'kpi-open-questions',
+			),
+		).toHaveLength(1)
 	})
 })
 

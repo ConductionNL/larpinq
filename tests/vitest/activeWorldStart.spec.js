@@ -62,19 +62,26 @@ describe('startActiveWorld', () => {
 
 describe('the stored world falls back to all worlds', () => {
 	it('when the world answer is not JSON, clearing the preference', async () => {
-		const fetch = vi.fn()
-			.mockResolvedValueOnce({ ok: true, json: () => Promise.reject(new SyntaxError('html')) })
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () => Promise.reject(new SyntaxError('html')),
+			})
 			.mockResolvedValueOnce({ ok: true })
 		globalThis.fetch = fetch
 
 		expect(await resolveWorld('w 1')).toBe('')
-		expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/larpinq/setting/w%201')
+		expect(fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/larpinq/setting/w%201',
+		)
 		expect(fetch.mock.calls[1][1].method).toBe('PUT')
 		expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ value: '' })
 	})
 
 	it('when the world answer is empty', async () => {
-		globalThis.fetch = vi.fn()
+		globalThis.fetch = vi
+			.fn()
 			.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(null) })
 			.mockResolvedValueOnce({ ok: true })
 
@@ -84,13 +91,19 @@ describe('the stored world falls back to all worlds', () => {
 
 describe('listWorlds', () => {
 	it('lists nothing when the worlds cannot be read', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: () => Promise.reject(new Error('never read')) })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: false,
+			json: () => Promise.reject(new Error('never read')),
+		})
 
 		expect(await listWorlds()).toEqual([])
 	})
 
 	it('lists nothing for an answer without results', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ results: 'nope' }) })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			json: () => Promise.resolve({ results: 'nope' }),
+		})
 
 		expect(await listWorlds()).toEqual([])
 	})
@@ -98,7 +111,15 @@ describe('listWorlds', () => {
 	it('skips worlds without an id and labels unnamed worlds by id', async () => {
 		globalThis.fetch = vi.fn().mockResolvedValue({
 			ok: true,
-			json: () => Promise.resolve({ results: [null, { name: 'No id' }, { id: 7 }, { id: 'a', name: 'Bravo' }] }),
+			json: () =>
+				Promise.resolve({
+					results: [
+						null,
+						{ name: 'No id' },
+						{ id: 7 },
+						{ id: 'a', name: 'Bravo' },
+					],
+				}),
 		})
 
 		expect(await listWorlds()).toEqual([

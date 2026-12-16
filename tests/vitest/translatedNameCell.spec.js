@@ -14,7 +14,8 @@ import { describe, expect, it, vi } from 'vitest'
 const CnTranslatedBadge = { name: 'CnTranslatedBadge' }
 vi.mock('@conduction/nextcloud-vue', () => ({ CnTranslatedBadge }))
 
-const { default: TranslatedNameCell } = await import('../../src/components/cells/TranslatedNameCell.vue')
+const { default: TranslatedNameCell } =
+	await import('../../src/components/cells/TranslatedNameCell.vue')
 
 /**
  * The `shown` computed for a set of props.
@@ -23,13 +24,24 @@ const { default: TranslatedNameCell } = await import('../../src/components/cells
  * @return {string}
  */
 function shown(props) {
-	return TranslatedNameCell.computed.shown.call({ value: null, formatted: null, row: null, ...props })
+	return TranslatedNameCell.computed.shown.call({
+		value: null,
+		formatted: null,
+		row: null,
+		...props,
+	})
 }
 
 describe('TranslatedNameCell', () => {
 	it('uses the library badge and takes the row it reads _translationMeta from', () => {
-		expect(TranslatedNameCell.components.CnTranslatedBadge).toBe(CnTranslatedBadge)
-		expect(Object.keys(TranslatedNameCell.props)).toEqual(['value', 'formatted', 'row'])
+		expect(TranslatedNameCell.components.CnTranslatedBadge).toBe(
+			CnTranslatedBadge,
+		)
+		expect(Object.keys(TranslatedNameCell.props)).toEqual([
+			'value',
+			'formatted',
+			'row',
+		])
 		expect(TranslatedNameCell.props.row.type).toBe(Object)
 	})
 

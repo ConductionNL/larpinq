@@ -18,12 +18,21 @@ import manifest from '../../src/manifest.json'
 
 const store = manifest.pages.find((p) => p.id === 'Store')
 const schemas = register.components.schemas
-const l10n = (locale) => JSON.parse(readFileSync(resolve(__dirname, `../../l10n/${locale}.json`), 'utf8')).translations
+function l10n(locale) {
+	return JSON.parse(
+		readFileSync(resolve(__dirname, `../../l10n/${locale}.json`), 'utf8'),
+	).translations
+}
 
 describe('the Marketplace install target (REQ-ACS-003)', () => {
 	it('offers the larpinq worlds as install targets, labelled by their name', () => {
 		expect(store.type).toBe('store')
-		expect(store.config.targets).toEqual({ register: 'larpinq', schema: 'setting', valueField: 'id', labelField: 'name' })
+		expect(store.config.targets).toEqual({
+			register: 'larpinq',
+			schema: 'setting',
+			valueField: 'id',
+			labelField: 'name',
+		})
 		expect(schemas.setting.properties.name).toBeDefined()
 	})
 
@@ -34,7 +43,10 @@ describe('the Marketplace install target (REQ-ACS-003)', () => {
 	})
 
 	it('declares where an install target lands, so the engine accepts the picked world', () => {
-		expect(manifest.store.installTarget).toEqual({ property: 'setting', schemas: ['larping_skill', 'condition', 'effect'] })
+		expect(manifest.store.installTarget).toEqual({
+			property: 'setting',
+			schemas: ['larping_skill', 'condition', 'effect'],
+		})
 		const slugs = Object.values(schemas).map((schema) => schema.slug)
 		for (const slug of manifest.store.installTarget.schemas) {
 			expect(slugs, slug).toContain(slug)
@@ -57,7 +69,10 @@ describe('the Marketplace install target (REQ-ACS-003)', () => {
 		// "Geïnstalleerd in {world}" per card: CnStorePage reads the engine's
 		// `installed` answer (openregister store-installed-in) from 2.226.0 on, and
 		// narrows to the active world (`activeTarget`, "Past bij") from 2.231.0 on.
-		const floor = pkg.dependencies['@conduction/nextcloud-vue'].replace(/^[\^~]/, '').split('.').map(Number)
+		const floor = pkg.dependencies['@conduction/nextcloud-vue']
+			.replace(/^[\^~]/, '')
+			.split('.')
+			.map(Number)
 		expect(floor[0] > 2 || (floor[0] === 2 && floor[1] >= 231)).toBe(true)
 	})
 })

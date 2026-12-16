@@ -68,7 +68,11 @@ const PREF_URL = `${BASE_URL}/index.php${BASE}/api/preferences/active-world`
 async function chooseWorld(page: Page, label: string): Promise<void> {
 	await page.getByTestId('world-switcher-select').click()
 	// NcSelect splits a long option label into two spans: pick by text.
-	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 }
 
 /**
@@ -105,7 +109,9 @@ function squeezed(name: string): string {
  */
 async function openWorldsIndex(page: Page): Promise<void> {
 	await page.goto(`${BASE_URL}/index.php${BASE}/settings`)
-	await expect(page.getByRole('heading', { name: 'Worlds', level: 1 })).toBeVisible()
+	await expect(
+		page.getByRole('heading', { name: 'Worlds', level: 1 }),
+	).toBeVisible()
 }
 
 test.beforeAll(async () => {
@@ -114,16 +120,37 @@ test.beforeAll(async () => {
 	ids.summer = await createObject(admin, 'setting', { name: names.summer })
 	ids.winter = await createObject(admin, 'setting', { name: names.winter })
 	worldIds.push(ids.summer, ids.winter)
-	ids.knight = ledger.track('character', await createObject(admin, 'character', { name: names.knight, setting: ids.summer }))
-	ids.robot = ledger.track('character', await createObject(admin, 'character', { name: names.robot, setting: ids.winter }))
-	ids.wanderer = ledger.track('character', await createObject(admin, 'character', { name: names.wanderer }))
+	ids.knight = ledger.track(
+		'character',
+		await createObject(admin, 'character', {
+			name: names.knight,
+			setting: ids.summer,
+		}),
+	)
+	ids.robot = ledger.track(
+		'character',
+		await createObject(admin, 'character', {
+			name: names.robot,
+			setting: ids.winter,
+		}),
+	)
+	ids.wanderer = ledger.track(
+		'character',
+		await createObject(admin, 'character', { name: names.wanderer }),
+	)
 	for (const name of [names.feast, names.tourney]) {
-		ledger.track('event', await createObject(admin, 'event', { name, setting: ids.summer }))
+		ledger.track(
+			'event',
+			await createObject(admin, 'event', { name, setting: ids.summer }),
+		)
 	}
 })
 
 test.afterAll(async () => {
-	await admin.put(PREF_URL, { data: { value: '' } })
+	await admin.put(PREF_URL, {
+		headers: { 'OCS-APIRequest': 'true' },
+		data: { value: '' },
+	})
 	await cleanupLedger(admin, ledger)
 	for (const id of worldIds) {
 		await deleteObject(admin, 'setting', id).catch(() => false)
@@ -136,20 +163,30 @@ test.describe.configure({ mode: 'serial' })
 test.describe('worlds as campaigns', () => {
 	// @e2e setting-management::create-a-setting
 	// @e2e setting-management::vestigial-key-value-shape-is-gone
-	test('a game master creates a world; it is active and listed, with no Value field', async ({ page }) => {
+	test('a game master creates a world; it is active and listed, with no Value field', async ({
+		page,
+	}) => {
 		await openWorldsIndex(page)
 		await page.getByRole('button', { name: 'Add World' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Create World' })
 		await expect(dialog).toBeVisible()
 		// The form follows the 2.0.0 schema: name, description, status; the old key-value `value` is gone.
-		await expect(dialog.getByRole('textbox', { name: /Setting Name/ })).toBeVisible()
-		await expect(dialog.getByRole('textbox', { name: 'Description' })).toBeVisible()
+		await expect(
+			dialog.getByRole('textbox', { name: /Setting Name/ }),
+		).toBeVisible()
+		await expect(
+			dialog.getByRole('textbox', { name: 'Description' }),
+		).toBeVisible()
 		await expect(dialog.getByRole('combobox', { name: 'Status' })).toBeVisible()
 		await expect(dialog.getByRole('textbox', { name: /^Value/ })).toHaveCount(0)
 		await expect(dialog.getByText('Value', { exact: true })).toHaveCount(0)
 
-		await dialog.getByRole('textbox', { name: /Setting Name/ }).fill(names.created)
-		await dialog.getByRole('textbox', { name: 'Description' }).fill('A quiet valley for the autumn season.')
+		await dialog
+			.getByRole('textbox', { name: /Setting Name/ })
+			.fill(names.created)
+		await dialog
+			.getByRole('textbox', { name: 'Description' })
+			.fill('A quiet valley for the autumn season.')
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toHaveCount(0)
 
@@ -163,7 +200,9 @@ test.describe('worlds as campaigns', () => {
 			`${BASE_URL}/index.php/apps/openregister/api/objects/larpinq/setting?_search=${encodeURIComponent(names.created)}`,
 		)
 		const json = await res.json()
-		const created = (json.results ?? []).find((w: { name?: string }) => w.name === names.created)
+		const created = (json.results ?? []).find(
+			(w: { name?: string }) => w.name === names.created,
+		)
 		expect(created, 'the created world is stored').toBeTruthy()
 		worldIds.push(created.id ?? created['@self']?.id)
 		expect(created.status).toBe('active')
@@ -171,57 +210,95 @@ test.describe('worlds as campaigns', () => {
 	})
 
 	// @e2e setting-management::detail-lists-scoped-content
-	test("the world's page lists what is scoped to it, not the shared characters", async ({ page }) => {
+	test("the world's page lists what is scoped to it, not the shared characters", async ({
+		page,
+	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/settings/${ids.summer}`)
-		await expect(page.getByRole('heading', { name: names.summer, level: 2 })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: names.summer, level: 2 }),
+		).toBeVisible()
 		const characters = page.getByRole('group', { name: 'setting-characters' })
-		await expect(characters.getByRole('row', { name: new RegExp(names.knight) })).toBeVisible()
+		await expect(
+			characters.getByRole('row', { name: new RegExp(names.knight) }),
+		).toBeVisible()
 		await expect(characters.getByText(names.wanderer)).toHaveCount(0)
 		await expect(characters.getByText(names.robot)).toHaveCount(0)
 		const events = page.getByRole('group', { name: 'setting-events' })
-		await expect(events.getByRole('row', { name: new RegExp(names.feast) })).toBeVisible()
-		await expect(events.getByRole('row', { name: new RegExp(names.tourney) })).toBeVisible()
+		await expect(
+			events.getByRole('row', { name: new RegExp(names.feast) }),
+		).toBeVisible()
+		await expect(
+			events.getByRole('row', { name: new RegExp(names.tourney) }),
+		).toBeVisible()
 		await expect(characters.getByRole('row')).toHaveCount(2)
 		await expect(events.getByRole('row')).toHaveCount(3)
-		await expect(page.getByRole('group', { name: 'setting-stats-characters' }).getByRole('link')).toHaveText(/Characters\s*1$/)
-		await expect(page.getByRole('group', { name: 'setting-stats-events' }).getByRole('link')).toHaveText(/Events\s*2$/)
+		await expect(
+			page
+				.getByRole('group', { name: 'setting-stats-characters' })
+				.getByRole('link'),
+		).toHaveText(/Characters\s*1$/)
+		await expect(
+			page
+				.getByRole('group', { name: 'setting-stats-events' })
+				.getByRole('link'),
+		).toHaveText(/Events\s*2$/)
 	})
 
 	// @e2e setting-management::active-setting-persists-across-sessions
 	// @e2e setting-management::deep-link-to-an-out-of-lens-character-still-works
-	test('the active world survives a fresh sign-in, and a link outside it still opens', async ({ page, browser }) => {
+	test('the active world survives a fresh sign-in, and a link outside it still opens', async ({
+		page,
+		browser,
+	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
 		await chooseWorld(page, names.summer)
-		await expect(page.getByTestId('world-switcher-note')).toContainText(names.summer)
+		await expect(page.getByTestId('world-switcher-note')).toContainText(
+			names.summer,
+		)
 		await expect(page.getByText(names.knight)).toBeVisible()
 		await expect(page.getByText(names.robot)).toHaveCount(0)
 
 		// Another device: a new browser context that signs in from scratch.
-		const other = await signedInPage(browser, process.env.NC_USER || 'admin', process.env.NC_PASS || 'admin')
+		const other = await signedInPage(
+			browser,
+			process.env.NC_USER || 'admin',
+			process.env.NC_PASS || 'admin',
+		)
 		try {
 			await other.goto(`${BASE_URL}/index.php${BASE}/characters`)
-			await expect(other.getByTestId('world-switcher-note')).toContainText(names.summer)
+			await expect(other.getByTestId('world-switcher-note')).toContainText(
+				names.summer,
+			)
 			await expect(other.getByText(names.knight)).toBeVisible()
 			await expect(other.getByText(names.robot)).toHaveCount(0)
 
 			// Robot B is in Winter Station, outside the lens: its page renders all the same.
 			await other.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.robot}`)
-			await expect(other.getByRole('heading', { name: names.robot, level: 2 })).toBeVisible()
-			await expect(other.getByRole('region', { name: 'Identity' })).toBeVisible()
+			await expect(
+				other.getByRole('heading', { name: names.robot, level: 2 }),
+			).toBeVisible()
+			await expect(
+				other.getByRole('region', { name: 'Identity' }),
+			).toBeVisible()
 		} finally {
 			await other.context().close()
 		}
 	})
 
 	// @e2e setting-management::all-settings-shows-everything
-	test('"All worlds" shows every world and the shared characters again', async ({ page }) => {
+	test('"All worlds" shows every world and the shared characters again', async ({
+		page,
+	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
 		await chooseWorld(page, names.summer)
 		await expect(page.getByText(names.robot)).toHaveCount(0)
 		await page.getByTestId('world-switcher-all').click()
 		await expect(page.getByTestId('world-switcher-note')).toHaveCount(0)
 		// The index pages 20 rows: narrow it to this run's characters with the search.
-		const search = page.getByRole('searchbox').or(page.getByPlaceholder(/search/i)).first()
+		const search = page
+			.getByRole('searchbox')
+			.or(page.getByPlaceholder(/search/i))
+			.first()
 		if (await search.isVisible().catch(() => false)) {
 			await search.fill(names.knight.replace('Knight A', ''))
 		}
@@ -239,19 +316,31 @@ test.describe('worlds as campaigns', () => {
 	})
 
 	// @e2e setting-management::archive-a-finished-campaign
-	test('an archived world leaves the switcher; its page and characters stay readable', async ({ page }) => {
+	test('an archived world leaves the switcher; its page and characters stay readable', async ({
+		page,
+	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
 		expect(await switcherOptions(page)).toContain(squeezed(names.summer))
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/settings/${ids.summer}`)
-		await expect(page.getByRole('heading', { name: names.summer, level: 2 })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: names.summer, level: 2 }),
+		).toBeVisible()
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog').first()
 		await dialog.getByRole('combobox', { name: 'Status' }).click()
-		await page.locator('.vs__dropdown-option').filter({ hasText: 'archived' }).first().click()
+		await page
+			.locator('.vs__dropdown-option')
+			.filter({ hasText: 'archived' })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect(dialog).toHaveCount(0)
-		await expect.poll(async () => (await getObject(admin, 'setting', ids.summer))?.status).toBe('archived')
+		await expect
+			.poll(
+				async () => (await getObject(admin, 'setting', ids.summer))?.status,
+			)
+			.toBe('archived')
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
 		const options = await switcherOptions(page)
@@ -259,12 +348,24 @@ test.describe('worlds as campaigns', () => {
 		expect(options).toContain(squeezed(names.winter))
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/settings/${ids.summer}`)
-		await expect(page.getByRole('heading', { name: names.summer, level: 2 })).toBeVisible()
-		await expect(page.getByRole('button', { name: /archived Edit Status/ })).toBeVisible()
-		await expect(page.getByRole('group', { name: 'setting-characters' }).getByText(names.knight)).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: names.summer, level: 2 }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /archived Edit Status/ }),
+		).toBeVisible()
+		await expect(
+			page
+				.getByRole('group', { name: 'setting-characters' })
+				.getByText(names.knight),
+		).toBeVisible()
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.knight}`)
-		await expect(page.getByRole('heading', { name: names.knight, level: 2 })).toBeVisible()
-		await updateObject(admin, 'setting', ids.summer, { status: 'active' }).catch(() => {})
+		await expect(
+			page.getByRole('heading', { name: names.knight, level: 2 }),
+		).toBeVisible()
+		await updateObject(admin, 'setting', ids.summer, { status: 'active' }).catch(
+			() => {},
+		)
 	})
 
 	// @e2e setting-management::empty-setting-can-be-deleted
@@ -278,7 +379,9 @@ test.describe('worlds as campaigns', () => {
 		const dialog = page.getByRole('dialog', { name: 'Delete item' })
 		await expect(dialog).toContainText(names.empty)
 		await dialog.getByRole('button', { name: 'Delete' }).click()
-		await expect(page.getByRole('row', { name: new RegExp(names.empty) })).toHaveCount(0)
+		await expect(
+			page.getByRole('row', { name: new RegExp(names.empty) }),
+		).toHaveCount(0)
 		await expect.poll(async () => getObject(admin, 'setting', id)).toBeNull()
 	})
 })

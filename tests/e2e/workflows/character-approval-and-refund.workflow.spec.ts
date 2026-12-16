@@ -22,7 +22,16 @@ import { runBackgroundJobs } from '../_background-jobs.ts'
 import { BASE_URL } from '../_base-url.ts'
 import { openSidebarTab } from '../_nav.ts'
 import { signedInPage } from '../_sign-in.ts'
-import { BASE, cleanupLedger, createObject, FixtureLedger, fixtureName, newApi, OR_BASE, resolveSchemaIds } from './fixtures.ts'
+import {
+	BASE,
+	cleanupLedger,
+	createObject,
+	FixtureLedger,
+	fixtureName,
+	newApi,
+	OR_BASE,
+	resolveSchemaIds,
+} from './fixtures.ts'
 
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
@@ -57,8 +66,14 @@ const ids: Record<string, string> = {}
  * @param {object} body The object.
  * @return {Promise<Record<string, any>>} The created object.
  */
-async function make(slug: string, body: Record<string, unknown>): Promise<Record<string, any>> {
-	const res = await api.post(`${OBJECTS}/${slug}`, { headers: JSON_HEADERS, data: body })
+async function make(
+	slug: string,
+	body: Record<string, unknown>,
+): Promise<Record<string, any>> {
+	const res = await api.post(`${OBJECTS}/${slug}`, {
+		headers: JSON_HEADERS,
+		data: body,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const created = await res.json()
 	ledger.track(slug, String(created.id))
@@ -83,16 +98,27 @@ async function character(id: string): Promise<Record<string, any>> {
  * @param {{username: string, password: string}} who The account.
  * @return {Promise<APIRequestContext>} The account's API context.
  */
-async function account(who: { username: string, password: string }): Promise<APIRequestContext> {
+async function account(who: {
+	username: string
+	password: string
+}): Promise<APIRequestContext> {
 	const made = await api.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 		headers: OCS,
-		form: { userid: who.username, password: who.password, 'groups[]': 'larpers' },
+		form: {
+			userid: who.username,
+			password: who.password,
+			'groups[]': 'larpers',
+		},
 	})
 	expect(made.status(), await made.text()).toBe(200)
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: who.username, password: who.password, send: 'always' },
+		httpCredentials: {
+			username: who.username,
+			password: who.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -103,9 +129,14 @@ async function account(who: { username: string, password: string }): Promise<API
  * @return {Promise<string[]>} One text per notification.
  */
 async function notificationsOf(who: APIRequestContext): Promise<string[]> {
-	const res = await who.get('/ocs/v2.php/apps/notifications/api/v2/notifications', { headers: OCS })
+	const res = await who.get(
+		'/ocs/v2.php/apps/notifications/api/v2/notifications',
+		{ headers: OCS },
+	)
 	expect(res.status()).toBe(200)
-	return ((await res.json()).ocs.data as Array<{ subject: string, message: string }>).map((n) => `${n.subject} ${n.message}`)
+	return (
+		(await res.json()).ocs.data as Array<{ subject: string; message: string }>
+	).map((n) => `${n.subject} ${n.message}`)
 }
 
 /**
@@ -117,9 +148,14 @@ async function notificationsOf(who: APIRequestContext): Promise<string[]> {
  * @param {string[]} texts The texts one notification must hold.
  * @return {Promise<boolean>} Whether it is there.
  */
-async function notifiedAbout(who: APIRequestContext, texts: string[]): Promise<boolean> {
+async function notifiedAbout(
+	who: APIRequestContext,
+	texts: string[],
+): Promise<boolean> {
 	runBackgroundJobs()
-	return (await notificationsOf(who)).some((text) => texts.every((part) => text.includes(part)))
+	return (await notificationsOf(who)).some((text) =>
+		texts.every((part) => text.includes(part)),
+	)
 }
 
 /**
@@ -132,7 +168,9 @@ async function notifiedAbout(who: APIRequestContext, texts: string[]): Promise<b
  */
 async function openCharacter(page: Page, id: string, name: string): Promise<void> {
 	await page.goto(`${BASE_URL}/index.php${BASE}/characters/${id}`)
-	await expect(page.getByRole('heading', { name, exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name, exact: true }).first(),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -154,7 +192,10 @@ async function headerAction(page: Page, item: string): Promise<void> {
  * @param {{username: string, password: string}} who The player.
  * @return {Promise<Page>} The page.
  */
-async function asPlayer(browser: Browser, who: { username: string, password: string }): Promise<Page> {
+async function asPlayer(
+	browser: Browser,
+	who: { username: string; password: string },
+): Promise<Page> {
 	const page = await signedInPage(browser, who.username, who.password)
 	await page.addInitScript(() => {
 		try {
@@ -172,24 +213,40 @@ test.beforeAll(async () => {
 	await resolveSchemaIds(api)
 	users.anna = await account(anna)
 	users.sanne = await account(sanne)
-	ids.anna = (await make('player', { name: names.anna, userUid: anna.username })).id
-	ids.sanne = (await make('player', { name: names.sanne, userUid: sanne.username })).id
+	ids.anna = (
+		await make('player', { name: names.anna, userUid: anna.username })
+	).id
+	ids.sanne = (
+		await make('player', { name: names.sanne, userUid: sanne.username })
+	).id
 	ids.karel = (await make('player', { name: names.karel })).id
-	ids.mirela = (await make('character', { name: names.mirela, ocName: ids.anna })).id
-	ids.elandra = (await make('character', { name: names.elandra, ocName: ids.sanne })).id
-	ids.other = (await make('character', { name: names.other, ocName: ids.karel })).id
-	ids.toggled = (await make('character', { name: names.toggled, ocName: ids.anna })).id
+	ids.mirela = (
+		await make('character', { name: names.mirela, ocName: ids.anna })
+	).id
+	ids.elandra = (
+		await make('character', { name: names.elandra, ocName: ids.sanne })
+	).id
+	ids.other = (
+		await make('character', { name: names.other, ocName: ids.karel })
+	).id
+	ids.toggled = (
+		await make('character', { name: names.toggled, ocName: ids.anna })
+	).id
 })
 
 test.afterAll(async () => {
 	for (const slug of ['character', 'player']) {
 		for (const id of ledger.ids(slug)) {
-			await api.delete(`${OBJECTS}/${slug}/${id}`, { headers: JSON_HEADERS }).catch(() => undefined)
+			await api
+				.delete(`${OBJECTS}/${slug}/${id}`, { headers: JSON_HEADERS })
+				.catch(() => undefined)
 		}
 	}
 	await cleanupLedger(api, ledger).catch(() => undefined)
 	for (const who of [anna, sanne]) {
-		await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${who.username}`, { headers: OCS })
+		await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${who.username}`, {
+			headers: OCS,
+		})
 	}
 	for (const context of Object.values(users)) {
 		await context.dispose()
@@ -201,16 +258,24 @@ test.describe.configure({ mode: 'serial' })
 
 test.describe('approval, player link and refunds of a character', () => {
 	// @e2e character-management::approved-renders-as-a-toggle
-	test('the Approved switch on the edit form approves the character and tells its owner', async ({ page }) => {
+	test('the Approved switch on the edit form approves the character and tells its owner', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		await page.addInitScript(() => window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'))
+		await page.addInitScript(() =>
+			window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'),
+		)
 		await openCharacter(page, ids.toggled, names.toggled)
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-		const dialog = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Save' }) })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('button', { name: 'Save' }) })
 		const approved = dialog.getByRole('switch', { name: 'Approved' })
 		await expect(approved).toBeVisible()
 		// A switch, not a select box: the form offers no Approved combobox.
-		await expect(dialog.getByRole('combobox', { name: /Approved/ })).toHaveCount(0)
+		await expect(dialog.getByRole('combobox', { name: /Approved/ })).toHaveCount(
+			0,
+		)
 		await expect(approved).not.toBeChecked()
 		await approved.click({ force: true })
 		await expect(approved).toBeChecked()
@@ -221,28 +286,51 @@ test.describe('approval, player link and refunds of a character', () => {
 		const progress = page.getByRole('region', { name: 'Game state & notes' })
 		await expect(progress).toContainText('approved')
 
-		await expect.poll(async () => notifiedAbout(users.anna, [names.toggled]), { timeout: 200_000, intervals: [1_000] }).toBe(true)
+		await expect
+			.poll(async () => notifiedAbout(users.anna, [names.toggled]), {
+				timeout: 200_000,
+				intervals: [1_000],
+			})
+			.toBe(true)
 	})
 
 	// @e2e character-management::owneruid-is-derived-not-entered
-	test('the create form has no Owner field and the owner follows the picked player', async ({ page }) => {
-		await page.addInitScript(() => window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'))
+	test('the create form has no Owner field and the owner follows the picked player', async ({
+		page,
+	}) => {
+		await page.addInitScript(() =>
+			window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'),
+		)
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
-		const add = page.locator('.app-content button').filter({ hasText: /Add Character/i }).first()
+		const add = page
+			.locator('.app-content button')
+			.filter({ hasText: /Add Character/i })
+			.first()
 		await expect(add).toBeVisible({ timeout: 30_000 })
 		await add.click()
-		const dialog = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Create' }) })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('button', { name: 'Create' }) })
 		await expect(dialog.getByText(/Owner UID|ownerUid/i)).toHaveCount(0)
 		await expect(dialog.getByRole('textbox', { name: /owner/i })).toHaveCount(0)
 
-		await dialog.getByRole('textbox', { name: /Character Name/i }).fill(names.formKnight)
+		await dialog
+			.getByRole('textbox', { name: /Character Name/i })
+			.fill(names.formKnight)
 		await dialog.getByRole('combobox', { name: /^Player/ }).click()
 		await page.keyboard.type(names.anna.slice(-20))
-		await page.getByRole('option').filter({ hasText: names.anna }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: names.anna })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
-		const found = await api.get(`${OBJECTS}/character?name=${encodeURIComponent(names.formKnight)}`, { headers: OCS })
+		const found = await api.get(
+			`${OBJECTS}/character?name=${encodeURIComponent(names.formKnight)}`,
+			{ headers: OCS },
+		)
 		const rows = (await found.json()).results as Array<Record<string, any>>
 		expect(rows).toHaveLength(1)
 		ledger.track('character', String(rows[0].id))
@@ -251,12 +339,18 @@ test.describe('approval, player link and refunds of a character', () => {
 	})
 
 	// @e2e character-management::a-character-needs-another-pass
-	test('a game master rejects Mirela with a reason; page, list and Anna all show it', async ({ page }) => {
+	test('a game master rejects Mirela with a reason; page, list and Anna all show it', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		await page.addInitScript(() => window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'))
+		await page.addInitScript(() =>
+			window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'),
+		)
 		await openCharacter(page, ids.mirela, names.mirela)
 		await headerAction(page, 'Reject')
-		const dialog = page.getByRole('dialog').filter({ has: page.getByRole('textbox') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('textbox') })
 		await dialog.getByRole('textbox').first().fill(reason)
 		await dialog.getByRole('button', { name: /^Reject/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
@@ -275,25 +369,45 @@ test.describe('approval, player link and refunds of a character', () => {
 		await expect(row).toContainText('rejected', { timeout: 30_000 })
 		await expect(row).toContainText(reason)
 
-		await expect.poll(async () => notifiedAbout(users.anna, [names.mirela, reason]), { timeout: 200_000, intervals: [1_000] }).toBe(true)
+		await expect
+			.poll(async () => notifiedAbout(users.anna, [names.mirela, reason]), {
+				timeout: 200_000,
+				intervals: [1_000],
+			})
+			.toBe(true)
 	})
 
 	// @e2e character-management::a-rejected-character-is-submitted-again
-	test('Anna changes the bloodline and submits Mirela again', async ({ browser }) => {
+	test('Anna changes the bloodline and submits Mirela again', async ({
+		browser,
+	}) => {
 		const page = await asPlayer(browser, anna)
 		await openCharacter(page, ids.mirela, names.mirela)
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-		const dialog = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Save' }) })
-		await dialog.getByRole('textbox', { name: /^Description/ }).fill('Bloodline: the river folk only')
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('button', { name: 'Save' }) })
+		await dialog
+			.getByRole('textbox', { name: /^Description/ })
+			.fill('Bloodline: the river folk only')
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
 		await headerAction(page, 'Submit again')
-		await expect(page.getByText('Submitted again. The character waits for a game master.', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page
+				.getByText(
+					'Submitted again. The character waits for a game master.',
+					{ exact: true },
+				)
+				.first(),
+		).toBeVisible({ timeout: 15_000 })
 		const stored = await character(ids.mirela)
 		expect(stored.approved).toBe('no')
 		await openCharacter(page, ids.mirela, names.mirela)
-		await expect(page.getByRole('region', { name: 'Game state & notes' })).not.toContainText('rejected')
+		await expect(
+			page.getByRole('region', { name: 'Game state & notes' }),
+		).not.toContainText('rejected')
 		await page.context().close()
 	})
 
@@ -302,16 +416,22 @@ test.describe('approval, player link and refunds of a character', () => {
 	// player ("'ownerUid' cannot be filtered or sorted on.", 400) because the
 	// property's read rule is row-conditional; the page shows "An error
 	// occurred" to every player. Anchor it once the page loads for a player.
-	test.fixme('Sanne sees only Elandra on My character sheet, and the card opens her page', async ({ browser }) => {
+	test.fixme('Sanne sees only Elandra on My character sheet, and the card opens her page', async ({
+		browser,
+	}) => {
 		const page = await asPlayer(browser, sanne)
 		await page.goto(`${BASE_URL}/index.php${BASE}/my-characters`)
 		const content = page.locator('.app-content, main').first()
-		await expect(content.getByText(names.elandra).first()).toBeVisible({ timeout: 30_000 })
+		await expect(content.getByText(names.elandra).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(content.getByText(names.mirela)).toHaveCount(0)
 		await expect(content.getByText(names.other)).toHaveCount(0)
 		await content.getByText(names.elandra).first().click()
 		await expect(page).toHaveURL(new RegExp(`/characters/${ids.elandra}`))
-		await expect(page.getByRole('heading', { name: names.elandra, exact: true }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', { name: names.elandra, exact: true }).first(),
+		).toBeVisible({ timeout: 30_000 })
 		await page.context().close()
 	})
 
@@ -320,16 +440,39 @@ test.describe('approval, player link and refunds of a character', () => {
 	// character-skill-removal.workflow.spec.ts. The removal below is only this
 	// scenario's GIVEN.
 	// @e2e character-management::the-game-master-sees-why-xp-went-up
-	test('after Kruidenkunde was removed, the Stats tab shows 6 XP back and why', async ({ page }) => {
-		ids.xp = ledger.track('ability', await createObject(api, 'ability', { name: names.xp, base: 36 }))
-		ids.herbCost = ledger.track('effect', await createObject(api, 'effect', {
-			name: names.herbCost, modifier: 6, modification: 'negative', cumulative: 'cumulative', abilities: [ids.xp],
-		}))
-		ids.herb = ledger.track('skill', await createObject(api, 'skill', { name: names.herb, effects: [ids.herbCost] }))
-		const learned = await api.patch(`${OBJECTS}/character/${ids.mirela}`, { headers: JSON_HEADERS, data: { skills: [ids.herb] } })
+	test('after Kruidenkunde was removed, the Stats tab shows 6 XP back and why', async ({
+		page,
+	}) => {
+		ids.xp = ledger.track(
+			'ability',
+			await createObject(api, 'ability', { name: names.xp, base: 36 }),
+		)
+		ids.herbCost = ledger.track(
+			'effect',
+			await createObject(api, 'effect', {
+				name: names.herbCost,
+				modifier: 6,
+				modification: 'negative',
+				cumulative: 'cumulative',
+				abilities: [ids.xp],
+			}),
+		)
+		ids.herb = ledger.track(
+			'skill',
+			await createObject(api, 'skill', {
+				name: names.herb,
+				effects: [ids.herbCost],
+			}),
+		)
+		const learned = await api.patch(`${OBJECTS}/character/${ids.mirela}`, {
+			headers: JSON_HEADERS,
+			data: { skills: [ids.herb] },
+		})
 		expect(learned.ok(), await learned.text()).toBe(true)
 
-		await page.addInitScript(() => window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'))
+		await page.addInitScript(() =>
+			window.localStorage.setItem('cn-setup-wizard-dismissed:larpinq:1', '1'),
+		)
 		await openCharacter(page, ids.mirela, names.mirela)
 		await openSidebarTab(page, 'Stats')
 		const xp = page.getByTestId('character-stat-xp')
@@ -337,7 +480,10 @@ test.describe('approval, player link and refunds of a character', () => {
 		await expect(xp).toContainText('XP left: 30')
 
 		// GIVEN: the game master removed Kruidenkunde today.
-		const removed = await api.patch(`${OBJECTS}/character/${ids.mirela}`, { headers: JSON_HEADERS, data: { skills: [] } })
+		const removed = await api.patch(`${OBJECTS}/character/${ids.mirela}`, {
+			headers: JSON_HEADERS,
+			data: { skills: [] },
+		})
 		expect(removed.ok(), await removed.text()).toBe(true)
 
 		await openCharacter(page, ids.mirela, names.mirela)
@@ -354,6 +500,8 @@ test.describe('approval, player link and refunds of a character', () => {
 		await page.reload()
 		await openSidebarTab(page, 'Stats')
 		await expect(xp).toContainText('XP left: 36', { timeout: 30_000 })
-		await expect(history.locator('li').filter({ hasText: names.herb })).toHaveCount(1)
+		await expect(
+			history.locator('li').filter({ hasText: names.herb }),
+		).toHaveCount(1)
 	})
 })

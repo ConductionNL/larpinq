@@ -13,7 +13,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import BuildReport from '../../src/views/BuildReport.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
+	translate: (app, key, vars = {}) =>
+		key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
@@ -24,11 +25,47 @@ afterEach(() => {
 
 describe('BuildReport buildId', () => {
 	it.each([
-		['the prop first', { objectId: 'b-prop', cnObjectContext: { objectId: 'b-ctx' }, $route: { params: { id: 'b-route' } } }, 'b-prop'],
-		['then the object context', { objectId: '', cnObjectContext: { objectId: 'b-ctx' }, $route: { params: { id: 'b-route' } } }, 'b-ctx'],
-		['then the route', { objectId: '', cnObjectContext: {}, $route: { params: { id: 'b-route' } } }, 'b-route'],
-		['skipping a placeholder', { objectId: '@new', cnObjectContext: {}, $route: { params: { id: 'b-route' } } }, 'b-route'],
-		['or nothing', { objectId: '', cnObjectContext: undefined, $route: undefined }, ''],
+		[
+			'the prop first',
+			{
+				objectId: 'b-prop',
+				cnObjectContext: { objectId: 'b-ctx' },
+				$route: { params: { id: 'b-route' } },
+			},
+			'b-prop',
+		],
+		[
+			'then the object context',
+			{
+				objectId: '',
+				cnObjectContext: { objectId: 'b-ctx' },
+				$route: { params: { id: 'b-route' } },
+			},
+			'b-ctx',
+		],
+		[
+			'then the route',
+			{
+				objectId: '',
+				cnObjectContext: {},
+				$route: { params: { id: 'b-route' } },
+			},
+			'b-route',
+		],
+		[
+			'skipping a placeholder',
+			{
+				objectId: '@new',
+				cnObjectContext: {},
+				$route: { params: { id: 'b-route' } },
+			},
+			'b-route',
+		],
+		[
+			'or nothing',
+			{ objectId: '', cnObjectContext: undefined, $route: undefined },
+			'',
+		],
 	])('%s', (name, self, id) => {
 		expect(BuildReport.computed.buildId.call(self)).toBe(id)
 	})
@@ -47,12 +84,16 @@ describe('BuildReport unmet', () => {
 			},
 		}
 
-		expect(BuildReport.computed.unmet.call({ result }).map((entry) => entry.skill)).toEqual(['b', 'c'])
+		expect(
+			BuildReport.computed.unmet.call({ result }).map((entry) => entry.skill),
+		).toEqual(['b', 'c'])
 	})
 
 	it('is empty without a report', () => {
 		expect(BuildReport.computed.unmet.call({ result: null })).toEqual([])
-		expect(BuildReport.computed.unmet.call({ result: { report: {} } })).toEqual([])
+		expect(BuildReport.computed.unmet.call({ result: { report: {} } })).toEqual(
+			[],
+		)
 	})
 })
 
@@ -85,7 +126,15 @@ describe('BuildReport load', () => {
 
 describe('BuildReport requirementText', () => {
 	it.each([
-		[{ type: 'requiredStat', targetName: 'Strength', required: 4, current: 2 }, 'Strength must be 4, the build gives 2'],
+		[
+			{
+				type: 'requiredStat',
+				targetName: 'Strength',
+				required: 4,
+				current: 2,
+			},
+			'Strength must be 4, the build gives 2',
+		],
 		[{ type: 'skill', targetName: 'Archery' }, 'Needs Archery'],
 		[{ type: 'skill', target: 'skill-uuid' }, 'Needs skill-uuid'],
 		[{ skill: 'Herbalism' }, 'Needs Herbalism'],

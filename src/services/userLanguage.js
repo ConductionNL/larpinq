@@ -16,7 +16,7 @@ import { generateOcsUrl } from '@nextcloud/router'
 /**
  * The languages the switch offers, each named in its own language.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export const LANGUAGES = Object.freeze([
 	Object.freeze({ id: 'nl', label: 'Nederlands' }),
@@ -33,7 +33,7 @@ export const FALLBACK_LANGUAGE = 'en'
  * @param {string} accountLanguage The account language, as Nextcloud reports it.
  * @return {string} The id of an offered language.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export function offeredLanguage(accountLanguage) {
 	const base = String(accountLanguage || '')
@@ -51,7 +51,7 @@ export function offeredLanguage(accountLanguage) {
  * @param {object|null} user The signed-in user.
  * @return {Promise<boolean>} Whether Nextcloud stored it.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export async function saveLanguage(language, user = getCurrentUser()) {
 	if (!user || !user.uid) {
@@ -86,7 +86,7 @@ export async function saveLanguage(language, user = getCurrentUser()) {
  * @param {{save?: function(string): Promise<boolean>, reload?: function(): void}} deps The save and reload steps.
  * @return {Promise<'unchanged'|'saved'|'failed'>} What happened.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export async function switchLanguage(
 	language,

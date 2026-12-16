@@ -34,7 +34,10 @@ const RUN = `rct${Date.now().toString(36)}`
 const BASE = '/apps/larpinq'
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 const OBJECTS = `${OR_OBJECTS_API}/larpinq`
 const REGISTRATIONS_API = '/index.php/apps/larpinq/api/registrations'
 
@@ -58,7 +61,11 @@ function apiAs(user: User): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
+		httpCredentials: {
+			username: user.username,
+			password: user.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -80,8 +87,16 @@ async function pageAs(browser: Browser, user: User): Promise<Page> {
  * @param data The object.
  * @return The new id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await postInInitialState(admin, `${OBJECTS}/${schema}`, data, JSON_HEADERS)
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await postInInitialState(
+		admin,
+		`${OBJECTS}/${schema}`,
+		data,
+		JSON_HEADERS,
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 	const json = await res.json()
 	const id = String(json?.id ?? json?.['@self']?.id)
@@ -96,7 +111,9 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The registration.
  */
 async function registration(id: string): Promise<Record<string, unknown>> {
-	const res = await admin.get(`${OBJECTS}/larping_registration/${id}`, { headers: OCS })
+	const res = await admin.get(`${OBJECTS}/larping_registration/${id}`, {
+		headers: OCS,
+	})
 	expect(res.ok(), await res.text()).toBe(true)
 	return res.json()
 }
@@ -123,21 +140,37 @@ test.beforeAll(async () => {
 	for (const user of USERS) {
 		const res = await admin.post('/ocs/v2.php/cloud/users', {
 			headers: OCS,
-			form: { userid: user.username, password: user.password, 'groups[]': 'larpers' },
+			form: {
+				userid: user.username,
+				password: user.password,
+				'groups[]': 'larpers',
+			},
 		})
 		expect(res.status(), `create ${user.username}`).toBe(200)
 	}
 
 	ids.world = await create('setting', { name: `${RUN} Aldmoor` })
-	ids.joris = await create('player', { name: `${RUN} Joris`, userUid: joris.username })
-	ids.sanne = await create('player', { name: `${RUN} Sanne`, userUid: sanne.username })
-	ids.pieter = await create('player', { name: `${RUN} Pieter`, userUid: pieter.username })
+	ids.joris = await create('player', {
+		name: `${RUN} Joris`,
+		userUid: joris.username,
+	})
+	ids.sanne = await create('player', {
+		name: `${RUN} Sanne`,
+		userUid: sanne.username,
+	})
+	ids.pieter = await create('player', {
+		name: `${RUN} Pieter`,
+		userUid: pieter.username,
+	})
 	ids.event = await create('larping_event', {
 		name: `${RUN} Winter Court 2026`,
 		setting: ids.world,
 		capacity: 10,
 		approvalRequired: false,
-		cancellationPolicy: { cancelBy: '2099-11-25T00:00:00+00:00', paidCancellation: 'player-chooses' },
+		cancellationPolicy: {
+			cancelBy: '2099-11-25T00:00:00+00:00',
+			paidCancellation: 'player-chooses',
+		},
 	})
 
 	ids.jorisReg = await create('larping_registration', {
@@ -159,10 +192,13 @@ test.beforeAll(async () => {
 	// Joris books Mila into his group, as the Add to my booking button does.
 	const asJoris = await apiAs(joris)
 	try {
-		const res = await asJoris.post(`${REGISTRATIONS_API}/${ids.jorisReg}/participants`, {
-			headers: JSON_HEADERS,
-			data: { name: `${RUN} Mila` },
-		})
+		const res = await asJoris.post(
+			`${REGISTRATIONS_API}/${ids.jorisReg}/participants`,
+			{
+				headers: JSON_HEADERS,
+				data: { name: `${RUN} Mila` },
+			},
+		)
 		const mila = await res.json().catch(() => ({}))
 		expect(res.ok(), JSON.stringify(mila)).toBe(true)
 		ids.milaReg = String(mila.id ?? mila['@self']?.id)
@@ -178,7 +214,9 @@ test.afterAll(async () => {
 		await admin.delete(url, { headers: OCS }).catch(() => undefined)
 	}
 	for (const user of USERS) {
-		await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS }).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS })
+			.catch(() => undefined)
 	}
 	await admin.dispose()
 })
@@ -193,7 +231,9 @@ test.describe('registration-cancel-transfer-refund pages', () => {
 			const panel = await openChanges(page, ids.milaReg)
 			await panel.getByTestId('registration-cancel').click()
 			await panel.getByTestId('registration-cancel-confirm').click()
-			await expect(panel.getByTestId('registration-changes-done')).toContainText('The registration is cancelled.')
+			await expect(
+				panel.getByTestId('registration-changes-done'),
+			).toContainText('The registration is cancelled.')
 		} finally {
 			await page.context().close()
 		}
@@ -209,9 +249,16 @@ test.describe('registration-cancel-transfer-refund pages', () => {
 		const asSanne = await pageAs(browser, sanne)
 		try {
 			const panel = await openChanges(asSanne, ids.sanneReg)
-			await panel.getByTestId('transfer-account').locator('input').or(panel.getByLabel('Their account name')).first().fill(pieter.username)
+			await panel
+				.getByTestId('transfer-account')
+				.locator('input')
+				.or(panel.getByLabel('Their account name'))
+				.first()
+				.fill(pieter.username)
 			await panel.getByTestId('transfer-offer').click()
-			await expect(panel.getByTestId('registration-changes-done')).toContainText('The offer is sent.')
+			await expect(
+				panel.getByTestId('registration-changes-done'),
+			).toContainText('The offer is sent.')
 		} finally {
 			await asSanne.context().close()
 		}
@@ -221,7 +268,9 @@ test.describe('registration-cancel-transfer-refund pages', () => {
 			const panel = await openChanges(asPieter, ids.sanneReg)
 			await expect(panel.getByText('A place is offered to you')).toBeVisible()
 			await panel.getByTestId('transfer-accept').click()
-			await expect(panel.getByTestId('registration-changes-done')).toBeVisible()
+			await expect(
+				panel.getByTestId('registration-changes-done'),
+			).toBeVisible()
 		} finally {
 			await asPieter.context().close()
 		}

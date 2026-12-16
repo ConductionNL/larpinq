@@ -78,7 +78,16 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function changes(string $id): JSONResponse {
-		return $this->answer(action: fn (string $uid): array => $this->changes->whatMayChange(registrationId: $id, actingUid: $uid));
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		try {
+			return new JSONResponse(data: $this->changes->whatMayChange(registrationId: $id, actingUid: $uid));
+		} catch (RegistrationChangeRefusedException $e) {
+			return $this->refused(refusal: $e);
+		}
 	}//end changes()
 
 	/**
@@ -95,7 +104,16 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function cancel(string $id, string $settlement = ''): JSONResponse {
-		return $this->answer(action: fn (string $uid): array => $this->changes->cancel(registrationId: $id, actingUid: $uid, choice: $settlement));
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		try {
+			return new JSONResponse(data: $this->changes->cancel(registrationId: $id, actingUid: $uid, choice: $settlement));
+		} catch (RegistrationChangeRefusedException $e) {
+			return $this->refused(refusal: $e);
+		}
 	}//end cancel()
 
 	/**
@@ -113,9 +131,16 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function addParticipant(string $id, string $name = '', string $player = ''): JSONResponse {
-		return $this->answer(
-			action: fn (string $uid): array => $this->changes->addParticipant(registrationId: $id, actingUid: $uid, name: $name, playerId: $player)
-		);
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		try {
+			return new JSONResponse(data: $this->changes->addParticipant(registrationId: $id, actingUid: $uid, name: $name, playerId: $player));
+		} catch (RegistrationChangeRefusedException $e) {
+			return $this->refused(refusal: $e);
+		}
 	}//end addParticipant()
 
 	/**
@@ -132,7 +157,16 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function offerTransfer(string $id, string $account = ''): JSONResponse {
-		return $this->answer(action: fn (string $uid): array => $this->transfers->offer(registrationId: $id, actingUid: $uid, recipientUid: $account));
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		try {
+			return new JSONResponse(data: $this->transfers->offer(registrationId: $id, actingUid: $uid, recipientUid: $account));
+		} catch (RegistrationChangeRefusedException $e) {
+			return $this->refused(refusal: $e);
+		}
 	}//end offerTransfer()
 
 	/**
@@ -148,7 +182,16 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function acceptTransfer(string $id): JSONResponse {
-		return $this->answer(action: fn (string $uid): array => $this->transfers->accept(registrationId: $id, actingUid: $uid));
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		try {
+			return new JSONResponse(data: $this->transfers->accept(registrationId: $id, actingUid: $uid));
+		} catch (RegistrationChangeRefusedException $e) {
+			return $this->refused(refusal: $e);
+		}
 	}//end acceptTransfer()
 
 	/**
@@ -164,26 +207,35 @@ class RegistrationChangesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function withdrawTransfer(string $id): JSONResponse {
-		return $this->answer(action: fn (string $uid): array => $this->transfers->withdraw(registrationId: $id, actingUid: $uid));
-	}//end withdrawTransfer()
-
-	/**
-	 * Run an action as the signed-in user and answer with its result or its refusal.
-	 *
-	 * @param callable(string): array<string, mixed> $action The action, given the user id.
-	 *
-	 * @return JSONResponse The answer.
-	 */
-	private function answer(callable $action): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
 		}
 
 		try {
-			return new JSONResponse(data: $action($user->getUID()));
+			return new JSONResponse(data: $this->transfers->withdraw(registrationId: $id, actingUid: $uid));
 		} catch (RegistrationChangeRefusedException $e) {
-			return new JSONResponse(data: ['error' => $this->l10n->t($e->getMessage())], statusCode: $e->getStatus());
+			return $this->refused(refusal: $e);
 		}
-	}//end answer()
+	}//end withdrawTransfer()
+
+	/**
+	 * The 401 for a request without a signed-in user.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function notSignedIn(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end notSignedIn()
+
+	/**
+	 * The answer for a refused change: its status and its translated reason.
+	 *
+	 * @param RegistrationChangeRefusedException $refusal The refusal.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refused(RegistrationChangeRefusedException $refusal): JSONResponse {
+		return new JSONResponse(data: ['error' => $this->l10n->t($refusal->getMessage())], statusCode: $refusal->getStatus());
+	}//end refused()
 }//end class

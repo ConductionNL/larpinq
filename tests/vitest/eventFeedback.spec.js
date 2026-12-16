@@ -34,7 +34,9 @@ describe('fetchEventFeedback', () => {
 
 		const feedback = await fetchEventFeedback('e1')
 
-		expect(globalThis.fetch.mock.calls[0][0]).toBe('/index.php/apps/larpinq/api/events/e1/feedback')
+		expect(globalThis.fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/larpinq/api/events/e1/feedback',
+		)
 		expect(feedback).toEqual({
 			state: 'ok',
 			summary: {
@@ -53,7 +55,12 @@ describe('fetchEventFeedback', () => {
 		globalThis.fetch = vi.fn().mockResolvedValueOnce({
 			ok: true,
 			status: 200,
-			json: async () => ({ formId: 42, invited: 2, answered: null, notAnswered: null }),
+			json: async () => ({
+				formId: 42,
+				invited: 2,
+				answered: null,
+				notAnswered: null,
+			}),
 		})
 		const { summary } = await fetchEventFeedback('e1')
 		expect(summary.answered).toBeNull()

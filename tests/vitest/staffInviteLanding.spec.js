@@ -52,11 +52,16 @@ function fakeFetch(answers) {
  * @return {object} The instance.
  */
 function instance(code = LINK_CODE) {
-	const self = { ...StaffInviteLanding.data(), $route: { params: code === null ? {} : { token: code } } }
+	const self = {
+		...StaffInviteLanding.data(),
+		$route: { params: code === null ? {} : { token: code } },
+	}
 	for (const [name, method] of Object.entries(StaffInviteLanding.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'refusal', { get: StaffInviteLanding.computed.refusal.bind(self) })
+	Object.defineProperty(self, 'refusal', {
+		get: StaffInviteLanding.computed.refusal.bind(self),
+	})
 	return self
 }
 
@@ -67,12 +72,20 @@ afterEach(() => {
 
 describe('StaffInviteLanding mounted', () => {
 	it('inspects the route code and keeps the state and role', async () => {
-		const calls = fakeFetch([{ status: 200, body: { state: 'valid', role: 'larpinq-writers' } }])
+		const calls = fakeFetch([
+			{ status: 200, body: { state: 'valid', role: 'larpinq-writers' } },
+		])
 		const self = instance()
 
 		await StaffInviteLanding.mounted.call(self)
 
-		expect(calls).toEqual([{ path: '/staff-invites/inspect', method: 'POST', body: { token: LINK_CODE } }])
+		expect(calls).toEqual([
+			{
+				path: '/staff-invites/inspect',
+				method: 'POST',
+				body: { token: LINK_CODE },
+			},
+		])
 		expect(self.state).toBe('valid')
 		expect(self.role).toBe('larpinq-writers')
 		expect(self.loading).toBe(false)
@@ -103,13 +116,21 @@ describe('StaffInviteLanding mounted', () => {
 
 describe('StaffInviteLanding confirm', () => {
 	it('redeems the route code and shows the joined role', async () => {
-		const calls = fakeFetch([{ status: 200, body: { joined: true, role: 'larpinq-rules' } }])
+		const calls = fakeFetch([
+			{ status: 200, body: { joined: true, role: 'larpinq-rules' } },
+		])
 		const self = instance()
 		self.state = 'valid'
 
 		await self.confirm()
 
-		expect(calls).toEqual([{ path: '/staff-invites/redeem', method: 'POST', body: { token: LINK_CODE } }])
+		expect(calls).toEqual([
+			{
+				path: '/staff-invites/redeem',
+				method: 'POST',
+				body: { token: LINK_CODE },
+			},
+		])
 		expect(self.state).toBe('joined')
 		expect(self.role).toBe('larpinq-rules')
 		expect(self.busy).toBe(false)
@@ -133,7 +154,9 @@ describe('StaffInviteLanding confirm', () => {
 
 		expect(self.state).toBe('used-up')
 		expect(self.role).toBe('larpinq-stewards')
-		expect(self.refusal).toBe('This invite is used up. Ask a game master for a new one.')
+		expect(self.refusal).toBe(
+			'This invite is used up. Ask a game master for a new one.',
+		)
 		expect(self.busy).toBe(false)
 	})
 
@@ -144,7 +167,9 @@ describe('StaffInviteLanding confirm', () => {
 		await self.confirm()
 
 		expect(self.state).toBe('expired')
-		expect(self.refusal).toBe('This invite has expired. Ask a game master for a new one.')
+		expect(self.refusal).toBe(
+			'This invite has expired. Ask a game master for a new one.',
+		)
 	})
 
 	it('shows the retry message when the server fails', async () => {

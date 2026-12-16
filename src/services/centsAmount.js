@@ -22,13 +22,24 @@
  * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
  */
 export function centsAmount(value, _row, _property, options) {
-	if (value === null || value === undefined || value === '' || typeof value === 'boolean') {
+	if (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| typeof value === 'boolean'
+	) {
 		return ''
 	}
 	const cents = Number(value)
 	if (!Number.isFinite(cents)) {
 		return ''
 	}
-	const code = typeof options?.currency === 'string' && /^[A-Z]{3}$/.test(options.currency) ? options.currency : 'EUR'
-	return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(cents / 100)
+	const code =
+		typeof options?.currency === 'string' && /^[A-Z]{3}$/.test(options.currency)
+			? options.currency
+			: 'EUR'
+	return new Intl.NumberFormat(undefined, {
+		style: 'currency',
+		currency: code,
+	}).format(cents / 100)
 }

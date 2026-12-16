@@ -92,7 +92,9 @@ export function hasModifiers(ability) {
  */
 export function xpHistory(sheet) {
 	const history = sheet?.xp?.history
-	return Array.isArray(history) ? history.filter((line) => line && typeof line === 'object') : []
+	return Array.isArray(history)
+		? history.filter((line) => line && typeof line === 'object')
+		: []
 }
 
 /**

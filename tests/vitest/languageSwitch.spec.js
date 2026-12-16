@@ -8,7 +8,7 @@
  * Nextcloud stored it. Only fetch, the account language and the reload are
  * faked; the real userLanguage service runs.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 
 import fs from 'fs'

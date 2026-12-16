@@ -18,7 +18,8 @@ vi.mock('@nextcloud/l10n', () => ({
 	},
 }))
 
-const { baseLanguage, userLanguage } = await import('../../src/services/userLanguage.js')
+const { baseLanguage, userLanguage } =
+	await import('../../src/services/userLanguage.js')
 
 describe('baseLanguage', () => {
 	it.each([
@@ -31,9 +32,12 @@ describe('baseLanguage', () => {
 		expect(baseLanguage(input)).toBe(expected)
 	})
 
-	it.each([[''], ['   '], [null], [undefined], [42], ['x'], ['klingon_KL']])('gives null for %j', (input) => {
-		expect(baseLanguage(input)).toBeNull()
-	})
+	it.each([[''], ['   '], [null], [undefined], [42], ['x'], ['klingon_KL']])(
+		'gives null for %j',
+		(input) => {
+			expect(baseLanguage(input)).toBeNull()
+		},
+	)
 })
 
 describe('userLanguage', () => {

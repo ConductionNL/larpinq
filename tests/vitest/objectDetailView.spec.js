@@ -17,8 +17,11 @@ import ObjectDetail from '../../src/views/ObjectDetail.vue'
  * @return {Array<string>} The leaves.
  */
 function available(objectType, integrations) {
-	globalThis.window = integrations === undefined ? {} : { OCA: { OpenRegister: { integrations } } }
-	const candidateLeaves = ObjectDetail.computed.candidateLeaves.call({ objectType })
+	globalThis.window =
+		integrations === undefined ? {} : { OCA: { OpenRegister: { integrations } } }
+	const candidateLeaves = ObjectDetail.computed.candidateLeaves.call({
+		objectType,
+	})
 	return ObjectDetail.computed.availableLeaves.call({ candidateLeaves })
 }
 
@@ -33,7 +36,9 @@ describe('ObjectDetail candidateLeaves', () => {
 		['player', ['contacts']],
 		['skill', []],
 	])('%s', (objectType, leaves) => {
-		expect(ObjectDetail.computed.candidateLeaves.call({ objectType })).toEqual(leaves)
+		expect(ObjectDetail.computed.candidateLeaves.call({ objectType })).toEqual(
+			leaves,
+		)
 	})
 
 	it('defaults to a character', () => {
@@ -62,7 +67,9 @@ describe('ObjectDetail availableLeaves', () => {
 	})
 
 	it('reads the list when there is no isRegistered()', () => {
-		expect(available('event', { list: [{ id: 'maps' }, { id: 'deck' }] })).toEqual(['maps'])
+		expect(
+			available('event', { list: [{ id: 'maps' }, { id: 'deck' }] }),
+		).toEqual(['maps'])
 	})
 
 	it('offers nothing from a registry without either', () => {

@@ -8,7 +8,10 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { cellContextProps, formattedText } from '../../src/components/cells/cellValue.js'
+import {
+	cellContextProps,
+	formattedText,
+} from '../../src/components/cells/cellValue.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
@@ -52,9 +55,15 @@ describe('cellContextProps', () => {
 	})
 
 	it('are the props the age cell takes after its value', async () => {
-		const { default: AgeCell } = await import('../../src/components/cells/AgeCell.vue')
+		const { default: AgeCell } =
+			await import('../../src/components/cells/AgeCell.vue')
 		expect(AgeCell.props.formatted).toBe(cellContextProps.formatted)
 		expect(AgeCell.props.row).toBe(cellContextProps.row)
-		expect(Object.keys(AgeCell.props)).toEqual(['value', 'formatted', 'row', 'olderThanDays'])
+		expect(Object.keys(AgeCell.props)).toEqual([
+			'value',
+			'formatted',
+			'row',
+			'olderThanDays',
+		])
 	})
 })

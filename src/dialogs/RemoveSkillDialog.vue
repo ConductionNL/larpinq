@@ -26,11 +26,23 @@
 			v-else-if="status === 'removed'"
 			type="success"
 			data-testid="remove-skill-done">
-			{{ t('larpinq', '{skill} is removed from {character}. Its XP is returned.', { character: characterName, skill: removedName }) }}
+			{{
+				t(
+					'larpinq',
+					'{skill} is removed from {character}. Its XP is returned.',
+					{ character: characterName, skill: removedName },
+				)
+			}}
 		</NcNoteCard>
 		<template v-else>
 			<p>
-				{{ t('larpinq', 'Remove a skill from {character}. Its XP cost no longer counts as spent.', { character: characterName }) }}
+				{{
+					t(
+						'larpinq',
+						'Remove a skill from {character}. Its XP cost no longer counts as spent.',
+						{ character: characterName },
+					)
+				}}
 			</p>
 			<p v-if="skills.length === 0" data-testid="remove-skill-none">
 				{{ t('larpinq', 'The character has no skills.') }}
@@ -53,7 +65,11 @@
 
 		<template #actions>
 			<NcButton data-testid="remove-skill-cancel" @click="$emit('close')">
-				{{ status === 'removed' ? t('larpinq', 'Close') : t('larpinq', 'Cancel') }}
+				{{
+					status === 'removed'
+						? t('larpinq', 'Close')
+						: t('larpinq', 'Cancel')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="status !== 'removed'"
@@ -73,7 +89,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
+import { characterDialog } from '../mixins/characterDialog.js'
 import { fetchHeldSkills, removeSkill } from '../services/skillRemoval.js'
 
 export default {
@@ -81,16 +97,7 @@ export default {
 
 	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
-	props: {
-		/**
-		 * The character. Falls back to the route: an `open-modal` header
-		 * action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
@@ -107,17 +114,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The character this dialog changes.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
 		/**
 		 * The character's name, for the text.
 		 *
@@ -175,7 +171,11 @@ export default {
 			}
 			this.busy = true
 			this.refusal = ''
-			const outcome = await removeSkill(this.id, this.character, this.selected.id)
+			const outcome = await removeSkill(
+				this.id,
+				this.character,
+				this.selected.id,
+			)
 			this.busy = false
 			if (!outcome.ok) {
 				this.refusal = t('larpinq', 'The skill was not removed: {reason}', {

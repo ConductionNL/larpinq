@@ -19,9 +19,12 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${app}:${text}`,
-	translatePlural: (app, one, many, count) => `n:${app}:${count === 1 ? one : many}`,
+	translatePlural: (app, one, many, count) =>
+		`n:${app}:${count === 1 ? one : many}`,
 }))
-vi.mock('../../src/views/settings/Settings.vue', () => ({ default: { name: 'AdminSettingsStub' } }))
+vi.mock('../../src/views/settings/Settings.vue', () => ({
+	default: { name: 'AdminSettingsStub' },
+}))
 vi.mock('vue', async (importOriginal) => {
 	const vue = await importOriginal()
 	return {

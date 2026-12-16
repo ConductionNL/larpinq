@@ -9,7 +9,10 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchCharacterNames, fetchWorlds } from '../../src/services/characterBulkEdit.js'
+import {
+	fetchCharacterNames,
+	fetchWorlds,
+} from '../../src/services/characterBulkEdit.js'
 import { bulkEditCharactersAction } from '../../src/services/characterBulkEditAction.js'
 
 const dialog = vi.hoisted(() => ({ calls: [], result: undefined }))
@@ -55,7 +58,9 @@ describe('bulkEditCharactersAction', () => {
 	it('opens the bulk edit dialog with the selection', async () => {
 		await bulkEditCharactersAction({ selectedIds: ['c1', 'c2'] })
 
-		expect(dialog.calls).toEqual([[{ name: 'CharacterBulkEditDialog' }, { selectedIds: ['c1', 'c2'] }]])
+		expect(dialog.calls).toEqual([
+			[{ name: 'CharacterBulkEditDialog' }, { selectedIds: ['c1', 'c2'] }],
+		])
 	})
 
 	it('reloads the list when characters changed', async () => {
@@ -81,13 +86,20 @@ describe('bulkEditCharactersAction', () => {
 
 describe('fetchCharacterNames', () => {
 	it('names each readable character, falling back to its id, and skips unreadable ones', async () => {
-		const fetch = vi.fn()
-			.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ name: 'Aria' }) })
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () => Promise.resolve({ name: 'Aria' }),
+			})
 			.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({}) })
 			.mockResolvedValueOnce({ ok: false })
 		globalThis.fetch = fetch
 
-		expect(await fetchCharacterNames(['c1', 'c/2', 'c3'])).toEqual({ c1: 'Aria', 'c/2': 'c/2' })
+		expect(await fetchCharacterNames(['c1', 'c/2', 'c3'])).toEqual({
+			c1: 'Aria',
+			'c/2': 'c/2',
+		})
 		expect(fetch.mock.calls.map((call) => call[0])).toEqual([
 			'/index.php/apps/openregister/api/objects/larpinq/character/c1',
 			'/index.php/apps/openregister/api/objects/larpinq/character/c%2F2',
@@ -110,7 +122,10 @@ describe('fetchWorlds', () => {
 	it('labels each world by name, else by id', async () => {
 		const fetch = vi.fn().mockResolvedValue({
 			ok: true,
-			json: () => Promise.resolve({ results: [{ id: 1, name: 'Aldmoor' }, { id: 'w2' }] }),
+			json: () =>
+				Promise.resolve({
+					results: [{ id: 1, name: 'Aldmoor' }, { id: 'w2' }],
+				}),
 		})
 		globalThis.fetch = fetch
 
@@ -118,14 +133,18 @@ describe('fetchWorlds', () => {
 			{ id: '1', label: 'Aldmoor' },
 			{ id: 'w2', label: 'w2' },
 		])
-		expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/larpinq/setting?_limit=500')
+		expect(fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/larpinq/setting?_limit=500',
+		)
 	})
 
 	it('offers no worlds when they cannot be read or the answer has no results', async () => {
 		globalThis.fetch = vi.fn().mockResolvedValue({ ok: false })
 		expect(await fetchWorlds()).toEqual([])
 
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
 		expect(await fetchWorlds()).toEqual([])
 	})
 })

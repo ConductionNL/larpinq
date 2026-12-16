@@ -36,7 +36,12 @@ vi.mock('../../src/store/store.js', () => ({ ensureObjectTypes: async () => {} }
  * @param {object} options The store shape.
  * @return {object} The store.
  */
-function recordingStore({ objectTypes, subscribe = true, fail = false, onSubscribe = null }) {
+function recordingStore({
+	objectTypes,
+	subscribe = true,
+	fail = false,
+	onSubscribe = null,
+}) {
 	const recorded = {
 		objectTypes,
 		unsubscribe: (handle) => calls.push(['unsubscribe', handle]),
@@ -107,17 +112,33 @@ afterEach(() => {
 describe('SkillTree live subscriptions', () => {
 	it('does nothing without subscribe(), or when already active', async () => {
 		store = recordingStore({ objectTypes: ['skill'], subscribe: false })
-		expect(await run(view())).toEqual({ liveActive: false, liveHandles: [], liveUnwatch: null })
+		expect(await run(view())).toEqual({
+			liveActive: false,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
 		store = recordingStore({ objectTypes: ['skill'] })
-		expect(await run(view({ liveActive: true }))).toEqual({ liveActive: true, liveHandles: [], liveUnwatch: null })
+		expect(await run(view({ liveActive: true }))).toEqual({
+			liveActive: true,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
 		expect(calls).toEqual([])
 	})
 
 	it('does nothing when neither type is registered', async () => {
 		store = recordingStore({ objectTypes: ['event'] })
-		expect(await run(view())).toEqual({ liveActive: false, liveHandles: [], liveUnwatch: null })
+		expect(await run(view())).toEqual({
+			liveActive: false,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
 		store = recordingStore({ objectTypes: undefined })
-		expect(await run(view())).toEqual({ liveActive: false, liveHandles: [], liveUnwatch: null })
+		expect(await run(view())).toEqual({
+			liveActive: false,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
 		expect(calls).toEqual([])
 	})
 
@@ -140,17 +161,35 @@ describe('SkillTree live subscriptions', () => {
 
 	it('drops the subscriptions when released while waiting', async () => {
 		const self = view()
-		store = recordingStore({ objectTypes: ['skill'], onSubscribe: () => { self.liveEpoch++ } })
-		expect(await run(self)).toEqual({ liveActive: true, liveHandles: [], liveUnwatch: null })
-		expect(calls).toEqual([['subscribe', 'skill'], ['unsubscribe', 'handle-skill']])
+		store = recordingStore({
+			objectTypes: ['skill'],
+			onSubscribe: () => {
+				self.liveEpoch++
+			},
+		})
+		expect(await run(self)).toEqual({
+			liveActive: true,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
+		expect(calls).toEqual([
+			['subscribe', 'skill'],
+			['unsubscribe', 'handle-skill'],
+		])
 	})
 
 	it('resets and warns when a subscription fails', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 		store = recordingStore({ objectTypes: ['skill'], fail: true })
-		expect(await run(view({ liveHandles: ['old'] }))).toEqual({ liveActive: false, liveHandles: [], liveUnwatch: null })
+		expect(await run(view({ liveHandles: ['old'] }))).toEqual({
+			liveActive: false,
+			liveHandles: [],
+			liveUnwatch: null,
+		})
 		expect(calls).toEqual([['subscribe', 'skill']])
-		expect(warn.mock.calls).toEqual([['[larpinq] skill-tree live subscription failed:', 'no push']])
+		expect(warn.mock.calls).toEqual([
+			['[larpinq] skill-tree live subscription failed:', 'no push'],
+		])
 	})
 })
 
@@ -184,19 +223,25 @@ describe('SkillTree load', () => {
 			['condition', 1000],
 			['effect', 1000],
 		])
-		expect([self.skills, self.characters, self.abilityNames, self.conditionNames, self.effectNames]).toEqual([
-			[{ id: 's1' }],
-			[],
-			{ a1: 'Bash' },
-			{},
-			{ e1: 'Glow' },
-		])
+		expect([
+			self.skills,
+			self.characters,
+			self.abilityNames,
+			self.conditionNames,
+			self.effectNames,
+		]).toEqual([[{ id: 's1' }], [], { a1: 'Bash' }, {}, { e1: 'Glow' }])
 
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-		store = { fetchCollection: async () => { throw new Error('down') } }
+		store = {
+			fetchCollection: async () => {
+				throw new Error('down')
+			},
+		}
 		const failed = view({ loading: null, skills: ['kept'] })
 		await SkillTree.methods.load.call(failed)
 		expect([failed.loading, failed.skills]).toEqual([false, ['kept']])
-		expect(warn.mock.calls.map(([message]) => message)).toEqual(['[larpinq] skill-tree data unavailable'])
+		expect(warn.mock.calls.map(([message]) => message)).toEqual([
+			'[larpinq] skill-tree data unavailable',
+		])
 	})
 })
