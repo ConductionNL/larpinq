@@ -25,8 +25,9 @@ import {
 	updateObject,
 } from '../workflows/fixtures.ts'
 
-const REPORT = (id: string) =>
-	`${BASE_URL}/index.php/apps/larpinq/api/characters/${id}/requirement-report`
+function REPORT(id: string) {
+	return `${BASE_URL}/index.php/apps/larpinq/api/characters/${id}/requirement-report`
+}
 
 let api: APIRequestContext
 const ledger = new FixtureLedger()
