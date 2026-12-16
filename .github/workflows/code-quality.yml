@@ -195,7 +195,17 @@ jobs:
       # and cannot byte-match a CI runner — its own README says so).
       playwright-test-path: tests/e2e
       # cwd for this step is the Nextcloud server root.
-      playwright-seed-command: 'bash apps/larpinq/tests/e2e/ci-seed.sh'
+      # The notifications app is not part of a git checkout of the server, so
+      # the specs that read /ocs/v2.php/apps/notifications (help-desk,
+      # character-player-picker, character-approval-and-refund,
+      # registration-payments) got 404 on every run. It is cloned for the
+      # browser jobs only via `e2e-additional-apps`, pinned to the branch of
+      # the single server those jobs run (stable35 in main run 49517476034;
+      # bump it with that server). The shared quality.yml clones that list but
+      # does not `occ app:enable` it, so the seed command enables it, and only
+      # warns when it cannot, as integriq does for decidiq.
+      e2e-additional-apps: '[{"repo":"nextcloud/notifications","app":"notifications","ref":"stable35"}]'
+      playwright-seed-command: 'php occ app:enable notifications || echo "::warning::notifications did not enable; the notification assertions will fail"; bash apps/larpinq/tests/e2e/ci-seed.sh'
 
       # ── Integration tests ────────────────────────────────────────────────
       # `enable-newman` defaults to FALSE and this caller never set it, so
