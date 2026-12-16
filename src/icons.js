@@ -21,12 +21,14 @@ import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.v
 import AccountHeartOutline from 'vue-material-design-icons/AccountHeartOutline.vue'
 import AccountPlusOutline from 'vue-material-design-icons/AccountPlusOutline.vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
+import BankTransfer from 'vue-material-design-icons/BankTransfer.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import Briefcase from 'vue-material-design-icons/Briefcase.vue'
 import BriefcaseAccountOutline from 'vue-material-design-icons/BriefcaseAccountOutline.vue'
 import Calendar from 'vue-material-design-icons/Calendar.vue'
 import CalendarCheck from 'vue-material-design-icons/CalendarCheck.vue'
 import CalendarMonthOutline from 'vue-material-design-icons/CalendarMonthOutline.vue'
+import CardAccountDetailsOutline from 'vue-material-design-icons/CardAccountDetailsOutline.vue'
 import CartOutline from 'vue-material-design-icons/CartOutline.vue'
 import CashCheck from 'vue-material-design-icons/CashCheck.vue'
 import ChartBar from 'vue-material-design-icons/ChartBar.vue'
@@ -51,6 +53,7 @@ import FilePdfBox from 'vue-material-design-icons/FilePdfBox.vue'
 import FileSign from 'vue-material-design-icons/FileSign.vue'
 import FlashOutline from 'vue-material-design-icons/FlashOutline.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
+import FormatListBulletedType from 'vue-material-design-icons/FormatListBulletedType.vue'
 import FormTextbox from 'vue-material-design-icons/FormTextbox.vue'
 import Gauge from 'vue-material-design-icons/Gauge.vue'
 import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
@@ -100,12 +103,14 @@ export default {
 	AccountHeartOutline,
 	AccountPlusOutline,
 	AlertCircleOutline,
+	BankTransfer,
 	BookOpenVariantOutline,
 	Briefcase,
 	BriefcaseAccountOutline,
 	Calendar,
 	CalendarCheck,
 	CalendarMonthOutline,
+	CardAccountDetailsOutline,
 	CartOutline,
 	CashCheck,
 	ChartBar,
@@ -131,6 +136,7 @@ export default {
 	FlashOutline,
 	FolderOutline,
 	FormTextbox,
+	FormatListBulletedType,
 	Gauge,
 	HelpCircleOutline,
 	History,
