@@ -13,21 +13,28 @@
  */
 
 import { generateUrl } from '@nextcloud/router'
+import {
+	fetchCharacterWithWorldList,
+	objectId,
+	OBJECTS,
+	patchObject,
+} from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
 import { idsOf } from './requirementOverride.js'
-import { refusalOf } from './responseBody.js'
-
-const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
 /**
- * The id of a skill as the objects API returns it.
+ * The name of one skill read on its own, '' when it cannot be read.
  *
- * @param {object} skill The skill.
- * @return {string} The id, '' without one.
+ * @param {string} id The skill.
+ * @return {Promise<string>} The name.
  * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
  */
-function skillId(skill) {
-	return String(skill?.id ?? skill?.['@self']?.id ?? '')
+async function skillName(id) {
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/larping_skill/${encodeURIComponent(id)}`),
+		{ headers: jsonHeaders() },
+	)
+	return response.ok ? String((await response.json())?.name ?? '') : ''
 }
 
 /**
@@ -41,48 +48,22 @@ function skillId(skill) {
  * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
  */
 export async function fetchHeldSkills(characterId) {
-	if (!characterId) {
-		return null
-	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
+	const read = await fetchCharacterWithWorldList(
+		characterId,
+		'larping_skill',
+		(character) => idsOf(character?.skills).length > 0,
 	)
-	if (!characterResponse.ok) {
+	if (read === null) {
 		return null
 	}
-	const character = await characterResponse.json()
+	const { character, results } = read
 	const held = idsOf(character?.skills)
-	if (held.length === 0) {
-		return { character, skills: [] }
-	}
-
-	const names = new Map()
-	const query = new URLSearchParams({ _limit: '500' })
-	if (character?.setting) {
-		query.set('setting', String(character.setting))
-	}
-	const listResponse = await fetch(
-		generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`),
-		{
-			headers: jsonHeaders(),
-		},
+	const names = new Map(
+		results.map((skill) => [objectId(skill), String(skill?.name ?? '')]),
 	)
-	const body = listResponse.ok ? await listResponse.json() : {}
-	for (const skill of Array.isArray(body?.results) ? body.results : []) {
-		names.set(skillId(skill), String(skill?.name ?? ''))
-	}
-
 	for (const id of held.filter((candidate) => !names.has(candidate))) {
-		const response = await fetch(
-			generateUrl(`${OBJECTS}/larping_skill/${encodeURIComponent(id)}`),
-			{
-				headers: jsonHeaders(),
-			},
-		)
-		names.set(id, response.ok ? String((await response.json())?.name ?? '') : '')
+		names.set(id, await skillName(id))
 	}
-
 	const skills = held
 		.map((id) => ({ id, name: names.get(id) || id }))
 		.sort((a, b) => a.name.localeCompare(b.name))
@@ -113,17 +94,8 @@ export function removalBody(character, removedId) {
  * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
  */
 export async function removeSkill(characterId, character, removedId) {
-	const response = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{
-			method: 'PATCH',
-			headers: jsonHeaders(),
-			body: JSON.stringify(removalBody(character, removedId)),
-		},
+	return patchObject(
+		`${OBJECTS}/character/${encodeURIComponent(characterId)}`,
+		removalBody(character, removedId),
 	)
-	if (response.ok) {
-		return { ok: true, message: '' }
-	}
-	const { message } = await refusalOf(response)
-	return { ok: false, message }
 }

@@ -13,7 +13,7 @@
 
 import { generateUrl } from '@nextcloud/router'
 import { jsonHeaders } from './requestHeaders.js'
-import { bodyOf, refusalOf } from './responseBody.js'
+import { bodyOf, outcomeOf } from './responseBody.js'
 
 const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
@@ -74,11 +74,7 @@ async function writeObject(schema, data, id = '') {
 		headers: jsonHeaders(),
 		body: JSON.stringify(data),
 	})
-	if (response.ok) {
-		return { ok: true, message: '' }
-	}
-	const { message } = await refusalOf(response)
-	return { ok: false, message }
+	return outcomeOf(response)
 }
 
 /**
@@ -96,11 +92,7 @@ async function deleteObject(schema, id) {
 			headers: jsonHeaders(),
 		},
 	)
-	if (response.ok) {
-		return { ok: true, message: '' }
-	}
-	const { message } = await refusalOf(response)
-	return { ok: false, message }
+	return outcomeOf(response)
 }
 
 /**
