@@ -174,6 +174,7 @@ test.describe.configure({ mode: 'serial' })
 test.describe('a game master overrides a requirement on the character page', () => {
 	// @e2e skill-requirement-enforcement::a-game-master-grants-a-skill-as-a-plot-reward
 	// @e2e skill-requirement-enforcement::gm-override-allows-an-exceptional-assignment
+	// @e2e skill-requirement-enforcement::override-without-a-reason-is-rejected
 	test('Dragon Speech is granted without Basic Swordplay, with the reason kept', async ({
 		page,
 	}) => {
