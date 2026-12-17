@@ -27,10 +27,17 @@ let admin: APIRequestContext
 
 test.beforeAll(async () => {
 	admin = await newApi()
-	for (const [user, language] of [[FATIMA, 'nl'], [SEM, 'en']] as const) {
+	for (const [user, language] of [
+		[FATIMA, 'nl'],
+		[SEM, 'en'],
+	] as const) {
 		const created = await admin.post('/ocs/v2.php/cloud/users', {
 			headers: OCS,
-			form: { userid: user.username, password: user.password, 'groups[]': 'larpers' },
+			form: {
+				userid: user.username,
+				password: user.password,
+				'groups[]': 'larpers',
+			},
 		})
 		expect(created.status(), `create ${user.username}`).toBe(200)
 		const set = await admin.put(`/ocs/v2.php/cloud/users/${user.username}`, {
@@ -43,20 +50,28 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	for (const user of [FATIMA, SEM]) {
-		await admin?.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS }).catch(() => undefined)
+		await admin
+			?.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS })
+			.catch(() => undefined)
 	}
 	await admin?.dispose()
 })
 
 test.describe('platform-baseline language', () => {
 	// @e2e openspec/specs/platform-baseline/spec.md#a-dutch-account-sees-dutch
-	test('a Dutch account sees the menu in Dutch and an English account in English', async ({ browser }) => {
+	test('a Dutch account sees the menu in Dutch and an English account in English', async ({
+		browser,
+	}) => {
 		const dutch = await signedInPage(browser, FATIMA.username, FATIMA.password)
 		try {
 			await dutch.goto(`${BASE_URL}/index.php/apps/larpinq/`)
 			const menu = dutch.getByRole('navigation', { name: 'Hoofdnavigatie' })
-			await expect(menu.getByRole('link', { name: 'Mijn karakterblad' })).toBeVisible({ timeout: 30_000 })
-			await expect(menu.getByRole('link', { name: 'My character sheet' })).toHaveCount(0)
+			await expect(
+				menu.getByRole('link', { name: 'Mijn karakterblad' }),
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				menu.getByRole('link', { name: 'My character sheet' }),
+			).toHaveCount(0)
 		} finally {
 			await dutch.context().close()
 		}
@@ -65,8 +80,12 @@ test.describe('platform-baseline language', () => {
 		try {
 			await english.goto(`${BASE_URL}/index.php/apps/larpinq/`)
 			const menu = english.getByRole('navigation', { name: 'Main navigation' })
-			await expect(menu.getByRole('link', { name: 'My character sheet' })).toBeVisible({ timeout: 30_000 })
-			await expect(menu.getByRole('link', { name: 'Mijn karakterblad' })).toHaveCount(0)
+			await expect(
+				menu.getByRole('link', { name: 'My character sheet' }),
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				menu.getByRole('link', { name: 'Mijn karakterblad' }),
+			).toHaveCount(0)
 		} finally {
 			await english.context().close()
 		}

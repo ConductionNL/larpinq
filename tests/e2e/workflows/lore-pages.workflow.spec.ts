@@ -190,11 +190,15 @@ test.describe('lore pages', () => {
 		const page = await signedInPage(browser, annaUid, annaPass)
 		try {
 			await page.goto(`${BASE_URL}/index.php${BASE}/lore/${ids.war}`)
-			await expect(page.getByTestId('cn-wiki-page')).toBeVisible({ timeout: 30_000 })
+			await expect(page.getByTestId('cn-wiki-page')).toBeVisible({
+				timeout: 30_000,
+			})
 			await expect(
 				page.getByRole('heading', { name: 'The war of the two queens' }),
 			).toBeVisible()
-			await expect(page.getByTestId('cn-wiki-page')).toContainText('Two sisters, one crown.')
+			await expect(page.getByTestId('cn-wiki-page')).toContainText(
+				'Two sisters, one crown.',
+			)
 			await expect(page.getByText('The city of Aldmoor').first()).toBeVisible()
 			// The gamemasters-only page stays out of her sidebar.
 			await expect(page.getByText('The Ash Circle')).toHaveCount(0)

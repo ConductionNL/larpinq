@@ -29,7 +29,8 @@ import {
 
 const APP = `${BASE_URL}/index.php/apps/larpinq`
 const TEMPLATE = '11111111-2222-4333-8444-555555555555'
-const DEPENDENCY_ERROR = 'PDF generation requires the DocuDesk app to be installed and enabled'
+const DEPENDENCY_ERROR =
+	'PDF generation requires the DocuDesk app to be installed and enabled'
 
 let admin: APIRequestContext
 let characterId: string
@@ -39,7 +40,9 @@ let docuDeskAbsent = false
 test.beforeAll(async () => {
 	admin = await newApi()
 	await resolveSchemaIds(admin)
-	characterId = await createObject(admin, 'character', { name: fixtureName('Pdf absent character') })
+	characterId = await createObject(admin, 'character', {
+		name: fixtureName('Pdf absent character'),
+	})
 	eventId = await createObject(admin, 'event', {
 		name: fixtureName('Pdf absent event'),
 		startDate: '2026-12-11T10:00:00+00:00',
@@ -47,9 +50,12 @@ test.beforeAll(async () => {
 	})
 	// Ask Nextcloud which apps are enabled, not the route under test: a broken
 	// route must fail these tests, not make them skip.
-	const apps = await admin.get(`${BASE_URL}/ocs/v2.php/cloud/apps?filter=enabled`, {
-		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-	})
+	const apps = await admin.get(
+		`${BASE_URL}/ocs/v2.php/cloud/apps?filter=enabled`,
+		{
+			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		},
+	)
 	expect(apps.status(), 'list enabled apps').toBe(200)
 	docuDeskAbsent = !(await apps.json()).ocs.data.apps.includes('docudesk')
 })
@@ -67,7 +73,9 @@ test.describe('pdf-export without DocuDesk', () => {
 
 	// @e2e openspec/specs/pdf-export/spec.md#csrf-not-required-for-download
 	test('the character download answers without a CSRF token', async () => {
-		const res = await admin.get(`${APP}/characters/${characterId}/download/${TEMPLATE}`)
+		const res = await admin.get(
+			`${APP}/characters/${characterId}/download/${TEMPLATE}`,
+		)
 		// A missing token would be a 412 CSRF failure, not the dependency answer.
 		expect(res.status()).toBe(424)
 		expect(await res.json()).toEqual({ error: DEPENDENCY_ERROR })
@@ -75,9 +83,14 @@ test.describe('pdf-export without DocuDesk', () => {
 
 	// @e2e openspec/specs/pdf-export/spec.md#unauthenticated-user-denied
 	test('an anonymous caller is not given the character download', async () => {
-		const anon = await request.newContext({ storageState: { cookies: [], origins: [] } })
+		const anon = await request.newContext({
+			storageState: { cookies: [], origins: [] },
+		})
 		try {
-			const res = await anon.get(`${APP}/characters/${characterId}/download/${TEMPLATE}`, { maxRedirects: 0 })
+			const res = await anon.get(
+				`${APP}/characters/${characterId}/download/${TEMPLATE}`,
+				{ maxRedirects: 0 },
+			)
 			expect([302, 303, 401, 403]).toContain(res.status())
 			expect(await res.text()).not.toContain(DEPENDENCY_ERROR)
 		} finally {
@@ -93,7 +106,9 @@ test.describe('pdf-export without DocuDesk', () => {
 	})
 
 	test('a malformed template id is a 400 even without DocuDesk', async () => {
-		const res = await admin.get(`${APP}/characters/${characterId}/download/not-a-uuid`)
+		const res = await admin.get(
+			`${APP}/characters/${characterId}/download/not-a-uuid`,
+		)
 		expect(res.status()).toBe(400)
 		expect((await res.json()).error).toContain('Invalid template ID')
 	})

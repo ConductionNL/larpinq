@@ -39,7 +39,9 @@ test.afterAll(async () => {
 
 test.describe('player account link', () => {
 	// @e2e openspec/specs/events-players/spec.md#link-a-player-to-a-nextcloud-account
-	test('a game master sets the Nextcloud user of a player and it is saved', async ({ page }) => {
+	test('a game master sets the Nextcloud user of a player and it is saved', async ({
+		page,
+	}) => {
 		await page.goto(`${BASE}/players`, { waitUntil: 'domcontentloaded' })
 		await expect(page.locator('.app-content')).toBeVisible({ timeout: 30_000 })
 		await dismissSupportDialog(page)
@@ -51,13 +53,19 @@ test.describe('player account link', () => {
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		const field = dialog.getByRole('textbox', { name: 'Nextcloud user' })
 		await field.fill('alice')
-		await dialog.getByRole('button', { name: /save|update/i }).first().click()
+		await dialog
+			.getByRole('button', { name: /save|update/i })
+			.first()
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 		await expect
-			.poll(async () => {
-				const obj = await getObject(api, 'player', playerId)
-				return obj?.userUid ?? obj?.object?.userUid
-			}, { timeout: 15_000 })
+			.poll(
+				async () => {
+					const obj = await getObject(api, 'player', playerId)
+					return obj?.userUid ?? obj?.object?.userUid
+				},
+				{ timeout: 15_000 },
+			)
 			.toBe('alice')
 	})
 })
