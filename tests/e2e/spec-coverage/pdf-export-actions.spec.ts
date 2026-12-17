@@ -77,7 +77,7 @@ async function headerEntry(page: Page, name: string) {
 	// The menu is built after the visibility probes answer: an entry that is
 	// absent only counts once a built-in entry of the same menu has rendered.
 	await expect(page.getByRole('menuitem', { name: 'Refresh' })).toBeVisible()
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	return page.getByRole('menuitem', { name })
 }
 

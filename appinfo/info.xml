@@ -67,7 +67,7 @@ Maak een [featureverzoek](https://github.com/ConductionNL/larpinq/issues)
         anything at install time. src/manifest.json is where the requirement is
         declared machine-readably.
         -->
-        <php min-version="8.3" min-int-size="64"/>
+        <php min-version="8.4" min-int-size="64"/>
         <database min-version="10">pgsql</database>
         <database>sqlite</database>
         <database min-version="8.0">mysql</database>
