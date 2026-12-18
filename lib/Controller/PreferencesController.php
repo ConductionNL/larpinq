@@ -70,9 +70,14 @@ class PreferencesController extends Controller {
 	 * @NoCSRFRequired
 	 */
 	public function getPreference(string $key): JSONResponse {
-		[$uid, $configKey, $refusal] = $this->target(key: $key);
-		if ($refusal !== null) {
-			return $refusal;
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		$configKey = $this->configKeyFor(key: $key);
+		if ($configKey === '') {
+			return $this->invalidKey();
 		}
 
 		$value = $this->config->getUserValue(
@@ -106,9 +111,14 @@ class PreferencesController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function setPreference(string $key, string $value = ''): JSONResponse {
-		[$uid, $configKey, $refusal] = $this->target(key: $key);
-		if ($refusal !== null) {
-			return $refusal;
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return $this->notSignedIn();
+		}
+
+		$configKey = $this->configKeyFor(key: $key);
+		if ($configKey === '') {
+			return $this->invalidKey();
 		}
 
 		$stored = null;
@@ -132,27 +142,6 @@ class PreferencesController extends Controller {
 
 		return new JSONResponse(data: ['value' => $stored]);
 	}//end setPreference()
-
-	/**
-	 * The signed-in user and the config key a request works on, or the refusal when either is missing.
-	 *
-	 * @param string $key The raw preference key.
-	 *
-	 * @return array{0: string, 1: string, 2: JSONResponse|null} The user id, the config key, and the refusal (null when both are there).
-	 */
-	private function target(string $key): array {
-		$uid = $this->userSession->getUser()?->getUID();
-		if ($uid === null) {
-			return ['', '', $this->notSignedIn()];
-		}
-
-		$configKey = $this->configKeyFor(key: $key);
-		if ($configKey === '') {
-			return [$uid, '', $this->invalidKey()];
-		}
-
-		return [$uid, $configKey, null];
-	}//end target()
 
 	/**
 	 * The 401 for a request without a signed-in user.
