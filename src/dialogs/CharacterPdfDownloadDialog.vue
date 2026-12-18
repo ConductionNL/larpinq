@@ -70,6 +70,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import { characterDialog } from '../mixins/characterDialog.js'
 import { templateDownload } from '../mixins/templateDownload.js'
 import { characterPdfUrl } from '../services/characterPdf.js'
 
@@ -78,35 +79,9 @@ export default {
 
 	components: { NcButton, CnDialog, NcSelect },
 
-	mixins: [templateDownload],
-
-	props: {
-		/**
-		 * The character to download. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim, so `@objectId` would
-		 * arrive as that literal string.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog, templateDownload],
 
 	emits: ['close'],
-
-	computed: {
-		/**
-		 * The character this dialog downloads.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/pdf-export/spec.md
-		 */
-		id() {
-			const fromProp = this.characterId.startsWith('@') ? '' : this.characterId
-			return fromProp || String(this.$route?.params?.id ?? '')
-		},
-	},
 
 	methods: {
 		/**

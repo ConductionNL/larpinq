@@ -15,6 +15,7 @@ import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RunsheetDownloadDialog from '../../src/dialogs/RunsheetDownloadDialog.vue'
 import manifest from '../../src/manifest.json'
+import { eventDialog } from '../../src/mixins/eventDialog.js'
 import { templateDownload } from '../../src/mixins/templateDownload.js'
 import { runsheetUrl } from '../../src/services/eventRunsheet.js'
 
@@ -81,7 +82,7 @@ describe('RunsheetDownloadDialog', () => {
 			'evt-2',
 		],
 	])('reads the event id from %s', (name, self, id) => {
-		expect(RunsheetDownloadDialog.computed.id.call(self)).toBe(id)
+		expect(eventDialog.computed.id.call(self)).toBe(id)
 	})
 
 	it("loads the document app's templates", async () => {
@@ -198,5 +199,11 @@ describe('the Download run sheet action', () => {
 		expect(ROUTES).toContain(
 			"['name' => 'events#runsheetAccess', 'url' => '/api/events/runsheet-access', 'verb' => 'GET']",
 		)
+	})
+})
+
+describe('RunsheetDownloadDialog id', () => {
+	it('takes the id from the shared eventDialog options', () => {
+		expect(RunsheetDownloadDialog.mixins).toContain(eventDialog)
 	})
 })

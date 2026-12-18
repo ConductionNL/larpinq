@@ -88,7 +88,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
+import { characterDialog } from '../mixins/characterDialog.js'
 import {
 	buyItem,
 	canPay,
@@ -102,16 +102,7 @@ export default {
 
 	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
 
-	props: {
-		/**
-		 * The character to buy for. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
@@ -128,17 +119,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The character this dialog buys for.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
 		/**
 		 * The character's name.
 		 *

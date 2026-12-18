@@ -9,6 +9,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import XpAwardDialog from '../../src/dialogs/XpAwardDialog.vue'
+import { eventDialog } from '../../src/mixins/eventDialog.js'
 
 vi.mock('@nextcloud/l10n', () => {
 	const translate = (app, key, vars = {}) =>
@@ -162,13 +163,13 @@ describe('XpAwardDialog labels', () => {
 
 	it('reads the event id from the prop, else the route', () => {
 		expect(
-			XpAwardDialog.computed.id.call({
+			eventDialog.computed.id.call({
 				eventId: 'ev-1',
 				$route: { params: { id: 'ev-2' } },
 			}),
 		).toBe('ev-1')
 		expect(
-			XpAwardDialog.computed.id.call({
+			eventDialog.computed.id.call({
 				eventId: '@x',
 				$route: { params: { id: 'ev-2' } },
 			}),
@@ -266,5 +267,11 @@ describe('XpAwardDialog save', () => {
 		expect(XpAwardDialog.methods.refusalText('something-new')).toBe(
 			'something-new',
 		)
+	})
+})
+
+describe('XpAwardDialog id', () => {
+	it('takes the id from the shared eventDialog options', () => {
+		expect(XpAwardDialog.mixins).toContain(eventDialog)
 	})
 })

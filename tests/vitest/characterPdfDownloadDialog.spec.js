@@ -9,6 +9,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CharacterPdfDownloadDialog from '../../src/dialogs/CharacterPdfDownloadDialog.vue'
+import { characterDialog } from '../../src/mixins/characterDialog.js'
 import { templateDownload } from '../../src/mixins/templateDownload.js'
 
 vi.mock('@nextcloud/l10n', () => ({
@@ -97,7 +98,7 @@ describe('CharacterPdfDownloadDialog computed', () => {
 		],
 		['nothing', { characterId: '' }, ''],
 	])('reads the character id from %s', (name, self, id) => {
-		expect(CharacterPdfDownloadDialog.computed.id.call(self)).toBe(id)
+		expect(characterDialog.computed.id.call(self)).toBe(id)
 	})
 
 	it.each([
@@ -144,5 +145,11 @@ describe('CharacterPdfDownloadDialog download', () => {
 
 		expect(open).not.toHaveBeenCalled()
 		expect(emitted).toEqual([])
+	})
+})
+
+describe('CharacterPdfDownloadDialog id', () => {
+	it('takes the id from the shared characterDialog options', () => {
+		expect(CharacterPdfDownloadDialog.mixins).toContain(characterDialog)
 	})
 })

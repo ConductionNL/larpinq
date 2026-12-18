@@ -189,6 +189,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { eventDialog } from '../mixins/eventDialog.js'
 import {
 	fetchAwardRoster,
 	initialRows,
@@ -208,13 +209,7 @@ export default {
 		NcTextField,
 	},
 
-	props: {
-		/** The event UUID; the route's id when the action passes none. */
-		eventId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [eventDialog],
 
 	emits: ['close'],
 
@@ -230,18 +225,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The event this dialog awards for.
-		 *
-		 * @return {string} The event UUID.
-		 *
-		 * @spec openspec/specs/event-xp-awards/spec.md
-		 */
-		id() {
-			const fromProp = this.eventId.startsWith('@') ? '' : this.eventId
-			return fromProp || String(this.$route?.params?.id ?? '')
-		},
-
 		/**
 		 * The rows a save would send now.
 		 *

@@ -10,6 +10,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import EmailParticipantsDialog from '../../src/dialogs/EmailParticipantsDialog.vue'
+import { eventDialog } from '../../src/mixins/eventDialog.js'
 import {
 	audienceQuery,
 	previewAudience,
@@ -73,7 +74,10 @@ function instance() {
 	}
 	for (const name of ['id', 'audience', 'canSend']) {
 		Object.defineProperty(self, name, {
-			get: () => EmailParticipantsDialog.computed[name].call(self),
+			get: () =>
+				({ ...eventDialog.computed, ...EmailParticipantsDialog.computed })[
+					name
+				].call(self),
 		})
 	}
 	return self

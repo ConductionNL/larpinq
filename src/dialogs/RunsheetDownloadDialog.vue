@@ -59,8 +59,8 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import { eventDialog } from '../mixins/eventDialog.js'
 import { templateDownload } from '../mixins/templateDownload.js'
-import { firstId } from '../services/characterBuilds.js'
 import { canDownload } from '../services/characterPdf.js'
 import { runsheetUrl } from '../services/eventRunsheet.js'
 
@@ -69,33 +69,11 @@ export default {
 
 	components: { NcButton, CnDialog, NcSelect },
 
-	mixins: [templateDownload],
-
-	props: {
-		/**
-		 * The event to download. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim.
-		 */
-		eventId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [eventDialog, templateDownload],
 
 	emits: ['close'],
 
 	computed: {
-		/**
-		 * The event this dialog downloads.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/pdf-export/spec.md
-		 */
-		id() {
-			return firstId(this.eventId, this.$route?.params?.id)
-		},
-
 		/**
 		 * Whether Download PDF may be pressed.
 		 *
