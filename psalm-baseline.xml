@@ -6,16 +6,6 @@
       <code><![CDATA[public function register(IRegistrationContext $context): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/BackgroundJob/EventFeedbackJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/RegistrationPaymentJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/BackgroundJob/SendEventMessageJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run($argument): void {]]></code>
