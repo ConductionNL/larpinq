@@ -57,19 +57,27 @@ export async function fetchCharacterWithWorldList(
 	if (!needsList(character)) {
 		return { character, results: [] }
 	}
+	return { character, results: await listOfWorld(schema, character?.setting) }
+}
+
+/**
+ * The objects of a schema that belong to a world, read up to 500 at a time.
+ *
+ * @param {string} schema The schema slug.
+ * @param {string|undefined} setting The world's uuid.
+ * @return {Promise<Array<object>>} The objects; empty when the read fails.
+ */
+async function listOfWorld(schema, setting) {
 	const query = new URLSearchParams({ _limit: '500' })
-	if (character?.setting) {
-		query.set('setting', String(character.setting))
+	if (setting) {
+		query.set('setting', String(setting))
 	}
 	const listResponse = await fetch(
 		generateUrl(`${OBJECTS}/${schema}?${query.toString()}`),
 		{ headers: jsonHeaders() },
 	)
 	const body = listResponse.ok ? await listResponse.json() : {}
-	return {
-		character,
-		results: Array.isArray(body?.results) ? body.results : [],
-	}
+	return Array.isArray(body?.results) ? body.results : []
 }
 
 /**

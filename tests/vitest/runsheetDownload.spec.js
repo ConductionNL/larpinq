@@ -13,8 +13,11 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import PdfTemplateDialog from '../../src/dialogs/PdfTemplateDialog.vue'
 import RunsheetDownloadDialog from '../../src/dialogs/RunsheetDownloadDialog.vue'
 import manifest from '../../src/manifest.json'
+import { eventDialog } from '../../src/mixins/eventDialog.js'
+import { templateDownload } from '../../src/mixins/templateDownload.js'
 import { runsheetUrl } from '../../src/services/eventRunsheet.js'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, key) => key }))
@@ -80,7 +83,7 @@ describe('RunsheetDownloadDialog', () => {
 			'evt-2',
 		],
 	])('reads the event id from %s', (name, self, id) => {
-		expect(RunsheetDownloadDialog.computed.id.call(self)).toBe(id)
+		expect(eventDialog.computed.id.call(self)).toBe(id)
 	})
 
 	it("loads the document app's templates", async () => {
@@ -91,9 +94,9 @@ describe('RunsheetDownloadDialog', () => {
 				{ id: '', name: 'broken' },
 			],
 		})
-		const self = RunsheetDownloadDialog.data()
+		const self = templateDownload.data()
 
-		await RunsheetDownloadDialog.mounted.call(self)
+		await templateDownload.mounted.call(self)
 
 		expect(urls).toEqual(['/index.php/apps/larpinq/api/pdf/templates'])
 		expect(self).toMatchObject({
@@ -105,9 +108,9 @@ describe('RunsheetDownloadDialog', () => {
 
 	it('says the document app is missing', async () => {
 		answer(200, { available: false, templates: [] })
-		const self = RunsheetDownloadDialog.data()
+		const self = templateDownload.data()
 
-		await RunsheetDownloadDialog.mounted.call(self)
+		await templateDownload.mounted.call(self)
 
 		expect(self).toMatchObject({
 			loading: false,
@@ -117,22 +120,35 @@ describe('RunsheetDownloadDialog', () => {
 	})
 
 	it('allows Download only once loaded, with a template and an event', () => {
-		const downloadable = RunsheetDownloadDialog.computed.downloadable
+		const downloadable = PdfTemplateDialog.computed.downloadable
+		const waiting = (id) => RunsheetDownloadDialog.computed.waiting.call({ id })
 		expect(
 			downloadable.call({
-				id: 'evt-1',
+				waiting: waiting('evt-1'),
 				loading: false,
 				selected: { id: TPL },
 			}),
 		).toBe(true)
 		expect(
-			downloadable.call({ id: 'evt-1', loading: true, selected: { id: TPL } }),
+			downloadable.call({
+				waiting: waiting('evt-1'),
+				loading: true,
+				selected: { id: TPL },
+			}),
 		).toBe(false)
 		expect(
-			downloadable.call({ id: 'evt-1', loading: false, selected: null }),
+			downloadable.call({
+				waiting: waiting('evt-1'),
+				loading: false,
+				selected: null,
+			}),
 		).toBe(false)
 		expect(
-			downloadable.call({ id: '', loading: false, selected: { id: TPL } }),
+			downloadable.call({
+				waiting: waiting(''),
+				loading: false,
+				selected: { id: TPL },
+			}),
 		).toBe(false)
 	})
 
@@ -142,11 +158,12 @@ describe('RunsheetDownloadDialog', () => {
 		const self = {
 			id: 'evt-1',
 			downloadable: true,
+			downloadUrl: RunsheetDownloadDialog.methods.downloadUrl,
 			selected: { id: TPL },
 			$emit: vi.fn(),
 		}
 
-		RunsheetDownloadDialog.methods.download.call(self)
+		templateDownload.methods.download.call(self)
 
 		expect(open).toHaveBeenCalledWith(
 			`/index.php/apps/larpinq/events/evt-1/runsheet/${TPL}`,
@@ -161,7 +178,7 @@ describe('RunsheetDownloadDialog', () => {
 		vi.stubGlobal('window', { open })
 		const self = { downloadable: false, $emit: vi.fn() }
 
-		RunsheetDownloadDialog.methods.download.call(self)
+		templateDownload.methods.download.call(self)
 
 		expect(open).not.toHaveBeenCalled()
 		expect(self.$emit).not.toHaveBeenCalled()
@@ -196,5 +213,11 @@ describe('the Download run sheet action', () => {
 		expect(ROUTES).toContain(
 			"['name' => 'events#runsheetAccess', 'url' => '/api/events/runsheet-access', 'verb' => 'GET']",
 		)
+	})
+})
+
+describe('RunsheetDownloadDialog id', () => {
+	it('takes the id from the shared eventDialog options', () => {
+		expect(RunsheetDownloadDialog.mixins).toContain(eventDialog)
 	})
 })

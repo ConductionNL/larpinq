@@ -13,16 +13,11 @@
 		:name="t('larpinq', 'Buy item')"
 		data-testid="buy-item-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Loading the items for sale') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="buy-item-load-failed">
-			{{ t('larpinq', 'Could not read the character.') }}
-		</NcNoteCard>
-		<template v-else>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Loading the items for sale')"
+			:failed="t('larpinq', 'Could not read the character.')"
+			failedTestid="buy-item-load-failed">
 			<p data-testid="buy-item-purse">
 				{{
 					t('larpinq', '{character} has {money}.', {
@@ -65,7 +60,7 @@
 			<NcNoteCard v-if="refusal" type="error" data-testid="buy-item-refused">
 				{{ refusal }}
 			</NcNoteCard>
-		</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="buy-item-cancel" @click="$emit('close')">
@@ -88,7 +83,8 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
+import DialogLoadState from '../components/DialogLoadState.vue'
+import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
 import {
 	buyItem,
 	canPay,
@@ -100,55 +96,21 @@ import {
 export default {
 	name: 'BuyItemDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
+	components: { DialogLoadState, NcButton, CnDialog, NcNoteCard, NcSelect },
 
-	props: {
-		/**
-		 * The character to buy for. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
 	data() {
 		return {
-			status: 'loading',
-			character: null,
+			...characterDialogState(),
 			items: [],
-			selected: null,
-			busy: false,
-			refusal: '',
 			bought: '',
 		}
 	},
 
 	computed: {
-		/**
-		 * The character this dialog buys for.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
-		/**
-		 * The character's name.
-		 *
-		 * @return {string} The name.
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		characterName() {
-			return String(this.character?.name ?? '')
-		},
-
 		/**
 		 * The money the character holds now.
 		 *

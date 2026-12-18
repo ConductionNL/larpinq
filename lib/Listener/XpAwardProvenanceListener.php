@@ -24,9 +24,6 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Listener;
 
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
-use OCP\IUserSession;
 
 /**
  * On create, `awardedBy` is the acting user and `awardedAt` the time of the
@@ -40,13 +37,11 @@ use OCP\IUserSession;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
  *
- * @template-implements IEventListener<Event>
- *
  * @psalm-suppress UndefinedClass OpenRegister event classes are an optional dependency.
  *
  * @spec openspec/specs/event-xp-awards/spec.md
  */
-class XpAwardProvenanceListener implements IEventListener {
+class XpAwardProvenanceListener extends StampingListener {
 
 	/**
 	 * The provenance fields.
@@ -54,20 +49,6 @@ class XpAwardProvenanceListener implements IEventListener {
 	 * @var string[]
 	 */
 	private const FIELDS = ['awardedBy', 'awardedAt'];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IUserSession $userSession The user session.
-	 * @param IAppConfig $config Config (xpAward schema id).
-	 *
-	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
-	 */
-	public function __construct(
-		private readonly IUserSession $userSession,
-		private readonly IAppConfig $config,
-	) {
-	}//end __construct()
 
 	/**
 	 * Handle an OpenRegister pre-write event.

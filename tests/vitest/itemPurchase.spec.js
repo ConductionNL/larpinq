@@ -17,6 +17,7 @@ import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BuyItemDialog from '../../src/dialogs/BuyItemDialog.vue'
 import manifest from '../../src/manifest.json'
+import { characterDialog } from '../../src/mixins/characterDialog.js'
 import {
 	buyItem,
 	canPay,
@@ -235,7 +236,7 @@ describe('BuyItemDialog', () => {
 			'char-2',
 		],
 	])('reads the character id from %s', (name, self, id) => {
-		expect(BuyItemDialog.computed.id.call(self)).toBe(id)
+		expect(characterDialog.computed.id.call(self)).toBe(id)
 	})
 
 	it('loads the character and the items for sale', async () => {
@@ -437,5 +438,11 @@ describe('the Buy item action', () => {
 			/BuyItemDialog: \{\s*kind: 'modal',\s*component: BuyItemDialog,/,
 		)
 		expect(ICONS).toMatch(/^\tCartOutline,$/m)
+	})
+})
+
+describe('BuyItemDialog id', () => {
+	it('takes the id from the shared characterDialog options', () => {
+		expect(BuyItemDialog.mixins).toContain(characterDialog)
 	})
 })

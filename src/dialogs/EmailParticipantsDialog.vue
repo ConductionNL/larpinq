@@ -159,6 +159,7 @@ import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwit
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { eventDialog } from '../mixins/eventDialog.js'
 import { previewAudience, sendMessage } from '../services/eventMessages.js'
 
 export default {
@@ -173,13 +174,7 @@ export default {
 		NcTextField,
 	},
 
-	props: {
-		/** The event UUID; the route's id when the action passes none. */
-		eventId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [eventDialog],
 
 	emits: ['close'],
 
@@ -200,17 +195,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The event this dialog writes to.
-		 *
-		 * @return {string} The event UUID.
-		 * @spec openspec/specs/event-messages/spec.md#requirement-game-masters-write-a-message-to-an-events-participants-req-cmp-001
-		 */
-		id() {
-			const fromProp = this.eventId.startsWith('@') ? '' : this.eventId
-			return fromProp || String(this.$route?.params?.id ?? '')
-		},
-
 		/**
 		 * The audience as the endpoints take it.
 		 *

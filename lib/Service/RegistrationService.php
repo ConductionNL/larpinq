@@ -207,7 +207,7 @@ class RegistrationService implements RegistrationServiceInterface {
 			return [];
 		}
 
-		$outcome = $this->placeOutcome(event: $event, registration: $new, excludeId: (string)($new['id'] ?? ''));
+		$outcome = $this->placeOutcome(event: $event, registration: $new);
 
 		return array_merge(['status' => $outcome], self::checkinCodeFor(registration: array_merge($old, $new), status: $outcome));
 	}//end acceptance()
@@ -224,7 +224,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-every-accepted-registration-has-a-check-in-code-req-eqc-001
 	 */
 	private function placement(array $event, array $registration): array {
-		$outcome = $this->placeOutcome(event: $event, registration: $registration, excludeId: '');
+		$outcome = $this->placeOutcome(event: $event, registration: array_merge($registration, ['id' => '']));
 
 		return array_merge(['status' => $outcome], self::checkinCodeFor(registration: $registration, status: $outcome));
 	}//end placement()
@@ -341,13 +341,12 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * moves it up.
 	 *
 	 * @param array<string, mixed> $event The event.
-	 * @param array<string, mixed> $registration The registration being decided.
-	 * @param string $excludeId The registration being decided (not counted).
+	 * @param array<string, mixed> $registration The registration being decided; its id (none for a new one) is not counted.
 	 *
 	 * @return string The status.
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	private function placeOutcome(array $event, array $registration, string $excludeId): string {
+	private function placeOutcome(array $event, array $registration): string {
 		$capacity = $event['capacity'] ?? null;
 		$eventLimited = is_int($capacity) === true || is_numeric($capacity) === true;
 		if ($eventLimited === false && $this->places->ticketLimit(registration: $registration) === null) {
@@ -360,11 +359,11 @@ class RegistrationService implements RegistrationServiceInterface {
 			return self::WAITLISTED;
 		}
 
-		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $excludeId) >= (int)$capacity) {
+		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: (string)($registration['id'] ?? '')) >= (int)$capacity) {
 			return self::WAITLISTED;
 		}
 
-		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $excludeId])) === true) {
+		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => (string)($registration['id'] ?? '')])) === true) {
 			return self::WAITLISTED;
 		}
 

@@ -125,12 +125,7 @@ class PortalProfileListener implements IEventListener {
 		$entity = $event->getObject();
 		$data = (array)$entity->getObject();
 		if ($this->isSchema(entity: $entity, key: 'character_schema') === true) {
-			$owner = (string)($data['ownerRef'] ?? '');
-			if ($owner !== '' && (string)($data['ocName'] ?? '') === '') {
-				// @phpstan-ignore-next-line
-				$event->setModifiedData(array_merge($event->getModifiedData(), ['ocName' => $owner]));
-			}
-
+			$this->defaultOcName(event: $event, data: $data);
 			return;
 		}
 
@@ -139,6 +134,40 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
+		$this->screenPlayer(event: $event, subject: $subject);
+	}//end handle()
+
+	/**
+	 * A new character without an account name gets its owner's.
+	 *
+	 * @param mixed $event The creating event.
+	 * @param array<string, mixed> $data The character as it will be saved.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedMethodCall  OpenRegister event classes are optional dependencies.
+	 * @psalm-suppress MixedArgument    OpenRegister event classes are optional dependencies.
+	 */
+	private function defaultOcName(mixed $event, array $data): void {
+		$owner = (string)($data['ownerRef'] ?? '');
+		if ($owner !== '' && (string)($data['ocName'] ?? '') === '') {
+			// @phpstan-ignore-next-line
+			$event->setModifiedData(array_merge($event->getModifiedData(), ['ocName' => $owner]));
+		}
+	}//end defaultOcName()
+
+	/**
+	 * A new self-registered player: one profile per portal account, else it awaits review.
+	 *
+	 * @param mixed $event The creating event.
+	 * @param string $subject The portal subject reference.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedMethodCall  OpenRegister event classes are optional dependencies.
+	 * @psalm-suppress MixedArgument    OpenRegister event classes are optional dependencies.
+	 */
+	private function screenPlayer(mixed $event, string $subject): void {
 		if ($this->hasProfile(subject: $subject) === true) {
 			$event->stopPropagation();
 			// @phpstan-ignore-next-line
@@ -148,7 +177,7 @@ class PortalProfileListener implements IEventListener {
 
 		// @phpstan-ignore-next-line
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['selfRegistered' => true, 'awaitingReview' => true]));
-	}//end handle()
+	}//end screenPlayer()
 
 	/**
 	 * Whether the portal account already has a player profile.

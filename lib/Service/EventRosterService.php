@@ -270,8 +270,7 @@ class EventRosterService {
 			return $this->objectFetcher->saveObject(
 				objectType: 'attendance',
 				data: (new AttendanceTransition())->payload(
-					ids: ['event' => $eventId, 'character' => $characterId],
-					status: $status,
+					ids: ['event' => $eventId, 'character' => $characterId, 'status' => $status],
 					stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
 					prior: $prior
 				),

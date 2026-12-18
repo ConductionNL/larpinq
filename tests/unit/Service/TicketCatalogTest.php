@@ -107,7 +107,7 @@ class TicketCatalogTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyCodeMatchesNothingWithoutReading(): void {
-		$this->assertNull(actual: $this->catalog->matchCode(eventId: 'ev1', code: '', registration: [], keptCode: ''));
+		$this->assertNull(actual: $this->catalog->matchCode(eventId: 'ev1', code: '', holder: ['registrationId' => '', 'keptCode' => '']));
 		$this->assertSame(expected: [], actual: $this->reads);
 	}
 
@@ -121,7 +121,7 @@ class TicketCatalogTest extends TestCase {
 
 		$this->expectException(exception: TicketChoiceRefusedException::class);
 		$this->expectExceptionMessage(message: 'This code is not known for this event.');
-		$this->catalog->matchCode(eventId: 'ev1', code: 'NPC', registration: [], keptCode: '');
+		$this->catalog->matchCode(eventId: 'ev1', code: 'NPC', holder: ['registrationId' => '', 'keptCode' => '']);
 	}
 
 	/**
@@ -133,7 +133,7 @@ class TicketCatalogTest extends TestCase {
 		$this->register['accesscode'] = [['id' => 'c1', 'event' => 'ev2', 'code' => 'CREW']];
 
 		$this->expectException(exception: TicketChoiceRefusedException::class);
-		$this->catalog->matchCode(eventId: 'ev1', code: 'CREW', registration: [], keptCode: '');
+		$this->catalog->matchCode(eventId: 'ev1', code: 'CREW', holder: ['registrationId' => '', 'keptCode' => '']);
 	}
 
 	/**
@@ -145,7 +145,7 @@ class TicketCatalogTest extends TestCase {
 		$row = ['id' => 'c1', 'event' => 'ev1', 'code' => 'Crew2026'];
 		$this->register['accesscode'] = [$row];
 
-		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'cREW2026', registration: ['id' => 'r1'], keptCode: ''));
+		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'cREW2026', holder: ['registrationId' => 'r1', 'keptCode' => '']));
 		$this->assertSame(expected: ['accesscode', ['event' => 'ev1'], 2000], actual: $this->reads[0]);
 	}
 
@@ -159,7 +159,7 @@ class TicketCatalogTest extends TestCase {
 
 		$this->expectException(exception: TicketChoiceRefusedException::class);
 		$this->expectExceptionMessage(message: 'This code is not valid yet.');
-		$this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: [], keptCode: '');
+		$this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => '', 'keptCode' => '']);
 	}
 
 	/**
@@ -172,7 +172,7 @@ class TicketCatalogTest extends TestCase {
 
 		$this->expectException(exception: TicketChoiceRefusedException::class);
 		$this->expectExceptionMessage(message: 'This code has expired.');
-		$this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: [], keptCode: '');
+		$this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => '', 'keptCode' => '']);
 	}
 
 	/**
@@ -184,7 +184,7 @@ class TicketCatalogTest extends TestCase {
 		$row = ['id' => 'c1', 'event' => 'ev1', 'code' => 'X', 'validUntil' => self::moment(modify: '-1 day')];
 		$this->register['accesscode'] = [$row];
 
-		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: ['id' => 'r1'], keptCode: 'c1'));
+		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => 'r1', 'keptCode' => 'c1']));
 	}
 
 	/**
@@ -202,7 +202,7 @@ class TicketCatalogTest extends TestCase {
 		];
 		$this->register['accesscode'] = [$row];
 
-		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: [], keptCode: ''));
+		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => '', 'keptCode' => '']));
 		$this->assertCount(expectedCount: 1, haystack: $this->reads);
 	}
 
@@ -219,7 +219,7 @@ class TicketCatalogTest extends TestCase {
 		];
 
 		try {
-			$this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: ['id' => 'r9'], keptCode: '');
+			$this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => 'r9', 'keptCode' => '']);
 			$this->fail(message: 'A used-up code was accepted.');
 		} catch (TicketChoiceRefusedException $e) {
 			$this->assertSame(expected: 'This code has been used up.', actual: $e->getMessage());
@@ -242,7 +242,7 @@ class TicketCatalogTest extends TestCase {
 			['id' => 'r9', 'event' => 'ev1', 'accessCode' => 'c1', 'status' => 'pending'],
 		];
 
-		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: ['id' => 'r9'], keptCode: ''));
+		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => 'r9', 'keptCode' => '']));
 	}
 
 	/**
@@ -256,7 +256,7 @@ class TicketCatalogTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('Larpinq: a ticket moment could not be read: {value}', ['value' => 'whenever']);
 
-		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', registration: [], keptCode: ''));
+		$this->assertSame(expected: $row, actual: $this->catalog->matchCode(eventId: 'ev1', code: 'X', holder: ['registrationId' => '', 'keptCode' => '']));
 	}
 
 	/**

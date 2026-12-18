@@ -66,14 +66,14 @@ class EventAudience {
 	 *
 	 * @param array<string, mixed> $registration The registration.
 	 * @param array{statuses: list<string>, checkedIn: bool, paymentOpen: bool, ticketRoles: list<string>} $audience The normalised audience.
-	 * @param array<string, string> $roles The event's ticket roles by ticket type id.
-	 * @param array<string, true> $checkedIn The characters checked in at the event.
+	 * @param array{roles: array<string, string>, checkedIn: array<string, true>} $lookups The event's ticket roles by ticket type id,
+	 *        and the characters checked in at the event.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-game-masters-write-a-message-to-an-events-participants-req-cmp-001
 	 */
-	public function matches(array $registration, array $audience, array $roles, array $checkedIn): bool {
+	public function matches(array $registration, array $audience, array $lookups): bool {
 		if (in_array((string)($registration['status'] ?? ''), $audience['statuses'], true) === false) {
 			return false;
 		}
@@ -82,44 +82,43 @@ class EventAudience {
 			return false;
 		}
 
-		return $this->roleMatches(registration: $registration, audience: $audience, roles: $roles)
-			&& $this->checkInMatches(registration: $registration, audience: $audience, checkedIn: $checkedIn);
+		$role = $lookups['roles'][(string)($registration['ticketType'] ?? '')] ?? '';
+		$isCheckedIn = isset($lookups['checkedIn'][(string)($registration['character'] ?? '')]);
+
+		return $this->roleMatches(wanted: $audience['ticketRoles'], role: $role)
+			&& $this->checkInMatches(asked: $audience['checkedIn'], isCheckedIn: $isCheckedIn);
 	}//end matches()
 
 	/**
 	 * Whether the registration's ticket role is one the audience asks for.
 	 *
-	 * @param array<string, mixed> $registration The registration.
-	 * @param array{ticketRoles: list<string>} $audience The normalised audience.
-	 * @param array<string, string> $roles The event's ticket roles by ticket type id.
+	 * @param list<string> $wanted The ticket roles the audience asks for; none means any.
+	 * @param string $role The registration's ticket role.
 	 *
 	 * @return bool
 	 */
-	private function roleMatches(array $registration, array $audience, array $roles): bool {
-		if ($audience['ticketRoles'] === []) {
+	private function roleMatches(array $wanted, string $role): bool {
+		if ($wanted === []) {
 			return true;
 		}
 
-		$role = $roles[(string)($registration['ticketType'] ?? '')] ?? '';
-
-		return in_array($role, $audience['ticketRoles'], true);
+		return in_array($role, $wanted, true);
 	}//end roleMatches()
 
 	/**
 	 * Whether the registration's character is checked in, when the audience asks for that.
 	 *
-	 * @param array<string, mixed> $registration The registration.
-	 * @param array{checkedIn: bool} $audience The normalised audience.
-	 * @param array<string, true> $checkedIn The characters checked in at the event.
+	 * @param bool $asked Whether the audience asks for checked-in characters only.
+	 * @param bool $isCheckedIn Whether the registration's character is checked in.
 	 *
 	 * @return bool
 	 */
-	private function checkInMatches(array $registration, array $audience, array $checkedIn): bool {
-		if ($audience['checkedIn'] === false) {
+	private function checkInMatches(bool $asked, bool $isCheckedIn): bool {
+		if ($asked === false) {
 			return true;
 		}
 
-		return isset($checkedIn[(string)($registration['character'] ?? '')]);
+		return $isCheckedIn;
 	}//end checkInMatches()
 
 	/**
