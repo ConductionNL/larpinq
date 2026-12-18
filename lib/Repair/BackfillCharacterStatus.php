@@ -27,10 +27,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Repair;
 
 use OCA\Larpinq\Service\CharacterStatusGuard;
-use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -40,7 +37,7 @@ use Throwable;
  *
  * @spec openspec/specs/character-management/spec.md
  */
-class BackfillCharacterStatus implements IRepairStep {
+class BackfillCharacterStatus extends RegisterBackfillStep {
 
 	/**
 	 * Characters read per page.
@@ -48,20 +45,6 @@ class BackfillCharacterStatus implements IRepairStep {
 	 * @var int
 	 */
 	private const PAGE = 200;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param RegisterObjectFetcherInterface $objectFetcher Reads and writes characters through OpenRegister.
-	 * @param LoggerInterface $logger The logger.
-	 *
-	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
-	 */
-	public function __construct(
-		private readonly RegisterObjectFetcherInterface $objectFetcher,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.

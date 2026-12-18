@@ -28,10 +28,7 @@ namespace OCA\Larpinq\Repair;
 
 use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCA\Larpinq\Service\CheckinCode;
-use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -39,7 +36,7 @@ use Throwable;
  *
  * @spec openspec/specs/event-checkin-roster/spec.md#requirement-every-accepted-registration-has-a-check-in-code-req-eqc-001
  */
-class GiveAcceptedRegistrationsACheckinCode implements IRepairStep {
+class GiveAcceptedRegistrationsACheckinCode extends RegisterBackfillStep {
 
 	/**
 	 * The most accepted registrations read in one pass.
@@ -47,18 +44,6 @@ class GiveAcceptedRegistrationsACheckinCode implements IRepairStep {
 	 * @var int
 	 */
 	public const MAX_ROWS = 10000;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param RegisterObjectFetcherInterface $objectFetcher The register.
-	 * @param LoggerInterface                $logger        The logger.
-	 */
-	public function __construct(
-		private readonly RegisterObjectFetcherInterface $objectFetcher,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.
