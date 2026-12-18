@@ -43,6 +43,8 @@ abstract class StampingListener implements IEventListener {
 	 * @param IAppConfig   $config      Config (the schema id the listener acts on).
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function __construct(
 		protected readonly IUserSession $userSession,
