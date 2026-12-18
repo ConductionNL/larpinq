@@ -124,8 +124,8 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 */
 	public function addParticipant(string $registrationId, string $actingUid, array $participant): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		$participant = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
-		if ($participant === false || (string)($registration['status'] ?? '') === 'cancelled') {
+		$signedUp = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
+		if ($signedUp === false || (string)($registration['status'] ?? '') === 'cancelled') {
 			throw new RegistrationChangeRefusedException('Only the person who signed up can add participants to this booking.', 403);
 		}
 

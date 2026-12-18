@@ -137,7 +137,8 @@ class RegistrationChangesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->changes->addParticipant(registrationId: $id, actingUid: $uid, participant: ['name' => $name, 'player' => $player]));
+			$participant = ['name' => $name, 'player' => $player];
+			return new JSONResponse(data: $this->changes->addParticipant(registrationId: $id, actingUid: $uid, participant: $participant));
 		} catch (RegistrationChangeRefusedException $e) {
 			return $this->refused(refusal: $e);
 		}
