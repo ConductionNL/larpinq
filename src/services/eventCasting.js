@@ -328,23 +328,35 @@ export function rankingChanges(stored, ranks) {
 			preference,
 		]),
 	)
-	const create = []
-	const update = []
-	const remove = []
+	const writes = { create: [], update: [], remove: [] }
 	for (const [character, value] of Object.entries(ranks ?? {})) {
 		const rank = Number(value) || 0
-		const existing = byCharacter.get(character)
-		if (rank === 0) {
-			if (existing) {
-				remove.push(idOf(existing))
-			}
-		} else if (!existing) {
-			create.push({ character, rank })
-		} else if (Number(existing.rank) !== rank) {
-			update.push({ id: idOf(existing), rank })
+		const change = changeFor({ character, rank }, byCharacter.get(character))
+		if (change) {
+			writes[change.kind].push(change.value)
 		}
 	}
-	return { create, update, remove }
+	return writes
+}
+
+/**
+ * The one write a character's wanted rank asks for, or null for none.
+ *
+ * @param {{character: string, rank: number}} wanted The character id and its wanted rank; 0 for not ranked.
+ * @param {object|undefined} existing The stored preference of the character.
+ * @return {{kind: string, value: (object|string)}|null} The write.
+ */
+function changeFor({ character, rank }, existing) {
+	if (rank === 0) {
+		return existing ? { kind: 'remove', value: idOf(existing) } : null
+	}
+	if (!existing) {
+		return { kind: 'create', value: { character, rank } }
+	}
+	if (Number(existing.rank) !== rank) {
+		return { kind: 'update', value: { id: idOf(existing), rank } }
+	}
+	return null
 }
 
 /**
