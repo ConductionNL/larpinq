@@ -155,18 +155,22 @@ export async function sendMessage(eventId, message) {
  * @return {Promise<{ok: boolean, message: object|null, error: string}>}
  */
 async function sendDraft(eventId, draft) {
-	const id = String(draft.id || draft['@self']?.id || '')
+	const id = draftId(draft)
 	const sent = await fetch(
 		messagesUrl(eventId, `/${encodeURIComponent(id)}/send`),
 		{ method: 'POST', headers: headers() },
 	)
 	const queued = await bodyOf(sent)
-	if (!sent.ok) {
-		return {
-			ok: false,
-			message: draft,
-			error: String(queued.error || sent.status),
-		}
-	}
-	return { ok: true, message: queued, error: '' }
+	const error = sent.ok ? '' : String(queued.error || sent.status)
+	return { ok: sent.ok, message: sent.ok ? queued : draft, error }
+}
+
+/**
+ * The id of a saved draft.
+ *
+ * @param {object} draft The saved draft.
+ * @return {string} The id, or ''.
+ */
+function draftId(draft) {
+	return String(draft.id || draft['@self']?.id || '')
 }

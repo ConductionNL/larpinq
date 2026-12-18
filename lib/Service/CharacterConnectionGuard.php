@@ -321,10 +321,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 		}
 
 		// Who must take the step: [whether the caller is that party, the refusal otherwise].
-		$needs = [
-			'leader' => [$caller->isLeader, 'membership_leader_only'],
-			'owner'  => [$caller->isOwner, 'membership_member_only'],
-		][$who];
+		$needs = ['leader' => [$caller->isLeader, 'membership_leader_only'], 'owner' => [$caller->isOwner, 'membership_member_only']][$who];
 		if ($needs[0] === false) {
 			return $this->refuse(code: $needs[1]);
 		}

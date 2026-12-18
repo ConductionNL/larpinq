@@ -246,9 +246,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @return string|null The refusal code: not-on-roster, invalid-amount, duplicate, extra-needs-reason.
 	 */
 	private function refusalOf(array $row, array $state): ?string {
-		$onRoster = $state['onRoster'];
-		$awarded = $state['awarded'];
-		if (isset($onRoster[$row['character']]) === false) {
+		if (isset($state['onRoster'][$row['character']]) === false) {
 			return 'not-on-roster';
 		}
 
@@ -256,7 +254,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			return 'invalid-amount';
 		}
 
-		if (($awarded[$row['character']] ?? 0) === 0) {
+		if (($state['awarded'][$row['character']] ?? 0) === 0) {
 			return null;
 		}
 

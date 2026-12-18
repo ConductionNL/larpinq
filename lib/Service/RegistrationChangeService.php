@@ -79,7 +79,9 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$event = RegistrationReads::event(fetcher: $this->fetcher, registration: $registration);
 		$gameMaster = $this->policy->isGameMaster(uid: $actingUid);
-		$this->assertMayCancel(booking: ['registration' => $registration, 'event' => $event, 'gameMaster' => $gameMaster], uid: $actingUid);
+		$booking = ['registration' => $registration, 'event' => $event, 'gameMaster' => $gameMaster];
+		$this->assertMayCancel(booking: $booking, uid: $actingUid);
+		$this->assertWindowOpen(booking: $booking);
 
 		$fields = ['status' => 'cancelled', 'cancelReason' => 'organiser', 'cancelledBy' => $actingUid];
 		if ($gameMaster === false) {
@@ -114,10 +116,22 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 			throw new RegistrationChangeRefusedException('This registration cannot be cancelled any more.', 409);
 		}
 
+	}//end assertMayCancel()
+
+	/**
+	 * Refuse a cancellation after the cancel-by date (game masters may always cancel).
+	 *
+	 * @param array{event: array<string, mixed>, gameMaster: bool} $booking The event and whether the caller is a game master.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When the cancel-by date has passed.
+	 */
+	private function assertWindowOpen(array $booking): void {
 		if ($booking['gameMaster'] === false && $this->policy->isOpen(event: $booking['event'], now: $this->time->now()) === false) {
 			throw new RegistrationChangeRefusedException('The cancel-by date has passed. Please contact the organisers to cancel.', 409);
 		}
-	}//end assertMayCancel()
+	}//end assertWindowOpen()
 
 	/**
 	 * The settlement choice to store, when the policy lets the player choose and they did.
