@@ -53,28 +53,66 @@ class IdListNormaliser implements IdListNormaliserInterface {
 	 */
 	public function normalise(mixed $value): array {
 		if (is_array($value) === false) {
-			if ($value === null || $value === '') {
-				return [];
-			}
-
-			return [(string)$value];
+			return $this->single(value: $value);
 		}
 
 		$ids = [];
 		foreach ($value as $entry) {
-			if (is_array($entry) === true) {
-				if (isset($entry['id']) === true) {
-					$ids[] = (string)$entry['id'];
-				}
-
-				continue;
-			}
-
-			if ($entry !== null && $entry !== '') {
-				$ids[] = (string)$entry;
+			$id = $this->idOf(entry: $entry);
+			if ($id !== null) {
+				$ids[] = $id;
 			}
 		}
 
 		return $ids;
 	}//end normalise()
+
+	/**
+	 * A single raw value as an id list: empty for null and '', else the value as a string.
+	 *
+	 * @param mixed $value The raw value.
+	 *
+	 * @return array<int,string> The id list.
+	 */
+	private function single(mixed $value): array {
+		if ($value === null || $value === '') {
+			return [];
+		}
+
+		return [(string)$value];
+	}//end single()
+
+	/**
+	 * The id of one entry: an {id} object's id, a scalar as a string, or null when it has none.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return string|null The id.
+	 */
+	private function idOf(mixed $entry): ?string {
+		if (is_array($entry) === true) {
+			return $this->idField(entry: $entry);
+		}
+
+		if ($entry === null || $entry === '') {
+			return null;
+		}
+
+		return (string)$entry;
+	}//end idOf()
+
+	/**
+	 * The `id` of an {id} object as a string, or null when it has none.
+	 *
+	 * @param array<mixed> $entry The object.
+	 *
+	 * @return string|null The id.
+	 */
+	private function idField(array $entry): ?string {
+		if (isset($entry['id']) === false) {
+			return null;
+		}
+
+		return (string)$entry['id'];
+	}//end idField()
 }//end class

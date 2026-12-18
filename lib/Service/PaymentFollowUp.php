@@ -129,34 +129,47 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
 	 */
 	public function requestChanged(array $request): void {
-		$requestId = (string)($request['id'] ?? '');
 		if ($this->moneyBack(request: $request) === true) {
 			return;
 		}
 
-		$paid = $this->isPaid(request: $request);
-		if ($requestId === '' || ($paid === false && $this->hasNews(request: $request) === false)) {
+		$registration = $this->registrationToUpdate(request: $request);
+		if ($registration === null) {
 			return;
 		}
 
-		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
-		if ($rows === []) {
-			return;
-		}
-
-		if ($paid === true && (string)($rows[0]['paymentState'] ?? '') !== RegistrationPaymentService::PAID) {
-			$this->markPaid(registration: $rows[0], request: $request);
+		if ($this->isPaid(request: $request) === true && (string)($registration['paymentState'] ?? '') !== RegistrationPaymentService::PAID) {
+			$this->markPaid(registration: $registration, request: $request);
 			return;
 		}
 
 		// An invoice shillinq issued later than the request (REQ-RPS-006), and
 		// the part paid from credit (REQ-RCT-005), land once.
-		$fields = $this->invoice->fields(registration: $rows[0], request: $request);
-		$fields += $this->credit->fields(registration: $rows[0], request: $request);
+		$fields = $this->invoice->fields(registration: $registration, request: $request);
+		$fields += $this->credit->fields(registration: $registration, request: $request);
 		if ($fields !== []) {
-			$this->save(registration: $rows[0], fields: $fields);
+			$this->save(registration: $registration, fields: $fields);
 		}
 	}//end requestChanged()
+
+	/**
+	 * The registration a changed payment request belongs to, when the request
+	 * carries something to update (paid, an invoice or credit), else null.
+	 *
+	 * @param array<string, mixed> $request The payment request, with its `id`.
+	 *
+	 * @return array<string, mixed>|null The registration.
+	 */
+	private function registrationToUpdate(array $request): ?array {
+		$requestId = (string)($request['id'] ?? '');
+		if ($requestId === '' || ($this->isPaid(request: $request) === false && $this->hasNews(request: $request) === false)) {
+			return null;
+		}
+
+		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
+
+		return ($rows[0] ?? null);
+	}//end registrationToUpdate()
 
 	/**
 	 * Whether an unpaid request carries something the registration shows:

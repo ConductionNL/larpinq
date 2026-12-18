@@ -66,8 +66,7 @@ final class AttendanceTransition {
 	 * leaves the check-out fields out, which clears them: the save replaces
 	 * the whole record. Nothing here comes from a request body.
 	 *
-	 * @param array{event: string, character: string} $ids The event and character UUIDs.
-	 * @param string $status The attendance status (already validated).
+	 * @param array{event: string, character: string, status: string} $ids The event and character UUIDs and the attendance status (already validated).
 	 * @param array{uid: string, at: string} $stamp The acting game master and the server time.
 	 * @param array<string,mixed> $prior The current record, or an empty array.
 	 *
@@ -75,7 +74,8 @@ final class AttendanceTransition {
 	 *
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 	 */
-	public function payload(array $ids, string $status, array $stamp, array $prior): array {
+	public function payload(array $ids, array $stamp, array $prior): array {
+		$status = $ids['status'];
 		$payload = ['event' => $ids['event'], 'character' => $ids['character'], 'status' => $status];
 		if ($status !== self::CHECKED_OUT) {
 			return $payload + ['checkedInAt' => $stamp['at'], 'checkedInBy' => $stamp['uid']];
@@ -128,8 +128,8 @@ final class AttendanceTransition {
 		$status = (string)($data['status'] ?? 'registered');
 		$wanted = $prior;
 		if ($prior === [] || (string)($prior['status'] ?? 'registered') !== $status) {
-			$ids = ['event' => (string)($data['event'] ?? ''), 'character' => (string)($data['character'] ?? '')];
-			$wanted = $this->payload(ids: $ids, status: $status, stamp: $stamp, prior: $prior);
+			$ids = ['event' => (string)($data['event'] ?? ''), 'character' => (string)($data['character'] ?? ''), 'status' => $status];
+			$wanted = $this->payload(ids: $ids, stamp: $stamp, prior: $prior);
 		}
 
 		$fields = [];

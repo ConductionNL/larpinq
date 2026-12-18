@@ -43,8 +43,7 @@ interface TransferOffersInterface {
 	 * Offer a registration to another player's account.
 	 *
 	 * @param string $registrationId The registration.
-	 * @param string $actingUid The participant.
-	 * @param string $recipientUid The account of the player it goes to.
+	 * @param array{actingUid: string, recipientUid: string} $parties The participant and the account of the player it goes to.
 	 *
 	 * @return array<string, mixed> The stored registration.
 	 *
@@ -52,7 +51,7 @@ interface TransferOffersInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	public function offer(string $registrationId, string $actingUid, string $recipientUid): array;
+	public function offer(string $registrationId, array $parties): array;
 
 	/**
 	 * Accept an offered registration: it becomes the caller's.

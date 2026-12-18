@@ -81,8 +81,7 @@ class TransferOffers implements TransferOffersInterface {
 	 * Offer a registration to another player's account.
 	 *
 	 * @param string $registrationId The registration.
-	 * @param string $actingUid The participant.
-	 * @param string $recipientUid The account of the player it goes to.
+	 * @param array{actingUid: string, recipientUid: string} $parties The participant and the account of the player it goes to.
 	 *
 	 * @return array<string, mixed> The stored registration.
 	 *
@@ -92,9 +91,9 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
-	public function offer(string $registrationId, string $actingUid, string $recipientUid): array {
+	public function offer(string $registrationId, array $parties): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		if ($this->policy->isParticipant(registration: $registration, uid: $actingUid) === false) {
+		if ($this->policy->isParticipant(registration: $registration, uid: $parties['actingUid']) === false) {
 			throw new RegistrationChangeRefusedException('Only the player can offer this registration to someone else.', 403);
 		}
 
@@ -103,9 +102,9 @@ class TransferOffers implements TransferOffersInterface {
 			throw new RegistrationChangeRefusedException('Only an accepted registration can be handed over, before the cancel-by date.', 409);
 		}
 
-		$recipientUid = trim($recipientUid);
+		$recipientUid = trim($parties['recipientUid']);
 		$players = [];
-		if ($recipientUid !== '' && $recipientUid !== $actingUid) {
+		if ($recipientUid !== '' && $recipientUid !== $parties['actingUid']) {
 			$players = $this->fetcher->getObjectsWithAppAuthority(objectType: 'player', filters: ['userUid' => $recipientUid], limit: 1);
 		}
 

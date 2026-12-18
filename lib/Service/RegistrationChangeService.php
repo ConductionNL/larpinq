@@ -79,7 +79,36 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$event = RegistrationReads::event(fetcher: $this->fetcher, registration: $registration);
 		$gameMaster = $this->policy->isGameMaster(uid: $actingUid);
-		if ($gameMaster === false && $this->isOwn(registration: $registration, uid: $actingUid) === false) {
+		$booking = ['registration' => $registration, 'event' => $event, 'gameMaster' => $gameMaster];
+		$this->assertMayCancel(booking: $booking, uid: $actingUid);
+		$this->assertWindowOpen(booking: $booking);
+
+		$fields = ['status' => 'cancelled', 'cancelReason' => 'organiser', 'cancelledBy' => $actingUid];
+		if ($gameMaster === false) {
+			$fields['cancelReason'] = 'player';
+		}
+
+		$fields += $this->settlementChoiceFields(event: $event, choice: $choice);
+
+		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: $registrationId);
+		return RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
+	}//end cancel()
+
+	/**
+	 * Refuse a cancellation the caller may not make: not their registration,
+	 * already past cancelling, or past the cancel-by date (game masters may always).
+	 *
+	 * @param array{registration: array<string, mixed>, event: array<string, mixed>, gameMaster: bool} $booking The registration, its event
+	 *        and whether the caller is a game master.
+	 * @param string $uid Who cancels.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When the caller may not cancel it now.
+	 */
+	private function assertMayCancel(array $booking, string $uid): void {
+		$registration = $booking['registration'];
+		if ($booking['gameMaster'] === false && $this->isOwn(registration: $registration, uid: $uid) === false) {
 			throw new RegistrationChangeRefusedException('Only the player, the person who booked or a game master can cancel this registration.', 403);
 		}
 
@@ -87,23 +116,39 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 			throw new RegistrationChangeRefusedException('This registration cannot be cancelled any more.', 409);
 		}
 
-		if ($gameMaster === false && $this->policy->isOpen(event: $event, now: $this->time->now()) === false) {
+	}//end assertMayCancel()
+
+	/**
+	 * Refuse a cancellation after the cancel-by date (game masters may always cancel).
+	 *
+	 * @param array{event: array<string, mixed>, gameMaster: bool} $booking The event and whether the caller is a game master.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When the cancel-by date has passed.
+	 */
+	private function assertWindowOpen(array $booking): void {
+		if ($booking['gameMaster'] === false && $this->policy->isOpen(event: $booking['event'], now: $this->time->now()) === false) {
 			throw new RegistrationChangeRefusedException('The cancel-by date has passed. Please contact the organisers to cancel.', 409);
 		}
+	}//end assertWindowOpen()
 
-		$fields = ['status' => 'cancelled', 'cancelReason' => 'organiser', 'cancelledBy' => $actingUid];
-		if ($gameMaster === false) {
-			$fields['cancelReason'] = 'player';
-		}
-
+	/**
+	 * The settlement choice to store, when the policy lets the player choose and they did.
+	 *
+	 * @param array<string, mixed> $event The event.
+	 * @param string $choice `refund` or `credit`, or ''.
+	 *
+	 * @return array<string, string> The field, or an empty array.
+	 */
+	private function settlementChoiceFields(array $event, string $choice): array {
 		$moneyBack = in_array($choice, [CancellationPolicy::REFUND, CancellationPolicy::CREDIT], true);
 		if ($this->policy->choosesMoneyBack(event: $event) === true && $moneyBack === true) {
-			$fields['settlementChoice'] = $choice;
+			return ['settlementChoice' => $choice];
 		}
 
-		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: $registrationId);
-		return RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-	}//end cancel()
+		return [];
+	}//end settlementChoiceFields()
 
 	/**
 	 * Add a participant to the booking of the caller's own registration: a new
