@@ -334,7 +334,7 @@ class RegistrationChangeServiceTest extends TestCase {
 			fn () => $this->world->changes()->cancel(registrationId: $missing, actingUid: 'anna'),
 			fn () => $this->world->changes()->addParticipant(registrationId: $missing, actingUid: 'anna', name: 'Mila'),
 			fn () => $this->world->changes()->whatMayChange(registrationId: $missing, actingUid: 'anna'),
-			fn () => $this->world->transfers()->offer(registrationId: $missing, actingUid: 'anna', recipientUid: 'pieter'),
+			fn () => $this->world->transfers()->offer(registrationId: $missing, parties: ['actingUid' => 'anna', 'recipientUid' => 'pieter']),
 			fn () => $this->world->transfers()->accept(registrationId: $missing, actingUid: 'anna'),
 			fn () => $this->world->transfers()->withdraw(registrationId: $missing, actingUid: 'anna'),
 		];

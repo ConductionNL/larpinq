@@ -163,7 +163,7 @@ class RegistrationChangesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->transfers->offer(registrationId: $id, actingUid: $uid, recipientUid: $account));
+			return new JSONResponse(data: $this->transfers->offer(registrationId: $id, parties: ['actingUid' => $uid, 'recipientUid' => $account]));
 		} catch (RegistrationChangeRefusedException $e) {
 			return $this->refused(refusal: $e);
 		}

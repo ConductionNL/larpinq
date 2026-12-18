@@ -389,6 +389,24 @@ export async function fetchRegistrationCasting(registrationId) {
 		return { state: 'failed' }
 	}
 	const event = await bodyOf(eventResponse)
+	return {
+		state: 'ok',
+		registration,
+		event,
+		characters,
+		preferences,
+		crew: await crewOf(eventId, assignments),
+	}
+}
+
+/**
+ * The event's crew roles that the assignments point at.
+ *
+ * @param {string} eventId The event uuid.
+ * @param {Array<object>} assignments The registration's crew assignments.
+ * @return {Promise<Array<object>>} The assigned roles.
+ */
+async function crewOf(eventId, assignments) {
 	const roles =
 		eventId === ''
 			? []
@@ -396,14 +414,7 @@ export async function fetchRegistrationCasting(registrationId) {
 	const assignedRoles = new Set(
 		assignments.map((assignment) => String(assignment?.crewRole ?? '')),
 	)
-	return {
-		state: 'ok',
-		registration,
-		event,
-		characters,
-		preferences,
-		crew: roles.filter((role) => assignedRoles.has(idOf(role))),
-	}
+	return roles.filter((role) => assignedRoles.has(idOf(role)))
 }
 
 /**
