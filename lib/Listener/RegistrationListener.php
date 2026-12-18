@@ -137,15 +137,14 @@ class RegistrationListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
 	 */
 	private function beforeWrite(object $event, array $entities): void {
-		[$entity, $old] = $entities;
-		if ($this->isRegistration(entity: $entity) === false) {
+		if ($this->isRegistration(entity: $entities[0]) === false) {
 			return;
 		}
 
-		$new = PreWriteEvent::dataOf(entity: $entity);
+		$new = PreWriteEvent::dataOf(entity: $entities[0]);
 		$stored = null;
-		if ($old !== null) {
-			$stored = PreWriteEvent::dataOf(entity: $old);
+		if ($entities[1] !== null) {
+			$stored = PreWriteEvent::dataOf(entity: $entities[1]);
 		}
 
 		$checked = $this->writeCheck->check(new: $new, stored: $stored);

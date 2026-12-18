@@ -347,7 +347,6 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function placeOutcome(array $event, array $registration): string {
-		$excludeId = (string)($registration['id'] ?? '');
 		$capacity = $event['capacity'] ?? null;
 		$eventLimited = is_int($capacity) === true || is_numeric($capacity) === true;
 		if ($eventLimited === false && $this->places->ticketLimit(registration: $registration) === null) {
@@ -360,11 +359,11 @@ class RegistrationService implements RegistrationServiceInterface {
 			return self::WAITLISTED;
 		}
 
-		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $excludeId) >= (int)$capacity) {
+		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: (string)($registration['id'] ?? '')) >= (int)$capacity) {
 			return self::WAITLISTED;
 		}
 
-		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $excludeId])) === true) {
+		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => (string)($registration['id'] ?? '')])) === true) {
 			return self::WAITLISTED;
 		}
 
