@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
-use RuntimeException;
-
 /**
  * Raised when a cancellation, a transfer or an added participant is refused;
  * the message is the untranslated reason the player or game master reads, the
@@ -32,26 +30,5 @@ use RuntimeException;
  *
  * @spec openspec/specs/event-registration/spec.md
  */
-class RegistrationChangeRefusedException extends RuntimeException {
-
-	/**
-	 * Constructor.
-	 *
-	 * @param string $message The untranslated reason.
-	 * @param int $status The HTTP status (403 not allowed, 404 unknown, 409 not now, 422 incomplete).
-	 */
-	public function __construct(string $message, private readonly int $status) {
-		parent::__construct(message: $message);
-	}//end __construct()
-
-	/**
-	 * The HTTP status to answer with.
-	 *
-	 * @return int The status.
-	 *
-	 * @spec openspec/specs/event-registration/spec.md
-	 */
-	public function getStatus(): int {
-		return $this->status;
-	}//end getStatus()
+class RegistrationChangeRefusedException extends StatusRefusedException {
 }//end class
