@@ -324,7 +324,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 		$needs = [
 			'leader' => [$caller->isLeader, 'membership_leader_only'],
 			'owner'  => [$caller->isOwner, 'membership_member_only'],
-		][$who] ?? [true, ''];
+		][$who];
 		if ($needs[0] === false) {
 			return $this->refuse(code: $needs[1]);
 		}
