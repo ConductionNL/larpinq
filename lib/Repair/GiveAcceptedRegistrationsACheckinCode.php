@@ -29,6 +29,7 @@ namespace OCA\Larpinq\Repair;
 use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCA\Larpinq\Service\CheckinCode;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 use Throwable;
 
 /**
@@ -36,7 +37,7 @@ use Throwable;
  *
  * @spec openspec/specs/event-checkin-roster/spec.md#requirement-every-accepted-registration-has-a-check-in-code-req-eqc-001
  */
-class GiveAcceptedRegistrationsACheckinCode extends RegisterBackfillStep {
+class GiveAcceptedRegistrationsACheckinCode extends RegisterBackfillStep implements IRepairStep {
 
 	/**
 	 * The most accepted registrations read in one pass.

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Repair;
 
 use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
-use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/character-management/spec.md
  */
-abstract class RegisterBackfillStep implements IRepairStep {
+abstract class RegisterBackfillStep {
 
 	/**
 	 * Constructor.

@@ -28,6 +28,7 @@ namespace OCA\Larpinq\Repair;
 
 use OCA\Larpinq\Service\CharacterStatusGuard;
 use OCP\Migration\IOutput;
+use OCP\Migration\IRepairStep;
 use Throwable;
 
 /**
@@ -37,7 +38,7 @@ use Throwable;
  *
  * @spec openspec/specs/character-management/spec.md
  */
-class BackfillCharacterStatus extends RegisterBackfillStep {
+class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairStep {
 
 	/**
 	 * Characters read per page.
