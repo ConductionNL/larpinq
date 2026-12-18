@@ -11,6 +11,22 @@
 
 import { firstId } from '../services/characterBuilds.js'
 
+/**
+ * The state every character dialog starts with: loading, no character yet,
+ * nothing chosen, not posting and no refusal.
+ *
+ * @return {object} The initial data fields.
+ */
+export function characterDialogState() {
+	return {
+		status: 'loading',
+		character: null,
+		selected: null,
+		busy: false,
+		refusal: '',
+	}
+}
+
 export const characterDialog = {
 	props: {
 		/**

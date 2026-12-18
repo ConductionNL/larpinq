@@ -89,7 +89,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { characterDialog } from '../mixins/characterDialog.js'
+import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
 import { fetchHeldSkills, removeSkill } from '../services/skillRemoval.js'
 
 export default {
@@ -103,12 +103,8 @@ export default {
 
 	data() {
 		return {
-			status: 'loading',
-			character: null,
+			...characterDialogState(),
 			skills: [],
-			selected: null,
-			busy: false,
-			refusal: '',
 			removedName: '',
 		}
 	},
