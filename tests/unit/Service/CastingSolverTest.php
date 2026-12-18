@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
  * REQ-ECC-002: the best overall casting.
  *
  * @covers \OCA\Larpinq\Service\CastingSolver
+ * @covers \OCA\Larpinq\Service\CastingCostMatrix
+ * @covers \OCA\Larpinq\Service\HungarianAssignment
  */
 class CastingSolverTest extends TestCase {
 
