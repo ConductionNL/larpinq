@@ -100,7 +100,7 @@ Maak een [featureverzoek](https://github.com/ConductionNL/larpinq/issues)
            current floor: min-version is a >= bound on dependencies, not an
            equality, and this app has its own PHP floor to honour.
 
-        CI matches this: nextcloud-test-refs in .github/workflows/code-quality.yml
+        CI matches this: nextcloud-test-refs in .github/workflow-sync.yml
         is ["stable32"] only, so no leg tests a version below the declared floor.
         Check that list before changing this value — PR #282/#284 ping-ponged
         because a 32 floor makes `occ app:enable` refuse on a stable31 leg, and

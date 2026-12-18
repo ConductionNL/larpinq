@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/larpinq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/larpinq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/larpinq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/larpinq/actions/workflows/code-quality.yml"><img src="https://github.com/ConductionNL/larpinq/actions/workflows/code-quality.yml/badge.svg" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/larpinq/actions/workflows/ci.yml"><img src="https://github.com/ConductionNL/larpinq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://larpingapp.app"><img src="https://img.shields.io/badge/docs-larpingapp.app-green" alt="Documentation"></a>
 </p>
 
