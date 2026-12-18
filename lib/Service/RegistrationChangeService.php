@@ -112,8 +112,7 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 *
 	 * @param string $registrationId The caller's own registration.
 	 * @param string $actingUid Who books.
-	 * @param string $name The new participant's name, or ''.
-	 * @param string $playerId A player the caller booked before, or ''.
+	 * @param array{name?: string, player?: string} $participant The new participant's name, or the id of a player the caller booked before.
 	 *
 	 * @return array<string, mixed> The participant's registration.
 	 *
@@ -123,14 +122,14 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
-	public function addParticipant(string $registrationId, string $actingUid, string $name, string $playerId = ''): array {
+	public function addParticipant(string $registrationId, string $actingUid, array $participant): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$participant = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
 		if ($participant === false || (string)($registration['status'] ?? '') === 'cancelled') {
 			throw new RegistrationChangeRefusedException('Only the person who signed up can add participants to this booking.', 403);
 		}
 
-		$player = $this->participant(actingUid: $actingUid, name: trim($name), playerId: $playerId);
+		$player = $this->participant(actingUid: $actingUid, participant: $participant);
 		$group = (string)($registration['bookingGroup'] ?? '');
 		if ($group === '') {
 			$group = $this->uuid();
@@ -215,24 +214,19 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 * The participant's player: a player the caller booked before, or a new one.
 	 *
 	 * @param string $actingUid Who books.
-	 * @param string $name The new participant's name, or ''.
-	 * @param string $playerId A player the caller booked before, or ''.
+	 * @param array{name?: string, player?: string} $participant The new participant's name, or a player the caller booked before.
 	 *
 	 * @return string The player id.
 	 *
 	 * @throws RegistrationChangeRefusedException When neither is usable.
 	 */
-	private function participant(string $actingUid, string $name, string $playerId): string {
+	private function participant(string $actingUid, array $participant): string {
+		$playerId = (string)($participant['player'] ?? '');
 		if ($playerId !== '') {
-			$filters = ['bookedByUid' => $actingUid, 'player' => $playerId];
-			$booked = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: $filters, limit: 1);
-			if ($booked === []) {
-				throw new RegistrationChangeRefusedException('You can only add players you booked before.', 403);
-			}
-
-			return $playerId;
+			return $this->bookedPlayer(actingUid: $actingUid, playerId: $playerId);
 		}
 
+		$name = trim((string)($participant['name'] ?? ''));
 		if ($name === '') {
 			throw new RegistrationChangeRefusedException('Give the participant a name.', 422);
 		}
@@ -240,6 +234,26 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 		$player = $this->fetcher->saveObjectWithAppAuthority(objectType: 'player', data: ['name' => mb_substr($name, 0, 255)]);
 		return (string)($player['id'] ?? '');
 	}//end participant()
+
+	/**
+	 * A player the caller booked before.
+	 *
+	 * @param string $actingUid Who books.
+	 * @param string $playerId The player.
+	 *
+	 * @return string The player id.
+	 *
+	 * @throws RegistrationChangeRefusedException When the caller never booked this player.
+	 */
+	private function bookedPlayer(string $actingUid, string $playerId): string {
+		$filters = ['bookedByUid' => $actingUid, 'player' => $playerId];
+		$booked  = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: $filters, limit: 1);
+		if ($booked === []) {
+			throw new RegistrationChangeRefusedException('You can only add players you booked before.', 403);
+		}
+
+		return $playerId;
+	}//end bookedPlayer()
 
 	/**
 	 * Whether the caller is the participant or the booker.
