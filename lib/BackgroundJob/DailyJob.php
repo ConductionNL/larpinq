@@ -71,6 +71,8 @@ abstract class DailyJob extends TimedJob {
 	 * @param DateTimeImmutable $now The moment of the run.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	abstract protected function daily(DateTimeImmutable $now): void;
 }//end class
