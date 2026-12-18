@@ -104,8 +104,7 @@ class RegistrationListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		if (PreWriteEvent::isPreWrite(event: $event) === true) {
-			[$entity, $old] = PreWriteEvent::entitiesOf(event: $event);
-			$this->beforeWrite(event: $event, entity: $entity, old: $old);
+			$this->beforeWrite(event: $event);
 			return;
 		}
 
@@ -128,9 +127,7 @@ class RegistrationListener implements IEventListener {
 	/**
 	 * Decide the status and check the character before a registration is stored.
 	 *
-	 * @param object $event The Creating or Updating event.
-	 * @param object $entity The registration as it will be stored.
-	 * @param object|null $old The stored registration, or null on create.
+	 * @param Event $event The Creating or Updating event, carrying the registration as it will be stored and the stored one (none on create).
 	 *
 	 * @return void
 	 *
@@ -138,7 +135,8 @@ class RegistrationListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
 	 */
-	private function beforeWrite(object $event, object $entity, ?object $old): void {
+	private function beforeWrite(Event $event): void {
+		[$entity, $old] = PreWriteEvent::entitiesOf(event: $event);
 		if ($this->isRegistration(entity: $entity) === false) {
 			return;
 		}
