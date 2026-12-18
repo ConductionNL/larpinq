@@ -267,7 +267,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		$eventId = (string)($new['event'] ?? '');
 		$wasAccepted = (string)($old['status'] ?? '') === self::ACCEPTED;
 		try {
-			$this->syncParticipants(eventId: $eventId, new: $new, old: $old);
+			$this->syncParticipants(new: $new, old: $old);
 		} catch (Throwable $e) {
 			$this->logger->error('Larpinq: the participants of event {event} did not follow a registration.', ['event' => $eventId, 'exception' => $e]);
 		} finally {
@@ -374,24 +374,16 @@ class RegistrationService implements RegistrationServiceInterface {
 	/**
 	 * Put the character of an accepted registration in the event, and take it out when the registration leaves accepted.
 	 *
-	 * @param string $eventId The event.
-	 * @param array<string, mixed> $new The stored registration.
+	 * @param array<string, mixed> $new The stored registration; its event is the one changed.
 	 * @param array<string, mixed>|null $old The registration before.
 	 *
 	 * @return void
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	private function syncParticipants(string $eventId, array $new, ?array $old): void {
-		$remove = '';
-		if ((string)($old['status'] ?? '') === self::ACCEPTED) {
-			$remove = (string)($old['character'] ?? '');
-		}
-
-		$add = '';
-		if ((string)($new['status'] ?? '') === self::ACCEPTED) {
-			$add = (string)($new['character'] ?? '');
-		}
-
+	private function syncParticipants(array $new, ?array $old): void {
+		$eventId = (string)($new['event'] ?? '');
+		$remove  = $this->acceptedCharacter(registration: $old);
+		$add     = $this->acceptedCharacter(registration: $new);
 		if ($remove === $add) {
 			return;
 		}
@@ -408,6 +400,21 @@ class RegistrationService implements RegistrationServiceInterface {
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'event', data: ['players' => $next], uuid: $eventId);
 	}//end syncParticipants()
+
+	/**
+	 * The character of an accepted registration, or '' when it is not accepted (or absent).
+	 *
+	 * @param array<string, mixed>|null $registration The registration.
+	 *
+	 * @return string The character id, or ''.
+	 */
+	private function acceptedCharacter(?array $registration): string {
+		if ((string)($registration['status'] ?? '') !== self::ACCEPTED) {
+			return '';
+		}
+
+		return (string)($registration['character'] ?? '');
+	}//end acceptedCharacter()
 
 	/**
 	 * Accept the oldest waitlisted registration of the event, through the same decision.
