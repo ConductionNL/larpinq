@@ -8,91 +8,51 @@
   everyone else.
 -->
 <template>
-	<CnDialog
-		:name="t('larpinq', 'Download run sheet')"
-		data-testid="runsheet-dialog"
-		@closing="$emit('close')">
-		<p v-if="loading">
-			{{ t('larpinq', 'Loading templates') }}
-		</p>
-		<p v-else-if="!available" data-testid="runsheet-unavailable" role="alert">
-			{{
-				t(
-					'larpinq',
-					'PDF export needs the document app. Ask an administrator to enable it.',
-				)
-			}}
-		</p>
-		<p v-else-if="templates.length === 0" data-testid="runsheet-no-templates">
-			{{
-				t(
-					'larpinq',
-					'There is no run sheet template yet. Add one in the document app.',
-				)
-			}}
-		</p>
-		<NcSelect
-			v-else
-			v-model="selected"
-			data-testid="runsheet-template"
-			:inputLabel="t('larpinq', 'Template')"
-			:options="templates"
-			label="name"
-			:clearable="false" />
-
-		<template #actions>
-			<NcButton data-testid="runsheet-cancel" @click="$emit('close')">
-				{{ t('larpinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				data-testid="runsheet-download"
-				variant="primary"
-				:disabled="!downloadable"
-				@click="download">
-				{{ t('larpinq', 'Download PDF') }}
-			</NcButton>
-		</template>
-	</CnDialog>
+	<PdfTemplateDialog
+		:title="t('larpinq', 'Download run sheet')"
+		testid="runsheet"
+		:noTemplatesText="
+			t(
+				'larpinq',
+				'There is no run sheet template yet. Add one in the document app.',
+			)
+		"
+		:url="downloadUrl"
+		:waiting="waiting"
+		@close="$emit('close')" />
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
-import NcSelect from '@nextcloud/vue/components/NcSelect'
+import { translate as t } from '@nextcloud/l10n'
+import PdfTemplateDialog from './PdfTemplateDialog.vue'
 import { eventDialog } from '../mixins/eventDialog.js'
-import { templateDownload } from '../mixins/templateDownload.js'
-import { canDownload } from '../services/characterPdf.js'
 import { runsheetUrl } from '../services/eventRunsheet.js'
 
 export default {
 	name: 'RunsheetDownloadDialog',
 
-	components: { NcButton, CnDialog, NcSelect },
+	components: { PdfTemplateDialog },
 
-	mixins: [eventDialog, templateDownload],
+	mixins: [eventDialog],
 
 	emits: ['close'],
 
 	computed: {
 		/**
-		 * Whether Download PDF may be pressed.
+		 * Whether the event to download is still unknown.
 		 *
-		 * @return {boolean} True when the list has loaded, a template is chosen and the event is known.
+		 * @return {boolean} True when there is no event id.
 		 *
 		 * @spec openspec/specs/pdf-export/spec.md
 		 */
-		downloadable() {
-			return (
-				this.id !== ''
-				&& canDownload({
-					loading: this.loading,
-					templateId: this.selected?.id ?? null,
-				})
-			)
+		waiting() {
+			return this.id === ''
 		},
 	},
 
 	methods: {
+		t,
+
 		/**
 		 * Where the event's run sheet in a template is served.
 		 *

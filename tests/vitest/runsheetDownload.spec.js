@@ -13,6 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import PdfTemplateDialog from '../../src/dialogs/PdfTemplateDialog.vue'
 import RunsheetDownloadDialog from '../../src/dialogs/RunsheetDownloadDialog.vue'
 import manifest from '../../src/manifest.json'
 import { eventDialog } from '../../src/mixins/eventDialog.js'
@@ -119,22 +120,35 @@ describe('RunsheetDownloadDialog', () => {
 	})
 
 	it('allows Download only once loaded, with a template and an event', () => {
-		const downloadable = RunsheetDownloadDialog.computed.downloadable
+		const downloadable = PdfTemplateDialog.computed.downloadable
+		const waiting = (id) => RunsheetDownloadDialog.computed.waiting.call({ id })
 		expect(
 			downloadable.call({
-				id: 'evt-1',
+				waiting: waiting('evt-1'),
 				loading: false,
 				selected: { id: TPL },
 			}),
 		).toBe(true)
 		expect(
-			downloadable.call({ id: 'evt-1', loading: true, selected: { id: TPL } }),
+			downloadable.call({
+				waiting: waiting('evt-1'),
+				loading: true,
+				selected: { id: TPL },
+			}),
 		).toBe(false)
 		expect(
-			downloadable.call({ id: 'evt-1', loading: false, selected: null }),
+			downloadable.call({
+				waiting: waiting('evt-1'),
+				loading: false,
+				selected: null,
+			}),
 		).toBe(false)
 		expect(
-			downloadable.call({ id: '', loading: false, selected: { id: TPL } }),
+			downloadable.call({
+				waiting: waiting(''),
+				loading: false,
+				selected: { id: TPL },
+			}),
 		).toBe(false)
 	})
 
