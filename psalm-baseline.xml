@@ -292,7 +292,7 @@
   </file>
   <file src="lib/Service/RegistrationChangeService.php">
     <MissingOverrideAttribute>
-      <code><![CDATA[public function addParticipant(string $registrationId, string $actingUid, string $name, string $playerId = ''): array {]]></code>
+      <code><![CDATA[public function addParticipant(string $registrationId, string $actingUid, array $participant): array {]]></code>
       <code><![CDATA[public function cancel(string $registrationId, string $actingUid, string $choice = ''): array {]]></code>
       <code><![CDATA[public function whatMayChange(string $registrationId, string $actingUid): array {]]></code>
     </MissingOverrideAttribute>
