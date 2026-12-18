@@ -143,10 +143,7 @@ class CastingService {
 			$seen['character'][$characterId]       = true;
 
 			if ($reason === null) {
-				$reason = $this->write(
-					player: (string)$registrations[$registrationId]['player'],
-					pair: ['registration' => $registrationId, 'character' => $characterId]
-				);
+				$reason = $this->write(registration: $registrations[$registrationId], characterId: $characterId, registrationId: $registrationId);
 			}
 
 			if ($reason !== null) {
@@ -192,20 +189,19 @@ class CastingService {
 	/**
 	 * Write one pair: the character to its player, the registration to its character.
 	 *
-	 * @param string                                          $player The registration's player.
-	 * @param array{registration: string, character: string} $pair   The registration and character ids.
+	 * @param array<string, mixed> $registration   The registration.
+	 * @param string               $characterId    The character id.
+	 * @param string               $registrationId The registration id.
 	 *
 	 * @return string|null The reason the write was refused, or null when both were written.
 	 *
 	 * @spec openspec/specs/event-casting/spec.md
 	 */
-	private function write(string $player, array $pair): ?string {
-		$characterId    = $pair['character'];
-		$registrationId = $pair['registration'];
+	private function write(array $registration, string $characterId, string $registrationId): ?string {
 		try {
 			$this->fetcher->updateObject(
 				objectType: 'character',
-				data: ['ocName' => $player, 'castingEvent' => null],
+				data: ['ocName' => (string)$registration['player'], 'castingEvent' => null],
 				uuid: $characterId
 			);
 		} catch (\Throwable $e) {

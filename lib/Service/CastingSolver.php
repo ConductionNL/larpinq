@@ -76,8 +76,8 @@ class CastingSolver {
 			return ['pairs' => [], 'unmatched' => $players];
 		}
 
-		$costs      = new CastingCostMatrix(players: $players, characters: $characters, ranks: $ranks);
-		$assignment = (new HungarianAssignment(cost: $costs->matrix()))->assignment();
+		$costs      = new CastingCostMatrix(ranks: $ranks);
+		$assignment = (new HungarianAssignment(cost: $costs->matrix(players: $players, characters: $characters)))->assignment();
 
 		$pairs     = [];
 		$unmatched = [];

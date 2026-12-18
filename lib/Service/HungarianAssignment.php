@@ -85,6 +85,13 @@ final class HungarianAssignment {
 	private array $minimum = [];
 
 	/**
+	 * The row being relaxed, 1-based.
+	 *
+	 * @var int
+	 */
+	private int $current = 0;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param list<list<int>> $cost The square cost matrix.
@@ -138,12 +145,23 @@ final class HungarianAssignment {
 			$column = $next;
 		} while ($this->rowOfColumn[$column] !== 0);
 
+		$this->augment(column: $column);
+	}//end assignRow()
+
+	/**
+	 * Flip the assignment along the augmenting path that ends in a free column.
+	 *
+	 * @param int $column The free column the path reached.
+	 *
+	 * @return void
+	 */
+	private function augment(int $column): void {
 		do {
 			$previous = $this->way[$column];
 			$this->rowOfColumn[$column] = $this->rowOfColumn[$previous];
 			$column = $previous;
 		} while ($column !== 0);
-	}//end assignRow()
+	}//end augment()
 
 	/**
 	 * Relax the reduced costs from one column's row and pick the closest unused column.
@@ -153,21 +171,14 @@ final class HungarianAssignment {
 	 * @return int The closest unused column.
 	 */
 	private function closestColumn(int $from): int {
-		$current = $this->rowOfColumn[$from];
-		$line    = $this->cost[($current - 1)];
-		$delta   = PHP_INT_MAX;
-		$next    = 0;
+		$this->current = $this->rowOfColumn[$from];
+		[$delta, $next] = [PHP_INT_MAX, 0];
 		for ($candidate = 1; $candidate <= $this->size; $candidate++) {
 			if ($this->used[$candidate] === true) {
 				continue;
 			}
 
-			$reduced = ($line[($candidate - 1)] - $this->rowPotential[$current] - $this->columnPotential[$candidate]);
-			if ($reduced < $this->minimum[$candidate]) {
-				$this->minimum[$candidate] = $reduced;
-				$this->way[$candidate]     = $from;
-			}
-
+			$this->relax(candidate: $candidate, from: $from);
 			if ($this->minimum[$candidate] < $delta) {
 				$delta = $this->minimum[$candidate];
 				$next  = $candidate;
@@ -176,6 +187,22 @@ final class HungarianAssignment {
 
 		return $next;
 	}//end closestColumn()
+
+	/**
+	 * Lower a column's smallest reduced cost through the current row, remembering the path.
+	 *
+	 * @param int $candidate The unused column.
+	 * @param int $from      The column whose row is relaxed.
+	 *
+	 * @return void
+	 */
+	private function relax(int $candidate, int $from): void {
+		$reduced = ($this->cost[($this->current - 1)][($candidate - 1)] - $this->rowPotential[$this->current] - $this->columnPotential[$candidate]);
+		if ($reduced < $this->minimum[$candidate]) {
+			$this->minimum[$candidate] = $reduced;
+			$this->way[$candidate]     = $from;
+		}
+	}//end relax()
 
 	/**
 	 * Move the potentials by delta: rows and columns on the tree, and the slack of the rest.
