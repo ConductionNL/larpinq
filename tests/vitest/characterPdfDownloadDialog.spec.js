@@ -9,6 +9,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CharacterPdfDownloadDialog from '../../src/dialogs/CharacterPdfDownloadDialog.vue'
+import { templateDownload } from '../../src/mixins/templateDownload.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, key) => key,
@@ -33,8 +34,8 @@ async function mounted(status, body) {
 		status,
 		json: async () => body,
 	})
-	const self = CharacterPdfDownloadDialog.data()
-	await CharacterPdfDownloadDialog.mounted.call(self)
+	const self = templateDownload.data()
+	await templateDownload.mounted.call(self)
 	return self
 }
 
@@ -105,9 +106,7 @@ describe('CharacterPdfDownloadDialog computed', () => {
 		[{ loading: false, selected: null }, false],
 		[{ loading: false, selected: { id: '' } }, false],
 	])('%j downloadable: %s', (self, expected) => {
-		expect(CharacterPdfDownloadDialog.computed.downloadable.call(self)).toBe(
-			expected,
-		)
+		expect(templateDownload.computed.downloadable.call(self)).toBe(expected)
 	})
 })
 
@@ -117,8 +116,9 @@ describe('CharacterPdfDownloadDialog download', () => {
 		globalThis.window = { open }
 		const emitted = []
 
-		CharacterPdfDownloadDialog.methods.download.call({
+		templateDownload.methods.download.call({
 			downloadable: true,
+			downloadUrl: CharacterPdfDownloadDialog.methods.downloadUrl,
 			id: 'c 1',
 			selected: { id: 't/1' },
 			$emit: (...args) => emitted.push(args),
@@ -137,7 +137,7 @@ describe('CharacterPdfDownloadDialog download', () => {
 		globalThis.window = { open }
 		const emitted = []
 
-		CharacterPdfDownloadDialog.methods.download.call({
+		templateDownload.methods.download.call({
 			downloadable: false,
 			$emit: (...args) => emitted.push(args),
 		})

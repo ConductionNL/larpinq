@@ -68,19 +68,17 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import {
-	canDownload,
-	characterPdfUrl,
-	fetchCharacterPdfTemplates,
-} from '../services/characterPdf.js'
+import { templateDownload } from '../mixins/templateDownload.js'
+import { characterPdfUrl } from '../services/characterPdf.js'
 
 export default {
 	name: 'CharacterPdfDownloadDialog',
 
 	components: { NcButton, CnDialog, NcSelect },
+
+	mixins: [templateDownload],
 
 	props: {
 		/**
@@ -96,16 +94,6 @@ export default {
 
 	emits: ['close'],
 
-	data() {
-		return {
-			loading: true,
-			available: false,
-			forbidden: false,
-			templates: [],
-			selected: null,
-		}
-	},
-
 	computed: {
 		/**
 		 * The character this dialog downloads.
@@ -118,57 +106,19 @@ export default {
 			const fromProp = this.characterId.startsWith('@') ? '' : this.characterId
 			return fromProp || String(this.$route?.params?.id ?? '')
 		},
-
-		/**
-		 * Whether Download PDF may be pressed (PDF-044).
-		 *
-		 * @return {boolean} True when a template is chosen and the list has loaded.
-		 *
-		 * @spec openspec/specs/pdf-export/spec.md
-		 */
-		downloadable() {
-			return canDownload({
-				loading: this.loading,
-				templateId: this.selected?.id ?? null,
-			})
-		},
-	},
-
-	/**
-	 * Load the templates, then enable the picker.
-	 *
-	 * @return {Promise<void>}
-	 *
-	 * @spec openspec/specs/pdf-export/spec.md
-	 */
-	async mounted() {
-		const state = await fetchCharacterPdfTemplates()
-		this.available = state.available
-		this.forbidden = state.forbidden
-		this.templates = state.templates
-		this.loading = false
 	},
 
 	methods: {
-		t,
-
 		/**
-		 * Open the PDF in a new tab and close the dialog.
+		 * Where the character sheet in a template is served.
 		 *
-		 * @return {void}
+		 * @param {string} templateId The template.
+		 * @return {string} The URL.
 		 *
 		 * @spec openspec/specs/pdf-export/spec.md
 		 */
-		download() {
-			if (!this.downloadable) {
-				return
-			}
-			window.open(
-				characterPdfUrl(this.id, this.selected.id),
-				'_blank',
-				'noopener',
-			)
-			this.$emit('close')
+		downloadUrl(templateId) {
+			return characterPdfUrl(this.id, templateId)
 		},
 	},
 }

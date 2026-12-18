@@ -15,6 +15,7 @@ import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RunsheetDownloadDialog from '../../src/dialogs/RunsheetDownloadDialog.vue'
 import manifest from '../../src/manifest.json'
+import { templateDownload } from '../../src/mixins/templateDownload.js'
 import { runsheetUrl } from '../../src/services/eventRunsheet.js'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, key) => key }))
@@ -91,9 +92,9 @@ describe('RunsheetDownloadDialog', () => {
 				{ id: '', name: 'broken' },
 			],
 		})
-		const self = RunsheetDownloadDialog.data()
+		const self = templateDownload.data()
 
-		await RunsheetDownloadDialog.mounted.call(self)
+		await templateDownload.mounted.call(self)
 
 		expect(urls).toEqual(['/index.php/apps/larpinq/api/pdf/templates'])
 		expect(self).toMatchObject({
@@ -105,9 +106,9 @@ describe('RunsheetDownloadDialog', () => {
 
 	it('says the document app is missing', async () => {
 		answer(200, { available: false, templates: [] })
-		const self = RunsheetDownloadDialog.data()
+		const self = templateDownload.data()
 
-		await RunsheetDownloadDialog.mounted.call(self)
+		await templateDownload.mounted.call(self)
 
 		expect(self).toMatchObject({
 			loading: false,
@@ -142,11 +143,12 @@ describe('RunsheetDownloadDialog', () => {
 		const self = {
 			id: 'evt-1',
 			downloadable: true,
+			downloadUrl: RunsheetDownloadDialog.methods.downloadUrl,
 			selected: { id: TPL },
 			$emit: vi.fn(),
 		}
 
-		RunsheetDownloadDialog.methods.download.call(self)
+		templateDownload.methods.download.call(self)
 
 		expect(open).toHaveBeenCalledWith(
 			`/index.php/apps/larpinq/events/evt-1/runsheet/${TPL}`,
@@ -161,7 +163,7 @@ describe('RunsheetDownloadDialog', () => {
 		vi.stubGlobal('window', { open })
 		const self = { downloadable: false, $emit: vi.fn() }
 
-		RunsheetDownloadDialog.methods.download.call(self)
+		templateDownload.methods.download.call(self)
 
 		expect(open).not.toHaveBeenCalled()
 		expect(self.$emit).not.toHaveBeenCalled()
