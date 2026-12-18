@@ -76,14 +76,14 @@ class CastingSolver {
 			return ['pairs' => [], 'unmatched' => $players];
 		}
 
-		$cost       = $this->costMatrix(players: $players, characters: $characters, ranks: $ranks);
-		$assignment = (new HungarianAssignment(cost: $cost))->assignment();
+		$costs      = new CastingCostMatrix(players: $players, characters: $characters, ranks: $ranks);
+		$assignment = (new HungarianAssignment(cost: $costs->matrix()))->assignment();
 
 		$pairs     = [];
 		$unmatched = [];
 		foreach ($players as $row => $registration) {
 			$column = ($assignment[$row] ?? -1);
-			$rank   = $this->rankOf(ranks: $ranks, registration: $registration, character: ($characters[$column] ?? ''));
+			$rank   = $costs->rankOf(registration: $registration, character: ($characters[$column] ?? ''));
 			if ($rank === null) {
 				$unmatched[] = $registration;
 				continue;
@@ -94,61 +94,4 @@ class CastingSolver {
 
 		return ['pairs' => $pairs, 'unmatched' => $unmatched];
 	}//end solve()
-
-	/**
-	 * The square cost matrix: players by characters, padded with unranked cost.
-	 *
-	 * @param list<string>                       $players    The registration ids, earliest first.
-	 * @param list<string>                       $characters The character ids.
-	 * @param array<string, array<string, int>> $ranks      The ranks.
-	 *
-	 * @return list<list<int>> The matrix.
-	 */
-	private function costMatrix(array $players, array $characters, array $ranks): array {
-		$playerCount = count($players);
-		$size        = max($playerCount, count($characters));
-
-		// Lexicographic weights: the sign-up term of a whole solution stays below
-		// one first choice, and every first-choice difference stays below one rank.
-		// The sign-up term rewards a match by how good it is and how early the
-		// player signed up, so an earlier sign-up wins a tie on the same rank.
-		$signUpTotal = (self::MAX_RANK * $playerCount * $playerCount);
-		$firstWeight = ($signUpTotal + 1);
-		$rankWeight  = (($playerCount + 1) * $firstWeight + 1);
-		$unranked    = ((self::MAX_RANK * $playerCount + 1) * $rankWeight);
-
-		$matrix = [];
-		for ($row = 0; $row < $size; $row++) {
-			$line = array_fill(0, $size, $unranked);
-			for ($column = 0; $column < $size; $column++) {
-				$rank = $this->rankOf(ranks: $ranks, registration: ($players[$row] ?? ''), character: ($characters[$column] ?? ''));
-				if ($rank !== null) {
-					$first         = (int)($rank === 1);
-					$line[$column] = ($rank * $rankWeight - $first * $firstWeight - (self::MAX_RANK + 1 - $rank) * ($playerCount - $row));
-				}
-			}
-
-			$matrix[] = $line;
-		}
-
-		return $matrix;
-	}//end costMatrix()
-
-	/**
-	 * The rank a player gave a character, or null when they did not rank it.
-	 *
-	 * @param array<string, array<string, int>> $ranks        The ranks.
-	 * @param string                             $registration The registration id.
-	 * @param string                             $character    The character id.
-	 *
-	 * @return int|null The rank 1 to 5, or null.
-	 */
-	private function rankOf(array $ranks, string $registration, string $character): ?int {
-		$rank = ($ranks[$registration][$character] ?? null);
-		if (is_int($rank) === false || $rank < 1 || $rank > self::MAX_RANK) {
-			return null;
-		}
-
-		return $rank;
-	}//end rankOf()
 }//end class
