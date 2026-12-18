@@ -14,6 +14,7 @@
 import { generateUrl } from '@nextcloud/router'
 import { patchObject } from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
+import { failureOf } from './responseBody.js'
 
 const REGISTRATION = '/apps/openregister/api/objects/larpinq/larping_registration'
 
@@ -24,11 +25,9 @@ const REGISTRATION = '/apps/openregister/api/objects/larpinq/larping_registratio
  * @return {Promise<object>} The body with `state: 'ok'`, or `{state: 'refused'|'failed'}`.
  */
 async function answer(response) {
-	if (response.status === 403) {
-		return { state: 'refused' }
-	}
-	if (!response.ok) {
-		return { state: 'failed' }
+	const failure = failureOf(response)
+	if (failure) {
+		return failure
 	}
 	return { state: 'ok', ...(await response.json()) }
 }

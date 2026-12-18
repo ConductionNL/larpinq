@@ -13,7 +13,7 @@
 
 import { generateUrl } from '@nextcloud/router'
 import { jsonHeaders } from './requestHeaders.js'
-import { bodyOf, outcomeOf } from './responseBody.js'
+import { bodyOf, failureOf, outcomeOf } from './responseBody.js'
 
 const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
@@ -113,11 +113,9 @@ export async function fetchProposal(eventId) {
 		),
 		{ headers: jsonHeaders() },
 	)
-	if (response.status === 403) {
-		return { state: 'refused' }
-	}
-	if (!response.ok) {
-		return { state: 'failed' }
+	const failure = failureOf(response)
+	if (failure) {
+		return failure
 	}
 	return { state: 'ok', ...(await bodyOf(response)) }
 }
