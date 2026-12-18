@@ -96,7 +96,8 @@ class ParticipantContact {
 	 * The key that counts a person once: their account, else their player,
 	 * else the registration itself.
 	 *
-	 * @param array{uid: string, player: string, registration: string} $ids The account's user id, the player's object id and the registration's id; '' when there is none.
+	 * @param array{uid: string, player: string, registration: string} $ids The account's user id, the player's object id and the
+	 *        registration's id; '' when there is none.
 	 *
 	 * @return string
 	 *

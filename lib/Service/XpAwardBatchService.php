@@ -240,7 +240,8 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * Why a row is refused, or null when it may be written.
 	 *
 	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
-	 * @param array{onRoster: array<string,bool>, awarded: array<string,int>} $state The roster's character ids and the awards so far per character for this event.
+	 * @param array{onRoster: array<string,bool>, awarded: array<string,int>} $state The roster's character ids and the awards so far
+	 *        per character for this event.
 	 *
 	 * @return string|null The refusal code: not-on-roster, invalid-amount, duplicate, extra-needs-reason.
 	 */

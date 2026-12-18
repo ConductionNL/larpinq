@@ -140,7 +140,7 @@ class PortalProfileListener implements IEventListener {
 	/**
 	 * A new character without an account name gets its owner's.
 	 *
-	 * @param Event $event The creating event.
+	 * @param mixed $event The creating event.
 	 * @param array<string, mixed> $data The character as it will be saved.
 	 *
 	 * @return void
@@ -148,7 +148,7 @@ class PortalProfileListener implements IEventListener {
 	 * @psalm-suppress MixedMethodCall  OpenRegister event classes are optional dependencies.
 	 * @psalm-suppress MixedArgument    OpenRegister event classes are optional dependencies.
 	 */
-	private function defaultOcName(Event $event, array $data): void {
+	private function defaultOcName(mixed $event, array $data): void {
 		$owner = (string)($data['ownerRef'] ?? '');
 		if ($owner !== '' && (string)($data['ocName'] ?? '') === '') {
 			// @phpstan-ignore-next-line
@@ -159,7 +159,7 @@ class PortalProfileListener implements IEventListener {
 	/**
 	 * A new self-registered player: one profile per portal account, else it awaits review.
 	 *
-	 * @param Event $event The creating event.
+	 * @param mixed $event The creating event.
 	 * @param string $subject The portal subject reference.
 	 *
 	 * @return void
@@ -167,7 +167,7 @@ class PortalProfileListener implements IEventListener {
 	 * @psalm-suppress MixedMethodCall  OpenRegister event classes are optional dependencies.
 	 * @psalm-suppress MixedArgument    OpenRegister event classes are optional dependencies.
 	 */
-	private function screenPlayer(Event $event, string $subject): void {
+	private function screenPlayer(mixed $event, string $subject): void {
 		if ($this->hasProfile(subject: $subject) === true) {
 			$event->stopPropagation();
 			// @phpstan-ignore-next-line

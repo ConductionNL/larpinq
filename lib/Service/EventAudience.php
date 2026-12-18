@@ -66,7 +66,8 @@ class EventAudience {
 	 *
 	 * @param array<string, mixed> $registration The registration.
 	 * @param array{statuses: list<string>, checkedIn: bool, paymentOpen: bool, ticketRoles: list<string>} $audience The normalised audience.
-	 * @param array{roles: array<string, string>, checkedIn: array<string, true>} $lookups The event's ticket roles by ticket type id, and the characters checked in at the event.
+	 * @param array{roles: array<string, string>, checkedIn: array<string, true>} $lookups The event's ticket roles by ticket type id,
+	 *        and the characters checked in at the event.
 	 *
 	 * @return bool
 	 *

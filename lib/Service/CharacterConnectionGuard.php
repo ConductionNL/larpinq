@@ -320,12 +320,13 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_status_not_allowed');
 		}
 
-		if ($who === 'leader' && $caller->isLeader === false) {
-			return $this->refuse(code: 'membership_leader_only');
-		}
-
-		if ($who === 'owner' && $caller->isOwner === false) {
-			return $this->refuse(code: 'membership_member_only');
+		// Who must take the step: [whether the caller is that party, the refusal otherwise].
+		$needs = [
+			'leader' => [$caller->isLeader, 'membership_leader_only'],
+			'owner'  => [$caller->isOwner, 'membership_member_only'],
+		][$who] ?? [true, ''];
+		if ($needs[0] === false) {
+			return $this->refuse(code: $needs[1]);
 		}
 
 		return null;
