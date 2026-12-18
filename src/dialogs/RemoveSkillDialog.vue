@@ -115,17 +115,6 @@ export default {
 
 	computed: {
 		/**
-		 * The character's name, for the text.
-		 *
-		 * @return {string} The name.
-		 *
-		 * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
-		 */
-		characterName() {
-			return String(this.character?.name ?? '')
-		},
-
-		/**
 		 * Whether Remove skill may be pressed: a skill chosen and nothing posting.
 		 *
 		 * @return {boolean} True when it may.

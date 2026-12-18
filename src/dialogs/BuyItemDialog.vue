@@ -120,16 +120,6 @@ export default {
 
 	computed: {
 		/**
-		 * The character's name.
-		 *
-		 * @return {string} The name.
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		characterName() {
-			return String(this.character?.name ?? '')
-		},
-
-		/**
 		 * The money the character holds now.
 		 *
 		 * @return {{gold: number, silver: number, copper: number}} The purse.
