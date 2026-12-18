@@ -146,7 +146,8 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			throw new TicketChoiceRefusedException('The event is busy. Try again in a moment.');
 		}
 
-		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, registration: $new, keptCode: (string)($before['accessCode'] ?? ''));
+		$holder = ['registrationId' => (string)($new['id'] ?? ''), 'keptCode' => (string)($before['accessCode'] ?? '')];
+		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, holder: $holder);
 		$choice = (new TicketChoice(registration: $new, stored: $before))->withCode(codeRow: $codeRow);
 		$lines = [];
 		if ($ticketId !== '') {
@@ -238,8 +239,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 		return $this->catalog->matchCode(
 			eventId: (string)($registration['event'] ?? ''),
 			code: $code,
-			registration: $registration,
-			keptCode: (string)($registration['accessCode'] ?? '')
+			holder: ['registrationId' => (string)($registration['id'] ?? ''), 'keptCode' => (string)($registration['accessCode'] ?? '')]
 		);
 	}//end matchedCode()
 
