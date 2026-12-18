@@ -13,77 +13,74 @@
 		:name="t('larpinq', 'Apply to character')"
 		data-testid="apply-build-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Checking the build') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="apply-build-load-failed">
-			{{ t('larpinq', 'Could not check the build.') }}
-		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="status === 'applied'"
-			type="success"
-			data-testid="apply-build-done">
-			{{
-				t('larpinq', '{character} now has this build.', {
-					character: result.character.name,
-				})
-			}}
-		</NcNoteCard>
-		<template v-else>
-			<p>
-				{{
-					t(
-						'larpinq',
-						'This replaces the skills, items and conditions of {character}.',
-						{ character: result.character.name },
-					)
-				}}
-			</p>
-			<p v-if="!changed" data-testid="apply-build-nothing">
-				{{ t('larpinq', 'The character already has this build.') }}
-			</p>
-			<div
-				v-for="row in rows"
-				:key="row.list"
-				:data-testid="`apply-build-${row.list}`">
-				<h3>{{ row.label }}</h3>
-				<p v-if="row.added.length > 0">
-					{{
-						t('larpinq', 'Gains: {names}', {
-							names: row.added.join(', '),
-						})
-					}}
-				</p>
-				<p v-if="row.removed.length > 0">
-					{{
-						t('larpinq', 'Loses: {names}', {
-							names: row.removed.join(', '),
-						})
-					}}
-				</p>
-			</div>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Checking the build')"
+			:failed="t('larpinq', 'Could not check the build.')"
+			failedTestid="apply-build-load-failed">
 			<NcNoteCard
-				v-if="!result.report.valid"
-				type="warning"
-				data-testid="apply-build-invalid">
+				v-if="status === 'applied'"
+				type="success"
+				data-testid="apply-build-done">
 				{{
-					t(
-						'larpinq',
-						'This build does not fit the rules or the XP of {character} yet.',
-						{ character: result.character.name },
-					)
+					t('larpinq', '{character} now has this build.', {
+						character: result.character.name,
+					})
 				}}
 			</NcNoteCard>
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="apply-build-refused">
-				{{ refusal }}
-			</NcNoteCard>
-		</template>
+			<template v-else>
+				<p>
+					{{
+						t(
+							'larpinq',
+							'This replaces the skills, items and conditions of {character}.',
+							{ character: result.character.name },
+						)
+					}}
+				</p>
+				<p v-if="!changed" data-testid="apply-build-nothing">
+					{{ t('larpinq', 'The character already has this build.') }}
+				</p>
+				<div
+					v-for="row in rows"
+					:key="row.list"
+					:data-testid="`apply-build-${row.list}`">
+					<h3>{{ row.label }}</h3>
+					<p v-if="row.added.length > 0">
+						{{
+							t('larpinq', 'Gains: {names}', {
+								names: row.added.join(', '),
+							})
+						}}
+					</p>
+					<p v-if="row.removed.length > 0">
+						{{
+							t('larpinq', 'Loses: {names}', {
+								names: row.removed.join(', '),
+							})
+						}}
+					</p>
+				</div>
+				<NcNoteCard
+					v-if="!result.report.valid"
+					type="warning"
+					data-testid="apply-build-invalid">
+					{{
+						t(
+							'larpinq',
+							'This build does not fit the rules or the XP of {character} yet.',
+							{ character: result.character.name },
+						)
+					}}
+				</NcNoteCard>
+				<NcNoteCard
+					v-if="refusal"
+					type="error"
+					data-testid="apply-build-refused">
+					{{ refusal }}
+				</NcNoteCard>
+			</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="apply-build-cancel" @click="$emit('close')">
@@ -114,6 +111,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import DialogLoadState from '../components/DialogLoadState.vue'
 import {
 	applyBuild,
 	BUILD_LISTS,
@@ -125,7 +123,7 @@ import {
 export default {
 	name: 'ApplyBuildDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard },
+	components: { DialogLoadState, NcButton, CnDialog, NcNoteCard },
 
 	props: {
 		/**

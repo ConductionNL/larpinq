@@ -13,69 +13,69 @@
 		:name="t('larpinq', 'Override a requirement')"
 		data-testid="override-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Loading the skills') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="override-load-failed">
-			{{ t('larpinq', 'Could not read the character.') }}
-		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="status === 'granted'"
-			type="success"
-			data-testid="override-done">
-			{{
-				t(
-					'larpinq',
-					'{character} now has {skill}. The override and its reason are in the audit trail.',
-					{ character: characterName, skill: grantedName },
-				)
-			}}
-		</NcNoteCard>
-		<template v-else>
-			<p>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Loading the skills')"
+			:failed="t('larpinq', 'Could not read the character.')"
+			failedTestid="override-load-failed">
+			<NcNoteCard
+				v-if="status === 'granted'"
+				type="success"
+				data-testid="override-done">
 				{{
 					t(
 						'larpinq',
-						'Grant {character} a skill whose requirements they do not meet. The reason is kept with the override.',
-						{ character: characterName },
+						'{character} now has {skill}. The override and its reason are in the audit trail.',
+						{ character: characterName, skill: grantedName },
 					)
 				}}
-			</p>
-			<p v-if="skills.length === 0" data-testid="override-no-skills">
-				{{
-					t(
-						'larpinq',
-						'The character already has every skill of this world.',
-					)
-				}}
-			</p>
+			</NcNoteCard>
 			<template v-else>
-				<NcSelect
-					v-model="selected"
-					data-testid="override-skill"
-					:inputLabel="t('larpinq', 'Skill')"
-					:options="skills"
-					label="name"
-					:clearable="false" />
-				<NcTextArea
-					v-model="reason"
-					data-testid="override-reason"
-					:label="t('larpinq', 'Reason')"
-					:helperText="
+				<p>
+					{{
 						t(
 							'larpinq',
-							'Required. For example: plot reward from the summer finale.',
+							'Grant {character} a skill whose requirements they do not meet. The reason is kept with the override.',
+							{ character: characterName },
 						)
-					"
-					:required="true" />
+					}}
+				</p>
+				<p v-if="skills.length === 0" data-testid="override-no-skills">
+					{{
+						t(
+							'larpinq',
+							'The character already has every skill of this world.',
+						)
+					}}
+				</p>
+				<template v-else>
+					<NcSelect
+						v-model="selected"
+						data-testid="override-skill"
+						:inputLabel="t('larpinq', 'Skill')"
+						:options="skills"
+						label="name"
+						:clearable="false" />
+					<NcTextArea
+						v-model="reason"
+						data-testid="override-reason"
+						:label="t('larpinq', 'Reason')"
+						:helperText="
+							t(
+								'larpinq',
+								'Required. For example: plot reward from the summer finale.',
+							)
+						"
+						:required="true" />
+				</template>
+				<NcNoteCard
+					v-if="refusal"
+					type="error"
+					data-testid="override-refused">
+					{{ refusal }}
+				</NcNoteCard>
 			</template>
-			<NcNoteCard v-if="refusal" type="error" data-testid="override-refused">
-				{{ refusal }}
-			</NcNoteCard>
-		</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="override-cancel" @click="$emit('close')">
@@ -103,6 +103,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import DialogLoadState from '../components/DialogLoadState.vue'
 import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
 import {
 	fetchOverrideOptions,
@@ -112,7 +113,14 @@ import {
 export default {
 	name: 'OverrideRequirementDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard, NcSelect, NcTextArea },
+	components: {
+		DialogLoadState,
+		NcButton,
+		CnDialog,
+		NcNoteCard,
+		NcSelect,
+		NcTextArea,
+	},
 
 	mixins: [characterDialog],
 

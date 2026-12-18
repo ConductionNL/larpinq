@@ -13,16 +13,11 @@
 		:name="t('larpinq', 'Buy item')"
 		data-testid="buy-item-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Loading the items for sale') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="buy-item-load-failed">
-			{{ t('larpinq', 'Could not read the character.') }}
-		</NcNoteCard>
-		<template v-else>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Loading the items for sale')"
+			:failed="t('larpinq', 'Could not read the character.')"
+			failedTestid="buy-item-load-failed">
 			<p data-testid="buy-item-purse">
 				{{
 					t('larpinq', '{character} has {money}.', {
@@ -65,7 +60,7 @@
 			<NcNoteCard v-if="refusal" type="error" data-testid="buy-item-refused">
 				{{ refusal }}
 			</NcNoteCard>
-		</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="buy-item-cancel" @click="$emit('close')">
@@ -88,6 +83,7 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import DialogLoadState from '../components/DialogLoadState.vue'
 import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
 import {
 	buyItem,
@@ -100,7 +96,7 @@ import {
 export default {
 	name: 'BuyItemDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
+	components: { DialogLoadState, NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	mixins: [characterDialog],
 
