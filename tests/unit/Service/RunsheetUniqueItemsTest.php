@@ -95,6 +95,32 @@ class RunsheetUniqueItemsTest extends TestCase {
 	}//end testAUniqueItemMapsToItsCarrier()
 
 	/**
+	 * Several unique items are listed by item name, whatever order the cast carries them in.
+	 *
+	 * @return void
+	 */
+	public function testTheRollupIsSortedByItemName(): void {
+		$context = $this->context(
+			characters: [
+				['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT], 'items' => ['i-grail']],
+				['id' => 'c2', 'name' => 'Merlin', 'events' => [self::EVENT], 'items' => ['i-excalibur']],
+			],
+			items: [
+				['id' => 'i-grail', 'name' => 'Holy Grail', 'unique' => true],
+				['id' => 'i-excalibur', 'name' => 'excalibur', 'unique' => true],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['item' => 'i-excalibur', 'name' => 'excalibur', 'character' => 'Merlin'],
+				['item' => 'i-grail', 'name' => 'Holy Grail', 'character' => 'Lancelot'],
+			],
+			actual: $context['uniqueItemsInPlay']
+		);
+	}//end testTheRollupIsSortedByItemName()
+
+	/**
 	 * Each cast entry names its conditions and its unique items; ids stay as they were.
 	 *
 	 * @return void
