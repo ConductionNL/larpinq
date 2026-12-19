@@ -41,7 +41,6 @@ use OCA\Larpinq\Kernel\Contracts\DocuDeskPdfRendererInterface;
 use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Kernel\Contracts\SkillRequirementServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -401,19 +400,8 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			// Per-object access is OR-delegated: the fetch enforces read access
-			// for the current user; a non-readable id yields a not-found. The
-			// gate's exemption tag for this lives in the DOCBLOCK above — gate-7
-			// reads the docblock, so a tag written down here was invisible to it
-			// and the endpoint was reported as unguarded for as long as it sat
-			// in the body.
-			$character = $this->objectFetcher->getObject(objectType: 'character', id: $id);
-		} catch (DoesNotExistException $exception) {
-			// OpenRegister signals an absent/unreadable object with this exception;
-			// translate it rather than letting it surface as a 500.
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
-		} catch (\Exception $exception) {
+		$character = $this->readableCharacter(id: $id);
+		if ($character === null) {
 			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
 		}
 
@@ -424,4 +412,23 @@ class CharactersController extends Controller {
 
 		return new JSONResponse(data: $report);
 	}//end requirementReport()
+
+	/**
+	 * The character when the caller may read it, else null (absent and unreadable look the same).
+	 *
+	 * Per-object access is OR-delegated: the fetch enforces read access for the
+	 * current user. OpenRegister signals an absent or unreadable object with an
+	 * exception, which is translated here rather than surfacing as a 500.
+	 *
+	 * @param string $id The character UUID.
+	 *
+	 * @return array<string, mixed>|null The character.
+	 */
+	private function readableCharacter(string $id): ?array {
+		try {
+			return $this->objectFetcher->getObject(objectType: 'character', id: $id);
+		} catch (\Exception $exception) {
+			return null;
+		}
+	}//end readableCharacter()
 }//end class
