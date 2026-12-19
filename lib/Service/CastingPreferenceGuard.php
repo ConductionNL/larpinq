@@ -99,11 +99,7 @@ class CastingPreferenceGuard {
 		$eventId        = (string)($candidate['event'] ?? '');
 		$registrationId = (string)($candidate['registration'] ?? '');
 
-		$registration = $this->read(objectType: 'registration', id: $registrationId);
-		if ($registration === null
-			|| (string)($registration['event'] ?? '') !== $eventId
-			|| (string)($registration['playerUid'] ?? '') !== $uid
-		) {
+		if ($this->ownsRegistration(registrationId: $registrationId, eventId: $eventId, uid: $uid) === false) {
 			return $this->refuse(
 				code: 'casting_registration_not_yours',
 				field: 'registration',
@@ -111,8 +107,7 @@ class CastingPreferenceGuard {
 			);
 		}
 
-		$character = $this->read(objectType: 'character', id: (string)($candidate['character'] ?? ''));
-		if ($character === null || (string)($character['castingEvent'] ?? '') !== $eventId) {
+		if ($this->isOpenForCasting(characterId: (string)($candidate['character'] ?? ''), eventId: $eventId) === false) {
 			return $this->refuse(code: 'casting_character_not_open', field: 'character', message: 'This character is not open for casting on this event.');
 		}
 
@@ -124,6 +119,39 @@ class CastingPreferenceGuard {
 
 		return null;
 	}//end entryRefusal()
+
+	/**
+	 * Whether the registration exists, belongs to the event and is the player's own.
+	 *
+	 * @param string $registrationId The registration.
+	 * @param string $eventId        The event being ranked on.
+	 * @param string $uid            The signed-in player.
+	 *
+	 * @return bool True when the player may rank on it.
+	 */
+	private function ownsRegistration(string $registrationId, string $eventId, string $uid): bool {
+		$registration = $this->read(objectType: 'registration', id: $registrationId);
+		if ($registration === null) {
+			return false;
+		}
+
+		return (string)($registration['event'] ?? '') === $eventId
+			&& (string)($registration['playerUid'] ?? '') === $uid;
+	}//end ownsRegistration()
+
+	/**
+	 * Whether the character is open for casting on the event.
+	 *
+	 * @param string $characterId The character.
+	 * @param string $eventId     The event being ranked on.
+	 *
+	 * @return bool True when it is open.
+	 */
+	private function isOpenForCasting(string $characterId, string $eventId): bool {
+		$character = $this->read(objectType: 'character', id: $characterId);
+
+		return $character !== null && (string)($character['castingEvent'] ?? '') === $eventId;
+	}//end isOpenForCasting()
 
 	/**
 	 * Whether the event's casting deadline lies at or before the moment.
