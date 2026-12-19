@@ -32,6 +32,8 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Unrelated edit is not blocked by a pre-existing violation
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testDiffScopedUnrelatedEditPasses (phpunit)
+
 - GIVEN character "Legacy Hero" already violates a prerequisite (assigned before enforcement shipped)
 - WHEN a GM updates only the character's background text
 - THEN the write MUST succeed
@@ -124,6 +126,8 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: Non-GM cannot write overrides
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideRejectedFromNonGm (phpunit)
+
 - GIVEN a user who is not in the GM group
 - WHEN their character write contains a new requirementOverrides entry
 - THEN the write MUST be rejected
@@ -154,6 +158,8 @@ When a skill is removed from a character while other assigned skills list it in 
 All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST consume `CharacterService.calculateCharacter()` output for the candidate state. The change MUST NOT alter the calculation order, audit-entry format, or graceful-skip semantics defined in rpg-system CALC-001..007, and MUST NOT introduce a second effect-application implementation. Orphaned references (deleted prerequisite skills/abilities) MUST be skipped gracefully in validation, mirroring CALC-006: a dangling `requiredSkills[]` UUID is reported as unmet-but-unresolvable in the report, never a crash.
 
 #### Scenario: Validator and engine agree on the persisted value
+
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testValidatorXpAgreesWithEngine (phpunit)
 
 - GIVEN any accepted assignment write
 - WHEN the character is persisted and stats recalculated (CHAR-010)

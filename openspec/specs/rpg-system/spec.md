@@ -154,6 +154,8 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Prerequisites enforced on character assignment
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testRejectsCreateWithUnmetPrerequisite and tests/unit/Service/SkillRequirementServiceTest.php::testMissingPrerequisiteSkillIsUnmet (phpunit)
+
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" who does not have "Basic Swordplay"
 - WHEN "Advanced Swordplay" is assigned to "Squire" without a GM override
@@ -161,6 +163,8 @@ Skills represent learnable abilities that characters acquire. They carry effects
 - AND the unmet prerequisite MUST be itemised in the error payload
 
 #### Scenario: XP budget enforced on character assignment
+
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetRejectsOverspend (phpunit)
 
 - GIVEN character "Novice" whose computed XP ability value is 10
 - AND skill "Master Smithing" carrying effect "XP Cost -15"
@@ -422,6 +426,8 @@ the current holder. A holder MUST be counted from both the character's
 
 #### Scenario: An unrelated edit is not blocked by an old conflict
 
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnUnrelatedEditIsNotBlockedByAnOldConflict (phpunit)
+
 - GIVEN "Crown of Aldmoor" is already held by both "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN a game master changes only the background of "Sir Bertram"
 - THEN the save succeeds
@@ -551,6 +557,8 @@ that more than one character holds, with the holders, through
 `occ larpinq:unique-holders:check`.
 
 #### Scenario: An administrator finds an old conflict
+
+@e2e exclude covered by tests/unit/Command/UniqueHoldersCheckTest.php::testAConflictIsListedAndExitsNonZero (phpunit)
 
 - GIVEN "Crown of Aldmoor" is held by "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN an administrator runs `occ larpinq:unique-holders:check`
