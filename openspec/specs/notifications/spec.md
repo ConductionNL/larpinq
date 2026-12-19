@@ -24,6 +24,8 @@ resolve to a Nextcloud uid.
 
 #### Scenario: New character submitted
 
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testANewCharacterNotifiesTheGameMasters (phpunit)
+
 - **WHEN** a `character` object is created
 - **THEN** the OpenRegister notification engine dispatches an `nc-notification` to the `gamemasters` group with a nl/en subject referencing `{{name}}`
 
@@ -46,6 +48,8 @@ value whenever the character's linked player has `userUid` set.
      the character-approved notification never reached the submitting player. -->
 
 #### Scenario: ownerUid enables player-targeted approval
+
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testOwnerUidIsMaterialisedFromTheLinkedPlayer (phpunit)
 
 - GIVEN a character whose `ocName` resolves to player "Alice" with
   `userUid = "alice"`
@@ -74,6 +78,8 @@ scheduled reminder ahead of an event's `startDate`, with bilingual
 (nl/en) subjects.
 
 #### Scenario: Upcoming event reminder
+
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testTheEventReminderGoesToThePlayers (phpunit)
 
 - **WHEN** the scheduled reminder window before an `event` object's `startDate` is reached
 - **THEN** the engine dispatches an `nc-notification` to the `players` group with a nl/en subject referencing `{{name}}` and `{{startDate}}`
