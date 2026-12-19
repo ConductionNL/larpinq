@@ -50,11 +50,11 @@ final class RunsheetUniqueItems {
 	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
 	 */
 	public function __construct(
-		RegisterObjectFetcher $fetcher,
+		private readonly RegisterObjectFetcher $fetcher,
 		private readonly array $characters,
 	) {
-		$this->items = $this->read(fetcher: $fetcher, type: 'item', property: 'items');
-		$this->conditions = $this->read(fetcher: $fetcher, type: 'condition', property: 'conditions');
+		$this->items = $this->read(type: 'item', property: 'items');
+		$this->conditions = $this->read(type: 'condition', property: 'conditions');
 	}//end __construct()
 
 	/**
@@ -70,24 +70,30 @@ final class RunsheetUniqueItems {
 		$rollup = [];
 		foreach ($this->characters as $character) {
 			foreach ($this->uniqueItemsOf(character: $character) as $itemId => $item) {
-				$rollup[$itemId] = $rollup[$itemId] ?? [
-					'item'      => $itemId,
-					'name'      => (string)($item['name'] ?? ''),
-					'character' => (string)($character['name'] ?? ''),
-				];
+				$rollup[$itemId] ??= ['item' => $itemId, 'name' => (string)($item['name'] ?? ''), 'character' => (string)($character['name'] ?? '')];
 			}
 		}
 
-		$rollup = array_values($rollup);
+		return self::sortedByName(rows: array_values($rollup));
+	}//end collect()
+
+	/**
+	 * Rows sorted by their `name`, case-insensitively.
+	 *
+	 * @param list<array{item: string, name: string, character: string}> $rows The rows.
+	 *
+	 * @return list<array{item: string, name: string, character: string}> The sorted rows.
+	 */
+	private static function sortedByName(array $rows): array {
 		usort(
-			$rollup,
+			$rows,
 			static function (array $a, array $b): int {
 				return strcasecmp($a['name'], $b['name']);
 			}
 		);
 
-		return $rollup;
-	}//end collect()
+		return $rows;
+	}//end sortedByName()
 
 	/**
 	 * One cast member's condition names and unique item names (RUN-012).
@@ -135,13 +141,12 @@ final class RunsheetUniqueItems {
 	/**
 	 * Read every object of one type the cast references, by id; no read when none is referenced.
 	 *
-	 * @param RegisterObjectFetcher $fetcher  The object reader.
-	 * @param string                $type     The object type.
-	 * @param string                $property The character property holding the ids.
+	 * @param string $type     The object type.
+	 * @param string $property The character property holding the ids.
 	 *
 	 * @return array<string,array<string,mixed>> The objects, by id.
 	 */
-	private function read(RegisterObjectFetcher $fetcher, string $type, string $property): array {
+	private function read(string $type, string $property): array {
 		$ids = [];
 		foreach ($this->characters as $character) {
 			$ids = array_merge($ids, $this->idsOf(character: $character, property: $property));
@@ -153,7 +158,7 @@ final class RunsheetUniqueItems {
 		}
 
 		$byId = [];
-		foreach ($fetcher->getObjectsById(objectType: $type, ids: $ids) as $object) {
+		foreach ($this->fetcher->getObjectsById(objectType: $type, ids: $ids) as $object) {
 			$byId[(string)($object['id'] ?? '')] = $object;
 		}
 

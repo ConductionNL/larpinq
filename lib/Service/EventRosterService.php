@@ -130,10 +130,7 @@ class EventRosterService {
 		$characters = $this->castCharacters(eventId: $eventId, event: $event);
 		$lookup = $this->runsheetLookup(eventId: $eventId, characters: $characters);
 		$names = new RunsheetUniqueItems(fetcher: $this->objectFetcher, characters: $characters);
-		$cast = array_map(
-			fn (array $character): array => $this->buildCastEntry(character: $character, lookup: $lookup) + $names->namesOf(character: $character),
-			$characters
-		);
+		$cast = array_map(fn (array $row) => $this->buildCastEntry(character: $row, lookup: $lookup) + $names->namesOf(character: $row), $characters);
 		$this->sortByName(rows: $cast);
 
 		return [
