@@ -203,6 +203,26 @@ class CharacterPdfOutcomesTest extends TestCase {
 	}
 
 	/**
+	 * The render context carries the stats the engine stored, unrecalculated, under character.stats.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#requirement-pdf-generation-via-docudesk
+	 *
+	 * @return void
+	 */
+	public function testTheRenderContextCarriesTheStoredComputedStats(): void {
+		$stats = [
+			'a1' => ['name' => 'Arcane Mana', 'base' => 0, 'value' => 25, 'audit' => ['skill +25']],
+			'a2' => ['name' => 'HP', 'base' => 20, 'value' => 18, 'audit' => ['condition -2']],
+		];
+		$this->character = ['id' => self::CHARACTER_ID, 'name' => 'Merlin', 'stats' => $stats];
+
+		$this->download();
+
+		self::assertSame(expected: $stats, actual: $this->renders[0]['context']['character']['stats']);
+		self::assertSame(expected: 25, actual: $this->renders[0]['context']['character']['stats']['a1']['value']);
+	}
+
+	/**
 	 * The raw headers of a response (getHeaders() needs a booted server).
 	 *
 	 * @param DataDownloadResponse $result The response.
