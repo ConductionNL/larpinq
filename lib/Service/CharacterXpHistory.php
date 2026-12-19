@@ -81,13 +81,8 @@ class CharacterXpHistory {
 			return [];
 		}
 
-		try {
-			$logs = $this->objectFetcher->getObjectLogs(id: $characterId);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[CharacterXpHistory] the audit trail of a character could not be read; no XP history shown',
-				['character' => $characterId, 'exception' => $exception->getMessage()]
-			);
+		$logs = $this->auditLogs(characterId: $characterId);
+		if ($logs === null) {
 			return [];
 		}
 
@@ -96,6 +91,25 @@ class CharacterXpHistory {
 
 		return $lines;
 	}//end refunds()
+
+	/**
+	 * The audit-trail rows of a character, or null (and a warning) when they cannot be read.
+	 *
+	 * @param string $characterId The character UUID.
+	 *
+	 * @return iterable<mixed>|null The rows.
+	 */
+	private function auditLogs(string $characterId): ?iterable {
+		try {
+			return $this->objectFetcher->getObjectLogs(id: $characterId);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[CharacterXpHistory] the audit trail of a character could not be read; no XP history shown',
+				['character' => $characterId, 'exception' => $exception->getMessage()]
+			);
+			return null;
+		}
+	}//end auditLogs()
 
 	/**
 	 * The refund lines of every audit row that removed a skill.

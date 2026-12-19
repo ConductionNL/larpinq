@@ -158,18 +158,33 @@ class FeedbackDelivery {
 			return;
 		}
 
-		[$event, $link] = [$text['event'], $text['link']];
-		$l    = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
-		$body = $l->t(
-			'Thank you for playing at %1$s. The story team would like to hear what your character did and what you plan next. Fill in the form here: %2$s',
-			[$event, $link]
-		);
+		$l = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
+		$body = $this->bodyText(l: $l, text: $text);
+
+		$this->deliver(user: $user, mail: ['subject' => self::subjectText(l: $l, event: $text['event'], reminder: $text['reminder']), 'body' => $body]);
+	}//end mail()
+
+	/**
+	 * The body of the invitation or the reminder, in the reader's language.
+	 *
+	 * @param IL10N                                              $l    The reader's translator.
+	 * @param array{event: string, link: string, reminder: bool} $text The event name, the form link and whether this is the reminder.
+	 *
+	 * @return string The body.
+	 */
+	private function bodyText(IL10N $l, array $text): string {
 		if ($text['reminder'] === true) {
-			$body = $l->t('The feedback form for %1$s closes soon. If you have not filled it in yet, you can do so here: %2$s', [$event, $link]);
+			return $l->t(
+				'The feedback form for %1$s closes soon. If you have not filled it in yet, you can do so here: %2$s',
+				[$text['event'], $text['link']]
+			);
 		}
 
-		$this->deliver(user: $user, mail: ['subject' => self::subjectText(l: $l, event: $event, reminder: $text['reminder']), 'body' => $body]);
-	}//end mail()
+		return $l->t(
+			'Thank you for playing at %1$s. The story team would like to hear what your character did and what you plan next. Fill in the form here: %2$s',
+			[$text['event'], $text['link']]
+		);
+	}//end bodyText()
 
 	/**
 	 * The title of the invitation or the reminder, in the reader's language.

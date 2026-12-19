@@ -97,18 +97,32 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 		}
 
 		$id = (string)($new['id'] ?? '');
-		try {
-			$event = $this->fetcher->getObject(objectType: 'event', id: (string)($new['event'] ?? ''));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Larpinq: the cancelled, paid registration {id} was not settled: its event could not be read.',
-				['id' => $id, 'exception' => $e]
-			);
+		$event = $this->eventOf(registration: $new);
+		if ($event === null) {
 			return;
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $this->settlementFields(registration: $new, event: $event), uuid: $id);
 	}//end afterWrite()
+
+	/**
+	 * The event of a registration, or null (and an error log) when it cannot be read.
+	 *
+	 * @param array<string, mixed> $registration The stored registration.
+	 *
+	 * @return array<string, mixed>|null The event.
+	 */
+	private function eventOf(array $registration): ?array {
+		try {
+			return $this->fetcher->getObject(objectType: 'event', id: (string)($registration['event'] ?? ''));
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Larpinq: the cancelled, paid registration {id} was not settled: its event could not be read.',
+				['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
+			);
+			return null;
+		}
+	}//end eventOf()
 
 	/**
 	 * Whether a write just cancelled a paid registration that is not settled yet.

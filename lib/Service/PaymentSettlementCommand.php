@@ -137,14 +137,8 @@ class PaymentSettlementCommand {
 	 * @return object|null The dispatched command.
 	 */
 	private function dispatchCommand(RegistrationSettlementRequested $event, string $reason): ?object {
-		$class = (string)($this->commands[$event->getKind()] ?? '');
 		try {
-			$command = new $class(
-				sourceApp: self::SOURCE_APP,
-				paymentRequestId: $event->getPaymentRequestId(),
-				reason: $reason,
-				correlationId: $event->getRegistrationId(),
-			);
+			$command = $this->buildCommand(event: $event, reason: $reason);
 			$this->dispatcher->dispatchTyped($command);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -156,6 +150,24 @@ class PaymentSettlementCommand {
 
 		return $command;
 	}//end dispatchCommand()
+
+	/**
+	 * Build the payments app's command for the event.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 * @param string $reason Why the money goes back.
+	 *
+	 * @return object The command.
+	 */
+	private function buildCommand(RegistrationSettlementRequested $event, string $reason): object {
+		$class = (string)($this->commands[$event->getKind()] ?? '');
+		return new $class(
+			sourceApp: self::SOURCE_APP,
+			paymentRequestId: $event->getPaymentRequestId(),
+			reason: $reason,
+			correlationId: $event->getRegistrationId(),
+		);
+	}//end buildCommand()
 
 	/**
 	 * The state the payments app answered, or null when it did not take the command.
