@@ -138,7 +138,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return;
 		}
 
-		if ($this->isPaid(request: $request) === true && (string)($registration['paymentState'] ?? '') !== RegistrationPaymentService::PAID) {
+		if ($this->becomesPaid(registration: $registration, request: $request) === true) {
 			$this->markPaid(registration: $registration, request: $request);
 			return;
 		}
@@ -151,6 +151,18 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			$this->save(registration: $registration, fields: $fields);
 		}
 	}//end requestChanged()
+
+	/**
+	 * Whether the request is paid while the registration is not yet marked paid.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $request The payment request.
+	 *
+	 * @return bool True when the registration is to be marked paid.
+	 */
+	private function becomesPaid(array $registration, array $request): bool {
+		return $this->isPaid(request: $request) === true && (string)($registration['paymentState'] ?? '') !== RegistrationPaymentService::PAID;
+	}//end becomesPaid()
 
 	/**
 	 * The registration a changed payment request belongs to, when the request

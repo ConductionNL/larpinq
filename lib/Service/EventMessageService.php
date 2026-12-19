@@ -412,19 +412,29 @@ class EventMessageService {
 		$messages = $this->fetcher->getObjectsWithAppAuthority(objectType: 'eventmessage', filters: ['event' => $eventId], limit: self::MAX_ROWS);
 		foreach ($messages as $message) {
 			$id = (string)($message['id'] ?? ($message['@self']['id'] ?? ''));
-			if ($id !== $messageId) {
-				continue;
+			if ($id === $messageId) {
+				return $this->ifQueued(message: $message, id: $id);
 			}
-
-			if (($message['state'] ?? '') !== 'queued') {
-				return null;
-			}
-
-			return array_merge($message, ['id' => $id]);
 		}
 
 		return null;
 	}//end queuedMessage()
+
+	/**
+	 * The message with its id set, or null when it is not queued.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param string $id The message id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function ifQueued(array $message, string $id): ?array {
+		if (($message['state'] ?? '') !== 'queued') {
+			return null;
+		}
+
+		return array_merge($message, ['id' => $id]);
+	}//end ifQueued()
 
 	/**
 	 * The body with the event's name and date in place of `{event}` and `{date}`.
@@ -465,6 +475,26 @@ class EventMessageService {
 		}
 
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['event' => $eventId], limit: self::MAX_ROWS);
+		$lookups = $this->audienceLookups(eventId: $eventId, audience: $audience);
+		$selected = [];
+		foreach ($rows as $registration) {
+			if ($this->audience->matches(registration: $registration, audience: $audience, lookups: $lookups) === true) {
+				$selected[] = $registration;
+			}
+		}
+
+		return $selected;
+	}//end audienceRegistrations()
+
+	/**
+	 * The ticket roles and checked-in characters an audience filter needs; empty when it asks for neither.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param array{statuses: list<string>, checkedIn: bool, paymentOpen: bool, ticketRoles: list<string>} $audience The audience.
+	 *
+	 * @return array{roles: array<mixed>, checkedIn: array<mixed>} The lookups.
+	 */
+	private function audienceLookups(string $eventId, array $audience): array {
 		$roles = [];
 		if ($audience['ticketRoles'] !== []) {
 			$roles = $this->ticketRoles(eventId: $eventId);
@@ -475,15 +505,8 @@ class EventMessageService {
 			$checkedIn = $this->checkedInCharacters(eventId: $eventId);
 		}
 
-		$selected = [];
-		foreach ($rows as $registration) {
-			if ($this->audience->matches(registration: $registration, audience: $audience, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]) === true) {
-				$selected[] = $registration;
-			}
-		}
-
-		return $selected;
-	}//end audienceRegistrations()
+		return ['roles' => $roles, 'checkedIn' => $checkedIn];
+	}//end audienceLookups()
 
 	/**
 	 * The role of each ticket type of the event, by ticket type id.
