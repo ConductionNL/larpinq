@@ -240,7 +240,9 @@ class CharacterPdfOutcomesTest extends TestCase {
 
 		$this->download();
 
-		$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader(['sheet' => '{{ character.name }}|{% for stat in character.stats %}{{ stat.name }}: {{ stat.value }}{% endfor %}|Gold: {{ character.gold }}, Silver: {{ character.silver }}|Status: {{ character.approved }}']));
+		$sheet = '{{ character.name }}|{% for stat in character.stats %}{{ stat.name }}: {{ stat.value }}{% endfor %}'
+			. '|Gold: {{ character.gold }}, Silver: {{ character.silver }}|Status: {{ character.approved }}';
+		$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader(['sheet' => $sheet]));
 		self::assertSame(
 			expected: 'Merlin|Strength: 15|Gold: 5, Silver: 12|Status: approved',
 			actual: $twig->render('sheet', $this->renders[0]['context'])

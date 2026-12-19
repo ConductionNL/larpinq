@@ -35,7 +35,7 @@ class RunsheetUniqueItemsTest extends TestCase {
 	 * The run-sheet context for this cast over these items.
 	 *
 	 * @param list<array<string,mixed>> $characters The cast.
-	 * @param list<array<string,mixed>> $items      The readable items.
+	 * @param list<array<string,mixed>> $items The readable items.
 	 * @param list<array<string,mixed>> $conditions The readable conditions.
 	 *
 	 * @return array<string,mixed> The context.
@@ -176,7 +176,13 @@ class RunsheetUniqueItemsTest extends TestCase {
 		$players = [$alice => ['id' => $alice, 'name' => 'Alice'], $bob => ['id' => $bob, 'name' => 'Bob']];
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
-			static fn (string $objectType): array => $objectType === 'character' ? $characters : []
+			static function (string $objectType) use ($characters): array {
+				if ($objectType === 'character') {
+					return $characters;
+				}
+
+				return [];
+			}
 		);
 		$fetcher->method('getObjectOfType')->willReturnCallback(
 			static fn (string $objectType, string $id): array => $players[$id] ?? []
@@ -192,10 +198,14 @@ class RunsheetUniqueItemsTest extends TestCase {
 			}
 		);
 
-		$context = (new EventRosterService(objectFetcher: $fetcher))->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
+		$service = new EventRosterService(objectFetcher: $fetcher);
+		$context = $service->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
 
 		[$lancelot, $merlin] = $context['cast'];
-		$this->assertSame(expected: ['Lancelot', 'Alice', ['hp' => 27], ['Blessed']], actual: [$lancelot['name'], $lancelot['playerName'], $lancelot['stats'], $lancelot['conditionNames']]);
+		$this->assertSame(
+			expected: ['Lancelot', 'Alice', ['hp' => 27], ['Blessed']],
+			actual: [$lancelot['name'], $lancelot['playerName'], $lancelot['stats'], $lancelot['conditionNames']]
+		);
 		$this->assertSame(expected: ['Merlin', 'Bob', ['Excalibur']], actual: [$merlin['name'], $merlin['playerName'], $merlin['uniqueItemNames']]);
 		$this->assertSame(expected: [['item' => 'i-excalibur', 'name' => 'Excalibur', 'character' => 'Merlin']], actual: $context['uniqueItemsInPlay']);
 		$this->assertSame(expected: 2, actual: $context['event']['castCount']);
