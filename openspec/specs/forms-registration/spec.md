@@ -10,6 +10,7 @@ A Nextcloud Forms form bound to an event creates registrations. The binding is c
 Binding a Nextcloud Forms form to an event SHALL map its questions to registration properties and run OpenRegister's form destination validator. A binding with findings SHALL NOT be saved, from the first release (decision 181).
 
 #### Scenario: A form without the player's name cannot be bound
+@e2e exclude covered by tests/unit/Listener/SignupFormBindingListenerTest.php::testAFormWithoutThePlayersNameCannotBeBound (phpunit)
 - **GIVEN** a registration schema requiring `playerName`
 - **AND** a Forms form with no question mapped to it
 - **WHEN** an organiser binds it to an event

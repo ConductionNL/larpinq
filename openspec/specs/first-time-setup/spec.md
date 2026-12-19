@@ -35,6 +35,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 
 #### Scenario: A failed load leaves the step open
 
+@e2e exclude covered by tests/unit/Controller/SetupControllerTest.php::testAFailedCardLoadStoresNothing (phpunit)
+
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
 - THEN the answer carries `success: false`

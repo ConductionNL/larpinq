@@ -88,6 +88,8 @@ larpinq SHALL be published under the European Union Public Licence 1.2. `appinfo
 
 #### Scenario: Every licence statement names EUPL-1.2
 
+@e2e exclude covered by tests/unit/AppInfo/PackagingStatementsTest.php::testEveryLicenceStatementNamesEupl12 (phpunit)
+
 - GIVEN the larpinq release an organiser downloads
 - WHEN they read `appinfo/info.xml`, `publiccode.yml` and `LICENSE`
 - THEN all three name EUPL-1.2
