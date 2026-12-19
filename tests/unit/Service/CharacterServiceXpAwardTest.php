@@ -157,6 +157,26 @@ class CharacterServiceXpAwardTest extends TestCase {
 	}
 
 	/**
+	 * An award whose event is gone still counts; one whose character is gone is ignored.
+	 *
+	 * @return void
+	 */
+	public function testDanglingAwardReferencesAreSkippedGracefully(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 0]];
+		$xpAwards = [
+			['id' => 'a1', 'character' => 'char-1', 'event' => 'gone-event', 'amount' => 4],
+			['id' => 'a2', 'character' => 'gone-character', 'event' => 'ev-1', 'amount' => 9],
+			['id' => 'a3', 'character' => 'char-1', 'amount' => 2],
+		];
+		$service = $this->makeService(abilities: $abilities, xpAwards: $xpAwards);
+
+		$result = $service->calculateCharacter(['id' => 'char-1', 'name' => 'Hero']);
+
+		self::assertSame(expected: 6, actual: $result['stats']['xpid']['value']);
+		self::assertCount(expectedCount: 2, haystack: $result['stats']['xpid']['audit']);
+	}
+
+	/**
 	 * No XP ability means no crash.
 	 *
 	 * @return void
