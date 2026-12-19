@@ -50,7 +50,10 @@ async function setTheme(theme: 'light' | 'dark', on: boolean): Promise<void> {
 		const response = on
 			? await api.put(`${THEMING_API}/${theme}/enable`)
 			: await api.delete(`${THEMING_API}/${theme}`)
-		expect(response.ok(), `theming ${on ? 'enable' : 'disable'} ${theme}: HTTP ${response.status()}`).toBe(true)
+		expect(
+			response.ok(),
+			`theming ${on ? 'enable' : 'disable'} ${theme}: HTTP ${response.status()}`,
+		).toBe(true)
 	} finally {
 		await api.dispose()
 	}
@@ -76,7 +79,9 @@ async function cardBackground(page: Page): Promise<string> {
 /** How many distinct columns the KPI cards sit in at the current viewport. */
 async function kpiColumns(page: Page): Promise<number> {
 	return page.locator('.cn-kpi-card').evaluateAll((cards) => {
-		return new Set(cards.map((card) => Math.round(card.getBoundingClientRect().left))).size
+		return new Set(
+			cards.map((card) => Math.round(card.getBoundingClientRect().left)),
+		).size
 	})
 }
 
@@ -88,46 +93,80 @@ test.describe('dashboard layout and theme', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-layout-adapts-to-viewport
-	test('KPI cards sit side by side on a desktop viewport and stack on a phone', async ({ page }) => {
+	test('KPI cards sit side by side on a desktop viewport and stack on a phone', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1700, height: 900 })
 		await openApp(page)
-		await expect(page.locator('.cn-kpi-card').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-kpi-card').first()).toBeVisible({
+			timeout: 30_000,
+		})
 
-		await expect.poll(() => kpiColumns(page), { message: 'desktop shows several columns' }).toBeGreaterThan(1)
+		await expect
+			.poll(() => kpiColumns(page), {
+				message: 'desktop shows several columns',
+			})
+			.toBeGreaterThan(1)
 
 		await page.setViewportSize({ width: 1100, height: 900 })
-		await expect.poll(() => kpiColumns(page), { message: 'a narrow desktop still shows several columns' }).toBeGreaterThan(1)
+		await expect
+			.poll(() => kpiColumns(page), {
+				message: 'a narrow desktop still shows several columns',
+			})
+			.toBeGreaterThan(1)
 
 		await page.setViewportSize({ width: 600, height: 900 })
-		await expect.poll(() => kpiColumns(page), { message: 'a phone stacks the cards in one column' }).toBe(1)
+		await expect
+			.poll(() => kpiColumns(page), {
+				message: 'a phone stacks the cards in one column',
+			})
+			.toBe(1)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-respects-nextcloud-light-theme
-	test('dashboard cards are light under the Nextcloud light theme', async ({ page }) => {
+	test('dashboard cards are light under the Nextcloud light theme', async ({
+		page,
+	}) => {
 		await setTheme('light', true)
 		await page.emulateMedia({ colorScheme: 'dark' })
 		await openApp(page)
 
 		await expect(page.locator('body')).toHaveAttribute('data-theme-light', /.*/)
-		await expect(page.locator('body')).not.toHaveAttribute('data-theme-dark', /.*/)
-		expect(luminance(await cardBackground(page)), 'the card background is light although the OS prefers dark').toBeGreaterThan(0.8)
+		await expect(page.locator('body')).not.toHaveAttribute(
+			'data-theme-dark',
+			/.*/,
+		)
+		expect(
+			luminance(await cardBackground(page)),
+			'the card background is light although the OS prefers dark',
+		).toBeGreaterThan(0.8)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-respects-nextcloud-dark-theme
-	test('dashboard cards are dark under the Nextcloud dark theme', async ({ page }) => {
+	test('dashboard cards are dark under the Nextcloud dark theme', async ({
+		page,
+	}) => {
 		await setTheme('dark', true)
 		await page.emulateMedia({ colorScheme: 'light' })
 		await openApp(page)
 
 		await expect(page.locator('body')).toHaveAttribute('data-theme-dark', /.*/)
-		expect(luminance(await cardBackground(page)), 'the card background is dark although the OS prefers light').toBeLessThan(0.2)
+		expect(
+			luminance(await cardBackground(page)),
+			'the card background is dark although the OS prefers light',
+		).toBeLessThan(0.2)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-respects-os-color-scheme-preference
-	test('dashboard cards follow the OS colour scheme when no theme is forced', async ({ page }) => {
+	test('dashboard cards follow the OS colour scheme when no theme is forced', async ({
+		page,
+	}) => {
 		await page.emulateMedia({ colorScheme: 'dark' })
 		await openApp(page)
-		await expect(page.locator('body')).not.toHaveAttribute('data-theme-light', /.*/)
+		await expect(page.locator('body')).not.toHaveAttribute(
+			'data-theme-light',
+			/.*/,
+		)
 		const dark = luminance(await cardBackground(page))
 
 		await page.emulateMedia({ colorScheme: 'light' })
