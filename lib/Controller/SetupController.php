@@ -456,17 +456,7 @@ class SetupController extends Controller {
 		}
 
 		try {
-			$result = $this->settingsService->loadSettings();
-			$registerCount = count((array)($result['registers'] ?? []));
-			$schemaCount = count((array)($result['schemas'] ?? []));
-
-			$message = sprintf(
-				'Provisioned %d register(s) and %d schema(s); Larpinq is ready to use.',
-				$registerCount,
-				$schemaCount,
-			);
-
-			return new DataResponse(['success' => true, 'message' => $message]);
+			return new DataResponse(['success' => true, 'message' => $this->provisionedMessage()]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Larpinq setup provisioning failed', ['exception' => $e->getMessage()]);
 			return new DataResponse(
@@ -476,6 +466,21 @@ class SetupController extends Controller {
 		}//end try
 
 	}//end provisionRegister()
+
+	/**
+	 * Load the settings and say what was provisioned.
+	 *
+	 * @return string The message with the register and schema counts.
+	 */
+	private function provisionedMessage(): string {
+		$result = $this->settingsService->loadSettings();
+
+		return sprintf(
+			'Provisioned %d register(s) and %d schema(s); Larpinq is ready to use.',
+			count((array)($result['registers'] ?? [])),
+			count((array)($result['schemas'] ?? [])),
+		);
+	}//end provisionedMessage()
 
 	/**
 	 * Whether Larpinq's OpenRegister register + schemas are provisioned.

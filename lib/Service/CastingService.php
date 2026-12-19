@@ -87,24 +87,51 @@ class CastingService {
 		// Only players who ranked an open character take part, earliest sign-up first.
 		$players = array_values(array_filter(array_keys($registrations), static fn (string $id): bool => isset($ranks[$id]) === true));
 
-		try {
-			$result = $this->solver->solve(players: $players, characters: array_keys($characters), ranks: $ranks);
-		} catch (InvalidArgumentException $e) {
-			throw new CastingRefusedException($e->getMessage(), 0, $e);
-		}
-
-		$pairs = [];
-		foreach ($result['pairs'] as $pair) {
-			$pair['characterName'] = (string)($characters[$pair['character']]['name'] ?? '');
-			$pairs[] = $pair;
-		}
+		$result = $this->solve(players: $players, characters: array_keys($characters), ranks: $ranks);
 
 		return [
-			'pairs' => $pairs,
+			'pairs' => $this->withNames(pairs: $result['pairs'], characters: $characters),
 			'unmatched' => $result['unmatched'],
 			'characters' => $this->rankCounts(characters: $characters, ranks: $ranks),
 		];
 	}//end propose()
+
+	/**
+	 * The best overall casting, turning an oversized event into a refusal.
+	 *
+	 * @param array<int, string> $players The registrations that ranked an open character.
+	 * @param array<int, string> $characters The open characters.
+	 * @param array<string, array<string, int>> $ranks The ranks per registration.
+	 *
+	 * @return array{pairs: list<array{registration: string, character: string, rank: int}>, unmatched: list<string>} The solver result.
+	 *
+	 * @throws CastingRefusedException When the event is too large to solve.
+	 */
+	private function solve(array $players, array $characters, array $ranks): array {
+		try {
+			return $this->solver->solve(players: $players, characters: $characters, ranks: $ranks);
+		} catch (InvalidArgumentException $e) {
+			throw new CastingRefusedException($e->getMessage(), 0, $e);
+		}
+	}//end solve()
+
+	/**
+	 * Each pair with the name of its character.
+	 *
+	 * @param list<array{registration: string, character: string, rank: int}> $pairs The pairs.
+	 * @param array<string, array<string, mixed>> $characters The open characters by id.
+	 *
+	 * @return list<array<string, mixed>> The pairs with `characterName`.
+	 */
+	private function withNames(array $pairs, array $characters): array {
+		$named = [];
+		foreach ($pairs as $pair) {
+			$pair['characterName'] = (string)($characters[$pair['character']]['name'] ?? '');
+			$named[] = $pair;
+		}
+
+		return $named;
+	}//end withNames()
 
 	/**
 	 * Confirm the casting the game master kept or changed.
