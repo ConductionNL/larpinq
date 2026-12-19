@@ -166,7 +166,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	 * @return bool True when nothing was chosen.
 	 */
 	private function isEmptyChoice(array $choices): bool {
-		return $choices[0] === '' && $choices[1] === [] && $choices[2] === '';
+		return $choices === ['', [], ''];
 	}//end isEmptyChoice()
 
 	/**
