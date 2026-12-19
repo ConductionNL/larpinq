@@ -68,9 +68,7 @@ class CastingSolver {
 	public function solve(array $players, array $characters, array $ranks): array {
 		$players    = array_values(array_unique($players));
 		$characters = array_values(array_unique($characters));
-		if (count($players) > self::MAX_SIZE || count($characters) > self::MAX_SIZE) {
-			throw new InvalidArgumentException('A casting proposal takes at most ' . self::MAX_SIZE . ' players and ' . self::MAX_SIZE . ' characters.');
-		}
+		$this->assertWithinSize(players: $players, characters: $characters);
 
 		if ($players === [] || $characters === []) {
 			return ['pairs' => [], 'unmatched' => $players];
@@ -79,6 +77,36 @@ class CastingSolver {
 		$costs      = new CastingCostMatrix(ranks: $ranks);
 		$assignment = (new HungarianAssignment(cost: $costs->matrix(players: $players, characters: $characters)))->assignment();
 
+		return $this->pairUp(costs: $costs, players: $players, characters: $characters, assignment: $assignment);
+	}//end solve()
+
+	/**
+	 * Refuse a roster larger than the solver takes.
+	 *
+	 * @param array<int, string> $players    The distinct registration ids.
+	 * @param array<int, string> $characters The distinct character ids.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either side exceeds MAX_SIZE.
+	 */
+	private function assertWithinSize(array $players, array $characters): void {
+		if (max(count($players), count($characters)) > self::MAX_SIZE) {
+			throw new InvalidArgumentException('A casting proposal takes at most ' . self::MAX_SIZE . ' players and ' . self::MAX_SIZE . ' characters.');
+		}
+	}//end assertWithinSize()
+
+	/**
+	 * Turn the assignment into ranked pairs and the players left over.
+	 *
+	 * @param CastingCostMatrix  $costs      The cost matrix with its rank lookup.
+	 * @param array<int, string> $players    The registration ids (matrix rows).
+	 * @param array<int, string> $characters The character ids (matrix columns).
+	 * @param array<int, int>    $assignment Column chosen for each row.
+	 *
+	 * @return array{pairs: list<array{registration: string, character: string, rank: int}>, unmatched: list<string>}
+	 */
+	private function pairUp(CastingCostMatrix $costs, array $players, array $characters, array $assignment): array {
 		$pairs     = [];
 		$unmatched = [];
 		foreach ($players as $row => $registration) {
@@ -93,5 +121,5 @@ class CastingSolver {
 		}
 
 		return ['pairs' => $pairs, 'unmatched' => $unmatched];
-	}//end solve()
+	}//end pairUp()
 }//end class

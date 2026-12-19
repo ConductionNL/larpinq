@@ -224,28 +224,34 @@ class ConfigFileLoaderService {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-33
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
-		$baseIsList = array_is_list($base);
-		$overlayIsList = array_is_list($overlay);
-
 		// Two list arrays concatenate.
-		if ($baseIsList === true && $overlayIsList === true) {
+		if (array_is_list($base) === true && array_is_list($overlay) === true) {
 			return array_merge($base, $overlay);
 		}
 
 		foreach ($overlay as $key => $value) {
-			if (array_key_exists($key, $base) === true
-				&& is_array($base[$key]) === true
-				&& is_array($value) === true
-			) {
-				$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
-				continue;
-			}
-
-			$base[$key] = $value;
-		}//end foreach
+			$base[$key] = self::mergeValue(base: $base, key: $key, value: $value);
+		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * Merge one overlay value onto the base entry under the same key.
+	 *
+	 * @param array<mixed> $base  The base array.
+	 * @param mixed        $key   The overlay key.
+	 * @param mixed        $value The overlay value.
+	 *
+	 * @return mixed The merged array when both sides are arrays, else the overlay value.
+	 */
+	private static function mergeValue(array $base, mixed $key, mixed $value): mixed {
+		if (is_array($value) === true && is_array($base[$key] ?? null) === true) {
+			return self::deepMergeConfig(base: $base[$key], overlay: $value);
+		}
+
+		return $value;
+	}//end mergeValue()
 
 	/**
 	 * Get the signature of the merged register fragments from the last load.
