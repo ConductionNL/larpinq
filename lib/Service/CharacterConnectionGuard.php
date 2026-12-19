@@ -135,13 +135,12 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_moved');
 		}
 
-		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
-		// A leader invites characters of other players, which the leader may
-		// not read; whose character it is, is the guard's to check.
-		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
-		if ($faction === null || $character === null) {
+		$pair = $this->membershipPair(membership: $membership);
+		if ($pair === null) {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
+
+		[$faction, $character] = $pair;
 
 		if (($faction['kind'] ?? '') !== 'group') {
 			return $this->refuse(code: 'faction_game_masters_only');
@@ -157,6 +156,25 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 
 		return $this->checkMembershipChange(change: $this->changeOf(membership: $membership, old: $old), caller: $caller);
 	}//end checkMembership()
+
+	/**
+	 * The faction and character a membership names, or null when either cannot be read.
+	 *
+	 * @param array<string, mixed> $membership The membership as it will be saved.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}|null The faction and the character.
+	 */
+	private function membershipPair(array $membership): ?array {
+		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
+		// A leader invites characters of other players, which the leader may
+		// not read; whose character it is, is the guard's to check.
+		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
+		if ($faction === null || $character === null) {
+			return null;
+		}
+
+		return [$faction, $character];
+	}//end membershipPair()
 
 	/**
 	 * A relationship write by a player: from their own character, known to owners.

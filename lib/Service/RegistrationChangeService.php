@@ -219,7 +219,6 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 		$open = $this->policy->isOpen(event: $event, now: $this->time->now());
 		$live = in_array((string)($registration['status'] ?? ''), self::CANCELLABLE, true);
 		$participant = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
-		$offered = (string)($registration['transferStatus'] ?? '') === TransferOffers::OFFERED;
 		$cancelBy = $this->policy->cancelBy(event: $event);
 
 		return [
@@ -227,14 +226,32 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 			'cancelBy' => $cancelBy?->format(DateTimeInterface::ATOM),
 			'paid' => (string)($registration['paymentState'] ?? '') === RegistrationPaymentService::PAID,
 			'choosesMoneyBack' => $this->policy->choosesMoneyBack(event: $event),
-			'canOfferTransfer' => $live === true && $open === true && $participant === true && $offered === false,
-			'canWithdrawTransfer' => $offered === true && ($participant === true || $gameMaster === true),
-			'canAcceptTransfer' => $offered === true && (string)($registration['transferToUid'] ?? '') === $actingUid,
 			'canAddParticipant' => $live === true && $participant === true,
 			'transferStatus' => (string)($registration['transferStatus'] ?? ''),
 			'settlement' => (string)($registration['settlement'] ?? ''),
-		];
+		] + $this->transferAnswers(
+			registration: $registration,
+			roles: ['uid' => $actingUid, 'live' => $live, 'open' => $open, 'participant' => $participant, 'gameMaster' => $gameMaster]
+		);
 	}//end whatMayChange()
+
+	/**
+	 * What the caller may do with a transfer of this registration.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $roles The caller (`uid`) and what holds for it: `live`, `open`, `participant`, `gameMaster`.
+	 *
+	 * @return array<string, bool> The `canOfferTransfer`, `canWithdrawTransfer` and `canAcceptTransfer` answers.
+	 */
+	private function transferAnswers(array $registration, array $roles): array {
+		$offered = (string)($registration['transferStatus'] ?? '') === TransferOffers::OFFERED;
+
+		return [
+			'canOfferTransfer' => $roles['live'] === true && $roles['open'] === true && $roles['participant'] === true && $offered === false,
+			'canWithdrawTransfer' => $offered === true && ($roles['participant'] === true || $roles['gameMaster'] === true),
+			'canAcceptTransfer' => $offered === true && (string)($registration['transferToUid'] ?? '') === $roles['uid'],
+		];
+	}//end transferAnswers()
 
 	/**
 	 * Whether this caller may cancel a live registration now: a game master
