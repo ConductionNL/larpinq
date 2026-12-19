@@ -294,29 +294,59 @@ class EventMessageService {
 
 		$offset = max(0, (int)($argument['offset'] ?? 0));
 		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
-		$subject = (string)($message['subject'] ?? '');
-		$body = $this->fillPlaceholders(
-			text: (string)($message['body'] ?? ''),
-			eventName: (string)($argument['eventName'] ?? ''),
-			eventDate: (string)($argument['eventDate'] ?? '')
-		);
 		$batch = array_slice($resolved['recipients'], $offset, self::BATCH_SIZE);
-		$counts = $this->sendSlice(recipients: $batch, mail: ['subject' => $subject, 'body' => $body]);
-		$sent = $counts['sent'];
-		$failed = $counts['failed'];
+		$counts = $this->sendSlice(recipients: $batch, mail: $this->filledMail(message: $message, argument: $argument));
 
-		$totalSent = (int)($argument['sent'] ?? 0) + $sent;
-		$totalFailed = (int)($argument['failed'] ?? 0) + $failed;
-		$next = $offset + self::BATCH_SIZE;
-		if ($next < count($resolved['recipients'])) {
+		return $this->continueOrFinish(
+			message: $message,
+			argument: $argument,
+			counts: $counts,
+			more: ($offset + self::BATCH_SIZE) < count($resolved['recipients'])
+		);
+	}//end sendBatch()
+
+	/**
+	 * The subject and the body of a message with its placeholders filled in.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array<string, mixed> $argument The job argument.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function filledMail(array $message, array $argument): array {
+		return [
+			'subject' => (string)($message['subject'] ?? ''),
+			'body' => $this->fillPlaceholders(
+				text: (string)($message['body'] ?? ''),
+				eventName: (string)($argument['eventName'] ?? ''),
+				eventDate: (string)($argument['eventDate'] ?? '')
+			),
+		];
+	}//end filledMail()
+
+	/**
+	 * Queue the next batch when recipients remain, otherwise store the final state.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array<string, mixed> $argument The job argument.
+	 * @param array{sent: int, failed: int} $counts The counts of this batch.
+	 * @param bool $more Whether recipients remain after this batch.
+	 *
+	 * @return array{sent: int, failed: int, done: bool}
+	 */
+	private function continueOrFinish(array $message, array $argument, array $counts, bool $more): array {
+		$totalSent = (int)($argument['sent'] ?? 0) + $counts['sent'];
+		$totalFailed = (int)($argument['failed'] ?? 0) + $counts['failed'];
+		if ($more === true) {
+			$next = max(0, (int)($argument['offset'] ?? 0)) + self::BATCH_SIZE;
 			$this->jobs->add(SendEventMessageJob::class, array_merge($argument, ['offset' => $next, 'sent' => $totalSent, 'failed' => $totalFailed]));
-			return ['sent' => $sent, 'failed' => $failed, 'done' => false];
+			return ['sent' => $counts['sent'], 'failed' => $counts['failed'], 'done' => false];
 		}
 
 		$this->storeFinalState(message: $message, totals: ['sent' => $totalSent, 'failed' => $totalFailed]);
 
-		return ['sent' => $sent, 'failed' => $failed, 'done' => true];
-	}//end sendBatch()
+		return ['sent' => $counts['sent'], 'failed' => $counts['failed'], 'done' => true];
+	}//end continueOrFinish()
 
 	/**
 	 * Send the mail to each recipient of one batch.
