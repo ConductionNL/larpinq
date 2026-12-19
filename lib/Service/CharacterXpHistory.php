@@ -91,6 +91,21 @@ class CharacterXpHistory {
 			return [];
 		}
 
+		$lines = $this->refundLines(character: $character, logs: $logs);
+		usort($lines, static fn (array $a, array $b): int => strcmp($b['date'], $a['date']));
+
+		return $lines;
+	}//end refunds()
+
+	/**
+	 * The refund lines of every audit row that removed a skill.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 * @param iterable<mixed>      $logs      Its audit-trail rows.
+	 *
+	 * @return array<int, array{type: string, skillId: string, skillName: string, xp: int, date: string, user: string}> The lines, unsorted.
+	 */
+	private function refundLines(array $character, iterable $logs): array {
 		$lines = [];
 		foreach ($logs as $log) {
 			foreach ($this->removedSkills(log: (array)$log) as $skillId) {
@@ -105,10 +120,9 @@ class CharacterXpHistory {
 			}
 		}
 
-		usort($lines, static fn (array $a, array $b): int => strcmp($b['date'], $a['date']));
-
 		return $lines;
-	}//end refunds()
+
+	}//end refundLines()
 
 	/**
 	 * The skill ids one audit row removed from the character.

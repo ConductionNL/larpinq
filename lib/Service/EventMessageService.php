@@ -217,12 +217,28 @@ class EventMessageService {
 			uuid: $id
 		);
 
-		// Only ids, names and counts travel with the job: a job argument is
-		// stored in a short column, and the body can be long.
+		$this->scheduleSending(event: $event, eventId: $eventId, messageId: $id);
+
+		return $saved;
+	}//end queue()
+
+	/**
+	 * Schedule the background job that sends a queued message.
+	 *
+	 * Only ids, names and counts travel with the job: a job argument is stored
+	 * in a short column, and the body can be long.
+	 *
+	 * @param array<string, mixed> $event     The event.
+	 * @param string               $eventId   The event id.
+	 * @param string               $messageId The queued message id.
+	 *
+	 * @return void
+	 */
+	private function scheduleSending(array $event, string $eventId, string $messageId): void {
 		$this->jobs->add(
 			SendEventMessageJob::class,
 			[
-				'messageId' => $id,
+				'messageId' => $messageId,
 				'eventId'   => $eventId,
 				'eventName' => mb_substr((string)($event['name'] ?? ''), 0, 255),
 				'eventDate' => (string)($event['startDate'] ?? ''),
@@ -232,8 +248,7 @@ class EventMessageService {
 			]
 		);
 
-		return $saved;
-	}//end queue()
+	}//end scheduleSending()
 
 	/**
 	 * The stored fields of a message that has just been queued.
