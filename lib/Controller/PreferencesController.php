@@ -121,27 +121,27 @@ class PreferencesController extends Controller {
 			return $this->invalidKey();
 		}
 
-		$stored = null;
-		if ($value === '') {
-			$this->config->deleteUserValue(
-				userId: $uid,
-				appName: AppIdentity::APP_ID,
-				key: $configKey
-			);
+		return new JSONResponse(data: ['value' => $this->store(uid: $uid, configKey: $configKey, value: $value)]);
+	}//end setPreference()
 
-			return new JSONResponse(data: ['value' => $stored]);
+	/**
+	 * Store the preference, or clear it for an empty value.
+	 *
+	 * @param string $uid The signed-in user.
+	 * @param string $configKey The sanitised config key.
+	 * @param string $value The value; empty clears it.
+	 *
+	 * @return string|null The stored value, null when cleared.
+	 */
+	private function store(string $uid, string $configKey, string $value): ?string {
+		if ($value === '') {
+			$this->config->deleteUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $configKey);
+			return null;
 		}
 
-		$this->config->setUserValue(
-			userId: $uid,
-			appName: AppIdentity::APP_ID,
-			key: $configKey,
-			value: $value
-		);
-		$stored = $value;
-
-		return new JSONResponse(data: ['value' => $stored]);
-	}//end setPreference()
+		$this->config->setUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $configKey, value: $value);
+		return $value;
+	}//end store()
 
 	/**
 	 * The 401 for a request without a signed-in user.

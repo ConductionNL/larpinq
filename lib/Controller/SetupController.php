@@ -143,8 +143,7 @@ class SetupController extends Controller {
 		// DEALT WITH, not "demo objects exist". An operator who declines demo
 		// data has finished the step; re-offering it every visit would make
 		// "no thanks" impossible to express.
-		$demoDecided = ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, '') !== '');
-		$pickedDataset = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '');
+		$demoStepDone = $this->demoStepDone();
 
 		return new DataResponse(
 			[
@@ -161,13 +160,24 @@ class SetupController extends Controller {
 					'welcome' => ['done' => true],
 					// A pick without a load still counts: a wizard that
 					// predates `loadAction` can only record the pick.
-					'demo-data' => ['done' => ($demoDecided === true || $pickedDataset !== '')],
+					'demo-data' => ['done' => $demoStepDone],
 					'done' => ['done' => true],
 				],
 			]
 		);
 
 	}//end status()
+
+	/**
+	 * Whether the demo-data step is dealt with: declined, or a dataset picked.
+	 *
+	 * @return bool True when the step is done.
+	 */
+	private function demoStepDone(): bool {
+		$demoDecided = ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, '') !== '');
+
+		return $demoDecided === true || $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '') !== '';
+	}//end demoStepDone()
 
 	/**
 	 * Persist app-config values from a `choice` / `config-fields` step.
