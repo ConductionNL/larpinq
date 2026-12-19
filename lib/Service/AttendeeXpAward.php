@@ -134,12 +134,12 @@ class AttendeeXpAward {
 		$ids = [];
 		foreach ($rows as $row) {
 			$characterId = (string)($row['character'] ?? '');
-			if ($characterId !== '' && ($row['status'] ?? '') === 'checked-in' && in_array($characterId, $ids, true) === false) {
-				$ids[] = $characterId;
+			if ($characterId !== '' && ($row['status'] ?? '') === 'checked-in') {
+				$ids[$characterId] = $characterId;
 			}
 		}
 
-		return $ids;
+		return array_values($ids);
 	}//end checkedIn()
 
 	/**

@@ -131,16 +131,26 @@ class RegistrationListener implements IEventListener {
 		}
 
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatedEvent && $this->isRegistration(entity: $event->getNewObject()) === true) {
-			$old = $event->getOldObject();
-			$before = null;
-			if ($old !== null) {
-				$before = PreWriteEvent::dataOf(entity: $old);
-			}
+			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getNewObject()), old: $this->dataBefore(old: $event->getOldObject()));
+		}
+	}//end afterWrite()
 
-			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getNewObject()), old: $before);
+	/**
+	 * The stored data of the object before an update, null on a create.
+	 *
+	 * @param object|null $old The stored entity.
+	 *
+	 * @return array<string, mixed>|null The data.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
+	 */
+	private function dataBefore(?object $old): ?array {
+		if ($old === null) {
+			return null;
 		}
 
-	}//end afterWrite()
+		return PreWriteEvent::dataOf(entity: $old);
+	}//end dataBefore()
 
 	/**
 	 * Decide the status and check the character before a registration is stored.

@@ -146,7 +146,19 @@ class FormSubmissionListener implements IEventListener {
 			return;
 		}
 
-		$registration = $this->newRegistration(submission: $submission, eventId: $eventId);
+		$this->store(registration: $this->newRegistration(submission: $submission, eventId: $eventId), uid: $uid, formId: $formId);
+	}//end intake()
+
+	/**
+	 * Store the registration through the write queue when there is one, else directly.
+	 *
+	 * @param array<string, mixed> $registration The new registration.
+	 * @param string $uid The signed-up account.
+	 * @param int $formId The form.
+	 *
+	 * @return void
+	 */
+	private function store(array $registration, string $uid, int $formId): void {
 		if ($this->writer !== null && $this->writer->available() === true) {
 			$this->writer->submit(
 				objectType: 'registration',
@@ -157,7 +169,7 @@ class FormSubmissionListener implements IEventListener {
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $registration);
-	}//end intake()
+	}//end store()
 
 	/**
 	 * The event that takes its sign-ups from this form.
