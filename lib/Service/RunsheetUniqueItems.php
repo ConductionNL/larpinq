@@ -3,8 +3,9 @@
 /**
  * RunsheetUniqueItems for Larpinq
  *
- * The run-sheet's rollup of unique items in play, each with the character
- * carrying it (pdf-export RUN-013).
+ * The run-sheet's item and condition names: the rollup of unique items in
+ * play, each with the character carrying it (pdf-export RUN-013), and each
+ * cast entry's condition and unique item names (RUN-012).
  *
  * @category  Service
  * @package   OCA\Larpinq\Service
@@ -24,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 /**
- * Maps each unique item the cast carries to its carrier.
+ * Names the items and conditions the cast carries, read once per run-sheet.
  *
  * @category Service
  * @package  OCA\Larpinq\Service
@@ -36,43 +37,48 @@ namespace OCA\Larpinq\Service;
  */
 final class RunsheetUniqueItems {
 
+	/** @var array<string,array<string,mixed>> The carried items, by id. */
+	private array $items = [];
+
+	/** @var array<string,array<string,mixed>> The carried conditions, by id. */
+	private array $conditions = [];
+
 	/**
-	 * Constructor.
+	 * Read the items and conditions the cast carries, once.
 	 *
-	 * @param RegisterObjectFetcher $fetcher The object reader.
+	 * @param RegisterObjectFetcher     $fetcher    The object reader.
+	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
 	 */
 	public function __construct(
-		private readonly RegisterObjectFetcher $fetcher,
+		RegisterObjectFetcher $fetcher,
+		private readonly array $characters,
 	) {
+		$this->items = $this->read(fetcher: $fetcher, type: 'item', property: 'items');
+		$this->conditions = $this->read(fetcher: $fetcher, type: 'condition', property: 'conditions');
 	}//end __construct()
 
 	/**
-	 * The unique items the cast carries, sorted by item name.
+	 * The unique items the cast carries, each with its first carrier, sorted by item name.
 	 *
-	 * Only the items the cast carries are read; an item that is not flagged
-	 * `unique`, or cannot be read, is left out. When two cast members list the
-	 * same item, the first in register order is named.
-	 *
-	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
+	 * An item that is not flagged `unique`, or cannot be read, is left out.
 	 *
 	 * @return list<array{item: string, name: string, character: string}> The rollup.
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md#requirement-run-sheet-data-context
 	 */
-	public function collect(array $characters): array {
-		$carriers = $this->carriers(characters: $characters);
-		if ($carriers === []) {
-			return [];
-		}
-
+	public function collect(): array {
 		$rollup = [];
-		foreach ($this->fetcher->getObjectsById(objectType: 'item', ids: array_keys($carriers)) as $item) {
-			$itemId = (string)($item['id'] ?? '');
-			if (($item['unique'] ?? false) === true && isset($carriers[$itemId]) === true) {
-				$rollup[] = ['item' => $itemId, 'name' => (string)($item['name'] ?? ''), 'character' => $carriers[$itemId]];
+		foreach ($this->characters as $character) {
+			foreach ($this->uniqueItemsOf(character: $character) as $itemId => $item) {
+				$rollup[$itemId] = $rollup[$itemId] ?? [
+					'item'      => $itemId,
+					'name'      => (string)($item['name'] ?? ''),
+					'character' => (string)($character['name'] ?? ''),
+				];
 			}
 		}
 
+		$rollup = array_values($rollup);
 		usort(
 			$rollup,
 			static function (array $a, array $b): int {
@@ -84,29 +90,90 @@ final class RunsheetUniqueItems {
 	}//end collect()
 
 	/**
-	 * Item id => name of the first cast member carrying it.
+	 * One cast member's condition names and unique item names (RUN-012).
 	 *
-	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
+	 * @param array<string,mixed> $character The cast character.
 	 *
-	 * @return array<string,string> The carriers.
+	 * @return array{conditionNames: list<string>, uniqueItemNames: list<string>} The names.
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md#requirement-run-sheet-data-context
 	 */
-	private function carriers(array $characters): array {
-		$carriers = [];
-		foreach ($characters as $character) {
-			$items = $character['items'] ?? [];
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $itemId) {
-				if (is_string($itemId) === true && $itemId !== '' && isset($carriers[$itemId]) === false) {
-					$carriers[$itemId] = (string)($character['name'] ?? '');
-				}
+	public function namesOf(array $character): array {
+		$conditionNames = [];
+		foreach ($this->idsOf(character: $character, property: 'conditions') as $conditionId) {
+			if (isset($this->conditions[$conditionId]) === true) {
+				$conditionNames[] = (string)($this->conditions[$conditionId]['name'] ?? '');
 			}
 		}
 
-		return $carriers;
-	}//end carriers()
+		$itemNames = array_map(
+			static fn (array $item): string => (string)($item['name'] ?? ''),
+			array_values($this->uniqueItemsOf(character: $character))
+		);
+
+		return ['conditionNames' => $conditionNames, 'uniqueItemNames' => $itemNames];
+	}//end namesOf()
+
+	/**
+	 * The readable unique items one character carries, by id.
+	 *
+	 * @param array<string,mixed> $character The cast character.
+	 *
+	 * @return array<string,array<string,mixed>> The items.
+	 */
+	private function uniqueItemsOf(array $character): array {
+		$unique = [];
+		foreach ($this->idsOf(character: $character, property: 'items') as $itemId) {
+			if (($this->items[$itemId]['unique'] ?? false) === true) {
+				$unique[$itemId] = $this->items[$itemId];
+			}
+		}
+
+		return $unique;
+	}//end uniqueItemsOf()
+
+	/**
+	 * Read every object of one type the cast references, by id; no read when none is referenced.
+	 *
+	 * @param RegisterObjectFetcher $fetcher  The object reader.
+	 * @param string                $type     The object type.
+	 * @param string                $property The character property holding the ids.
+	 *
+	 * @return array<string,array<string,mixed>> The objects, by id.
+	 */
+	private function read(RegisterObjectFetcher $fetcher, string $type, string $property): array {
+		$ids = [];
+		foreach ($this->characters as $character) {
+			$ids = array_merge($ids, $this->idsOf(character: $character, property: $property));
+		}
+
+		$ids = array_values(array_unique($ids));
+		if ($ids === []) {
+			return [];
+		}
+
+		$byId = [];
+		foreach ($fetcher->getObjectsById(objectType: $type, ids: $ids) as $object) {
+			$byId[(string)($object['id'] ?? '')] = $object;
+		}
+
+		return $byId;
+	}//end read()
+
+	/**
+	 * The non-empty string ids a character lists under one property.
+	 *
+	 * @param array<string,mixed> $character The cast character.
+	 * @param string              $property  The property.
+	 *
+	 * @return list<string> The ids.
+	 */
+	private function idsOf(array $character, string $property): array {
+		$ids = $character[$property] ?? [];
+		if (is_array($ids) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($ids, static fn (mixed $id): bool => is_string($id) === true && $id !== ''));
+	}//end idsOf()
 }//end class

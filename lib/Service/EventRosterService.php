@@ -129,14 +129,18 @@ class EventRosterService {
 	public function buildRunsheetContext(array $event, string $eventId): array {
 		$characters = $this->castCharacters(eventId: $eventId, event: $event);
 		$lookup = $this->runsheetLookup(eventId: $eventId, characters: $characters);
-		$cast = array_map(fn (array $character): array => $this->buildCastEntry(character: $character, lookup: $lookup), $characters);
+		$names = new RunsheetUniqueItems(fetcher: $this->objectFetcher, characters: $characters);
+		$cast = array_map(
+			fn (array $character): array => $this->buildCastEntry(character: $character, lookup: $lookup) + $names->namesOf(character: $character),
+			$characters
+		);
 		$this->sortByName(rows: $cast);
 
 		return [
 			'event' => $this->runsheetEvent(event: $event, castCount: count($cast)),
 			'cast' => $cast,
 			'castCount' => count($cast),
-			'uniqueItemsInPlay' => (new RunsheetUniqueItems(fetcher: $this->objectFetcher))->collect(characters: $characters),
+			'uniqueItemsInPlay' => $names->collect(),
 			'template' => [],
 		];
 	}//end buildRunsheetContext()

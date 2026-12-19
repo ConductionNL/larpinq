@@ -1,7 +1,8 @@
 <?php
 
 /**
- * The run-sheet's unique-items rollup names each unique item and its carrier (RUN-013).
+ * The run-sheet names: the unique-items rollup maps each unique item to its
+ * carrier (RUN-013); cast entries carry condition and unique item names (RUN-012).
  *
  * @category Test
  * @package  OCA\Larpinq\Tests\Unit\Service
@@ -35,10 +36,11 @@ class RunsheetUniqueItemsTest extends TestCase {
 	 *
 	 * @param list<array<string,mixed>> $characters The cast.
 	 * @param list<array<string,mixed>> $items      The readable items.
+	 * @param list<array<string,mixed>> $conditions The readable conditions.
 	 *
 	 * @return array<string,mixed> The context.
 	 */
-	private function context(array $characters, array $items): array {
+	private function context(array $characters, array $items, array $conditions = []): array {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static function (string $objectType) use ($characters): array {
@@ -50,14 +52,18 @@ class RunsheetUniqueItemsTest extends TestCase {
 			}
 		);
 		$fetcher->method('getObjectsById')->willReturnCallback(
-			function (string $objectType, array $ids) use ($items): array {
-				if ($objectType !== 'item') {
-					return [];
+			function (string $objectType, array $ids) use ($items, $conditions): array {
+				$rows = [];
+				if ($objectType === 'item') {
+					$this->itemReads[] = $ids;
+					$rows = $items;
 				}
 
-				$this->itemReads[] = $ids;
+				if ($objectType === 'condition') {
+					$rows = $conditions;
+				}
 
-				return array_values(array_filter($items, static fn (array $item): bool => in_array($item['id'], $ids, true)));
+				return array_values(array_filter($rows, static fn (array $row): bool => in_array($row['id'], $ids, true)));
 			}
 		);
 
@@ -87,6 +93,32 @@ class RunsheetUniqueItemsTest extends TestCase {
 		);
 		$this->assertSame(expected: [['i-rope', 'i-excalibur']], actual: $this->itemReads, message: 'only the carried items are read, once');
 	}//end testAUniqueItemMapsToItsCarrier()
+
+	/**
+	 * Each cast entry names its conditions and its unique items; ids stay as they were.
+	 *
+	 * @return void
+	 */
+	public function testCastEntriesCarryConditionAndUniqueItemNames(): void {
+		$context = $this->context(
+			characters: [
+				['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT], 'conditions' => ['k-blessed', 'k-gone'], 'items' => ['i-rope']],
+				['id' => 'c2', 'name' => 'Merlin', 'events' => [self::EVENT], 'items' => ['i-excalibur', 'i-rope']],
+			],
+			items: [
+				['id' => 'i-excalibur', 'name' => 'Excalibur', 'unique' => true],
+				['id' => 'i-rope', 'name' => 'Rope', 'unique' => false],
+			],
+			conditions: [['id' => 'k-blessed', 'name' => 'Blessed']]
+		);
+
+		[$lancelot, $merlin] = $context['cast'];
+		$this->assertSame(expected: ['Blessed'], actual: $lancelot['conditionNames'], message: 'an unreadable condition is left out');
+		$this->assertSame(expected: [], actual: $lancelot['uniqueItemNames']);
+		$this->assertSame(expected: ['k-blessed', 'k-gone'], actual: $lancelot['conditions']);
+		$this->assertSame(expected: [], actual: $merlin['conditionNames']);
+		$this->assertSame(expected: ['Excalibur'], actual: $merlin['uniqueItemNames']);
+	}//end testCastEntriesCarryConditionAndUniqueItemNames()
 
 	/**
 	 * A cast without items reads no items and has an empty rollup; an unreadable item is left out.
