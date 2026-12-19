@@ -154,17 +154,33 @@ class CharacterXpHistory {
 
 		$ids = [];
 		foreach ($value as $entry) {
-			if (is_array($entry) === true) {
-				$entry = ($entry['id'] ?? ($entry['uuid'] ?? null));
-			}
-
-			if (is_string($entry) === true && $entry !== '') {
-				$ids[] = $entry;
+			$id = $this->entryId(entry: $entry);
+			if ($id !== '') {
+				$ids[] = $id;
 			}
 		}
 
 		return $ids;
 	}//end ids()
+
+	/**
+	 * The id of one stored entry: the string itself, or the id/uuid of an object.
+	 *
+	 * @param mixed $entry The stored entry.
+	 *
+	 * @return string The id, '' when there is none.
+	 */
+	private function entryId(mixed $entry): string {
+		if (is_array($entry) === true) {
+			$entry = ($entry['id'] ?? ($entry['uuid'] ?? null));
+		}
+
+		if (is_string($entry) === true) {
+			return $entry;
+		}
+
+		return '';
+	}//end entryId()
 
 	/**
 	 * What a skill costs the character in XP: XP left without it minus XP left with it.

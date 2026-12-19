@@ -120,10 +120,20 @@ class TicketCatalog {
 			throw new TicketChoiceRefusedException('This code has expired.');
 		}
 
-		if (is_numeric($row['maxUses'] ?? null) === false) {
-			return;
+		if (is_numeric($row['maxUses'] ?? null) === true && $this->usedUp(row: $row, registrationId: $registrationId) === true) {
+			throw new TicketChoiceRefusedException('This code has been used up.');
 		}
+	}//end checkCode()
 
+	/**
+	 * Whether the uses of a code (other registrations, not cancelled) reached its maximum.
+	 *
+	 * @param array<string, mixed> $row The code, with a numeric maxUses.
+	 * @param string $registrationId The registration (not counted as a use).
+	 *
+	 * @return bool True when no use is left.
+	 */
+	private function usedUp(array $row, string $registrationId): bool {
 		$uses = $this->fetcher->getObjectsWithAppAuthority(
 			objectType: 'registration',
 			filters: ['event' => (string)($row['event'] ?? ''), 'accessCode' => (string)($row['id'] ?? '')],
@@ -133,10 +143,9 @@ class TicketCatalog {
 			$uses,
 			static fn (array $use): bool => (string)($use['id'] ?? '') !== $registrationId && (string)($use['status'] ?? '') !== 'cancelled'
 		);
-		if (count($counted) >= (int)$row['maxUses']) {
-			throw new TicketChoiceRefusedException('This code has been used up.');
-		}
-	}//end checkCode()
+
+		return count($counted) >= (int)$row['maxUses'];
+	}//end usedUp()
 
 	/**
 	 * Whether a ticket type is offered: on sale, and not hidden unless the code unlocks it.
