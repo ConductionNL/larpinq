@@ -152,8 +152,24 @@ final class ApiPathAliases {
 			}
 		}
 
+		$aliases = self::aliasesOf(routes: ($routes['routes'] ?? []), declared: $declared);
+		$original         = array_values($routes['routes'] ?? []);
+		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
+
+		return $routes;
+	}//end withVersionedAliases()
+
+	/**
+	 * The versioned alias of every deprecated route that has none declared yet.
+	 *
+	 * @param array<array-key,mixed> $routes   The declared routes.
+	 * @param array<string,bool>     $declared The keys of the routes already declared.
+	 *
+	 * @return list<array<array-key,mixed>> The aliases, in route order.
+	 */
+	private static function aliasesOf(array $routes, array $declared): array {
 		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
+		foreach ($routes as $route) {
 			$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
 			if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
 				continue;
@@ -171,11 +187,9 @@ final class ApiPathAliases {
 			}
 		}
 
-		$original         = array_values($routes['routes'] ?? []);
-		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
+		return $aliases;
 
-		return $routes;
-	}//end withVersionedAliases()
+	}//end aliasesOf()
 
 	/**
 	 * Whether a route is the API fallback, a single placeholder after `/api/` that spans segments.

@@ -143,7 +143,7 @@ class PortalCharacterController extends Controller {
 
 		$name = $this->text(name: 'name');
 		$background = $this->text(name: 'background');
-		if ($name === '' || mb_strlen($name) > self::MAX_NAME || mb_strlen($background) > self::MAX_BACKGROUND) {
+		if ($this->isValid(name: $name, background: $background) === false) {
 			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -164,6 +164,23 @@ class PortalCharacterController extends Controller {
 			Http::STATUS_CREATED
 		);
 	}//end create()
+
+	/**
+	 * Whether the name and background are within the allowed lengths.
+	 *
+	 * @param string $name       The character name.
+	 * @param string $background The background story.
+	 *
+	 * @return bool True when valid.
+	 */
+	private function isValid(string $name, string $background): bool {
+		if ($name === '') {
+			return false;
+		}
+
+		return mb_strlen($name) <= self::MAX_NAME && mb_strlen($background) <= self::MAX_BACKGROUND;
+
+	}//end isValid()
 
 	/**
 	 * The asserted player's uuid, or the refusal to return.

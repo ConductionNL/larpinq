@@ -108,6 +108,23 @@ class RegistrationListener implements IEventListener {
 			return;
 		}
 
+		$this->afterWrite(event: $event);
+	}//end handle()
+
+	/**
+	 * Hand a stored registration to the service once it was created or updated.
+	 *
+	 * @param Event $event The Created or Updated event; any other event is ignored.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedMethodCall  OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment  OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedArgument    OpenRegister event/entity classes are optional dependencies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
+	 */
+	private function afterWrite(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatedEvent && $this->isRegistration(entity: $event->getObject()) === true) {
 			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getObject()), old: null);
 			return;
@@ -122,7 +139,8 @@ class RegistrationListener implements IEventListener {
 
 			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getNewObject()), old: $before);
 		}
-	}//end handle()
+
+	}//end afterWrite()
 
 	/**
 	 * Decide the status and check the character before a registration is stored.
