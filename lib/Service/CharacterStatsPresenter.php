@@ -129,25 +129,36 @@ class CharacterStatsPresenter {
 	 */
 	private function xpLine(array $abilities, ?string $xpAbilityId): ?array {
 		foreach ($abilities as $ability) {
-			if ($xpAbilityId === null || $ability['id'] !== $xpAbilityId) {
-				continue;
+			if ($xpAbilityId !== null && $ability['id'] === $xpAbilityId) {
+				[$earned, $spent] = $this->earnedAndSpent(ability: $ability);
+				return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
 			}
-
-			$earned = (int)$ability['base'];
-			$spent = 0;
-			foreach ($ability['modifiers'] as $modifier) {
-				$change = (int)$modifier['change'];
-				if ($change > 0) {
-					$earned += $change;
-					continue;
-				}
-
-				$spent -= $change;
-			}
-
-			return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
-		}//end foreach
+		}
 
 		return null;
 	}//end xpLine()
+
+	/**
+	 * The XP earned (base plus gains) and spent (losses) of the XP ability.
+	 *
+	 * @param array<string, mixed> $ability The presented XP ability.
+	 *
+	 * @return array{0: int, 1: int} Earned and spent.
+	 */
+	private function earnedAndSpent(array $ability): array {
+		$earned = (int)$ability['base'];
+		$spent = 0;
+		foreach ($ability['modifiers'] as $modifier) {
+			$change = (int)$modifier['change'];
+			if ($change > 0) {
+				$earned += $change;
+				continue;
+			}
+
+			$spent -= $change;
+		}
+
+		return [$earned, $spent];
+
+	}//end earnedAndSpent()
 }//end class
