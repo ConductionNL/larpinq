@@ -459,15 +459,7 @@ class CharacterService {
 		// Closes #208.
 		$run = new EffectRun(abilities: $this->initializeAbilityScores(), effects: $this->allEffects);
 
-		// Apply effects from each entity type the character has: skills,
-		// items, conditions, then events.
-		foreach (self::STAGE_SOURCE as $property => $source) {
-			foreach ($this->stageEntities(character: $character, property: $property) as $entity) {
-				$auditCounts = $run->auditCounts();
-				$this->effectApplier->applyEffects(run: $run, effectIds: $entity['effects']);
-				$run->tagSince(auditCounts: $auditCounts, tag: $this->auditTag(source: $source, entity: $entity));
-			}
-		}
+		$this->applyEntityStages(run: $run, character: $character);
 
 		// Fifth stage: per-participant XP awards (event-xp-award-workflow).
 		// Applied after the four entity-effect stages so existing CALC ordering
@@ -479,6 +471,25 @@ class CharacterService {
 
 		return $character;
 	}//end calculateCharacter()
+
+	/**
+	 * Apply effects from each entity type the character has: skills, items,
+	 * conditions, then events.
+	 *
+	 * @param EffectRun $run       The running calculation.
+	 * @param array     $character Character data array.
+	 *
+	 * @return void
+	 */
+	private function applyEntityStages(EffectRun $run, array $character): void {
+		foreach (self::STAGE_SOURCE as $property => $source) {
+			foreach ($this->stageEntities(character: $character, property: $property) as $entity) {
+				$auditCounts = $run->auditCounts();
+				$this->effectApplier->applyEffects(run: $run, effectIds: $entity['effects']);
+				$run->tagSince(auditCounts: $auditCounts, tag: $this->auditTag(source: $source, entity: $entity));
+			}
+		}
+	}//end applyEntityStages()
 
 	/**
 	 * Apply the character's XP awards onto the XP ability (fifth stage).

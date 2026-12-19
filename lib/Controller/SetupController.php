@@ -132,13 +132,7 @@ class SetupController extends Controller {
 	public function status(): DataResponse {
 		$provisionDone = $this->isProvisioned();
 
-		// No step is required, so setup is complete by definition. A missing
-		// OpenRegister is the manifest's dependency gate, not a wizard step.
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			'setup_completed_version',
-			(string)self::SETUP_VERSION
-		);
+		$this->markSetupCompleted();
 
 		// DEALT WITH, not "demo objects exist". An operator who declines demo
 		// data has finished the step; re-offering it every visit would make
@@ -154,19 +148,43 @@ class SetupController extends Controller {
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
 				'datasets' => $this->demoDataService->listChoices(),
-				// Exactly the ids of `manifest.setup.steps`: a step the server
-				// never reports stays open and reopens the wizard.
-				'steps' => [
-					'welcome' => ['done' => true],
-					// A pick without a load still counts: a wizard that
-					// predates `loadAction` can only record the pick.
-					'demo-data' => ['done' => $demoStepDone],
-					'done' => ['done' => true],
-				],
+				'steps' => $this->stepStatus(demoStepDone: $demoStepDone),
 			]
 		);
 
 	}//end status()
+
+	/**
+	 * Record setup as complete: no step is required, so it is by definition.
+	 * A missing OpenRegister is the manifest's dependency gate, not a wizard step.
+	 *
+	 * @return void
+	 */
+	private function markSetupCompleted(): void {
+		$this->appConfig->setValueString(
+			AppIdentity::APP_ID,
+			'setup_completed_version',
+			(string)self::SETUP_VERSION
+		);
+	}//end markSetupCompleted()
+
+	/**
+	 * Per-step done flags: exactly the ids of `manifest.setup.steps`, since a
+	 * step the server never reports stays open and reopens the wizard.
+	 *
+	 * @param bool $demoStepDone Whether the demo-data step is dealt with.
+	 *
+	 * @return array<string, array{done: bool}> Step id => done flag.
+	 */
+	private function stepStatus(bool $demoStepDone): array {
+		// A pick without a load still counts: a wizard that predates
+		// `loadAction` can only record the pick.
+		return [
+			'welcome' => ['done' => true],
+			'demo-data' => ['done' => $demoStepDone],
+			'done' => ['done' => true],
+		];
+	}//end stepStatus()
 
 	/**
 	 * Whether the demo-data step is dealt with: declined, or a dataset picked.
