@@ -74,23 +74,33 @@ class AttendeeXpAward {
 			throw new InvalidArgumentException('The amount has to be at least 1 XP.');
 		}
 
+		$template = $this->awardTemplate(eventId: $eventId, grant: $grant);
 		$results = [];
 		foreach ($this->checkedInOrFail(eventId: $eventId) as $characterId) {
-			$results[] = $this->awardOne(
-				award: [
-					'event' => $eventId,
-					'character' => $characterId,
-					'amount' => $amount,
-					'reason' => $reason,
-					'awardedBy' => (string)($grant['awardedBy'] ?? ''),
-					'awardedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-					'awardedVia' => 'mcp',
-				]
-			);
+			$results[] = $this->awardOne(award: ['character' => $characterId] + $template);
 		}
 
 		return ['event' => $eventId, 'amount' => $amount, 'reason' => $reason, 'results' => $results];
 	}//end award()
+
+	/**
+	 * The award fields shared by every checked-in character.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param array{amount: int, reason: string, awardedBy: string} $grant The grant.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function awardTemplate(string $eventId, array $grant): array {
+		return [
+			'event' => $eventId,
+			'amount' => (int)($grant['amount'] ?? 0),
+			'reason' => (string)($grant['reason'] ?? ''),
+			'awardedBy' => (string)($grant['awardedBy'] ?? ''),
+			'awardedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'awardedVia' => 'mcp',
+		];
+	}//end awardTemplate()
 
 	/**
 	 * The checked-in characters of an event that exists.

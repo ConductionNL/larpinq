@@ -95,15 +95,49 @@ class PaymentSettlementCommand {
 	public function send(RegistrationSettlementRequested $event, string $reason): ?string {
 		$this->dispatcher->dispatchTyped($event);
 
-		$class = (string)($this->commands[$event->getKind()] ?? '');
-		if ($event->getPaymentRequestId() === '' || $class === '' || class_exists($class) === false) {
-			$this->logger->warning(
-				'Larpinq: the {outcome} of registration {id} was not handed to the payments app: it is not installed or the request is unknown.',
-				['outcome' => $event->getKind(), 'id' => $event->getRegistrationId()]
-			);
+		$class = $this->commandClass(event: $event);
+		if ($class === '') {
 			return null;
 		}
 
+		$command = $this->dispatchCommand(event: $event, reason: $reason);
+		if ($command === null) {
+			return null;
+		}
+
+		return $this->answer(command: $command, event: $event);
+	}//end send()
+
+	/**
+	 * The payments app's command class for the event, or an empty string (and a warning) when it cannot be sent.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 *
+	 * @return string The class name, or an empty string.
+	 */
+	private function commandClass(RegistrationSettlementRequested $event): string {
+		$class = (string)($this->commands[$event->getKind()] ?? '');
+		if ($event->getPaymentRequestId() !== '' && $class !== '' && class_exists($class) === true) {
+			return $class;
+		}
+
+		$this->logger->warning(
+			'Larpinq: the {outcome} of registration {id} was not handed to the payments app: it is not installed or the request is unknown.',
+			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId()]
+		);
+		return '';
+	}//end commandClass()
+
+	/**
+	 * Build and dispatch the payments app's command, or null (and an error log) when that fails.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 * @param string $reason Why the money goes back.
+	 *
+	 * @return object|null The dispatched command.
+	 */
+	private function dispatchCommand(RegistrationSettlementRequested $event, string $reason): ?object {
+		$class = (string)($this->commands[$event->getKind()] ?? '');
 		try {
 			$command = new $class(
 				sourceApp: self::SOURCE_APP,
@@ -120,8 +154,8 @@ class PaymentSettlementCommand {
 			return null;
 		}
 
-		return $this->answer(command: $command, event: $event);
-	}//end send()
+		return $command;
+	}//end dispatchCommand()
 
 	/**
 	 * The state the payments app answered, or null when it did not take the command.

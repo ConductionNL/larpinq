@@ -62,21 +62,12 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 	 * @spec openspec/specs/character-custom-fields/spec.md
 	 */
 	public function check(array $candidate, array $old): ?array {
-		$changed = [];
-		foreach (CustomFieldValidator::PROPERTY_OF as $property) {
-			$changed[$property] = $this->changedValues(new: ($candidate[$property] ?? []), old: ($old[$property] ?? []));
-		}
-
+		$changed = $this->changedByProperty(candidate: $candidate, old: $old);
 		if (array_filter($changed) === []) {
 			return null;
 		}
 
-		$definitions = $this->definitionsFor(world: (string)($candidate['setting'] ?? ''));
-		$errors = [];
-		foreach ($changed as $property => $values) {
-			$errors += $this->validator->validate(property: $property, values: $values, definitions: $definitions);
-		}
-
+		$errors = $this->errorsFor(changed: $changed, world: (string)($candidate['setting'] ?? ''));
 		if ($errors === []) {
 			return null;
 		}
@@ -88,6 +79,41 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 			'fields' => $errors,
 		];
 	}//end check()
+
+	/**
+	 * The changed values of each custom-field property of the character.
+	 *
+	 * @param array<string, mixed> $candidate The character as it will be saved.
+	 * @param array<string, mixed> $old The character as it is stored.
+	 *
+	 * @return array<string, array<string, mixed>> The changed values, by property.
+	 */
+	private function changedByProperty(array $candidate, array $old): array {
+		$changed = [];
+		foreach (CustomFieldValidator::PROPERTY_OF as $property) {
+			$changed[$property] = $this->changedValues(new: ($candidate[$property] ?? []), old: ($old[$property] ?? []));
+		}
+
+		return $changed;
+	}//end changedByProperty()
+
+	/**
+	 * The validation errors of the changed values against the world's definitions.
+	 *
+	 * @param array<string, array<string, mixed>> $changed The changed values, by property.
+	 * @param string $world The world UUID, or empty.
+	 *
+	 * @return array<string, string> The error of each failing field, by key.
+	 */
+	private function errorsFor(array $changed, string $world): array {
+		$definitions = $this->definitionsFor(world: $world);
+		$errors = [];
+		foreach ($changed as $property => $values) {
+			$errors += $this->validator->validate(property: $property, values: $values, definitions: $definitions);
+		}
+
+		return $errors;
+	}//end errorsFor()
 
 	/**
 	 * The values that differ from the stored ones.
