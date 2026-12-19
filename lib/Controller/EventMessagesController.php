@@ -115,25 +115,33 @@ class EventMessagesController extends Controller {
 			return $this->notFound(what: 'Event');
 		}
 
-		$subject = trim((string)$this->request->getParam('subject', ''));
-		$body = trim((string)$this->request->getParam('body', ''));
-		if ($subject === '' || $body === '') {
+		$input = $this->messageInput();
+		if ($input['subject'] === '' || $input['body'] === '') {
 			return new JSONResponse(data: ['error' => 'A message needs a subject and a body'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		$draft = $this->messages->createDraft(eventId: $id, input: $input, uid: $uid);
+
+		return new JSONResponse(data: $draft, statusCode: Http::STATUS_CREATED);
+	}//end create()
+
+	/**
+	 * The subject, body and audience of the request, trimmed; an audience that is not a list becomes empty.
+	 *
+	 * @return array{subject: string, body: string, audience: array<mixed>} The message input.
+	 */
+	private function messageInput(): array {
 		$audience = $this->request->getParam('audience', []);
 		if (is_array($audience) === false) {
 			$audience = [];
 		}
 
-		$draft = $this->messages->createDraft(
-			eventId: $id,
-			input: ['subject' => $subject, 'body' => $body, 'audience' => $audience],
-			uid: $uid
-		);
-
-		return new JSONResponse(data: $draft, statusCode: Http::STATUS_CREATED);
-	}//end create()
+		return [
+			'subject' => trim((string)$this->request->getParam('subject', '')),
+			'body' => trim((string)$this->request->getParam('body', '')),
+			'audience' => $audience,
+		];
+	}//end messageInput()
 
 	/**
 	 * Send a draft message of the event: it is queued and mailed one recipient

@@ -129,13 +129,26 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		$subject = (string)($data['portalSubjectRef'] ?? '');
-		if ($subject === '' || $this->isSchema(entity: $entity, key: 'player_schema') === false) {
-			return;
-		}
-
-		$this->screenPlayer(event: $event, subject: $subject);
+		$this->screenIfPlayer(event: $event, entity: $entity, data: $data);
 	}//end handle()
+
+	/**
+	 * Screen a new player that names a portal subject.
+	 *
+	 * @param mixed $event The creating event.
+	 * @param mixed $entity The entity being created.
+	 * @param array<string, mixed> $data The entity as it will be saved.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedArgument OpenRegister event classes are optional dependencies.
+	 */
+	private function screenIfPlayer(mixed $event, object $entity, array $data): void {
+		$subject = (string)($data['portalSubjectRef'] ?? '');
+		if ($subject !== '' && $this->isSchema(entity: $entity, key: 'player_schema') === true) {
+			$this->screenPlayer(event: $event, subject: $subject);
+		}
+	}//end screenIfPlayer()
 
 	/**
 	 * A new character without an account name gets its owner's.
