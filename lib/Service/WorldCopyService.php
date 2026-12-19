@@ -388,9 +388,12 @@ class WorldCopyService implements WorldCopyServiceInterface {
 		$payload = [];
 		foreach ($source as $key => $value) {
 			$key = (string)$key;
-			if ($this->isCopied(key: $key, value: $value) === true) {
-				$payload[$key] = $value;
+			$skip = $value === null || in_array($key, ['id', 'uuid'], true) === true || in_array(substr($key, 0, 1), ['@', '_'], true) === true;
+			if ($skip === true) {
+				continue;
 			}
+
+			$payload[$key] = $value;
 		}
 
 		foreach (self::HOLDERS[$type] ?? [] as $field) {
@@ -399,22 +402,6 @@ class WorldCopyService implements WorldCopyServiceInterface {
 
 		return $this->remapAll(type: $type, payload: $payload);
 	}//end payload()
-
-	/**
-	 * Whether a field travels to the copy: not null, not an id, not metadata.
-	 *
-	 * @param string $key The field.
-	 * @param mixed $value Its value.
-	 *
-	 * @return bool True when it is copied.
-	 */
-	private function isCopied(string $key, mixed $value): bool {
-		if ($value === null || in_array($key, ['id', 'uuid'], true) === true) {
-			return false;
-		}
-
-		return in_array(substr($key, 0, 1), ['@', '_'], true) === false;
-	}//end isCopied()
 
 	/**
 	 * The reference fields that point at objects not all copied yet (the same

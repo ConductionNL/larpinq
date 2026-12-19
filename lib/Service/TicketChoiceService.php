@@ -149,27 +149,13 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 
 		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, holder: $this->holderOf(new: $new, before: $before));
 		$choice = (new TicketChoice(registration: $new, stored: $before))->withCode(codeRow: $codeRow);
-
-		$lines = array_merge($this->ticketLines(choice: $choice, ticketId: $ticketId), $this->optionLines(choice: $choice, optionIds: $optionIds));
-
-		return $this->changes(lines: $lines, codeRow: $codeRow);
-	}//end choose()
-
-	/**
-	 * The price line of the chosen ticket type; none when no ticket type is chosen.
-	 *
-	 * @param TicketChoice $choice The registration's choice.
-	 * @param string $ticketId The chosen ticket type.
-	 *
-	 * @return list<array<string, mixed>> At most one line.
-	 */
-	private function ticketLines(TicketChoice $choice, string $ticketId): array {
-		if ($ticketId === '') {
-			return [];
+		$lines = [];
+		if ($ticketId !== '') {
+			$lines[] = $this->ticketLine(choice: $choice, ticketId: $ticketId);
 		}
 
-		return [$this->ticketLine(choice: $choice, ticketId: $ticketId)];
-	}//end ticketLines()
+		return $this->changes(lines: array_merge($lines, $this->optionLines(choice: $choice, optionIds: $optionIds)), codeRow: $codeRow);
+	}//end choose()
 
 	/**
 	 * The fields to set from checked lines and the matched code.
