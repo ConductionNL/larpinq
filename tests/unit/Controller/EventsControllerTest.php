@@ -235,8 +235,9 @@ class EventsControllerTest extends TestCase {
 		self::assertSame(expected: 2, actual: $captured['castCount']);
 		self::assertSame(expected: 'Borin', actual: $captured['cast'][0]['name']);
 		self::assertSame(expected: 'Zara', actual: $captured['cast'][1]['name']);
-		// Unique items rollup deduplicates i1 across both characters.
-		self::assertEqualsCanonicalizing(expected: ['i1', 'i2'], actual: $captured['uniqueItemsInPlay']);
+		// The unique-items rollup lists only items flagged unique (none readable here;
+		// RunsheetUniqueItemsTest covers the mapping to the carrier).
+		self::assertSame(expected: [], actual: $captured['uniqueItemsInPlay']);
 		// Player name falls back to ocName.
 		self::assertSame(expected: 'Alice', actual: $captured['cast'][1]['playerName']);
 	}

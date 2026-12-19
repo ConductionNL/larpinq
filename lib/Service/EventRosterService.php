@@ -136,7 +136,7 @@ class EventRosterService {
 			'event' => $this->runsheetEvent(event: $event, castCount: count($cast)),
 			'cast' => $cast,
 			'castCount' => count($cast),
-			'uniqueItemsInPlay' => $this->uniqueItemIds(characters: $characters),
+			'uniqueItemsInPlay' => (new RunsheetUniqueItems(fetcher: $this->objectFetcher))->collect(characters: $characters),
 			'template' => [],
 		];
 	}//end buildRunsheetContext()
@@ -398,29 +398,6 @@ class EventRosterService {
 			'slNotesPrivate' => (string)($character['slNotesPrivate'] ?? ''),
 		];
 	}//end buildCastEntry()
-
-	/**
-	 * The ids of every item the cast carries, first seen first.
-	 *
-	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
-	 *
-	 * @return list<int|string> The item ids.
-	 */
-	private function uniqueItemIds(array $characters): array {
-		$uniqueItems = [];
-		foreach ($characters as $character) {
-			$items = $character['items'] ?? [];
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $itemId) {
-				$uniqueItems[(string)$itemId] = true;
-			}
-		}
-
-		return array_keys($uniqueItems);
-	}//end uniqueItemIds()
 
 	/**
 	 * Whether a character's `events[]` references the given event.
