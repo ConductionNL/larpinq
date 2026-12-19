@@ -281,14 +281,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 */
 	private function checkNewMembership(array $membership, MembershipCaller $caller): ?array {
 		$status = (string)($membership['status'] ?? 'requested');
-		$isMember = (string)($membership['role'] ?? 'member') === 'member';
-
-		// Who may create a membership in each status, and the refusal otherwise.
-		$allowed = [
-			'requested' => [$caller->isOwner === true && $isMember === true, 'membership_own_character_only'],
-			'invited' => [$caller->isLeader === true && $isMember === true, 'membership_leader_only'],
-			'active' => [$caller->isLeader === true && $caller->isOwner === true, 'membership_needs_invitation'],
-		];
+		$allowed = $this->creationRules(isMember: (string)($membership['role'] ?? 'member') === 'member', caller: $caller);
 		if (isset($allowed[$status]) === false) {
 			return $this->refuse(code: 'membership_status_not_allowed');
 		}
@@ -299,6 +292,22 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 
 		return $this->refuse(code: $allowed[$status][1]);
 	}//end checkNewMembership()
+
+	/**
+	 * Who may create a membership in each status, and the refusal otherwise.
+	 *
+	 * @param bool $isMember Whether the new membership has the plain member role.
+	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 *
+	 * @return array<string, array{0: bool, 1: string}> Per status: allowed, refusal code.
+	 */
+	private function creationRules(bool $isMember, MembershipCaller $caller): array {
+		return [
+			'requested' => [$caller->isOwner === true && $isMember === true, 'membership_own_character_only'],
+			'invited' => [$caller->isLeader === true && $isMember === true, 'membership_leader_only'],
+			'active' => [$caller->isLeader === true && $caller->isOwner === true, 'membership_needs_invitation'],
+		];
+	}//end creationRules()
 
 	/**
 	 * What an update changes in a stored membership: the role, and the status from and to.
