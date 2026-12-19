@@ -347,8 +347,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function placeOutcome(array $event, array $registration): string {
-		$capacity = $event['capacity'] ?? null;
-		$eventLimited = is_int($capacity) === true || is_numeric($capacity) === true;
+		$eventLimited = is_numeric($event['capacity'] ?? null);
 		if ($eventLimited === false && $this->places->ticketLimit(registration: $registration) === null) {
 			return self::ACCEPTED;
 		}
