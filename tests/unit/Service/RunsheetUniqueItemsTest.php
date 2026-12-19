@@ -159,4 +159,45 @@ class RunsheetUniqueItemsTest extends TestCase {
 		$unreadable = $this->context(characters: [['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT], 'items' => ['i-gone']]], items: []);
 		$this->assertSame(expected: [], actual: $unreadable['uniqueItemsInPlay']);
 	}//end testNoItemsMeansNoReadAndAnEmptyRollup()
+
+	/**
+	 * The spec's cast list: both characters by name, with player name, stored
+	 * stats, condition names and unique items; Excalibur maps to Merlin; two cast.
+	 *
+	 * @return void
+	 */
+	public function testTheCastListCarriesPlayersStatsConditionsAndUniqueItems(): void {
+		$alice = '22222222-2222-4222-8222-222222222222';
+		$bob = '33333333-3333-4333-8333-333333333333';
+		$characters = [
+			['id' => 'c2', 'name' => 'Merlin', 'events' => [self::EVENT], 'player' => $bob, 'items' => ['i-excalibur']],
+			['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT], 'player' => $alice, 'stats' => ['hp' => 27], 'conditions' => ['k-blessed']],
+		];
+		$players = [$alice => ['id' => $alice, 'name' => 'Alice'], $bob => ['id' => $bob, 'name' => 'Bob']];
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturnCallback(
+			static fn (string $objectType): array => $objectType === 'character' ? $characters : []
+		);
+		$fetcher->method('getObjectOfType')->willReturnCallback(
+			static fn (string $objectType, string $id): array => $players[$id] ?? []
+		);
+		$fetcher->method('getObjectsById')->willReturnCallback(
+			static function (string $objectType, array $ids): array {
+				$rows = [
+					'item' => [['id' => 'i-excalibur', 'name' => 'Excalibur', 'unique' => true]],
+					'condition' => [['id' => 'k-blessed', 'name' => 'Blessed']],
+				];
+
+				return array_values(array_filter($rows[$objectType] ?? [], static fn (array $row): bool => in_array($row['id'], $ids, true)));
+			}
+		);
+
+		$context = (new EventRosterService(objectFetcher: $fetcher))->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
+
+		[$lancelot, $merlin] = $context['cast'];
+		$this->assertSame(expected: ['Lancelot', 'Alice', ['hp' => 27], ['Blessed']], actual: [$lancelot['name'], $lancelot['playerName'], $lancelot['stats'], $lancelot['conditionNames']]);
+		$this->assertSame(expected: ['Merlin', 'Bob', ['Excalibur']], actual: [$merlin['name'], $merlin['playerName'], $merlin['uniqueItemNames']]);
+		$this->assertSame(expected: [['item' => 'i-excalibur', 'name' => 'Excalibur', 'character' => 'Merlin']], actual: $context['uniqueItemsInPlay']);
+		$this->assertSame(expected: 2, actual: $context['event']['castCount']);
+	}//end testTheCastListCarriesPlayersStatsConditionsAndUniqueItems()
 }//end class

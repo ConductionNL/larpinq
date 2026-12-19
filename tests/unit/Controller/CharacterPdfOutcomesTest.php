@@ -223,6 +223,31 @@ class CharacterPdfOutcomesTest extends TestCase {
 	}
 
 	/**
+	 * A Twig template rendered over the context shows the name, a stat, the
+	 * currency and the approval status the spec's template examples use.
+	 *
+	 * @return void
+	 */
+	public function testATemplateReadsStatsCurrencyAndApprovalFromTheContext(): void {
+		$this->character = [
+			'id' => self::CHARACTER_ID,
+			'name' => 'Merlin',
+			'stats' => [['name' => 'Strength', 'value' => 15]],
+			'gold' => 5,
+			'silver' => 12,
+			'approved' => 'approved',
+		];
+
+		$this->download();
+
+		$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader(['sheet' => '{{ character.name }}|{% for stat in character.stats %}{{ stat.name }}: {{ stat.value }}{% endfor %}|Gold: {{ character.gold }}, Silver: {{ character.silver }}|Status: {{ character.approved }}']));
+		self::assertSame(
+			expected: 'Merlin|Strength: 15|Gold: 5, Silver: 12|Status: approved',
+			actual: $twig->render('sheet', $this->renders[0]['context'])
+		);
+	}
+
+	/**
 	 * The raw headers of a response (getHeaders() needs a booted server).
 	 *
 	 * @param DataDownloadResponse $result The response.

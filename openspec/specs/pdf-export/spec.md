@@ -260,17 +260,23 @@ The data context passed to DocuDesk's `PdfService::renderPdf()` MUST expose char
 
 #### Scenario: Template accesses character stats
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
+
 - GIVEN a Twig template with `{{ character.name }}` and `{% for stat in character.stats %}{{ stat.name }}: {{ stat.value }}{% endfor %}`
 - WHEN the PDF is rendered for character "Merlin" with Strength=15
 - THEN the PDF MUST display "Merlin" and "Strength: 15"
 
 #### Scenario: Template accesses currency
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
+
 - GIVEN a Twig template with `Gold: {{ character.gold }}, Silver: {{ character.silver }}`
 - WHEN the PDF is rendered for a character with gold=5, silver=12
 - THEN the PDF MUST display "Gold: 5, Silver: 12"
 
 #### Scenario: Template accesses approval status
+
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
 
 - GIVEN a Twig template with `Status: {{ character.approved }}`
 - WHEN the PDF is rendered for an approved character
@@ -449,6 +455,8 @@ a GM team can run the field from the printed document.
 | RUN-014 | When `setting-management` is present and the event is scoped, the context MUST include the setting name | SHOULD | Planned |
 
 #### Scenario: Cast list with player names and computed stats
+
+@e2e exclude covered by tests/unit/Service/RunsheetUniqueItemsTest.php::testTheCastListCarriesPlayersStatsConditionsAndUniqueItems (phpunit)
 
 - GIVEN event "Summer LARP 2026" with characters "Lancelot" (player "Alice", HP 27, condition "Blessed") and "Merlin" (player "Bob", unique item "Excalibur")
 - WHEN the run-sheet context is built
