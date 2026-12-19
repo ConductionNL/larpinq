@@ -214,15 +214,39 @@ class PortalProfileListener implements IEventListener {
 		}
 
 		$subject = (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
-		$uuid = '';
+		$uuid = $this->uuidOf(entity: $entity);
+		if ($subject !== '' && $uuid !== '') {
+			$this->dispatchClaim(subject: $subject, uuid: $uuid);
+		}
+	}//end requestClaim()
+
+	/**
+	 * The uuid of an entity, or an empty string when it has none.
+	 *
+	 * @param object $entity The OpenRegister object entity.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
+	 */
+	private function uuidOf(object $entity): string {
 		if (is_callable([$entity, 'getUuid']) === true) {
-			$uuid = (string)$entity->getUuid();
+			return (string)$entity->getUuid();
 		}
 
-		if ($subject === '' || $uuid === '') {
-			return;
-		}
+		return '';
 
+	}//end uuidOf()
+
+	/**
+	 * Ask portaliq to link the portal subject to the new player profile.
+	 *
+	 * @param string $subject The portal subject reference.
+	 * @param string $uuid    The player profile uuid.
+	 *
+	 * @return void
+	 */
+	private function dispatchClaim(string $subject, string $uuid): void {
 		if (class_exists(self::CLAIM_EVENT) === false) {
 			$this->logger->warning('Larpinq: portaliq has no claim event; the new player profile stays unlinked.', ['player' => $uuid]);
 			return;
@@ -236,7 +260,7 @@ class PortalProfileListener implements IEventListener {
 		if ($result !== 'ok') {
 			$this->logger->warning('Larpinq: portaliq did not link the new player profile.', ['player' => $uuid, 'result' => $result]);
 		}
-	}//end requestClaim()
+	}//end dispatchClaim()
 
 	/**
 	 * Whether an entity belongs to the configured schema.

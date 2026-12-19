@@ -108,27 +108,60 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 		}
 
 		$event = $this->event(registration: $new);
-		if (($event['paymentRequired'] ?? false) !== true) {
-			return;
+		if (($event['paymentRequired'] ?? false) === true) {
+			$this->settle(registration: $new, event: $event, actingUid: $actingUid);
 		}
 
-		$id = (string)($new['id'] ?? '');
-		if ($this->builder->cents(registration: $new) <= 0) {
+	}//end afterWrite()
+
+	/**
+	 * Raise the payment request of a paid event, or leave the registration waiting for a game master.
+	 *
+	 * @param array<string, mixed> $registration The accepted registration.
+	 * @param array<string, mixed> $event        Its event.
+	 * @param string               $actingUid    The signed-in user.
+	 *
+	 * @return void
+	 */
+	private function settle(array $registration, array $event, string $actingUid): void {
+		$id = (string)($registration['id'] ?? '');
+		if ($this->builder->cents(registration: $registration) <= 0) {
 			$this->store(id: $id, fields: ['paymentState' => self::NOT_NEEDED]);
 			return;
 		}
 
-		if ($this->isGameMaster(uid: $actingUid) === true && $this->leaf->available() === true) {
-			try {
-				$this->raise(registration: $new, event: $event);
-				return;
-			} catch (PaymentRequestRefusedException $e) {
-				$this->logger->info('Larpinq: the payment of registration {id} waits for a game master: {reason}', ['id' => $id, 'reason' => $e->getMessage()]);
-			}
+		if ($this->raisedBy(uid: $actingUid, registration: $registration, event: $event) === true) {
+			return;
 		}
 
-		$this->store(id: $id, fields: ['paymentState' => self::TO_REQUEST, 'payBy' => $this->builder->payBy(registration: $new, event: $event)]);
-	}//end afterWrite()
+		$this->store(id: $id, fields: ['paymentState' => self::TO_REQUEST, 'payBy' => $this->builder->payBy(registration: $registration, event: $event)]);
+
+	}//end settle()
+
+	/**
+	 * Whether a game master's own write raised the request.
+	 *
+	 * @param string               $uid          The signed-in user.
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $event        Its event.
+	 *
+	 * @return bool True when the request was raised.
+	 */
+	private function raisedBy(string $uid, array $registration, array $event): bool {
+		if ($this->isGameMaster(uid: $uid) === false || $this->leaf->available() === false) {
+			return false;
+		}
+
+		try {
+			$this->raise(registration: $registration, event: $event);
+			return true;
+		} catch (PaymentRequestRefusedException $e) {
+			$id = (string)($registration['id'] ?? '');
+			$this->logger->info('Larpinq: the payment of registration {id} waits for a game master: {reason}', ['id' => $id, 'reason' => $e->getMessage()]);
+			return false;
+		}
+
+	}//end raisedBy()
 
 	/**
 	 * A game master's "Request payment": raise the request of an accepted registration that waits.
