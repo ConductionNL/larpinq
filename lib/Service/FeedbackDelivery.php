@@ -98,27 +98,50 @@ class FeedbackDelivery {
 			return false;
 		}
 
-		$event    = $invite['event'];
-		$reminder = $invite['reminder'];
-		$name     = (string)($event['name'] ?? '');
-		$link     = $this->formLink(formId: $invite['formId']);
-		$subject  = self::SUBJECT_INVITATION;
+		$event = $invite['event'];
+		$name  = (string)($event['name'] ?? '');
+		$link  = $this->formLink(formId: $invite['formId']);
+		$this->notify(uid: $uid, event: $event, subject: $this->subjectKey(reminder: $invite['reminder']), params: ['event' => $name, 'link' => $link]);
+
+		$this->mail(user: $user, text: ['event' => $name, 'link' => $link, 'reminder' => $invite['reminder']]);
+
+		return true;
+	}//end send()
+
+	/**
+	 * The notification subject: the reminder or the first invitation.
+	 *
+	 * @param bool $reminder Whether this is the reminder.
+	 *
+	 * @return string The subject key.
+	 */
+	private function subjectKey(bool $reminder): string {
 		if ($reminder === true) {
-			$subject = self::SUBJECT_REMINDER;
+			return self::SUBJECT_REMINDER;
 		}
 
+		return self::SUBJECT_INVITATION;
+	}//end subjectKey()
+
+	/**
+	 * Send the in-app notification.
+	 *
+	 * @param string $uid The participant.
+	 * @param array<string, mixed> $event The event.
+	 * @param string $subject The subject key.
+	 * @param array{event: string, link: string} $params The subject parameters.
+	 *
+	 * @return void
+	 */
+	private function notify(string $uid, array $event, string $subject, array $params): void {
 		$notification = $this->notifications->createNotification();
 		$notification->setApp(AppIdentity::APP_ID)
 			->setUser($uid)
 			->setDateTime(new DateTime())
 			->setObject('event', (string)($event['id'] ?? ''))
-			->setSubject($subject, ['event' => $name, 'link' => $link]);
+			->setSubject($subject, $params);
 		$this->notifications->notify($notification);
-
-		$this->mail(user: $user, text: ['event' => $name, 'link' => $link, 'reminder' => $reminder]);
-
-		return true;
-	}//end send()
+	}//end notify()
 
 	/**
 	 * Mail the participant when the account has an address. A failing mail
