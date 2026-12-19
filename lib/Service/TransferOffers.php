@@ -167,18 +167,8 @@ class TransferOffers implements TransferOffersInterface {
 	 */
 	public function accept(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		if ((string)($registration['transferStatus'] ?? '') !== self::OFFERED) {
-			throw new RegistrationChangeRefusedException('There is no open offer on this registration.', 409);
-		}
-
-		if ($actingUid === '' || (string)($registration['transferToUid'] ?? '') !== $actingUid) {
-			throw new RegistrationChangeRefusedException('This registration is offered to someone else.', 403);
-		}
-
+		$this->assertOpenOfferFor(registration: $registration, actingUid: $actingUid);
 		$now = $this->time->now();
-		if ($this->hasLapsed(registration: $registration, now: $now) === true) {
-			throw new RegistrationChangeRefusedException('This offer has lapsed.', 409);
-		}
 
 		return $this->save(
 			registrationId: $registrationId,
@@ -194,6 +184,30 @@ class TransferOffers implements TransferOffersInterface {
 			]
 		);
 	}//end accept()
+
+	/**
+	 * Refuse unless the registration has an open, unlapsed offer made to the caller.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string $actingUid The caller.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When there is no open offer, it is for someone else, or it has lapsed.
+	 */
+	private function assertOpenOfferFor(array $registration, string $actingUid): void {
+		if ((string)($registration['transferStatus'] ?? '') !== self::OFFERED) {
+			throw new RegistrationChangeRefusedException('There is no open offer on this registration.', 409);
+		}
+
+		if ($actingUid === '' || (string)($registration['transferToUid'] ?? '') !== $actingUid) {
+			throw new RegistrationChangeRefusedException('This registration is offered to someone else.', 403);
+		}
+
+		if ($this->hasLapsed(registration: $registration, now: $this->time->now()) === true) {
+			throw new RegistrationChangeRefusedException('This offer has lapsed.', 409);
+		}
+	}//end assertOpenOfferFor()
 
 	/**
 	 * Withdraw an open offer: the participant or a game master.
