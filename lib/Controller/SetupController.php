@@ -474,12 +474,9 @@ class SetupController extends Controller {
 	 */
 	private function provisionRegister(): DataResponse {
 		if ($this->appManager->isInstalled('openregister') === false) {
-			return new DataResponse(
-				[
-					'success' => false,
-					'message' => 'OpenRegister is not installed — install and enable it, then run this step.',
-				],
-				Http::STATUS_PRECONDITION_FAILED,
+			return $this->failure(
+				message: 'OpenRegister is not installed — install and enable it, then run this step.',
+				status: Http::STATUS_PRECONDITION_FAILED
 			);
 		}
 
@@ -487,13 +484,25 @@ class SetupController extends Controller {
 			return new DataResponse(['success' => true, 'message' => $this->provisionedMessage()]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Larpinq setup provisioning failed', ['exception' => $e->getMessage()]);
-			return new DataResponse(
-				['success' => false, 'message' => 'Provisioning failed: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR,
+			return $this->failure(
+				message: 'Provisioning failed: ' . $e->getMessage(),
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
 
 	}//end provisionRegister()
+
+	/**
+	 * A failed provisioning response.
+	 *
+	 * @param string $message The message for the admin page.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return DataResponse `{ success: false, message }`.
+	 */
+	private function failure(string $message, int $status): DataResponse {
+		return new DataResponse(['success' => false, 'message' => $message], $status);
+	}//end failure()
 
 	/**
 	 * Load the settings and say what was provisioned.

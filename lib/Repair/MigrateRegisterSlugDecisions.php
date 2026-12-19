@@ -69,8 +69,9 @@ class MigrateRegisterSlugDecisions {
 				continue;
 			}
 
-			if (in_array($new, $existing, true) === true) {
-				$refused[$old] = sprintf("target slug '%s' already exists", $new);
+			$refusal = $this->refusalFor(new: $new, existing: $existing);
+			if ($refusal !== null) {
+				$refused[$old] = $refusal;
 				continue;
 			}
 
@@ -83,6 +84,22 @@ class MigrateRegisterSlugDecisions {
 			'refused' => $refused,
 		];
 	}//end plan()
+
+	/**
+	 * Why a rename to the given slug must not happen, or null when it may.
+	 *
+	 * @param string             $new      The target slug.
+	 * @param array<int, string> $existing Register slugs currently present.
+	 *
+	 * @return string|null The refusal reason.
+	 */
+	private function refusalFor(string $new, array $existing): ?string {
+		if (in_array($new, $existing, true) === true) {
+			return sprintf("target slug '%s' already exists", $new);
+		}
+
+		return null;
+	}//end refusalFor()
 
 	/**
 	 * Pull the slugs out of register rows.

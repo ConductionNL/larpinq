@@ -289,11 +289,21 @@ class MigrateRegisterSlug implements IRepairStep {
 	 * @return array<int, string>
 	 */
 	private function existingSlugs(): array {
-		$slugs = $this->decisions->slugsToRead(map: self::SLUG_MAP);
-		$placeholders = $this->decisions->placeholders(count: count($slugs));
+		$rows = $this->registerRows(slugs: $this->decisions->slugsToRead(map: self::SLUG_MAP));
+		return $this->decisions->slugsFrom(rows: $rows);
+	}//end existingSlugs()
 
+	/**
+	 * Fetch the register rows holding any of the given slugs.
+	 *
+	 * @param array<int, string> $slugs The slugs to look up.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
+	 */
+	private function registerRows(array $slugs): array {
+		$placeholders = $this->decisions->placeholders(count: count($slugs));
 		try {
-			$rows = $this->db->executeQuery(
+			return $this->db->executeQuery(
 				'SELECT slug FROM `*PREFIX*openregister_registers` WHERE slug IN (' . $placeholders . ')',
 				$slugs
 			)->fetchAll();
@@ -304,9 +314,7 @@ class MigrateRegisterSlug implements IRepairStep {
 			);
 			return [];
 		}
-
-		return $this->decisions->slugsFrom(rows: $rows);
-	}//end existingSlugs()
+	}//end registerRows()
 
 	/**
 	 * Rename one register slug.
