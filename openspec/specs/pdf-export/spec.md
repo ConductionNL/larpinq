@@ -63,11 +63,15 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF filename uses character name
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testANameWithAnApostropheIsKeptInTheFileName (phpunit)
+
 - GIVEN character name is "Drizzt Do'Urden"
 - WHEN the PDF is generated
 - THEN the filename MUST be "Drizzt Do'Urden_character_sheet.pdf"
 
 #### Scenario: PDF for character with no name
+
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testACharacterWithoutANameUsesTheDefaultFileName (phpunit)
 
 - GIVEN a character exists with name="" (empty)
 - WHEN the PDF is generated
@@ -134,12 +138,16 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: Character not found
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAMissingCharacterAnswersNotFound (phpunit)
+
 - GIVEN no character with ID "nonexistent-uuid" exists
 - WHEN the user navigates to `/characters/nonexistent-uuid/download/template-123`
 - THEN the controller MUST catch the exception from `RegisterObjectFetcher`
 - AND return a 404 JSONResponse with `{"error": "Character not found"}`
 
 #### Scenario: Template not found
+
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAnUnknownTemplateAnswersNotFound (phpunit)
 
 - GIVEN character "Merlin" exists but template ID "bad-template" does not exist in DocuDesk
 - WHEN the user navigates to `/characters/{merlinId}/download/bad-template`
@@ -148,6 +156,8 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: PDF rendering fails
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAFailedRenderAnswersAServerError (phpunit)
+
 - GIVEN character and template both exist
 - BUT `PdfService::renderPdf()` throws an exception (e.g., invalid Twig syntax)
 - WHEN the download URL is accessed
@@ -155,6 +165,8 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 - AND return a 500 JSONResponse with the error message
 
 #### Scenario: Multiple error layers
+
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAFailedRenderAnswersAServerError (phpunit)
 
 - GIVEN DocuDesk is installed
 - AND the character exists
@@ -345,12 +357,16 @@ When the caller is authorized by ownership only (not admin and not in the GM gro
 
 #### Scenario: Owner render context excludes GM-private notes
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
+
 - GIVEN character "Sir Lancelot" owned by "alice" with non-empty `slNotesPrivate` and `slNotesPublic`
 - WHEN "alice" (owner, non-admin, non-GM) downloads the character sheet
 - THEN the context handed to `PdfService::renderPdf()` MUST NOT contain `slNotesPrivate`
 - AND the context MUST contain `slNotesPublic`
 
 #### Scenario: GM render context keeps GM-private notes
+
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAnAdminRenderContextKeepsTheGmPrivateNotes (phpunit)
 
 - GIVEN the same character
 - WHEN an admin or `gamemasters` member downloads the character sheet
