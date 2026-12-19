@@ -50,12 +50,16 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF includes computed stats
 
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testTheRenderContextCarriesTheStoredComputedStats (phpunit)
+
 - GIVEN character "Merlin" has stats: Arcane Mana=25 (base 0 + skills), HP=18 (base 20 - conditions)
 - WHEN a PDF is generated for Merlin
 - THEN the data context MUST include `character.stats` with the computed values
 - AND the Twig template can access `{{ character.stats.<uuid>.value }}` for rendering
 
 #### Scenario: PDF uses template format and orientation
+
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testRenderPassesContentContextAndOptionsThrough (phpunit)
 
 - GIVEN template "Landscape Sheet" has format "A3" and orientation "L"
 - WHEN `renderPdf()` is called for this template
@@ -454,12 +458,16 @@ a GM team can run the field from the printed document.
 
 #### Scenario: Character without a linked player still renders
 
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testACharacterWithoutAPlayerRendersWithAnEmptyPlayerCell (phpunit)
+
 - GIVEN participating character "Mysterious Stranger" has no resolvable player
 - WHEN the run-sheet is generated
 - THEN the cast entry MUST render with an empty player cell
 - AND generation MUST NOT fail
 
 #### Scenario: GM notes are available to the template
+
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheGmNotesReachTheRunsheetContext (phpunit)
 
 - GIVEN character "Lancelot" has slNotesPrivate "Secretly the traitor"
 - WHEN the run-sheet context is built
@@ -504,6 +512,8 @@ player in the register.
 **Feature tier**: MVP
 
 #### Scenario: Runsheet query does not scan unrelated characters
+
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheCastReadIsScopedToTheEvent and tests/unit/Service/EventRosterScopedQueryTest.php::testACharacterOfAnotherEventStaysOutOfTheCast (phpunit)
 
 - GIVEN an OpenRegister `character` register containing characters linked to many different
   events, including characters with no `events` reference to the target event
