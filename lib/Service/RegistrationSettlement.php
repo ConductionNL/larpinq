@@ -92,11 +92,7 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-paid-cancellation-is-refunded-or-credited-through-shillinq-req-rct-003
 	 */
 	public function afterWrite(array $new, ?array $old): void {
-		if ((string)($new['status'] ?? '') !== self::CANCELLED || (string)($old['status'] ?? '') === self::CANCELLED) {
-			return;
-		}
-
-		if ((string)($new['paymentState'] ?? '') !== RegistrationPaymentService::PAID || (string)($new['settlement'] ?? '') !== '') {
+		if ($this->needsSettlement(new: $new, old: $old) === false) {
 			return;
 		}
 
@@ -111,17 +107,46 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 			return;
 		}
 
-		$outcome = $this->policy->paidOutcome(event: $event, choice: (string)($new['settlementChoice'] ?? ''));
-		$fields = ['settlement' => CancellationPolicy::NONE];
-		if ($outcome !== CancellationPolicy::NONE) {
-			$fields = [
-				'settlement' => $this->handOff(registration: $new, outcome: $outcome),
-				'settlementRequestedAt' => $this->builder->now()->format(DateTimeInterface::ATOM),
-			];
+		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $this->settlementFields(registration: $new, event: $event), uuid: $id);
+	}//end afterWrite()
+
+	/**
+	 * Whether a write just cancelled a paid registration that is not settled yet.
+	 *
+	 * @param array<string, mixed>      $new The stored registration.
+	 * @param array<string, mixed>|null $old The registration before, or null on create.
+	 *
+	 * @return bool True when it needs a settlement.
+	 */
+	private function needsSettlement(array $new, ?array $old): bool {
+		if ((string)($new['status'] ?? '') !== self::CANCELLED || (string)($old['status'] ?? '') === self::CANCELLED) {
+			return false;
 		}
 
-		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: $id);
-	}//end afterWrite()
+		return (string)($new['paymentState'] ?? '') === RegistrationPaymentService::PAID && (string)($new['settlement'] ?? '') === '';
+
+	}//end needsSettlement()
+
+	/**
+	 * The fields to store for the settlement of a cancelled, paid registration.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $event        Its event.
+	 *
+	 * @return array<string, string> The fields.
+	 */
+	private function settlementFields(array $registration, array $event): array {
+		$outcome = $this->policy->paidOutcome(event: $event, choice: (string)($registration['settlementChoice'] ?? ''));
+		if ($outcome === CancellationPolicy::NONE) {
+			return ['settlement' => CancellationPolicy::NONE];
+		}
+
+		return [
+			'settlement' => $this->handOff(registration: $registration, outcome: $outcome),
+			'settlementRequestedAt' => $this->builder->now()->format(DateTimeInterface::ATOM),
+		];
+
+	}//end settlementFields()
 
 	/**
 	 * Send the refund or credit and say what the registration shows.

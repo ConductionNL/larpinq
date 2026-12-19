@@ -388,6 +388,22 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			return $kept;
 		}
 
+		$this->assertTicketAvailable(choice: $choice, ticket: $ticket);
+
+		return $this->line(kind: 'ticket', row: $ticket);
+	}//end ticketLine()
+
+	/**
+	 * Refuse a ticket type that is not on sale or is full.
+	 *
+	 * @param TicketChoice         $choice The choice under check.
+	 * @param array<string, mixed> $ticket The ticket type row.
+	 *
+	 * @return void
+	 *
+	 * @throws TicketChoiceRefusedException When it may not be chosen.
+	 */
+	private function assertTicketAvailable(TicketChoice $choice, array $ticket): void {
 		if ($this->catalog->onSale(ticket: $ticket) === false) {
 			throw new TicketChoiceRefusedException('This ticket type is not on sale now.');
 		}
@@ -397,8 +413,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			throw new TicketChoiceRefusedException('This ticket type is full.');
 		}
 
-		return $this->line(kind: 'ticket', row: $ticket);
-	}//end ticketLine()
+	}//end assertTicketAvailable()
 
 	/**
 	 * The price lines of the chosen options, checked.

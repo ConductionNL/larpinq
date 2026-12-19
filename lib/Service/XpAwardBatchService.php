@@ -192,15 +192,6 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			$row = [];
 		}
 
-		$amount = ($row['amount'] ?? null);
-		if (is_string($amount) === true && is_numeric($amount) === true) {
-			$amount = $this->numericString(value: $amount);
-		}
-
-		if (is_int($amount) === false && is_float($amount) === false) {
-			$amount = null;
-		}
-
 		$character = '';
 		if (is_string($row['character'] ?? null) === true) {
 			$character = $row['character'];
@@ -213,11 +204,31 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 
 		return [
 			'character' => $character,
-			'amount' => $amount,
+			'amount' => $this->amountOf(raw: $row['amount'] ?? null),
 			'reason' => $reason,
 			'extra' => ($row['extra'] ?? false) === true,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * The amount a row asks for as a number, or null when it is not one.
+	 *
+	 * @param mixed $raw The raw amount.
+	 *
+	 * @return int|float|null The amount.
+	 */
+	private function amountOf(mixed $raw): int|float|null {
+		if (is_string($raw) === true && is_numeric($raw) === true) {
+			return $this->numericString(value: $raw);
+		}
+
+		if (is_int($raw) === true || is_float($raw) === true) {
+			return $raw;
+		}
+
+		return null;
+
+	}//end amountOf()
 
 	/**
 	 * A numeric string as the number it spells: an int for a whole number, a float otherwise.
@@ -254,7 +265,19 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			return 'invalid-amount';
 		}
 
-		if (($state['awarded'][$row['character']] ?? 0) === 0) {
+		return $this->repeatRefusal(row: $row, awarded: (int)($state['awarded'][$row['character']] ?? 0));
+	}//end refusalOf()
+
+	/**
+	 * Why a row for an already-awarded character is refused, or null when it is a valid extra.
+	 *
+	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
+	 * @param int $awarded The awards the character already has for this event.
+	 *
+	 * @return string|null The refusal code: duplicate, extra-needs-reason.
+	 */
+	private function repeatRefusal(array $row, int $awarded): ?string {
+		if ($awarded === 0) {
 			return null;
 		}
 
@@ -267,7 +290,8 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 		}
 
 		return null;
-	}//end refusalOf()
+
+	}//end repeatRefusal()
 
 	/**
 	 * The event's existing awards, per character: {id, amount, reason, awardedBy, awardedAt}.
