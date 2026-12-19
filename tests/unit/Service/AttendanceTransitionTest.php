@@ -68,8 +68,7 @@ class AttendanceTransitionTest extends TestCase {
 	 */
 	public function testACheckOutKeepsTheCheckInStamps(): void {
 		$payload = (new AttendanceTransition())->payload(
-			ids: ['event' => 'e1', 'character' => 'isolde'],
-			status: 'checked-out',
+			ids: ['event' => 'e1', 'character' => 'isolde', 'status' => 'checked-out'],
 			stamp: ['uid' => 'anna', 'at' => '2026-12-05T22:10:00+01:00'],
 			prior: ['status' => 'checked-in', 'checkedInAt' => '2026-12-05T09:00:00+01:00', 'checkedInBy' => 'bram', 'checkedOutBy' => 'stale']
 		);
@@ -95,8 +94,7 @@ class AttendanceTransitionTest extends TestCase {
 	 */
 	public function testACheckOutWithoutCheckInStampsAddsNone(): void {
 		$payload = (new AttendanceTransition())->payload(
-			ids: ['event' => 'e1', 'character' => 'isolde'],
-			status: 'checked-out',
+			ids: ['event' => 'e1', 'character' => 'isolde', 'status' => 'checked-out'],
 			stamp: ['uid' => 'anna', 'at' => 'now'],
 			prior: ['status' => 'checked-in', 'checkedInAt' => '', 'checkedInBy' => 7]
 		);
@@ -112,8 +110,7 @@ class AttendanceTransitionTest extends TestCase {
 	 */
 	public function testACheckInClearsTheCheckOut(): void {
 		$payload = (new AttendanceTransition())->payload(
-			ids: ['event' => 'e1', 'character' => 'isolde'],
-			status: 'checked-in',
+			ids: ['event' => 'e1', 'character' => 'isolde', 'status' => 'checked-in'],
 			stamp: ['uid' => 'anna', 'at' => 'now'],
 			prior: ['status' => 'checked-out', 'checkedOutAt' => 'then', 'checkedOutBy' => 'anna']
 		);

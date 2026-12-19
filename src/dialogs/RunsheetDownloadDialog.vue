@@ -8,149 +8,61 @@
   everyone else.
 -->
 <template>
-	<CnDialog
-		:name="t('larpinq', 'Download run sheet')"
-		data-testid="runsheet-dialog"
-		@closing="$emit('close')">
-		<p v-if="loading">
-			{{ t('larpinq', 'Loading templates') }}
-		</p>
-		<p v-else-if="!available" data-testid="runsheet-unavailable" role="alert">
-			{{
-				t(
-					'larpinq',
-					'PDF export needs the document app. Ask an administrator to enable it.',
-				)
-			}}
-		</p>
-		<p v-else-if="templates.length === 0" data-testid="runsheet-no-templates">
-			{{
-				t(
-					'larpinq',
-					'There is no run sheet template yet. Add one in the document app.',
-				)
-			}}
-		</p>
-		<NcSelect
-			v-else
-			v-model="selected"
-			data-testid="runsheet-template"
-			:inputLabel="t('larpinq', 'Template')"
-			:options="templates"
-			label="name"
-			:clearable="false" />
-
-		<template #actions>
-			<NcButton data-testid="runsheet-cancel" @click="$emit('close')">
-				{{ t('larpinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				data-testid="runsheet-download"
-				variant="primary"
-				:disabled="!downloadable"
-				@click="download">
-				{{ t('larpinq', 'Download PDF') }}
-			</NcButton>
-		</template>
-	</CnDialog>
+	<PdfTemplateDialog
+		:title="t('larpinq', 'Download run sheet')"
+		testid="runsheet"
+		:noTemplatesText="
+			t(
+				'larpinq',
+				'There is no run sheet template yet. Add one in the document app.',
+			)
+		"
+		:url="downloadUrl"
+		:waiting="waiting"
+		@close="$emit('close')" />
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import NcButton from '@nextcloud/vue/components/NcButton'
-import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
-import { canDownload, fetchCharacterPdfTemplates } from '../services/characterPdf.js'
+import PdfTemplateDialog from './PdfTemplateDialog.vue'
+import { eventDialog } from '../mixins/eventDialog.js'
 import { runsheetUrl } from '../services/eventRunsheet.js'
 
 export default {
 	name: 'RunsheetDownloadDialog',
 
-	components: { NcButton, CnDialog, NcSelect },
+	components: { PdfTemplateDialog },
 
-	props: {
-		/**
-		 * The event to download. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim.
-		 */
-		eventId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [eventDialog],
 
 	emits: ['close'],
 
-	data() {
-		return {
-			loading: true,
-			available: false,
-			templates: [],
-			selected: null,
-		}
-	},
-
 	computed: {
 		/**
-		 * The event this dialog downloads.
+		 * Whether the event to download is still unknown.
 		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/pdf-export/spec.md
-		 */
-		id() {
-			return firstId(this.eventId, this.$route?.params?.id)
-		},
-
-		/**
-		 * Whether Download PDF may be pressed.
-		 *
-		 * @return {boolean} True when the list has loaded and a template is chosen.
+		 * @return {boolean} True when there is no event id.
 		 *
 		 * @spec openspec/specs/pdf-export/spec.md
 		 */
-		downloadable() {
-			return (
-				this.id !== ''
-				&& canDownload({
-					loading: this.loading,
-					templateId: this.selected?.id ?? null,
-				})
-			)
+		waiting() {
+			return this.id === ''
 		},
-	},
-
-	/**
-	 * Load the templates, then enable the picker.
-	 *
-	 * @return {Promise<void>}
-	 *
-	 * @spec openspec/specs/pdf-export/spec.md
-	 */
-	async mounted() {
-		const state = await fetchCharacterPdfTemplates()
-		this.available = state.available
-		this.templates = state.templates
-		this.loading = false
 	},
 
 	methods: {
 		t,
 
 		/**
-		 * Open the run sheet in a new tab and close the dialog.
+		 * Where the event's run sheet in a template is served.
 		 *
-		 * @return {void}
+		 * @param {string} templateId The template.
+		 * @return {string} The URL.
 		 *
 		 * @spec openspec/specs/pdf-export/spec.md
 		 */
-		download() {
-			if (!this.downloadable) {
-				return
-			}
-			window.open(runsheetUrl(this.id, this.selected.id), '_blank', 'noopener')
-			this.$emit('close')
+		downloadUrl(templateId) {
+			return runsheetUrl(this.id, templateId)
 		},
 	},
 }

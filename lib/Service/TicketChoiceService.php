@@ -146,7 +146,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			throw new TicketChoiceRefusedException('The event is busy. Try again in a moment.');
 		}
 
-		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, registration: $new, keptCode: (string)($before['accessCode'] ?? ''));
+		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, holder: $this->holderOf(new: $new, before: $before));
 		$choice = (new TicketChoice(registration: $new, stored: $before))->withCode(codeRow: $codeRow);
 		$lines = [];
 		if ($ticketId !== '') {
@@ -225,6 +225,18 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	}//end codeState()
 
 	/**
+	 * The registration a code is matched for, and the code it already keeps.
+	 *
+	 * @param array<string, mixed> $new The registration as it will be saved.
+	 * @param array<string, mixed> $before The stored registration.
+	 *
+	 * @return array{registrationId: string, keptCode: string}
+	 */
+	private function holderOf(array $new, array $before): array {
+		return ['registrationId' => (string)($new['id'] ?? ''), 'keptCode' => (string)($before['accessCode'] ?? '')];
+	}//end holderOf()
+
+	/**
 	 * The code row a typed code matches for this registration.
 	 *
 	 * @param array<string, mixed> $registration The registration.
@@ -238,8 +250,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 		return $this->catalog->matchCode(
 			eventId: (string)($registration['event'] ?? ''),
 			code: $code,
-			registration: $registration,
-			keptCode: (string)($registration['accessCode'] ?? '')
+			holder: ['registrationId' => (string)($registration['id'] ?? ''), 'keptCode' => (string)($registration['accessCode'] ?? '')]
 		);
 	}//end matchedCode()
 

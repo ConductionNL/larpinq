@@ -89,3 +89,20 @@ function errorsOf(refusal) {
 		? refusal.errors
 		: refusal
 }
+
+/**
+ * The state of a read that did not succeed: refused (403) or failed (any other
+ * non-ok answer), or null when the response is ok.
+ *
+ * @param {Response} response The fetch response.
+ * @return {{state: 'refused'|'failed'}|null} The failure state, or null.
+ *
+ * @spec openspec/specs/events-players/spec.md
+ * @spec openspec/specs/event-registration/spec.md
+ */
+export function failureOf(response) {
+	if (response.status === 403) {
+		return { state: 'refused' }
+	}
+	return response.ok ? null : { state: 'failed' }
+}

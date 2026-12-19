@@ -9,6 +9,8 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CharacterPdfDownloadDialog from '../../src/dialogs/CharacterPdfDownloadDialog.vue'
+import { characterDialog } from '../../src/mixins/characterDialog.js'
+import { templateDownload } from '../../src/mixins/templateDownload.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, key) => key,
@@ -33,8 +35,8 @@ async function mounted(status, body) {
 		status,
 		json: async () => body,
 	})
-	const self = CharacterPdfDownloadDialog.data()
-	await CharacterPdfDownloadDialog.mounted.call(self)
+	const self = templateDownload.data()
+	await templateDownload.mounted.call(self)
 	return self
 }
 
@@ -96,7 +98,7 @@ describe('CharacterPdfDownloadDialog computed', () => {
 		],
 		['nothing', { characterId: '' }, ''],
 	])('reads the character id from %s', (name, self, id) => {
-		expect(CharacterPdfDownloadDialog.computed.id.call(self)).toBe(id)
+		expect(characterDialog.computed.id.call(self)).toBe(id)
 	})
 
 	it.each([
@@ -105,9 +107,7 @@ describe('CharacterPdfDownloadDialog computed', () => {
 		[{ loading: false, selected: null }, false],
 		[{ loading: false, selected: { id: '' } }, false],
 	])('%j downloadable: %s', (self, expected) => {
-		expect(CharacterPdfDownloadDialog.computed.downloadable.call(self)).toBe(
-			expected,
-		)
+		expect(templateDownload.computed.downloadable.call(self)).toBe(expected)
 	})
 })
 
@@ -117,8 +117,9 @@ describe('CharacterPdfDownloadDialog download', () => {
 		globalThis.window = { open }
 		const emitted = []
 
-		CharacterPdfDownloadDialog.methods.download.call({
+		templateDownload.methods.download.call({
 			downloadable: true,
+			downloadUrl: CharacterPdfDownloadDialog.methods.downloadUrl,
 			id: 'c 1',
 			selected: { id: 't/1' },
 			$emit: (...args) => emitted.push(args),
@@ -137,12 +138,18 @@ describe('CharacterPdfDownloadDialog download', () => {
 		globalThis.window = { open }
 		const emitted = []
 
-		CharacterPdfDownloadDialog.methods.download.call({
+		templateDownload.methods.download.call({
 			downloadable: false,
 			$emit: (...args) => emitted.push(args),
 		})
 
 		expect(open).not.toHaveBeenCalled()
 		expect(emitted).toEqual([])
+	})
+})
+
+describe('CharacterPdfDownloadDialog id', () => {
+	it('takes the id from the shared characterDialog options', () => {
+		expect(CharacterPdfDownloadDialog.mixins).toContain(characterDialog)
 	})
 })

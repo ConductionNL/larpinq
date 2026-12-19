@@ -300,8 +300,7 @@ class XpAwardBatchServiceTest extends TestCase {
 		$validator = new Validator();
 		foreach ([['amount' => 3, 'reason' => ''], ['amount' => 2.5, 'reason' => 'Saturday only']] as $row) {
 			$payload = $this->service->payload(
-				eventId: self::EVENT,
-				row: ['character' => self::MIRELA, 'amount' => $row['amount'], 'reason' => $row['reason'], 'extra' => false],
+				row: ['eventId' => self::EVENT, 'character' => self::MIRELA, 'amount' => $row['amount'], 'reason' => $row['reason'], 'extra' => false],
 				actingUid: 'joris'
 			);
 			$result = $validator->validate(json_decode((string)json_encode($payload)), json_decode((string)json_encode($schema)));

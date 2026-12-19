@@ -272,6 +272,21 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The columns of an item or a condition the portal may show in its public
+	 * catalogue: the same for both, since a condition is written like an item.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OBJECT_FIELDS = [
+		'name',
+		'description',
+		'effect',
+		'effects',
+		'unique',
+		'setting',
+	];
+
+	/**
 	 * The columns of a skill the portal may show, in the public skill
 	 * catalogue and in the rulebook alike.
 	 *
@@ -321,27 +336,13 @@ class PortalContributionProvider {
 			'id' => 'itemCatalog',
 			'schema' => 'item',
 			'label' => 'Items',
-			'fields' => [
-				'name',
-				'description',
-				'effect',
-				'effects',
-				'unique',
-				'setting',
-			],
+			'fields' => self::OBJECT_FIELDS,
 		],
 		[
 			'id' => 'conditionCatalog',
 			'schema' => 'condition',
 			'label' => 'Conditions',
-			'fields' => [
-				'name',
-				'description',
-				'effect',
-				'effects',
-				'unique',
-				'setting',
-			],
+			'fields' => self::OBJECT_FIELDS,
 		],
 	];
 

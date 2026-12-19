@@ -132,41 +132,38 @@ class CastingService {
 		$refused = [];
 		$seen    = ['registration' => [], 'character' => []];
 		foreach ($pairs as $pair) {
-			$registrationId = (string)($pair['registration'] ?? '');
-			$characterId    = (string)($pair['character'] ?? '');
-			$reason         = $this->refusal(
-				registration: ($registrations[$registrationId] ?? null),
-				character: ($characters[$characterId] ?? null),
-				twice: (isset($seen['registration'][$registrationId]) === true || isset($seen['character'][$characterId]) === true)
-			);
-			$seen['registration'][$registrationId] = true;
-			$seen['character'][$characterId]       = true;
+			$row          = ['registration' => (string)($pair['registration'] ?? ''), 'character' => (string)($pair['character'] ?? '')];
+			$registration = ($registrations[$row['registration']] ?? null);
+			$twice        = (isset($seen['registration'][$row['registration']]) === true || isset($seen['character'][$row['character']]) === true);
+			$reason       = ($this->refusal(registration: $registration, character: ($characters[$row['character']] ?? null))
+				?? $this->castable(registration: (array)$registration, twice: $twice));
+			$seen['registration'][$row['registration']] = true;
+			$seen['character'][$row['character']]       = true;
 
 			if ($reason === null) {
-				$reason = $this->write(registration: $registrations[$registrationId], characterId: $characterId, registrationId: $registrationId);
+				$reason = $this->write(player: (string)$registration['player'], pair: $row);
 			}
 
 			if ($reason !== null) {
-				$refused[] = ['registration' => $registrationId, 'character' => $characterId, 'reason' => $reason];
+				$refused[] = $row + ['reason' => $reason];
 				continue;
 			}
 
-			$written[] = ['registration' => $registrationId, 'character' => $characterId];
+			$written[] = $row;
 		}//end foreach
 
 		return ['written' => $written, 'refused' => $refused];
 	}//end confirm()
 
 	/**
-	 * Why a pair cannot be confirmed, or null when it can.
+	 * Why a pair cannot be confirmed because one side is not part of the casting, or null when both are.
 	 *
 	 * @param array<string, mixed>|null $registration The accepted registration, or null when it is not one of this event.
 	 * @param array<string, mixed>|null $character    The open character, or null when it is not open on this event.
-	 * @param bool                      $twice        Whether the registration or the character is already in an earlier pair.
 	 *
 	 * @return string|null The reason, or null.
 	 */
-	private function refusal(?array $registration, ?array $character, bool $twice): ?string {
+	private function refusal(?array $registration, ?array $character): ?string {
 		if ($registration === null) {
 			return 'registration-not-accepted';
 		}
@@ -175,6 +172,18 @@ class CastingService {
 			return 'character-not-open';
 		}
 
+		return null;
+	}//end refusal()
+
+	/**
+	 * Why an accepted registration cannot take its character, or null when it can.
+	 *
+	 * @param array<string, mixed> $registration The accepted registration.
+	 * @param bool                 $twice        Whether the registration or the character is already in an earlier pair.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function castable(array $registration, bool $twice): ?string {
 		if ($twice === true) {
 			return 'cast-twice';
 		}
@@ -184,25 +193,24 @@ class CastingService {
 		}
 
 		return null;
-	}//end refusal()
+	}//end castable()
 
 	/**
 	 * Write one pair: the character to its player, the registration to its character.
 	 *
-	 * @param array<string, mixed> $registration   The registration.
-	 * @param string               $characterId    The character id.
-	 * @param string               $registrationId The registration id.
+	 * @param string                                          $player The player the character goes to.
+	 * @param array{registration: string, character: string} $pair   The registration id and the character id.
 	 *
 	 * @return string|null The reason the write was refused, or null when both were written.
 	 *
 	 * @spec openspec/specs/event-casting/spec.md
 	 */
-	private function write(array $registration, string $characterId, string $registrationId): ?string {
+	private function write(string $player, array $pair): ?string {
 		try {
 			$this->fetcher->updateObject(
 				objectType: 'character',
-				data: ['ocName' => (string)$registration['player'], 'castingEvent' => null],
-				uuid: $characterId
+				data: ['ocName' => $player, 'castingEvent' => null],
+				uuid: $pair['character']
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('[CastingService] The character could not be cast: ' . $e->getMessage());
@@ -210,7 +218,7 @@ class CastingService {
 		}
 
 		try {
-			$this->fetcher->updateObject(objectType: 'registration', data: ['character' => $characterId], uuid: $registrationId);
+			$this->fetcher->updateObject(objectType: 'registration', data: ['character' => $pair['character']], uuid: $pair['registration']);
 		} catch (\Throwable $e) {
 			$this->logger->warning('[CastingService] The registration could not take the character: ' . $e->getMessage());
 			return 'registration-not-written';

@@ -60,8 +60,7 @@ interface RegistrationChangeServiceInterface {
 	 *
 	 * @param string $registrationId The caller's own registration.
 	 * @param string $actingUid Who books.
-	 * @param string $name The new participant's name, or ''.
-	 * @param string $playerId A player the caller booked before, or ''.
+	 * @param array{name?: string, player?: string} $participant The new participant's name, or the id of a player the caller booked before.
 	 *
 	 * @return array<string, mixed> The participant's registration.
 	 *
@@ -69,7 +68,7 @@ interface RegistrationChangeServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	public function addParticipant(string $registrationId, string $actingUid, string $name, string $playerId = ''): array;
+	public function addParticipant(string $registrationId, string $actingUid, array $participant): array;
 
 	/**
 	 * What the caller may change on a registration now, for the page.

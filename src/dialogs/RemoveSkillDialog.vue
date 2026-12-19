@@ -13,55 +13,52 @@
 		:name="t('larpinq', 'Remove a skill')"
 		data-testid="remove-skill-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Loading the skills') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="remove-skill-load-failed">
-			{{ t('larpinq', 'Could not read the character.') }}
-		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="status === 'removed'"
-			type="success"
-			data-testid="remove-skill-done">
-			{{
-				t(
-					'larpinq',
-					'{skill} is removed from {character}. Its XP is returned.',
-					{ character: characterName, skill: removedName },
-				)
-			}}
-		</NcNoteCard>
-		<template v-else>
-			<p>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Loading the skills')"
+			:failed="t('larpinq', 'Could not read the character.')"
+			failedTestid="remove-skill-load-failed">
+			<NcNoteCard
+				v-if="status === 'removed'"
+				type="success"
+				data-testid="remove-skill-done">
 				{{
 					t(
 						'larpinq',
-						'Remove a skill from {character}. Its XP cost no longer counts as spent.',
-						{ character: characterName },
+						'{skill} is removed from {character}. Its XP is returned.',
+						{ character: characterName, skill: removedName },
 					)
 				}}
-			</p>
-			<p v-if="skills.length === 0" data-testid="remove-skill-none">
-				{{ t('larpinq', 'The character has no skills.') }}
-			</p>
-			<NcSelect
-				v-else
-				v-model="selected"
-				data-testid="remove-skill-skill"
-				:inputLabel="t('larpinq', 'Skill')"
-				:options="skills"
-				label="name"
-				:clearable="false" />
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="remove-skill-refused">
-				{{ refusal }}
 			</NcNoteCard>
-		</template>
+			<template v-else>
+				<p>
+					{{
+						t(
+							'larpinq',
+							'Remove a skill from {character}. Its XP cost no longer counts as spent.',
+							{ character: characterName },
+						)
+					}}
+				</p>
+				<p v-if="skills.length === 0" data-testid="remove-skill-none">
+					{{ t('larpinq', 'The character has no skills.') }}
+				</p>
+				<NcSelect
+					v-else
+					v-model="selected"
+					data-testid="remove-skill-skill"
+					:inputLabel="t('larpinq', 'Skill')"
+					:options="skills"
+					label="name"
+					:clearable="false" />
+				<NcNoteCard
+					v-if="refusal"
+					type="error"
+					data-testid="remove-skill-refused">
+					{{ refusal }}
+				</NcNoteCard>
+			</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="remove-skill-cancel" @click="$emit('close')">
@@ -89,13 +86,14 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { characterDialog } from '../mixins/characterDialog.js'
+import DialogLoadState from '../components/DialogLoadState.vue'
+import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
 import { fetchHeldSkills, removeSkill } from '../services/skillRemoval.js'
 
 export default {
 	name: 'RemoveSkillDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
+	components: { DialogLoadState, NcButton, CnDialog, NcNoteCard, NcSelect },
 
 	mixins: [characterDialog],
 
@@ -103,28 +101,13 @@ export default {
 
 	data() {
 		return {
-			status: 'loading',
-			character: null,
+			...characterDialogState(),
 			skills: [],
-			selected: null,
-			busy: false,
-			refusal: '',
 			removedName: '',
 		}
 	},
 
 	computed: {
-		/**
-		 * The character's name, for the text.
-		 *
-		 * @return {string} The name.
-		 *
-		 * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
-		 */
-		characterName() {
-			return String(this.character?.name ?? '')
-		},
-
 		/**
 		 * Whether Remove skill may be pressed: a skill chosen and nothing posting.
 		 *

@@ -190,8 +190,7 @@ class EventMessageService {
 	 * add the job that sends it. A message is sent once.
 	 *
 	 * @param array<string, mixed> $message The stored message.
-	 * @param array<string, mixed> $event The message's event.
-	 * @param string $uid The game master sending it.
+	 * @param array{event: array<string, mixed>, uid: string} $sending The message's event and the game master sending it.
 	 *
 	 * @return array<string, mixed> The queued message.
 	 *
@@ -199,26 +198,24 @@ class EventMessageService {
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-each-recipient-gets-their-own-mail-req-cmp-003
 	 */
-	public function queue(array $message, array $event, string $uid): array {
+	public function queue(array $message, array $sending): array {
+		$event = $sending['event'];
+		$uid = $sending['uid'];
 		if (($message['state'] ?? '') !== 'draft') {
 			throw new EventMessageRefusedException('This message was already sent; send a copy instead.');
 		}
 
 		$eventId = (string)($message['event'] ?? '');
 		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
-		$data = array_merge(
-			$this->storedFields(message: $message),
-			[
-				'state'          => 'queued',
-				'sentBy'         => $uid,
-				'recipientCount' => count($resolved['recipients']),
-				'noAddressCount' => count($resolved['noAddress']),
-				'sentCount'      => 0,
-				'failedCount'    => 0,
-			]
-		);
 		$id = (string)($message['id'] ?? '');
-		$saved = $this->fetcher->saveObject(objectType: 'eventmessage', data: $data, uuid: $id);
+		$saved = $this->fetcher->saveObject(
+			objectType: 'eventmessage',
+			data: $this->queuedData(
+				message: $message,
+				queuing: ['uid' => $uid, 'recipientCount' => count($resolved['recipients']), 'noAddressCount' => count($resolved['noAddress'])]
+			),
+			uuid: $id
+		);
 
 		// Only ids, names and counts travel with the job: a job argument is
 		// stored in a short column, and the body can be long.
@@ -237,6 +234,28 @@ class EventMessageService {
 
 		return $saved;
 	}//end queue()
+
+	/**
+	 * The stored fields of a message that has just been queued.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array{uid: string, recipientCount: int, noAddressCount: int} $queuing The game master sending it and the audience counts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function queuedData(array $message, array $queuing): array {
+		return array_merge(
+			$this->storedFields(message: $message),
+			[
+				'state'          => 'queued',
+				'sentBy'         => $queuing['uid'],
+				'recipientCount' => $queuing['recipientCount'],
+				'noAddressCount' => $queuing['noAddressCount'],
+				'sentCount'      => 0,
+				'failedCount'    => 0,
+			]
+		);
+	}//end queuedData()
 
 	/**
 	 * Send one batch of a queued message, then queue the next batch or, after
@@ -266,16 +285,10 @@ class EventMessageService {
 			eventName: (string)($argument['eventName'] ?? ''),
 			eventDate: (string)($argument['eventDate'] ?? '')
 		);
-		$sent = 0;
-		$failed = 0;
-		foreach (array_slice($resolved['recipients'], $offset, self::BATCH_SIZE) as $recipient) {
-			if ($this->sendOne(recipient: $recipient, subject: $subject, body: $body) === true) {
-				$sent++;
-				continue;
-			}
-
-			$failed++;
-		}
+		$batch = array_slice($resolved['recipients'], $offset, self::BATCH_SIZE);
+		$counts = $this->sendSlice(recipients: $batch, mail: ['subject' => $subject, 'body' => $body]);
+		$sent = $counts['sent'];
+		$failed = $counts['failed'];
 
 		$totalSent = (int)($argument['sent'] ?? 0) + $sent;
 		$totalFailed = (int)($argument['failed'] ?? 0) + $failed;
@@ -285,21 +298,57 @@ class EventMessageService {
 			return ['sent' => $sent, 'failed' => $failed, 'done' => false];
 		}
 
-		$message['sentCount'] = $totalSent;
-		$message['failedCount'] = $totalFailed;
+		$this->storeFinalState(message: $message, totals: ['sent' => $totalSent, 'failed' => $totalFailed]);
+
+		return ['sent' => $sent, 'failed' => $failed, 'done' => true];
+	}//end sendBatch()
+
+	/**
+	 * Send the mail to each recipient of one batch.
+	 *
+	 * @param list<array{name: string, email: string}> $recipients The recipients of this batch.
+	 * @param array{subject: string, body: string} $mail The subject and the filled-in body.
+	 *
+	 * @return array{sent: int, failed: int}
+	 */
+	private function sendSlice(array $recipients, array $mail): array {
+		$sent = 0;
+		$failed = 0;
+		foreach ($recipients as $recipient) {
+			if ($this->sendOne(recipient: $recipient, subject: $mail['subject'], body: $mail['body']) === true) {
+				$sent++;
+				continue;
+			}
+
+			$failed++;
+		}
+
+		return ['sent' => $sent, 'failed' => $failed];
+	}//end sendSlice()
+
+	/**
+	 * Store the counts and the final state of a message whose last batch has been sent.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array{sent: int, failed: int} $totals The counts over every batch.
+	 *
+	 * @return void
+	 */
+	private function storeFinalState(array $message, array $totals): void {
+		$message['sentCount'] = $totals['sent'];
+		$message['failedCount'] = $totals['failed'];
 		$message['state'] = 'sent';
-		if ($totalFailed > 0 && $totalSent === 0) {
+		if ($totals['failed'] > 0 && $totals['sent'] === 0) {
 			$message['state'] = 'failed';
 		}
+
 		$message['sentAt'] = $this->time->getDateTime()->format(DATE_ATOM);
 		$this->fetcher->saveObjectWithAppAuthority(
 			objectType: 'eventmessage',
 			data: $this->storedFields(message: $message),
 			uuid: (string)($message['id'] ?? '')
 		);
-
-		return ['sent' => $sent, 'failed' => $failed, 'done' => true];
-	}//end sendBatch()
+	}//end storeFinalState()
 
 	/**
 	 * The queued message of the event with this id, read with the app's
@@ -383,7 +432,7 @@ class EventMessageService {
 
 		$selected = [];
 		foreach ($rows as $registration) {
-			if ($this->audience->matches(registration: $registration, audience: $audience, roles: $roles, checkedIn: $checkedIn) === true) {
+			if ($this->audience->matches(registration: $registration, audience: $audience, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]) === true) {
 				$selected[] = $registration;
 			}
 		}

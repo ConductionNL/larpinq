@@ -299,6 +299,18 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_leader_only');
 		}
 
+		return $this->checkTransition(change: $change, caller: $caller);
+	}//end checkMembershipChange()
+
+	/**
+	 * A change of a membership's status: it must be a known step, taken by who may take it.
+	 *
+	 * @param array{roleChanged: bool, from: string, target: string} $change What the update changes.
+	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 *
+	 * @return array<string, string>|null The refusal, or null to allow.
+	 */
+	private function checkTransition(array $change, MembershipCaller $caller): ?array {
 		if ($change['from'] === $change['target']) {
 			return null;
 		}
@@ -308,16 +320,14 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_status_not_allowed');
 		}
 
-		if ($who === 'leader' && $caller->isLeader === false) {
-			return $this->refuse(code: 'membership_leader_only');
-		}
-
-		if ($who === 'owner' && $caller->isOwner === false) {
-			return $this->refuse(code: 'membership_member_only');
+		// Who must take the step: [whether the caller is that party, the refusal otherwise].
+		$needs = ['leader' => [$caller->isLeader, 'membership_leader_only'], 'owner' => [$caller->isOwner, 'membership_member_only']][$who];
+		if ($needs[0] === false) {
+			return $this->refuse(code: $needs[1]);
 		}
 
 		return null;
-	}//end checkMembershipChange()
+	}//end checkTransition()
 
 	/**
 	 * Whether an update points a membership at another faction or character.

@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
-use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -87,8 +86,8 @@ class ParticipantContact {
 		}
 
 		return [
-			'key'   => $this->personKey(registration: $registration, playerId: $playerId, uid: $uid),
-			'name'  => $this->personName(player: $player, user: $user, uid: $uid, playerId: $playerId),
+			'key'   => $this->personKey(ids: ['uid' => $uid, 'player' => $playerId, 'registration' => (string)($registration['id'] ?? '')]),
+			'name'  => $this->personName(candidates: [(string)($player['name'] ?? ''), (string)($user?->getDisplayName() ?? $uid), $playerId]),
 			'email' => $email,
 		];
 	}//end forRegistration()
@@ -97,50 +96,43 @@ class ParticipantContact {
 	 * The key that counts a person once: their account, else their player,
 	 * else the registration itself.
 	 *
-	 * @param array<string, mixed> $registration The registration.
-	 * @param string               $playerId     The player's object id, or ''.
-	 * @param string               $uid          The account's user id, or ''.
+	 * @param array{uid: string, player: string, registration: string} $ids The account's user id, the player's object id and the
+	 *        registration's id; '' when there is none.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
-	private function personKey(array $registration, string $playerId, string $uid): string {
-		if ($uid !== '') {
-			return 'uid:'.$uid;
+	private function personKey(array $ids): string {
+		if ($ids['uid'] !== '') {
+			return 'uid:'.$ids['uid'];
 		}
 
-		if ($playerId !== '') {
-			return 'player:'.$playerId;
+		if ($ids['player'] !== '') {
+			return 'player:'.$ids['player'];
 		}
 
-		return 'registration:'.(string)($registration['id'] ?? '');
+		return 'registration:'.$ids['registration'];
 	}//end personKey()
 
 	/**
-	 * The name to show: the player's name, else the account's display name,
-	 * else the user id, else the player id.
+	 * The name to show: the first of the candidates that is not empty (the
+	 * player's name, the account's display name or user id, the player id).
 	 *
-	 * @param array<string, mixed> $player   The player object, or [].
-	 * @param IUser|null           $user     The account, when there is one.
-	 * @param string               $uid      The account's user id, or ''.
-	 * @param string               $playerId The player's object id, or ''.
+	 * @param list<string> $candidates The names, best first.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
-	private function personName(array $player, ?IUser $user, string $uid, string $playerId): string {
-		$name = (string)($player['name'] ?? '');
-		if ($name === '') {
-			$name = $user?->getDisplayName() ?? $uid;
+	private function personName(array $candidates): string {
+		foreach ($candidates as $name) {
+			if ($name !== '') {
+				return $name;
+			}
 		}
 
-		if ($name === '') {
-			$name = $playerId;
-		}
-
-		return $name;
+		return '';
 	}//end personName()
 
 	/**

@@ -137,7 +137,8 @@ class RegistrationChangesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->changes->addParticipant(registrationId: $id, actingUid: $uid, name: $name, playerId: $player));
+			$participant = ['name' => $name, 'player' => $player];
+			return new JSONResponse(data: $this->changes->addParticipant(registrationId: $id, actingUid: $uid, participant: $participant));
 		} catch (RegistrationChangeRefusedException $e) {
 			return $this->refused(refusal: $e);
 		}
@@ -163,7 +164,7 @@ class RegistrationChangesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->transfers->offer(registrationId: $id, actingUid: $uid, recipientUid: $account));
+			return new JSONResponse(data: $this->transfers->offer(registrationId: $id, parties: ['actingUid' => $uid, 'recipientUid' => $account]));
 		} catch (RegistrationChangeRefusedException $e) {
 			return $this->refused(refusal: $e);
 		}
