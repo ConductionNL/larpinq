@@ -69,6 +69,7 @@ test.afterAll(async () => {
 
 test.describe('skill-requirement-enforcement through the object API', () => {
 	// @e2e skill-requirement-enforcement::missing-required-skill-blocks-assignment
+	// @e2e rpg-system::prerequisites-enforced-on-character-assignment
 	test('Missing required skill blocks assignment', async () => {
 		let failure = ''
 		try {

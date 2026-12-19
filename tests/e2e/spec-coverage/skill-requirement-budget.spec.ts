@@ -144,6 +144,7 @@ test.afterAll(async () => {
 
 test.describe('skill-requirement-enforcement: budget and threshold', () => {
 	// @e2e skill-requirement-enforcement::assignment-rejected-when-xp-budget-is-exceeded
+	// @e2e rpg-system::xp-budget-enforced-on-character-assignment
 	test('a skill that costs more XP than earned is refused with the shortfall', async () => {
 		const failure = await failureOf(() => assign(ids.novice, [ids.smithing]))
 		expect(failure).toMatch(/HTTP 4\d\d/)
