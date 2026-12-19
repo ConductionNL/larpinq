@@ -78,8 +78,27 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 			return ['count' => 0, 'events' => []];
 		}
 
-		$rows = [];
+		$rows = $this->attendanceRows(playerId: $playerId);
 
+		usort(
+			$rows,
+			static fn (array $left, array $right): int => strcmp((string)$right['eventStartDate'], (string)$left['eventStartDate'])
+		);
+
+		$events = array_unique(array_map(static fn (array $row): string => (string)$row['event']['id'], $rows));
+
+		return ['count' => count($events), 'events' => $rows];
+	}//end history()
+
+	/**
+	 * The checked-in attendance rows of every character the player owns.
+	 *
+	 * @param string $playerId The player UUID.
+	 *
+	 * @return list<array<string, mixed>> The rows, unsorted.
+	 */
+	private function attendanceRows(string $playerId): array {
+		$rows = [];
 		$characters = $this->objectFetcher->getObjectsWithAppAuthority(
 			objectType: 'character',
 			filters: ['ocName' => $playerId],
@@ -101,15 +120,9 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 			}
 		}
 
-		usort(
-			$rows,
-			static fn (array $left, array $right): int => strcmp((string)$right['eventStartDate'], (string)$left['eventStartDate'])
-		);
+		return $rows;
 
-		$events = array_unique(array_map(static fn (array $row): string => (string)$row['event']['id'], $rows));
-
-		return ['count' => count($events), 'events' => $rows];
-	}//end history()
+	}//end attendanceRows()
 
 	/**
 	 * One line of the history.
