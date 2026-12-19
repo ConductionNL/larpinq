@@ -102,10 +102,7 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 			return [];
 		}
 
-		if (is_array($old) === false) {
-			$old = [];
-		}
-
+		$old = $this->asArray(value: $old);
 		$changed = [];
 		foreach ($new as $key => $value) {
 			if (array_key_exists($key, $old) === false || $old[$key] !== $value) {
@@ -115,6 +112,21 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 
 		return $changed;
 	}//end changedValues()
+
+	/**
+	 * The value when it is an array, else an empty array.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return array<mixed> The array.
+	 */
+	private function asArray(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end asArray()
 
 	/**
 	 * The definitions of the world and the ones for every world, by key. A
