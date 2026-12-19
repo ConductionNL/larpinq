@@ -246,8 +246,10 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	private function transferAnswers(array $registration, array $roles): array {
 		$offered = (string)($registration['transferStatus'] ?? '') === TransferOffers::OFFERED;
 
+		$mayOffer = array_product([$roles['live'], $roles['open'], $roles['participant'], ($offered === false)]) === 1;
+
 		return [
-			'canOfferTransfer' => $roles['live'] === true && $roles['open'] === true && $roles['participant'] === true && $offered === false,
+			'canOfferTransfer' => $mayOffer,
 			'canWithdrawTransfer' => $offered === true && ($roles['participant'] === true || $roles['gameMaster'] === true),
 			'canAcceptTransfer' => $offered === true && (string)($registration['transferToUid'] ?? '') === $roles['uid'],
 		];

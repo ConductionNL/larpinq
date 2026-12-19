@@ -136,12 +136,11 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			return $this->keptLines(new: $new, old: $before);
 		}
 
-		$choices = $this->choicesOf(registration: $new);
-		if ($this->isEmptyChoice(choices: $choices) === true) {
+		if ($this->choicesOf(registration: $new) === ['', [], '']) {
 			return $this->noLines(new: $new);
 		}
 
-		[$ticketId, $optionIds, $code] = $choices;
+		[$ticketId, $optionIds, $code] = $this->choicesOf(registration: $new);
 
 		$eventId = (string)($new['event'] ?? '');
 		if ($this->registrations->hold(eventId: $eventId) === false) {
@@ -157,17 +156,6 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 
 		return $this->changes(lines: array_merge($lines, $this->optionLines(choice: $choice, optionIds: $optionIds)), codeRow: $codeRow);
 	}//end choose()
-
-	/**
-	 * Whether a registration chose no ticket, no option and no code.
-	 *
-	 * @param array<int, mixed> $choices The ticket id, option ids and code.
-	 *
-	 * @return bool True when nothing was chosen.
-	 */
-	private function isEmptyChoice(array $choices): bool {
-		return $choices === ['', [], ''];
-	}//end isEmptyChoice()
 
 	/**
 	 * The fields to set from checked lines and the matched code.
