@@ -15,6 +15,7 @@ namespace OCA\Larpinq\Tests\Unit\Controller;
 
 use OCA\Larpinq\Controller\CallerAccess;
 use OCA\Larpinq\Controller\EventsController;
+use OCA\Larpinq\Kernel\Contracts\CheckinByCodeInterface;
 use OCA\Larpinq\Service\DocuDeskPdfRenderer;
 use OCA\Larpinq\Service\EventRosterService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
@@ -46,7 +47,7 @@ class EventsControllerStewardTest extends TestCase {
 	 *
 	 * @return EventsController
 	 */
-	private function controllerFor(array $groups): EventsController {
+	private function controllerFor(array $groups, ?CheckinByCodeInterface $checkinByCode = null): EventsController {
 		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->pdfRenderer = $this->createMock(DocuDeskPdfRenderer::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
@@ -68,6 +69,7 @@ class EventsControllerStewardTest extends TestCase {
 			rosterService: new EventRosterService(objectFetcher: $this->objectFetcher),
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $this->userSession, groupManager: $this->groupManager),
+			checkinByCode: $checkinByCode,
 		);
 	}
 
@@ -135,5 +137,36 @@ class EventsControllerStewardTest extends TestCase {
 
 		self::assertFalse($roster['isGm']);
 		self::assertTrue($roster['canCheckIn']);
+	}
+
+	/**
+	 * A steward checks someone in by code at the gate, recorded as the steward (REQ-ASR-003, REQ-EQC-003).
+	 *
+	 * @return void
+	 */
+	public function testAStewardChecksSomeoneInByCode(): void {
+		$byCode = $this->createMock(CheckinByCodeInterface::class);
+		$byCode->expects(self::once())->method('checkIn')
+			->with(self::EVT, self::anything(), 'joris')
+			->willReturn([200, ['status' => 'checked-in', 'name' => 'Anna de Vries', 'character' => 'Mirela the Wanderer']]);
+		$controller = $this->controllerFor(groups: [AppIdentity::ROLE_STEWARDS], checkinByCode: $byCode);
+
+		$result = $controller->checkinByCode(self::EVT);
+
+		self::assertSame(200, $result->getStatus());
+		self::assertSame('checked-in', $result->getData()['status']);
+	}
+
+	/**
+	 * A writer is neither game master nor steward, so a code checks nobody in.
+	 *
+	 * @return void
+	 */
+	public function testAWriterCannotCheckInByCode(): void {
+		$byCode = $this->createMock(CheckinByCodeInterface::class);
+		$byCode->expects(self::never())->method('checkIn');
+		$controller = $this->controllerFor(groups: [AppIdentity::ROLE_WRITERS], checkinByCode: $byCode);
+
+		self::assertSame(403, $controller->checkinByCode(self::EVT)->getStatus());
 	}
 }
