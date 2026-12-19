@@ -16,6 +16,8 @@ settings-foldout membership) by calling `buildManifest(base, fragments, menuLayo
 
 #### Scenario: main.js delegates menu computation to the shared util
 
+@e2e exclude covered by tests/vitest/mainEntry.spec.js::'builds the manifest from the bundled manifest, the sorted fragments and the menu layout' (vitest)
+
 - GIVEN `src/main.js` imports `buildManifest` from `@conduction/nextcloud-vue`
 - WHEN the app bootstraps
 - THEN the effective manifest MUST be produced by a single `buildManifest(bundledManifest,
@@ -24,6 +26,8 @@ settings-foldout membership) by calling `buildManifest(base, fragments, menuLayo
   settings-foldout pipeline
 
 #### Scenario: No functionality loss versus the retired inline pipeline
+
+@e2e exclude covered by tests/vitest/effectiveManifest.golden.spec.js::'has the menu the inline pipeline built' and 'has the pages the inline pipeline built, in the same order' (vitest)
 
 - GIVEN the current `src/manifest.json`, `src/menu-layout.json`, and `src/manifest.d/*` fragments
 - WHEN the shared `buildManifest` util computes the effective menu
