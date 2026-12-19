@@ -77,6 +77,8 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Dangling award references are skipped gracefully
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testDanglingAwardReferencesAreSkippedGracefully (phpunit)
+
 - GIVEN an xpAward whose event no longer exists and another whose character no longer exists
 - WHEN stats are calculated
 - THEN the award with the missing event MUST still count for its character (provenance, not validity)
