@@ -147,15 +147,9 @@ class PortalCharacterController extends Controller {
 			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$data = ['name' => $name, 'ownerRef' => $player, 'ocName' => $player];
-		if ($background !== '') {
-			$data['background'] = $background;
-		}
-
-		try {
-			$saved = $this->fetcher->saveObjectWithAppAuthority('character', $data);
-		} catch (Throwable $e) {
-			$this->logger->warning('Larpinq: portal character not saved', ['reason' => $e->getMessage()]);
+		$data = ['name' => $name, 'ownerRef' => $player, 'ocName' => $player] + $this->backgroundField(background: $background);
+		$saved = $this->saveCharacter(data: $data);
+		if ($saved === null) {
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
@@ -164,6 +158,37 @@ class PortalCharacterController extends Controller {
 			Http::STATUS_CREATED
 		);
 	}//end create()
+
+	/**
+	 * The background field, or nothing when the player left it empty.
+	 *
+	 * @param string $background The background story.
+	 *
+	 * @return array<string, string> The field to merge in.
+	 */
+	private function backgroundField(string $background): array {
+		if ($background === '') {
+			return [];
+		}
+
+		return ['background' => $background];
+	}//end backgroundField()
+
+	/**
+	 * Store the character with the app's own authority.
+	 *
+	 * @param array<string, string> $data The character's fields.
+	 *
+	 * @return array<string, mixed>|null The stored object, or null when it could not be saved.
+	 */
+	private function saveCharacter(array $data): ?array {
+		try {
+			return $this->fetcher->saveObjectWithAppAuthority('character', $data);
+		} catch (Throwable $e) {
+			$this->logger->warning('Larpinq: portal character not saved', ['reason' => $e->getMessage()]);
+			return null;
+		}
+	}//end saveCharacter()
 
 	/**
 	 * Whether the name and background are within the allowed lengths.
