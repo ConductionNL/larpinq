@@ -258,6 +258,20 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return 'none';
 		}
 
+		return $this->overdueOutcome(registration: $registration, request: $request, payBy: $payBy, now: $now);
+	}//end followUp()
+
+	/**
+	 * An unpaid registration with a pay-by date: expired, reminded or nothing yet.
+	 *
+	 * @param array<string, mixed>      $registration The registration.
+	 * @param array<string, mixed>|null $request      Its payment request, when it has one.
+	 * @param DateTimeImmutable         $payBy        The pay-by moment.
+	 * @param DateTimeImmutable         $now          The moment of the run.
+	 *
+	 * @return string What happened.
+	 */
+	private function overdueOutcome(array $registration, ?array $request, DateTimeImmutable $payBy, DateTimeImmutable $now): string {
 		if ($request !== null && $now >= $payBy->add(new DateInterval(self::EXPIRE_AFTER))) {
 			$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
 			$this->save(registration: $registration, fields: $expired);
@@ -270,7 +284,8 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 		}
 
 		return 'none';
-	}//end followUp()
+
+	}//end overdueOutcome()
 
 	/**
 	 * The registration's request as shillinq holds it, or null when it cannot be read.

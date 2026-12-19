@@ -141,7 +141,6 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 		}
 
 		[$faction, $character] = $pair;
-
 		if (($faction['kind'] ?? '') !== 'group') {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
@@ -150,12 +149,27 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			isLeader: ($faction['leaderOwnerUid'] ?? '') === $userId,
 			isOwner: ($character['ownerUid'] ?? '') === $userId
 		);
+
+		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $caller);
+	}//end checkMembership()
+
+	/**
+	 * A membership write by a caller already known to be a leader and/or an owner.
+	 *
+	 * @param array<string, mixed>      $membership The membership as it will be saved.
+	 * @param array<string, mixed>|null $old        The stored membership, or null on a create.
+	 * @param MembershipCaller          $caller     What the caller is to the faction and the character.
+	 *
+	 * @return array<string, string>|null The refusal, or null to allow.
+	 */
+	private function checkMembershipFor(array $membership, ?array $old, MembershipCaller $caller): ?array {
 		if ($old === null) {
 			return $this->checkNewMembership(membership: $membership, caller: $caller);
 		}
 
 		return $this->checkMembershipChange(change: $this->changeOf(membership: $membership, old: $old), caller: $caller);
-	}//end checkMembership()
+
+	}//end checkMembershipFor()
 
 	/**
 	 * The faction and character a membership names, or null when either cannot be read.

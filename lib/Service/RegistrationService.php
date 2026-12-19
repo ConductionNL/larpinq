@@ -359,16 +359,31 @@ class RegistrationService implements RegistrationServiceInterface {
 			return self::WAITLISTED;
 		}
 
-		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: (string)($registration['id'] ?? '')) >= (int)$capacity) {
-			return self::WAITLISTED;
-		}
-
-		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => (string)($registration['id'] ?? '')])) === true) {
+		if ($this->isFull(event: $event, registration: $registration, eventLimited: $eventLimited) === true) {
 			return self::WAITLISTED;
 		}
 
 		return self::ACCEPTED;
 	}//end placeOutcome()
+
+	/**
+	 * Whether the event or the registration's ticket type has no place left.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration being decided.
+	 * @param bool                 $eventLimited Whether the event has a capacity.
+	 *
+	 * @return bool True when it is full.
+	 */
+	private function isFull(array $event, array $registration, bool $eventLimited): bool {
+		$id = (string)($registration['id'] ?? '');
+		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $id) >= (int)($event['capacity'] ?? 0)) {
+			return true;
+		}
+
+		return $this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $id])) === true;
+
+	}//end isFull()
 
 	/**
 	 * Put the character of an accepted registration in the event, and take it out when the registration leaves accepted.
