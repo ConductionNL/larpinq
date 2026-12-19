@@ -21,6 +21,9 @@ Binding a Nextcloud Forms form to an event SHALL map its questions to registrati
 On `FormSubmittedEvent` the listener SHALL create the registration through OpenRegister's submit service, with the Forms submission id as idempotency key.
 
 #### Scenario: A submit creates one registration
+
+@e2e exclude covered by tests/unit/Listener/FormSubmissionListenerTest.php::testASecondSubmissionKeepsTheFirstRegistration and tests/unit/Listener/FormSubmissionListenerTest.php::testARepeatedSubmitCarriesTheSameKeyAndObject (phpunit)
+
 - **GIVEN** a valid binding
 - **WHEN** a player submits the form, and the event fires twice
 - **THEN** exactly one registration exists
