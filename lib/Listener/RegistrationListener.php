@@ -231,12 +231,7 @@ class RegistrationListener implements IEventListener {
 	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
 	 */
 	private function isRegistration(object $entity): bool {
-		$schema = $this->config->getValueString('larpinq', 'registration_schema', '');
-		if ($schema === '' || is_callable([$entity, 'getSchema']) === false) {
-			return false;
-		}
-
-		return (string)$entity->getSchema() === $schema;
+		return (new ConfiguredSchema(config: $this->config, key: 'registration_schema'))->matches(entity: $entity);
 	}//end isRegistration()
 
 	/**
