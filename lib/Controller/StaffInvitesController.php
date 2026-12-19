@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -181,19 +182,43 @@ class StaffInvitesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->invites->redeem(token: $token, user: $user));
-		} catch (OutOfBoundsException) {
-			return new JSONResponse(data: ['error' => 'No such invite'], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (DomainException $exception) {
-			$state = $exception->getMessage();
-			return new JSONResponse(data: ['error' => self::REFUSALS[$state] ?? 'This invite adds nobody', 'state' => $state], statusCode: Http::STATUS_GONE);
-		} catch (Throwable $exception) {
-			$this->logger->error('[StaffInvitesController] redeeming an invite failed: ' . $exception->getMessage());
-			return new JSONResponse(data: ['error' => 'The invite could not be redeemed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->redeemLocked(token: $token, user: $user);
 		} finally {
 			$this->inviteLink->unlock(token: $token);
 		}
 	}//end redeem()
+
+	/**
+	 * Redeem the invite while its lock is held, answering every refusal.
+	 *
+	 * @param string $token The invite token.
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return JSONResponse The result, 404, 410 or 500.
+	 */
+	private function redeemLocked(string $token, IUser $user): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->invites->redeem(token: $token, user: $user));
+		} catch (OutOfBoundsException) {
+			return new JSONResponse(data: ['error' => 'No such invite'], statusCode: Http::STATUS_NOT_FOUND);
+		} catch (DomainException $exception) {
+			return $this->refusal(state: $exception->getMessage());
+		} catch (Throwable $exception) {
+			$this->logger->error('[StaffInvitesController] redeeming an invite failed: ' . $exception->getMessage());
+			return new JSONResponse(data: ['error' => 'The invite could not be redeemed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+	}//end redeemLocked()
+
+	/**
+	 * The 410 answer for an invite that adds nobody.
+	 *
+	 * @param string $state The refusal state the service named.
+	 *
+	 * @return JSONResponse The refusal with its state.
+	 */
+	private function refusal(string $state): JSONResponse {
+		return new JSONResponse(data: ['error' => self::REFUSALS[$state] ?? 'This invite adds nobody', 'state' => $state], statusCode: Http::STATUS_GONE);
+	}//end refusal()
 
 	/**
 	 * Revoke an invite.

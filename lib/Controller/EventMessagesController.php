@@ -168,9 +168,8 @@ class EventMessagesController extends Controller {
 			return $this->notFound(what: 'Event');
 		}
 
-		$message = $this->message(id: $messageId);
-		// A message of another event is not this event's to send.
-		if ($message === null || (string)($message['event'] ?? '') !== $id) {
+		$message = $this->messageOfEvent(eventId: $id, messageId: $messageId);
+		if ($message === null) {
 			return $this->notFound(what: 'Message');
 		}
 
@@ -182,6 +181,23 @@ class EventMessagesController extends Controller {
 
 		return new JSONResponse(data: $queued, statusCode: Http::STATUS_ACCEPTED);
 	}//end send()
+
+	/**
+	 * A message of the event; one of another event is not this event's to send.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param string $messageId The message UUID.
+	 *
+	 * @return array<string, mixed>|null The message, or null when absent or of another event.
+	 */
+	private function messageOfEvent(string $eventId, string $messageId): ?array {
+		$message = $this->message(id: $messageId);
+		if ($message === null || (string)($message['event'] ?? '') !== $eventId) {
+			return null;
+		}
+
+		return $message;
+	}//end messageOfEvent()
 
 	/**
 	 * The event, or null when there is none with this id.
