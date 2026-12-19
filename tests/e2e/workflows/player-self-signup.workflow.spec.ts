@@ -104,19 +104,23 @@ function b64url(text: string): string {
 function assertion(secret: string, claims: Record<string, unknown>): string {
 	const iat = Math.floor(Date.now() / 1000)
 	const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-	const body = b64url(JSON.stringify({
-		sub: subject,
-		audience: 'player',
-		organisation: '',
-		trust: 'low',
-		jti: `e2e-${RUN_ID}`,
-		use: 'assertion',
-		iat,
-		exp: iat + 60,
-		iss: 'portaliq',
-		...claims,
-	}))
-	const signature = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url')
+	const body = b64url(
+		JSON.stringify({
+			sub: subject,
+			audience: 'player',
+			organisation: '',
+			trust: 'low',
+			jti: `e2e-${RUN_ID}`,
+			use: 'assertion',
+			iat,
+			exp: iat + 60,
+			iss: 'portaliq',
+			...claims,
+		}),
+	)
+	const signature = createHmac('sha256', secret)
+		.update(`${header}.${body}`)
+		.digest('base64url')
 	return `${header}.${body}.${signature}`
 }
 
@@ -130,9 +134,14 @@ function assertion(secret: string, claims: Record<string, unknown>): string {
  */
 async function forward(header: string, body: Record<string, unknown>) {
 	// An empty storage state: the receiver must not lean on a browser session.
-	const anon = await playwrightRequest.newContext({ storageState: { cookies: [], origins: [] } })
+	const anon = await playwrightRequest.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	try {
-		const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json' }
+		const headers: Record<string, string> = {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+		}
 		if (header !== '') {
 			headers['X-Portal-Subject'] = header
 		}
@@ -184,15 +193,21 @@ test.describe.serial('players who sign up themselves', () => {
 
 	// @e2e openspec/specs/portal-contribution/spec.md#lotte-creates-her-first-character
 	test('a character Lotte creates in the portal is played by Lotte', async () => {
-		test.skip(SIGNING_SECRET === '', 'PORTALIQ_JWT_SIGNING_SECRET is not set: cannot mint a portaliq assertion')
+		test.skip(
+			SIGNING_SECRET === '',
+			'PORTALIQ_JWT_SIGNING_SECRET is not set: cannot mint a portaliq assertion',
+		)
 
 		// The body names another player and tries a staff field: both are ignored.
-		const created = await forward(assertion(SIGNING_SECRET, { ownerRef: ids.lotte }), {
-			name: fixtureName('Wren'),
-			background: 'Raised by the river folk.',
-			ocName: '99999999-9999-4999-8999-999999999999',
-			approved: true,
-		})
+		const created = await forward(
+			assertion(SIGNING_SECRET, { ownerRef: ids.lotte }),
+			{
+				name: fixtureName('Wren'),
+				background: 'Raised by the river folk.',
+				ocName: '99999999-9999-4999-8999-999999999999',
+				approved: true,
+			},
+		)
 		expect(created.status, JSON.stringify(created.body)).toBe(201)
 		ids.wren = ledger.track('character', String(created.body.id))
 
@@ -208,9 +223,12 @@ test.describe.serial('players who sign up themselves', () => {
 		const missing = await forward('', { name: fixtureName('Nobody') })
 		expect(missing.status).toBe(401)
 
-		const forged = await forward(assertion('not-the-portaliq-secret-0000', { ownerRef: ids.lotte }), {
-			name: fixtureName('Forged'),
-		})
+		const forged = await forward(
+			assertion('not-the-portaliq-secret-0000', { ownerRef: ids.lotte }),
+			{
+				name: fixtureName('Forged'),
+			},
+		)
 		expect(forged.status).toBe(401)
 	})
 

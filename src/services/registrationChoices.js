@@ -12,8 +12,9 @@
  */
 
 import { generateUrl } from '@nextcloud/router'
+import { patchObject } from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
-import { refusalOf } from './responseBody.js'
+import { failureOf } from './responseBody.js'
 
 const REGISTRATION = '/apps/openregister/api/objects/larpinq/larping_registration'
 
@@ -24,11 +25,9 @@ const REGISTRATION = '/apps/openregister/api/objects/larpinq/larping_registratio
  * @return {Promise<object>} The body with `state: 'ok'`, or `{state: 'refused'|'failed'}`.
  */
 async function answer(response) {
-	if (response.status === 403) {
-		return { state: 'refused' }
-	}
-	if (!response.ok) {
-		return { state: 'failed' }
+	const failure = failureOf(response)
+	if (failure) {
+		return failure
 	}
 	return { state: 'ok', ...(await response.json()) }
 }
@@ -89,19 +88,10 @@ export function choiceBody(choices) {
  * @spec openspec/specs/event-registration/spec.md
  */
 export async function saveChoices(registrationId, choices) {
-	const response = await fetch(
-		generateUrl(`${REGISTRATION}/${encodeURIComponent(registrationId)}`),
-		{
-			method: 'PATCH',
-			headers: jsonHeaders(),
-			body: JSON.stringify(choiceBody(choices)),
-		},
+	return patchObject(
+		`${REGISTRATION}/${encodeURIComponent(registrationId)}`,
+		choiceBody(choices),
 	)
-	if (response.ok) {
-		return { ok: true, message: '' }
-	}
-	const { message } = await refusalOf(response)
-	return { ok: false, message }
 }
 
 /**

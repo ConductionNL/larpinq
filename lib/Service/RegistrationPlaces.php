@@ -103,13 +103,28 @@ class RegistrationPlaces {
 
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'tickettype', filters: ['event' => $eventId], limit: self::MAX_ROWS);
 		foreach ($rows as $ticket) {
-			if ((string)($ticket['id'] ?? '') === $ticketId && is_numeric($ticket['placeLimit'] ?? null) === true) {
-				return (int)$ticket['placeLimit'];
+			if ((string)($ticket['id'] ?? '') === $ticketId) {
+				return $this->limitOf(ticket: $ticket);
 			}
 		}
 
 		return null;
 	}//end ticketLimit()
+
+	/**
+	 * The place limit of a ticket type.
+	 *
+	 * @param array<string, mixed> $ticket The ticket type.
+	 *
+	 * @return int|null The limit, null when the ticket has none or a non-numeric one.
+	 */
+	private function limitOf(array $ticket): ?int {
+		if (is_numeric($ticket['placeLimit'] ?? null) === true) {
+			return (int)$ticket['placeLimit'];
+		}
+
+		return null;
+	}//end limitOf()
 
 	/**
 	 * Accepted registrations plus characters in the event that no accepted registration brings.

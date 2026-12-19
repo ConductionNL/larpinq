@@ -128,13 +128,11 @@ describe('EventRoster scan: typed codes', () => {
 	})
 
 	it('does not resend the code whose answer is still shown, and does once it is gone', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValue({
-				ok: false,
-				status: 404,
-				json: async () => ({ status: 'unknown' }),
-			})
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: false,
+			status: 404,
+			json: async () => ({ status: 'unknown' }),
+		})
 		const self = view()
 
 		await self.submitCode(CODE)

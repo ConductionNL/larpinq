@@ -20,7 +20,16 @@ import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from '../_base-url.ts'
 import { dismissSupportDialog, openSidebarTab } from '../_nav.ts'
 import { signedInPage } from '../_sign-in.ts'
-import { BASE, cleanupLedger, createObject, FixtureLedger, fixtureName, newApi, OR_BASE, resolveSchemaIds } from './fixtures.ts'
+import {
+	BASE,
+	cleanupLedger,
+	createObject,
+	FixtureLedger,
+	fixtureName,
+	newApi,
+	OR_BASE,
+	resolveSchemaIds,
+} from './fixtures.ts'
 
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
@@ -61,7 +70,9 @@ async function character(id: string): Promise<Record<string, any>> {
  * @return {string[]} The skill ids.
  */
 function skillIds(char: Record<string, any>): string[] {
-	return ((char.skills ?? []) as Array<string | { id?: string }>).map((s) => (typeof s === 'string' ? s : String(s?.id ?? '')))
+	return ((char.skills ?? []) as Array<string | { id?: string }>).map((s) =>
+		typeof s === 'string' ? s : String(s?.id ?? ''),
+	)
 }
 
 /**
@@ -81,7 +92,9 @@ async function openCharacter(page: Page, id: string, name: string): Promise<void
 		}
 	})
 	await page.goto(`${BASE_URL}/index.php${BASE}/characters/${id}`)
-	await expect(page.getByRole('heading', { name, exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name, exact: true }).first(),
+	).toBeVisible({ timeout: 30_000 })
 	// The support dialog can open over a fresh session and swallow the next click.
 	await dismissSupportDialog(page)
 }
@@ -103,34 +116,88 @@ test.beforeAll(async () => {
 	await resolveSchemaIds(api)
 	const made = await api.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 		headers: OCS,
-		form: { userid: anna.username, password: anna.password, 'groups[]': 'larpers' },
+		form: {
+			userid: anna.username,
+			password: anna.password,
+			'groups[]': 'larpers',
+		},
 	})
 	expect(made.status(), await made.text()).toBe(200)
 	annaApi = await request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: anna.username, password: anna.password, send: 'always' },
+		httpCredentials: {
+			username: anna.username,
+			password: anna.password,
+			send: 'always',
+		},
 	})
 
-	ids.anna = ledger.track('player', await createObject(api, 'player', { name: names.anna, userUid: anna.username }))
-	ids.xp = ledger.track('ability', await createObject(api, 'ability', { name: names.xp, base: 36 }))
-	ids.herbCost = ledger.track('effect', await createObject(api, 'effect', {
-		name: names.herbCost, modifier: 6, modification: 'negative', cumulative: 'cumulative', abilities: [ids.xp],
-	}))
-	ids.herb = ledger.track('skill', await createObject(api, 'skill', { name: names.herb, effects: [ids.herbCost] }))
-	ids.bowCost = ledger.track('effect', await createObject(api, 'effect', {
-		name: names.bowCost, modifier: 4, modification: 'negative', cumulative: 'cumulative', abilities: [ids.xp],
-	}))
-	ids.bow = ledger.track('skill', await createObject(api, 'skill', { name: names.bow, effects: [ids.bowCost] }))
-	ids.mirela = ledger.track('character', await createObject(api, 'character', {
-		name: names.mirela, ocName: ids.anna, skills: [ids.herb, ids.bow],
-	}))
+	ids.anna = ledger.track(
+		'player',
+		await createObject(api, 'player', {
+			name: names.anna,
+			userUid: anna.username,
+		}),
+	)
+	ids.xp = ledger.track(
+		'ability',
+		await createObject(api, 'ability', { name: names.xp, base: 36 }),
+	)
+	ids.herbCost = ledger.track(
+		'effect',
+		await createObject(api, 'effect', {
+			name: names.herbCost,
+			modifier: 6,
+			modification: 'negative',
+			cumulative: 'cumulative',
+			abilities: [ids.xp],
+		}),
+	)
+	ids.herb = ledger.track(
+		'skill',
+		await createObject(api, 'skill', {
+			name: names.herb,
+			effects: [ids.herbCost],
+		}),
+	)
+	ids.bowCost = ledger.track(
+		'effect',
+		await createObject(api, 'effect', {
+			name: names.bowCost,
+			modifier: 4,
+			modification: 'negative',
+			cumulative: 'cumulative',
+			abilities: [ids.xp],
+		}),
+	)
+	ids.bow = ledger.track(
+		'skill',
+		await createObject(api, 'skill', {
+			name: names.bow,
+			effects: [ids.bowCost],
+		}),
+	)
+	ids.mirela = ledger.track(
+		'character',
+		await createObject(api, 'character', {
+			name: names.mirela,
+			ocName: ids.anna,
+			skills: [ids.herb, ids.bow],
+		}),
+	)
 })
 
 test.afterAll(async () => {
-	await api.delete(`${OBJECTS}/character/${ids.mirela}`, { headers: JSON_HEADERS }).catch(() => undefined)
+	await api
+		.delete(`${OBJECTS}/character/${ids.mirela}`, { headers: JSON_HEADERS })
+		.catch(() => undefined)
 	await cleanupLedger(api, ledger).catch(() => undefined)
-	await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${anna.username}`, { headers: OCS }).catch(() => undefined)
+	await api
+		.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${anna.username}`, {
+			headers: OCS,
+		})
+		.catch(() => undefined)
 	await annaApi?.dispose()
 	await api.dispose()
 })
@@ -140,7 +207,9 @@ test.describe.configure({ mode: 'serial' })
 test.describe('a game master removes a skill on the character page', () => {
 	// @e2e character-management::the-game-master-removes-a-skill-on-the-character-page
 	// @e2e character-management::a-player-unlearns-herb-lore
-	test('Remove a skill takes Kruidenkunde off Mirela and gives its 6 XP back', async ({ page }) => {
+	test('Remove a skill takes Kruidenkunde off Mirela and gives its 6 XP back', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await openCharacter(page, ids.mirela, names.mirela)
 		const xp = await xpBlock(page)
@@ -151,18 +220,30 @@ test.describe('a game master removes a skill on the character page', () => {
 		// WHEN: "Remove a skill" from the header, pick Kruidenkunde, confirm.
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Remove a skill' }).click()
-		const dialog = page.getByTestId('remove-skill-dialog').or(page.getByRole('dialog').filter({ hasText: 'Remove a skill' })).first()
+		const dialog = page
+			.getByTestId('remove-skill-dialog')
+			.or(page.getByRole('dialog').filter({ hasText: 'Remove a skill' }))
+			.first()
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		const confirm = page.getByTestId('remove-skill-confirm')
 		// Nothing chosen yet: the destructive button stays off.
 		await expect(confirm).toBeDisabled({ timeout: 15_000 })
 		await page.getByTestId('remove-skill-skill').click()
 		// The picker lists the held skills by name, both of them.
-		await expect(page.getByRole('option').filter({ hasText: names.bow })).toHaveCount(1)
-		await page.getByRole('option').filter({ hasText: names.herb }).first().click()
+		await expect(
+			page.getByRole('option').filter({ hasText: names.bow }),
+		).toHaveCount(1)
+		await page
+			.getByRole('option')
+			.filter({ hasText: names.herb })
+			.first()
+			.click()
 		await expect(confirm).toBeEnabled()
 		await confirm.click()
-		await expect(page.getByTestId('remove-skill-done')).toContainText(`${names.herb} is removed from ${names.mirela}`, { timeout: 15_000 })
+		await expect(page.getByTestId('remove-skill-done')).toContainText(
+			`${names.herb} is removed from ${names.mirela}`,
+			{ timeout: 15_000 },
+		)
 
 		// THEN: Mirela no longer has Kruidenkunde, and still has Boogschieten.
 		const held = skillIds(await character(ids.mirela))
@@ -178,26 +259,37 @@ test.describe('a game master removes a skill on the character page', () => {
 	})
 
 	// @e2e character-management::the-game-master-removes-a-skill-on-the-character-page
-	test('Anna, the player who owns Mirela, is not offered Remove a skill', async ({ browser }) => {
+	test('Anna, the player who owns Mirela, is not offered Remove a skill', async ({
+		browser,
+	}) => {
 		// Anna can read her own character over the API: the page opening is not
 		// the thing under test, the missing action is.
-		const own = await annaApi.get(`${OBJECTS}/character/${ids.mirela}`, { headers: OCS })
+		const own = await annaApi.get(`${OBJECTS}/character/${ids.mirela}`, {
+			headers: OCS,
+		})
 		expect(own.ok(), await own.text()).toBe(true)
 
 		const page = await signedInPage(browser, anna.username, anna.password)
 		// The action's visibility is decided by this answer; wait for it so an
 		// empty menu is not read before the header actions are resolved.
-		const access = page.waitForResponse((r) => r.url().includes('/api/characters/game-master-access'), { timeout: 60_000 })
+		const access = page.waitForResponse(
+			(r) => r.url().includes('/api/characters/game-master-access'),
+			{ timeout: 60_000 },
+		)
 		await openCharacter(page, ids.mirela, names.mirela)
 		expect((await (await access).json()).allowed).toBe(false)
 		const actions = page.getByRole('button', { name: 'Actions' }).first()
 		if (await actions.isVisible()) {
 			await actions.click()
 			// The menu is open (it holds the player's own items) ...
-			await expect(page.getByRole('menuitem').first()).toBeVisible({ timeout: 15_000 })
+			await expect(page.getByRole('menuitem').first()).toBeVisible({
+				timeout: 15_000,
+			})
 		}
 		// ... but it holds no "Remove a skill".
-		await expect(page.getByRole('menuitem', { name: 'Remove a skill' })).toHaveCount(0)
+		await expect(
+			page.getByRole('menuitem', { name: 'Remove a skill' }),
+		).toHaveCount(0)
 		await page.context().close()
 	})
 })

@@ -46,7 +46,8 @@ const PINS = `${OBJECTS}/larping_map_pin`
 const LORE = `${OBJECTS}/larping_lore_page`
 
 /** A 1x1 transparent PNG: the map image only has to be a real image file. */
-const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+const PNG =
+	'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 const annaUid = `anna-${RUN_ID}`
 const annaPass = `Anna-${RUN_ID}-pw!9`
@@ -65,7 +66,10 @@ let worldId = ''
  * @param {object} body The object.
  * @return {Promise<string>} Its id.
  */
-async function createAs(url: string, body: Record<string, unknown>): Promise<string> {
+async function createAs(
+	url: string,
+	body: Record<string, unknown>,
+): Promise<string> {
 	const res = await admin.post(url, {
 		headers: { 'OCS-APIRequest': 'true' },
 		data: body,
@@ -207,7 +211,9 @@ test.describe('world maps', () => {
 			'Aldmoor city',
 			'Ash grove',
 		])
-		const pin = await (await admin.get(`${PINS}/${ids.city}`, { headers: OCS })).json()
+		const pin = await (
+			await admin.get(`${PINS}/${ids.city}`, { headers: OCS })
+		).json()
 		expect(pin.x).toBe(820)
 		expect(pin.y).toBe(610)
 		expect(pin.lorePage).toBe(ids.lore)
@@ -234,7 +240,9 @@ test.describe('world maps', () => {
 	})
 
 	// @e2e openspec/specs/world-maps/spec.md#the-dangerous-grove
-	test('a player does not see the hidden pin on the map page', async ({ browser }) => {
+	test('a player does not see the hidden pin on the map page', async ({
+		browser,
+	}) => {
 		const page = await annaPage(browser)
 		await page.goto(`${BASE_URL}/index.php${BASE}/maps/${ids.valley}/details`)
 		const pins = await scrollToWidget(page, 'Pins')
@@ -245,7 +253,9 @@ test.describe('world maps', () => {
 
 	// @e2e openspec/specs/world-maps/spec.md#anna-finds-the-city
 	test('a player reaches the lore page of a pin she may see', async () => {
-		const pin = await (await anna.get(`${PINS}/${ids.city}`, { headers: OCS })).json()
+		const pin = await (
+			await anna.get(`${PINS}/${ids.city}`, { headers: OCS })
+		).json()
 		expect(pin.label).toBe('Aldmoor city')
 		const lore = await anna.get(`${LORE}/${pin.lorePage}`, { headers: OCS })
 		expect(lore.ok(), await lore.text()).toBe(true)
@@ -255,16 +265,28 @@ test.describe('world maps', () => {
 	// @e2e openspec/specs/world-maps/spec.md#anna-finds-the-city
 	// tasks.md 2.2: the map detail page draws the map's own picture (nextcloud-vue
 	// map-image-from-record) with the pins Anna may see; a pin opens its lore page.
-	test('a player clicks the city pin on the map and opens its lore page', async ({ browser }) => {
+	test('a player clicks the city pin on the map and opens its lore page', async ({
+		browser,
+	}) => {
 		const page = await annaPage(browser)
 		await page.goto(`${BASE_URL}/index.php${BASE}/maps/${ids.valley}/details`)
 		const map = page.locator('.leaflet-container').first()
 		await expect(map.locator('img.leaflet-image-layer')).toBeVisible()
-		const pins = map.locator('.leaflet-overlay-pane path.leaflet-interactive, .leaflet-marker-pane .leaflet-marker-icon')
-		await expect(pins, 'the game masters\' Ash grove is not on Anna\'s map').toHaveCount(1)
-		const [lore] = await Promise.all([page.waitForEvent('popup'), pins.first().click()])
+		const pins = map.locator(
+			'.leaflet-overlay-pane path.leaflet-interactive, .leaflet-marker-pane .leaflet-marker-icon',
+		)
+		await expect(
+			pins,
+			"the game masters' Ash grove is not on Anna's map",
+		).toHaveCount(1)
+		const [lore] = await Promise.all([
+			page.waitForEvent('popup'),
+			pins.first().click(),
+		])
 		await expect(lore).toHaveURL(new RegExp(`/lore/${ids.lore}`))
-		await expect(lore.getByRole('heading', { name: 'The city of Aldmoor' })).toBeVisible()
+		await expect(
+			lore.getByRole('heading', { name: 'The city of Aldmoor' }),
+		).toBeVisible()
 		await page.context().close()
 	})
 })

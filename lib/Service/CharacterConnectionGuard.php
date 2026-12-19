@@ -135,14 +135,12 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_moved');
 		}
 
-		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
-		// A leader invites characters of other players, which the leader may
-		// not read; whose character it is, is the guard's to check.
-		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
-		if ($faction === null || $character === null) {
+		$pair = $this->membershipPair(membership: $membership);
+		if ($pair === null) {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
 
+		[$faction, $character] = $pair;
 		if (($faction['kind'] ?? '') !== 'group') {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
@@ -151,12 +149,46 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			isLeader: ($faction['leaderOwnerUid'] ?? '') === $userId,
 			isOwner: ($character['ownerUid'] ?? '') === $userId
 		);
+
+		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $caller);
+	}//end checkMembership()
+
+	/**
+	 * A membership write by a caller already known to be a leader and/or an owner.
+	 *
+	 * @param array<string, mixed>      $membership The membership as it will be saved.
+	 * @param array<string, mixed>|null $old        The stored membership, or null on a create.
+	 * @param MembershipCaller          $caller     What the caller is to the faction and the character.
+	 *
+	 * @return array<string, string>|null The refusal, or null to allow.
+	 */
+	private function checkMembershipFor(array $membership, ?array $old, MembershipCaller $caller): ?array {
 		if ($old === null) {
 			return $this->checkNewMembership(membership: $membership, caller: $caller);
 		}
 
 		return $this->checkMembershipChange(change: $this->changeOf(membership: $membership, old: $old), caller: $caller);
-	}//end checkMembership()
+
+	}//end checkMembershipFor()
+
+	/**
+	 * The faction and character a membership names, or null when either cannot be read.
+	 *
+	 * @param array<string, mixed> $membership The membership as it will be saved.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}|null The faction and the character.
+	 */
+	private function membershipPair(array $membership): ?array {
+		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
+		// A leader invites characters of other players, which the leader may
+		// not read; whose character it is, is the guard's to check.
+		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
+		if ($faction === null || $character === null) {
+			return null;
+		}
+
+		return [$faction, $character];
+	}//end membershipPair()
 
 	/**
 	 * A relationship write by a player: from their own character, known to owners.
@@ -249,14 +281,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 */
 	private function checkNewMembership(array $membership, MembershipCaller $caller): ?array {
 		$status = (string)($membership['status'] ?? 'requested');
-		$isMember = (string)($membership['role'] ?? 'member') === 'member';
-
-		// Who may create a membership in each status, and the refusal otherwise.
-		$allowed = [
-			'requested' => [$caller->isOwner === true && $isMember === true, 'membership_own_character_only'],
-			'invited' => [$caller->isLeader === true && $isMember === true, 'membership_leader_only'],
-			'active' => [$caller->isLeader === true && $caller->isOwner === true, 'membership_needs_invitation'],
-		];
+		$allowed = $this->creationRules(isMember: (string)($membership['role'] ?? 'member') === 'member', caller: $caller);
 		if (isset($allowed[$status]) === false) {
 			return $this->refuse(code: 'membership_status_not_allowed');
 		}
@@ -267,6 +292,22 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 
 		return $this->refuse(code: $allowed[$status][1]);
 	}//end checkNewMembership()
+
+	/**
+	 * Who may create a membership in each status, and the refusal otherwise.
+	 *
+	 * @param bool $isMember Whether the new membership has the plain member role.
+	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 *
+	 * @return array<string, array{0: bool, 1: string}> Per status: allowed, refusal code.
+	 */
+	private function creationRules(bool $isMember, MembershipCaller $caller): array {
+		return [
+			'requested' => [$caller->isOwner === true && $isMember === true, 'membership_own_character_only'],
+			'invited' => [$caller->isLeader === true && $isMember === true, 'membership_leader_only'],
+			'active' => [$caller->isLeader === true && $caller->isOwner === true, 'membership_needs_invitation'],
+		];
+	}//end creationRules()
 
 	/**
 	 * What an update changes in a stored membership: the role, and the status from and to.
@@ -299,6 +340,18 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_leader_only');
 		}
 
+		return $this->checkTransition(change: $change, caller: $caller);
+	}//end checkMembershipChange()
+
+	/**
+	 * A change of a membership's status: it must be a known step, taken by who may take it.
+	 *
+	 * @param array{roleChanged: bool, from: string, target: string} $change What the update changes.
+	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 *
+	 * @return array<string, string>|null The refusal, or null to allow.
+	 */
+	private function checkTransition(array $change, MembershipCaller $caller): ?array {
 		if ($change['from'] === $change['target']) {
 			return null;
 		}
@@ -308,16 +361,14 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'membership_status_not_allowed');
 		}
 
-		if ($who === 'leader' && $caller->isLeader === false) {
-			return $this->refuse(code: 'membership_leader_only');
-		}
-
-		if ($who === 'owner' && $caller->isOwner === false) {
-			return $this->refuse(code: 'membership_member_only');
+		// Who must take the step: [whether the caller is that party, the refusal otherwise].
+		$needs = ['leader' => [$caller->isLeader, 'membership_leader_only'], 'owner' => [$caller->isOwner, 'membership_member_only']][$who];
+		if ($needs[0] === false) {
+			return $this->refuse(code: $needs[1]);
 		}
 
 		return null;
-	}//end checkMembershipChange()
+	}//end checkTransition()
 
 	/**
 	 * Whether an update points a membership at another faction or character.

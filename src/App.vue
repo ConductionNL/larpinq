@@ -80,10 +80,7 @@
 // without it now fails loudly at BUILD time instead of degrading at runtime.
 // The spec's "absence MUST NOT crash" contract still holds: the composable
 // itself returns a no-op fallback when no provider is mounted.
-import {
-	CnAppRoot,
-	useTenantContext,
-} from '@conduction/nextcloud-vue'
+import { CnAppRoot, useTenantContext } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { translate as ncT } from '@nextcloud/l10n'
 import { NcAppSettingsSection } from '@nextcloud/vue'
@@ -107,9 +104,10 @@ import { setObjectStoreTenantUuid, useObjectStore } from './store/modules/object
  *
  * @spec openspec/specs/app-manifest/spec.md
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 /**
@@ -148,7 +146,11 @@ function detailRouteParent(route) {
  * @return {boolean} True for a detail route.
  */
 function isDetailRoute(route) {
-	return Boolean(route) && /:|\//.test(route.path) && hasFilledParam(route.params || {})
+	return (
+		Boolean(route)
+		&& /:|\//.test(route.path)
+		&& hasFilledParam(route.params || {})
+	)
 }
 
 /**
@@ -276,13 +278,22 @@ export default {
 			// (larpinq-adopt-or-abstractions, Phase 3). `checkinQr` shows an
 			// accepted registration's check-in code as a QR code (events-qr-checkin).
 			// `age` marks a date that lies too long in the past (communication-help-desk, REQ-CHD-002).
-			cellWidgets: { translatedName: TranslatedNameCell, checkinQr: RegistrationQrCode, age: AgeCell },
+			cellWidgets: {
+				translatedName: TranslatedNameCell,
+				checkinQr: RegistrationQrCode,
+				age: AgeCell,
+			},
+
 			// Column formatters an index column names with `formatter`.
 			// `invoiceDownload` words an invoice link cell as "Download invoice"
 			// instead of the URL (registration-payments-through-shillinq REQ-RPS-006).
 			// `cents` shows an amount stored in cents as money, such as the part
 			// paid from credit (registration-cancel-transfer-refund REQ-RCT-005).
-			formatters: { invoiceDownload: invoiceDownloadLabel, cents: centsAmount },
+			formatters: {
+				invoiceDownload: invoiceDownloadLabel,
+				cents: centsAmount,
+			},
+
 			objectSidebarState: reactive({
 				active: false,
 				open: true,

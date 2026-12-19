@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/ai-mcp/spec.md
+ * Spec, in the OpenRegister repository: openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-ATTR-002 — Reflection scanner registers attributed tools in the same catalog)
  */
 

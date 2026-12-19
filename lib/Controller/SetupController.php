@@ -143,8 +143,7 @@ class SetupController extends Controller {
 		// DEALT WITH, not "demo objects exist". An operator who declines demo
 		// data has finished the step; re-offering it every visit would make
 		// "no thanks" impossible to express.
-		$demoDecided = ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, '') !== '');
-		$pickedDataset = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '');
+		$demoStepDone = $this->demoStepDone();
 
 		return new DataResponse(
 			[
@@ -161,13 +160,24 @@ class SetupController extends Controller {
 					'welcome' => ['done' => true],
 					// A pick without a load still counts: a wizard that
 					// predates `loadAction` can only record the pick.
-					'demo-data' => ['done' => ($demoDecided === true || $pickedDataset !== '')],
+					'demo-data' => ['done' => $demoStepDone],
 					'done' => ['done' => true],
 				],
 			]
 		);
 
 	}//end status()
+
+	/**
+	 * Whether the demo-data step is dealt with: declined, or a dataset picked.
+	 *
+	 * @return bool True when the step is done.
+	 */
+	private function demoStepDone(): bool {
+		$demoDecided = ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, '') !== '');
+
+		return $demoDecided === true || $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '') !== '';
+	}//end demoStepDone()
 
 	/**
 	 * Persist app-config values from a `choice` / `config-fields` step.
@@ -456,17 +466,7 @@ class SetupController extends Controller {
 		}
 
 		try {
-			$result = $this->settingsService->loadSettings();
-			$registerCount = count((array)($result['registers'] ?? []));
-			$schemaCount = count((array)($result['schemas'] ?? []));
-
-			$message = sprintf(
-				'Provisioned %d register(s) and %d schema(s); Larpinq is ready to use.',
-				$registerCount,
-				$schemaCount,
-			);
-
-			return new DataResponse(['success' => true, 'message' => $message]);
+			return new DataResponse(['success' => true, 'message' => $this->provisionedMessage()]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Larpinq setup provisioning failed', ['exception' => $e->getMessage()]);
 			return new DataResponse(
@@ -476,6 +476,21 @@ class SetupController extends Controller {
 		}//end try
 
 	}//end provisionRegister()
+
+	/**
+	 * Load the settings and say what was provisioned.
+	 *
+	 * @return string The message with the register and schema counts.
+	 */
+	private function provisionedMessage(): string {
+		$result = $this->settingsService->loadSettings();
+
+		return sprintf(
+			'Provisioned %d register(s) and %d schema(s); Larpinq is ready to use.',
+			count((array)($result['registers'] ?? [])),
+			count((array)($result['schemas'] ?? [])),
+		);
+	}//end provisionedMessage()
 
 	/**
 	 * Whether Larpinq's OpenRegister register + schemas are provisioned.

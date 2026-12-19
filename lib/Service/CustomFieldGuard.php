@@ -102,10 +102,7 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 			return [];
 		}
 
-		if (is_array($old) === false) {
-			$old = [];
-		}
-
+		$old = $this->asArray(value: $old);
 		$changed = [];
 		foreach ($new as $key => $value) {
 			if (array_key_exists($key, $old) === false || $old[$key] !== $value) {
@@ -115,6 +112,21 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 
 		return $changed;
 	}//end changedValues()
+
+	/**
+	 * The value when it is an array, else an empty array.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return array<mixed> The array.
+	 */
+	private function asArray(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end asArray()
 
 	/**
 	 * The definitions of the world and the ones for every world, by key. A
@@ -130,7 +142,7 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 		foreach ($this->objectFetcher->getObjects(objectType: 'characterfield', limit: self::MAX_DEFINITIONS, offset: 0) as $definition) {
 			$key = (string)($definition['key'] ?? '');
 			$scope = (string)($definition['setting'] ?? '');
-			if ($key === '' || ($scope !== '' && $scope !== $world) || isset($own[$key]) === true) {
+			if ($key === '' || $this->isShadowed(scope: $scope, world: $world, claimed: isset($own[$key])) === true) {
 				continue;
 			}
 
@@ -142,4 +154,17 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 
 		return $byKey;
 	}//end definitionsFor()
+
+	/**
+	 * Whether a definition is skipped: it belongs to another world, or the world already has its own for the key.
+	 *
+	 * @param string $scope   The world the definition is for, or empty for every world.
+	 * @param string $world   The world being read.
+	 * @param bool   $claimed Whether the world already has its own definition for this key.
+	 *
+	 * @return bool True when the definition is skipped.
+	 */
+	private function isShadowed(string $scope, string $world, bool $claimed): bool {
+		return ($scope !== '' && $scope !== $world) || $claimed === true;
+	}//end isShadowed()
 }//end class

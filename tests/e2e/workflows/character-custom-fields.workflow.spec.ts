@@ -106,7 +106,10 @@ test.beforeAll(async () => {
 	// Mirela through her player record.
 	const annaPlayer = ledger.track(
 		'player',
-		await createObject(admin, 'player', { name: fixtureName('Anna'), userUid: annaUid }),
+		await createObject(admin, 'player', {
+			name: fixtureName('Anna'),
+			userUid: annaUid,
+		}),
 	)
 	mirelaId = ledger.track(
 		'character',

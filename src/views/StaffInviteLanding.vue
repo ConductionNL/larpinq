@@ -14,7 +14,11 @@
 		<NcLoadingIcon v-if="loading" :size="44" />
 		<template v-else-if="state === 'valid'">
 			<p data-testid="staff-invite-role">
-				{{ t('larpinq', 'You are invited to join as {role}.', { role: roleLabel(role) }) }}
+				{{
+					t('larpinq', 'You are invited to join as {role}.', {
+						role: roleLabel(role),
+					})
+				}}
 			</p>
 			<NcButton
 				variant="primary"
@@ -28,9 +32,15 @@
 			v-else-if="state === 'joined' || state === 'member'"
 			type="success"
 			data-testid="staff-invite-done">
-			{{ state === 'joined'
-				? t('larpinq', 'You joined as {role}.', { role: roleLabel(role) })
-				: t('larpinq', 'You already have the role {role}.', { role: roleLabel(role) }) }}
+			{{
+				state === 'joined'
+					? t('larpinq', 'You joined as {role}.', {
+							role: roleLabel(role),
+						})
+					: t('larpinq', 'You already have the role {role}.', {
+							role: roleLabel(role),
+						})
+			}}
 		</NcNoteCard>
 		<NcNoteCard v-else type="warning" data-testid="staff-invite-refused">
 			{{ refusal }}
@@ -68,16 +78,25 @@ export default {
 		 */
 		refusal() {
 			switch (this.state) {
-			case 'expired':
-				return t('larpinq', 'This invite has expired. Ask a game master for a new one.')
-			case 'used-up':
-				return t('larpinq', 'This invite is used up. Ask a game master for a new one.')
-			case 'revoked':
-				return t('larpinq', 'This invite was revoked.')
-			case 'unknown':
-				return t('larpinq', 'This invite link is not valid.')
-			default:
-				return t('larpinq', 'The invite could not be read. Try again later.')
+				case 'expired':
+					return t(
+						'larpinq',
+						'This invite has expired. Ask a game master for a new one.',
+					)
+				case 'used-up':
+					return t(
+						'larpinq',
+						'This invite is used up. Ask a game master for a new one.',
+					)
+				case 'revoked':
+					return t('larpinq', 'This invite was revoked.')
+				case 'unknown':
+					return t('larpinq', 'This invite link is not valid.')
+				default:
+					return t(
+						'larpinq',
+						'The invite could not be read. Try again later.',
+					)
 			}
 		},
 	},
@@ -109,7 +128,9 @@ export default {
 		 */
 		async confirm() {
 			this.busy = true
-			const answer = await redeemInvite(String(this.$route?.params?.token || ''))
+			const answer = await redeemInvite(
+				String(this.$route?.params?.token || ''),
+			)
 			this.state = answer.state
 			this.role = answer.role || this.role
 			this.busy = false

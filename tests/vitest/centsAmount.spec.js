@@ -7,7 +7,11 @@
 import { describe, expect, it } from 'vitest'
 import { centsAmount } from '../../src/services/centsAmount.js'
 
-const euro = (amount, currency = 'EUR') => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount)
+function euro(amount, currency = 'EUR') {
+	return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(
+		amount,
+	)
+}
 
 describe('centsAmount', () => {
 	it('shows cents as euros', () => {
@@ -17,7 +21,9 @@ describe('centsAmount', () => {
 	})
 
 	it('takes the currency from the column options', () => {
-		expect(centsAmount(1250, {}, {}, { currency: 'GBP' })).toBe(euro(12.5, 'GBP'))
+		expect(centsAmount(1250, {}, {}, { currency: 'GBP' })).toBe(
+			euro(12.5, 'GBP'),
+		)
 		expect(centsAmount(1250, {}, {}, { currency: 'nope' })).toBe(euro(12.5))
 	})
 

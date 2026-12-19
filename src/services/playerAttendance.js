@@ -10,6 +10,7 @@
 
 import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
+import { failureOf } from './responseBody.js'
 
 /**
  * Fetch the events a player was checked in at.
@@ -30,11 +31,9 @@ export async function fetchPlayerAttendance(playerId) {
 		),
 		{ headers: { requesttoken: getRequestToken(), Accept: 'application/json' } },
 	)
-	if (response.status === 403) {
-		return { state: 'refused' }
-	}
-	if (!response.ok) {
-		return { state: 'failed' }
+	const failure = failureOf(response)
+	if (failure) {
+		return failure
 	}
 
 	return attendanceFrom(await response.json())

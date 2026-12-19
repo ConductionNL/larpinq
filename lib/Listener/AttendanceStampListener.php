@@ -28,9 +28,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Service\AttendanceTransition;
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
-use OCP\IUserSession;
 
 /**
  * The roster endpoints stamp `checkedInAt`/`checkedInBy` and
@@ -47,27 +44,11 @@ use OCP\IUserSession;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @template-implements IEventListener<Event>
- *
  * @psalm-suppress UndefinedClass OpenRegister event classes are an optional dependency.
  *
  * @spec openspec/specs/larpinq-mcp-adoption/spec.md#requirement-req-004-attendance-exposes-search-get-and-a-bounded-update
  */
-class AttendanceStampListener implements IEventListener {
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IUserSession $userSession The user session.
-	 * @param IAppConfig   $config      Config (attendance schema id).
-	 *
-	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
-	 */
-	public function __construct(
-		private readonly IUserSession $userSession,
-		private readonly IAppConfig $config,
-	) {
-	}//end __construct()
+class AttendanceStampListener extends StampingListener {
 
 	/**
 	 * Handle an OpenRegister pre-write event.

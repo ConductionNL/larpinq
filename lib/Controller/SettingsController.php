@@ -407,17 +407,7 @@ class SettingsController extends Controller {
 		try {
 			$result = $this->settingsService->reloadSettings();
 
-			return new JSONResponse(
-				[
-					'success' => true,
-					'message' => 'Configuration re-imported successfully',
-					'config' => $this->settingsService->getSettings(),
-					'result' => [
-						'registers' => count((array)($result['registers'] ?? [])),
-						'schemas' => count((array)($result['schemas'] ?? [])),
-					],
-				]
-			);
+			return new JSONResponse($this->reimportBody(result: $result));
 		} catch (\Exception $e) {
 			return new JSONResponse(
 				[
@@ -429,6 +419,25 @@ class SettingsController extends Controller {
 		}//end try
 
 	}//end reimport()
+
+	/**
+	 * The success body of a re-import: the settings and the counts it loaded.
+	 *
+	 * @param array<string, mixed> $result What the reload returned.
+	 *
+	 * @return array<string, mixed> The body.
+	 */
+	private function reimportBody(array $result): array {
+		return [
+			'success' => true,
+			'message' => 'Configuration re-imported successfully',
+			'config' => $this->settingsService->getSettings(),
+			'result' => [
+				'registers' => count((array)($result['registers'] ?? [])),
+				'schemas' => count((array)($result['schemas'] ?? [])),
+			],
+		];
+	}//end reimportBody()
 
 	/**
 	 * Canonical AppHost alias for {@see reimport()}.

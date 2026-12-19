@@ -24,8 +24,8 @@ namespace OCA\Larpinq\BackgroundJob;
 
 use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
 use OCA\Larpinq\Kernel\Contracts\TransferOffersInterface;
+use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,14 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/event-registration/spec.md
  */
-class RegistrationPaymentJob extends TimedJob {
-
-	/**
-	 * Once a day.
-	 *
-	 * @var integer
-	 */
-	private const INTERVAL = 86400;
+class RegistrationPaymentJob extends DailyJob {
 
 	/**
 	 * Constructor.
@@ -66,26 +59,24 @@ class RegistrationPaymentJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
 	}//end __construct()
 
 	/**
 	 * Follow up the open payments and the open transfer offers.
 	 *
-	 * @param mixed $argument Unused.
+	 * @param DateTimeImmutable $now The moment of the run.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	protected function run($argument): void {
-		// A TimedJob is scheduled without an argument.
-		unset($argument);
-		$counts = $this->followUp->daily(now: $this->time->now());
-		$counts['lapsed'] = $this->transfers->lapse(now: $this->time->now());
+	#[\Override]
+	protected function daily(DateTimeImmutable $now): void {
+		$counts = $this->followUp->daily(now: $now);
+		$counts['lapsed'] = $this->transfers->lapse(now: $now);
 		$this->logger->info(
 			'Larpinq: payments followed up: {paid} paid, {reminded} reminded, {expired} expired; {lapsed} transfer offers lapsed.',
 			$counts
 		);
-	}//end run()
+	}//end daily()
 }//end class

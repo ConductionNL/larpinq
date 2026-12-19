@@ -190,8 +190,7 @@ class EventMessageService {
 	 * add the job that sends it. A message is sent once.
 	 *
 	 * @param array<string, mixed> $message The stored message.
-	 * @param array<string, mixed> $event The message's event.
-	 * @param string $uid The game master sending it.
+	 * @param array{event: array<string, mixed>, uid: string} $sending The message's event and the game master sending it.
 	 *
 	 * @return array<string, mixed> The queued message.
 	 *
@@ -199,33 +198,47 @@ class EventMessageService {
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-each-recipient-gets-their-own-mail-req-cmp-003
 	 */
-	public function queue(array $message, array $event, string $uid): array {
+	public function queue(array $message, array $sending): array {
+		$event = $sending['event'];
+		$uid = $sending['uid'];
 		if (($message['state'] ?? '') !== 'draft') {
 			throw new EventMessageRefusedException('This message was already sent; send a copy instead.');
 		}
 
 		$eventId = (string)($message['event'] ?? '');
 		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
-		$data = array_merge(
-			$this->storedFields(message: $message),
-			[
-				'state'          => 'queued',
-				'sentBy'         => $uid,
-				'recipientCount' => count($resolved['recipients']),
-				'noAddressCount' => count($resolved['noAddress']),
-				'sentCount'      => 0,
-				'failedCount'    => 0,
-			]
-		);
 		$id = (string)($message['id'] ?? '');
-		$saved = $this->fetcher->saveObject(objectType: 'eventmessage', data: $data, uuid: $id);
+		$saved = $this->fetcher->saveObject(
+			objectType: 'eventmessage',
+			data: $this->queuedData(
+				message: $message,
+				queuing: ['uid' => $uid, 'recipientCount' => count($resolved['recipients']), 'noAddressCount' => count($resolved['noAddress'])]
+			),
+			uuid: $id
+		);
 
-		// Only ids, names and counts travel with the job: a job argument is
-		// stored in a short column, and the body can be long.
+		$this->scheduleSending(event: $event, eventId: $eventId, messageId: $id);
+
+		return $saved;
+	}//end queue()
+
+	/**
+	 * Schedule the background job that sends a queued message.
+	 *
+	 * Only ids, names and counts travel with the job: a job argument is stored
+	 * in a short column, and the body can be long.
+	 *
+	 * @param array<string, mixed> $event     The event.
+	 * @param string               $eventId   The event id.
+	 * @param string               $messageId The queued message id.
+	 *
+	 * @return void
+	 */
+	private function scheduleSending(array $event, string $eventId, string $messageId): void {
 		$this->jobs->add(
 			SendEventMessageJob::class,
 			[
-				'messageId' => $id,
+				'messageId' => $messageId,
 				'eventId'   => $eventId,
 				'eventName' => mb_substr((string)($event['name'] ?? ''), 0, 255),
 				'eventDate' => (string)($event['startDate'] ?? ''),
@@ -235,8 +248,29 @@ class EventMessageService {
 			]
 		);
 
-		return $saved;
-	}//end queue()
+	}//end scheduleSending()
+
+	/**
+	 * The stored fields of a message that has just been queued.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array{uid: string, recipientCount: int, noAddressCount: int} $queuing The game master sending it and the audience counts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function queuedData(array $message, array $queuing): array {
+		return array_merge(
+			$this->storedFields(message: $message),
+			[
+				'state'          => 'queued',
+				'sentBy'         => $queuing['uid'],
+				'recipientCount' => $queuing['recipientCount'],
+				'noAddressCount' => $queuing['noAddressCount'],
+				'sentCount'      => 0,
+				'failedCount'    => 0,
+			]
+		);
+	}//end queuedData()
 
 	/**
 	 * Send one batch of a queued message, then queue the next batch or, after
@@ -260,16 +294,73 @@ class EventMessageService {
 
 		$offset = max(0, (int)($argument['offset'] ?? 0));
 		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
-		$subject = (string)($message['subject'] ?? '');
-		$body = $this->fillPlaceholders(
-			text: (string)($message['body'] ?? ''),
-			eventName: (string)($argument['eventName'] ?? ''),
-			eventDate: (string)($argument['eventDate'] ?? '')
+		$batch = array_slice($resolved['recipients'], $offset, self::BATCH_SIZE);
+		$counts = $this->sendSlice(recipients: $batch, mail: $this->filledMail(message: $message, argument: $argument));
+
+		return $this->continueOrFinish(
+			message: $message,
+			argument: $argument,
+			counts: $counts,
+			more: ($offset + self::BATCH_SIZE) < count($resolved['recipients'])
 		);
+	}//end sendBatch()
+
+	/**
+	 * The subject and the body of a message with its placeholders filled in.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array<string, mixed> $argument The job argument.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function filledMail(array $message, array $argument): array {
+		return [
+			'subject' => (string)($message['subject'] ?? ''),
+			'body' => $this->fillPlaceholders(
+				text: (string)($message['body'] ?? ''),
+				eventName: (string)($argument['eventName'] ?? ''),
+				eventDate: (string)($argument['eventDate'] ?? '')
+			),
+		];
+	}//end filledMail()
+
+	/**
+	 * Queue the next batch when recipients remain, otherwise store the final state.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array<string, mixed> $argument The job argument.
+	 * @param array{sent: int, failed: int} $counts The counts of this batch.
+	 * @param bool $more Whether recipients remain after this batch.
+	 *
+	 * @return array{sent: int, failed: int, done: bool}
+	 */
+	private function continueOrFinish(array $message, array $argument, array $counts, bool $more): array {
+		$totalSent = (int)($argument['sent'] ?? 0) + $counts['sent'];
+		$totalFailed = (int)($argument['failed'] ?? 0) + $counts['failed'];
+		if ($more === true) {
+			$next = max(0, (int)($argument['offset'] ?? 0)) + self::BATCH_SIZE;
+			$this->jobs->add(SendEventMessageJob::class, array_merge($argument, ['offset' => $next, 'sent' => $totalSent, 'failed' => $totalFailed]));
+			return ['sent' => $counts['sent'], 'failed' => $counts['failed'], 'done' => false];
+		}
+
+		$this->storeFinalState(message: $message, totals: ['sent' => $totalSent, 'failed' => $totalFailed]);
+
+		return ['sent' => $counts['sent'], 'failed' => $counts['failed'], 'done' => true];
+	}//end continueOrFinish()
+
+	/**
+	 * Send the mail to each recipient of one batch.
+	 *
+	 * @param list<array{name: string, email: string}> $recipients The recipients of this batch.
+	 * @param array{subject: string, body: string} $mail The subject and the filled-in body.
+	 *
+	 * @return array{sent: int, failed: int}
+	 */
+	private function sendSlice(array $recipients, array $mail): array {
 		$sent = 0;
 		$failed = 0;
-		foreach (array_slice($resolved['recipients'], $offset, self::BATCH_SIZE) as $recipient) {
-			if ($this->sendOne(recipient: $recipient, subject: $subject, body: $body) === true) {
+		foreach ($recipients as $recipient) {
+			if ($this->sendOne(recipient: $recipient, subject: $mail['subject'], body: $mail['body']) === true) {
 				$sent++;
 				continue;
 			}
@@ -277,29 +368,32 @@ class EventMessageService {
 			$failed++;
 		}
 
-		$totalSent = (int)($argument['sent'] ?? 0) + $sent;
-		$totalFailed = (int)($argument['failed'] ?? 0) + $failed;
-		$next = $offset + self::BATCH_SIZE;
-		if ($next < count($resolved['recipients'])) {
-			$this->jobs->add(SendEventMessageJob::class, array_merge($argument, ['offset' => $next, 'sent' => $totalSent, 'failed' => $totalFailed]));
-			return ['sent' => $sent, 'failed' => $failed, 'done' => false];
-		}
+		return ['sent' => $sent, 'failed' => $failed];
+	}//end sendSlice()
 
-		$message['sentCount'] = $totalSent;
-		$message['failedCount'] = $totalFailed;
+	/**
+	 * Store the counts and the final state of a message whose last batch has been sent.
+	 *
+	 * @param array<string, mixed> $message The stored message.
+	 * @param array{sent: int, failed: int} $totals The counts over every batch.
+	 *
+	 * @return void
+	 */
+	private function storeFinalState(array $message, array $totals): void {
+		$message['sentCount'] = $totals['sent'];
+		$message['failedCount'] = $totals['failed'];
 		$message['state'] = 'sent';
-		if ($totalFailed > 0 && $totalSent === 0) {
+		if ($totals['failed'] > 0 && $totals['sent'] === 0) {
 			$message['state'] = 'failed';
 		}
+
 		$message['sentAt'] = $this->time->getDateTime()->format(DATE_ATOM);
 		$this->fetcher->saveObjectWithAppAuthority(
 			objectType: 'eventmessage',
 			data: $this->storedFields(message: $message),
 			uuid: (string)($message['id'] ?? '')
 		);
-
-		return ['sent' => $sent, 'failed' => $failed, 'done' => true];
-	}//end sendBatch()
+	}//end storeFinalState()
 
 	/**
 	 * The queued message of the event with this id, read with the app's
@@ -383,7 +477,7 @@ class EventMessageService {
 
 		$selected = [];
 		foreach ($rows as $registration) {
-			if ($this->audience->matches(registration: $registration, audience: $audience, roles: $roles, checkedIn: $checkedIn) === true) {
+			if ($this->audience->matches(registration: $registration, audience: $audience, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]) === true) {
 				$selected[] = $registration;
 			}
 		}

@@ -209,6 +209,18 @@ class Application extends App implements IBootstrap {
 			);
 		}
 
+		$this->registerMetricsController(context: $context);
+		$this->registerStoreController(context: $context);
+	}//end registerAppHostGenerics()
+
+	/**
+	 * Register the generic metrics controller under this app's conventional class name.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerMetricsController(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\AppHost\Controller\GenericMetricsController') === true) {
 			$context->registerService(
 				'OCA\Larpinq\Controller\MetricsController',
@@ -226,7 +238,16 @@ class Application extends App implements IBootstrap {
 				}
 			);
 		}
+	}//end registerMetricsController()
 
+	/**
+	 * Alias OpenRegister's generic store controller under this app's class name.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerStoreController(IRegistrationContext $context): void {
 		// Routes::standard() also supplies /api/store/items. larpinq ships no
 		// store controller, so the route resolves only through OpenRegister's
 		// GenericStoreController aliased under larpinq's class name.
@@ -243,7 +264,7 @@ class Application extends App implements IBootstrap {
 				// unbound; every other registration still runs.
 			}
 		}
-	}//end registerAppHostGenerics()
+	}//end registerStoreController()
 
 
 	/**

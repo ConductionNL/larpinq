@@ -27,7 +27,7 @@
 // aggregate (json-strict + manifest + register) chains it, and CI runs that
 // aggregate as the `Frontend Check (check:specs)` job — see
 // `frontend-checks: '["check:specs", "test:l10n"]'` in
-// .github/workflows/code-quality.yml. It Ajv-validates src/manifest.json
+// .github/workflow-sync.yml. It Ajv-validates src/manifest.json
 // against the canonical @conduction/nextcloud-vue schema, prints error paths,
 // and exits non-zero on any schema violation. It exits 0 when no
 // src/manifest.json exists at all; larpinq does ship one, so that branch is

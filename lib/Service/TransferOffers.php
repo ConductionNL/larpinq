@@ -81,8 +81,7 @@ class TransferOffers implements TransferOffersInterface {
 	 * Offer a registration to another player's account.
 	 *
 	 * @param string $registrationId The registration.
-	 * @param string $actingUid The participant.
-	 * @param string $recipientUid The account of the player it goes to.
+	 * @param array{actingUid: string, recipientUid: string} $parties The participant and the account of the player it goes to.
 	 *
 	 * @return array<string, mixed> The stored registration.
 	 *
@@ -92,23 +91,12 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
-	public function offer(string $registrationId, string $actingUid, string $recipientUid): array {
+	public function offer(string $registrationId, array $parties): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		if ($this->policy->isParticipant(registration: $registration, uid: $actingUid) === false) {
-			throw new RegistrationChangeRefusedException('Only the player can offer this registration to someone else.', 403);
-		}
+		$this->assertCanOffer(registration: $registration, actingUid: $parties['actingUid']);
 
-		$open = $this->policy->isOpen(event: RegistrationReads::event(fetcher: $this->fetcher, registration: $registration), now: $this->time->now());
-		if ((string)($registration['status'] ?? '') !== 'accepted' || $open === false) {
-			throw new RegistrationChangeRefusedException('Only an accepted registration can be handed over, before the cancel-by date.', 409);
-		}
-
-		$recipientUid = trim($recipientUid);
-		$players = [];
-		if ($recipientUid !== '' && $recipientUid !== $actingUid) {
-			$players = $this->fetcher->getObjectsWithAppAuthority(objectType: 'player', filters: ['userUid' => $recipientUid], limit: 1);
-		}
-
+		$recipientUid = trim($parties['recipientUid']);
+		$players = $this->recipients(recipientUid: $recipientUid, actingUid: $parties['actingUid']);
 		if ($players === []) {
 			throw new RegistrationChangeRefusedException('There is no other player with that account.', 404);
 		}
@@ -123,6 +111,45 @@ class TransferOffers implements TransferOffersInterface {
 			]
 		);
 	}//end offer()
+
+	/**
+	 * Refuse an offer by someone who is not the player, or on a registration that cannot move.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $actingUid    The account making the offer.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When it cannot be offered.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
+	 */
+	private function assertCanOffer(array $registration, string $actingUid): void {
+		if ($this->policy->isParticipant(registration: $registration, uid: $actingUid) === false) {
+			throw new RegistrationChangeRefusedException('Only the player can offer this registration to someone else.', 403);
+		}
+
+		$open = $this->policy->isOpen(event: RegistrationReads::event(fetcher: $this->fetcher, registration: $registration), now: $this->time->now());
+		if ((string)($registration['status'] ?? '') !== 'accepted' || $open === false) {
+			throw new RegistrationChangeRefusedException('Only an accepted registration can be handed over, before the cancel-by date.', 409);
+		}
+	}//end assertCanOffer()
+
+	/**
+	 * The player for the account an offer goes to; none for an empty account or the caller's own.
+	 *
+	 * @param string $recipientUid The account the offer goes to.
+	 * @param string $actingUid    The account making the offer.
+	 *
+	 * @return array<int, array<string, mixed>> At most one player.
+	 */
+	private function recipients(string $recipientUid, string $actingUid): array {
+		if ($recipientUid === '' || $recipientUid === $actingUid) {
+			return [];
+		}
+
+		return $this->fetcher->getObjectsWithAppAuthority(objectType: 'player', filters: ['userUid' => $recipientUid], limit: 1);
+	}//end recipients()
 
 	/**
 	 * Accept an offered registration: it becomes the caller's.

@@ -100,7 +100,7 @@ class UniqueHolderService {
 			return self::UNIQUE_DEFAULT[$kind] ?? false;
 		}
 
-		return $object['unique'] === true || $object['unique'] === 1 || $object['unique'] === '1' || $object['unique'] === 'true';
+		return in_array($object['unique'], [true, 1, '1', 'true'], true);
 	}//end isUnique()
 
 	/**

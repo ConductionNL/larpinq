@@ -86,13 +86,15 @@ class WorldsMapsFragmentTest extends TestCase {
 	}//end testTheSchemasAreInTheRegister()
 
 	/**
-	 * The seed is the valley of Aldmoor with its three pins, as design.md has it.
+	 * The seed leads with the valley of Aldmoor and its three pins, as design.md
+	 * has it, followed by two more maps so the schema carries the three demo
+	 * objects ADR-111 rule 1 asks of every schema (hydra gate-101).
 	 *
 	 * @return void
 	 */
 	public function testTheSeedIsTheValleyOfAldmoor(): void {
 		$maps = $this->seed(schema: 'larping_world_map');
-		$this->assertCount(expectedCount: 1, haystack: $maps);
+		$this->assertCount(expectedCount: 3, haystack: $maps);
 		$this->assertSame(
 			expected: ['The valley of Aldmoor', 2400, 1600, 'players'],
 			actual: [$maps[0]['title'], $maps[0]['width'], $maps[0]['height'], $maps[0]['visibility']]

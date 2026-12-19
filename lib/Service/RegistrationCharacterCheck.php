@@ -68,13 +68,9 @@ class RegistrationCharacterCheck {
 			return 'This character does not exist or is not yours.';
 		}
 
-		$player = (string)($registration['player'] ?? '');
-		if ($player === '' || (string)($character['ocName'] ?? '') !== $player) {
-			return 'You can only bring one of your own characters.';
-		}
-
-		if ((string)($character['status'] ?? 'active') !== 'active') {
-			return 'A retired or dead character cannot be brought to an event.';
+		$reason = $this->ownershipRefusal(character: $character, player: (string)($registration['player'] ?? ''));
+		if ($reason !== null) {
+			return $reason;
 		}
 
 		$world = $this->worldOf(eventId: (string)($registration['event'] ?? ''));
@@ -84,6 +80,27 @@ class RegistrationCharacterCheck {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why this player may not bring this character for who or what it is, or null.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 * @param string               $player    The registering player.
+	 *
+	 * @return string|null The reason, untranslated, or null.
+	 */
+	private function ownershipRefusal(array $character, string $player): ?string {
+		if ($player === '' || (string)($character['ocName'] ?? '') !== $player) {
+			return 'You can only bring one of your own characters.';
+		}
+
+		if ((string)($character['status'] ?? 'active') !== 'active') {
+			return 'A retired or dead character cannot be brought to an event.';
+		}
+
+		return null;
+
+	}//end ownershipRefusal()
 
 	/**
 	 * The world of the event, or empty when it has none or cannot be read.

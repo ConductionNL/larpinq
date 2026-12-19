@@ -30,7 +30,11 @@ async function effectiveManifest() {
 		.filter((name) => name.endsWith('.json'))
 		.sort()
 		.map((name) => read('src/manifest.d/' + name))
-	return buildManifest(read('src/manifest.json'), fragments, read('src/menu-layout.json'))
+	return buildManifest(
+		read('src/manifest.json'),
+		fragments,
+		read('src/menu-layout.json'),
+	)
 }
 
 const schemas = read('lib/Settings/larpinq_register.json').components.schemas
@@ -40,7 +44,9 @@ describe.each([
 	['Items', 'item'],
 ])('the %s list', (pageId, schemaKey) => {
 	it('sets the translatedName widget on the name column and declares no columns of its own', async () => {
-		const page = (await effectiveManifest()).pages.find((candidate) => candidate.id === pageId)
+		const page = (await effectiveManifest()).pages.find(
+			(candidate) => candidate.id === pageId,
+		)
 		const overrides = page.config.columnOverrides
 
 		expect(page.type).toBe('index')
@@ -54,13 +60,23 @@ describe.each([
 
 	it('keeps every schema-derived column, with the widget on name only', async () => {
 		const { columnsFromSchema } = await import(resolve(ROOT, LIB + 'schema.js'))
-		const page = (await effectiveManifest()).pages.find((candidate) => candidate.id === pageId)
+		const page = (await effectiveManifest()).pages.find(
+			(candidate) => candidate.id === pageId,
+		)
 
 		const plain = columnsFromSchema(schemas[schemaKey])
-		const shown = columnsFromSchema(schemas[schemaKey], { overrides: page.config.columnOverrides })
+		const shown = columnsFromSchema(schemas[schemaKey], {
+			overrides: page.config.columnOverrides,
+		})
 
-		expect(shown.map((column) => column.key)).toStrictEqual(plain.map((column) => column.key))
-		expect(shown.filter((column) => column.widget).map((column) => [column.key, column.widget])).toStrictEqual([['name', 'translatedName']])
+		expect(shown.map((column) => column.key)).toStrictEqual(
+			plain.map((column) => column.key),
+		)
+		expect(
+			shown
+				.filter((column) => column.widget)
+				.map((column) => [column.key, column.widget]),
+		).toStrictEqual([['name', 'translatedName']])
 	})
 })
 
@@ -69,6 +85,8 @@ describe('the translatedName widget', () => {
 		const app = readFileSync(resolve(ROOT, 'src/App.vue'), 'utf8')
 
 		// Other widgets may sit beside it in the same object (events-qr-checkin adds `checkinQr`).
-		expect(app).toMatch(/cellWidgets: \{[^}]*\btranslatedName: TranslatedNameCell\b[^}]*\}/)
+		expect(app).toMatch(
+			/cellWidgets: \{[^}]*\btranslatedName: TranslatedNameCell\b[^}]*\}/,
+		)
 	})
 })

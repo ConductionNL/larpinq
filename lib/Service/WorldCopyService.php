@@ -180,11 +180,7 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 * @spec openspec/specs/setting-management/spec.md
 	 */
 	public function copy(string $worldId, string $name): array {
-		$name = trim($name);
-		if ($name === '' || mb_strlen($name) > 255) {
-			throw new InvalidArgumentException('A world needs a name of 1 to 255 characters');
-		}
-
+		$name = $this->validName(name: $name);
 		$world = $this->readWorld(worldId: $worldId);
 		$objects = $this->readRules(worldId: $worldId);
 
@@ -192,17 +188,7 @@ class WorldCopyService implements WorldCopyServiceInterface {
 		$this->created = [];
 		$this->current = 'the world';
 		try {
-			$payload = $this->payload(type: 'setting', source: $world);
-			$payload['name'] = $name;
-			$payload['status'] = 'archived';
-			$newWorld = $this->create(type: 'setting', payload: $payload);
-			$newId = (string)$newWorld['id'];
-
-			$this->writeDeferred(deferred: $this->copyRules(objects: $objects, newId: $newId));
-
-			$this->current = 'the world';
-			$payload['status'] = 'active';
-			$newWorld = $this->objectFetcher->saveObject(objectType: 'setting', data: $payload, uuid: $newId);
+			$newWorld = $this->copyAll(world: $world, objects: $objects, name: $name);
 		} catch (Throwable $e) {
 			throw new WorldCopyFailedException(
 				message: 'Copying ' . $this->current . ' failed: ' . $e->getMessage(),
@@ -213,6 +199,47 @@ class WorldCopyService implements WorldCopyServiceInterface {
 
 		return ['world' => $newWorld, 'counts' => $this->counts(objects: $objects)];
 	}//end copy()
+
+	/**
+	 * The trimmed name of the copy, refused when it is empty or too long.
+	 *
+	 * @param string $name The requested name.
+	 *
+	 * @return string
+	 * @throws InvalidArgumentException When the name is not 1 to 255 characters.
+	 */
+	private function validName(string $name): string {
+		$name = trim($name);
+		if ($name === '' || mb_strlen($name) > 255) {
+			throw new InvalidArgumentException('A world needs a name of 1 to 255 characters');
+		}
+
+		return $name;
+	}//end validName()
+
+	/**
+	 * Create the archived copy, its rules, and then activate it.
+	 *
+	 * @param array<string, mixed> $world The source world.
+	 * @param array<string, list<array<string, mixed>>> $objects The world's rule objects per type.
+	 * @param string $name The name of the copy.
+	 *
+	 * @return array<string, mixed> The activated copy.
+	 */
+	private function copyAll(array $world, array $objects, string $name): array {
+		$payload = $this->payload(type: 'setting', source: $world);
+		$payload['name'] = $name;
+		$payload['status'] = 'archived';
+		$newWorld = $this->create(type: 'setting', payload: $payload);
+		$newId = (string)$newWorld['id'];
+
+		$this->writeDeferred(deferred: $this->copyRules(objects: $objects, newId: $newId));
+
+		$this->current = 'the world';
+		$payload['status'] = 'active';
+
+		return $this->objectFetcher->saveObject(objectType: 'setting', data: $payload, uuid: $newId);
+	}//end copyAll()
 
 	/**
 	 * Create the copy of every rule object, without the references to objects

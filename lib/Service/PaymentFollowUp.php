@@ -129,34 +129,59 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
 	 */
 	public function requestChanged(array $request): void {
-		$requestId = (string)($request['id'] ?? '');
 		if ($this->moneyBack(request: $request) === true) {
 			return;
 		}
 
-		$paid = $this->isPaid(request: $request);
-		if ($requestId === '' || ($paid === false && $this->hasNews(request: $request) === false)) {
+		$registration = $this->registrationToUpdate(request: $request);
+		if ($registration === null) {
 			return;
 		}
 
-		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
-		if ($rows === []) {
-			return;
-		}
-
-		if ($paid === true && (string)($rows[0]['paymentState'] ?? '') !== RegistrationPaymentService::PAID) {
-			$this->markPaid(registration: $rows[0], request: $request);
+		if ($this->becomesPaid(registration: $registration, request: $request) === true) {
+			$this->markPaid(registration: $registration, request: $request);
 			return;
 		}
 
 		// An invoice shillinq issued later than the request (REQ-RPS-006), and
 		// the part paid from credit (REQ-RCT-005), land once.
-		$fields = $this->invoice->fields(registration: $rows[0], request: $request);
-		$fields += $this->credit->fields(registration: $rows[0], request: $request);
+		$fields = $this->invoice->fields(registration: $registration, request: $request);
+		$fields += $this->credit->fields(registration: $registration, request: $request);
 		if ($fields !== []) {
-			$this->save(registration: $rows[0], fields: $fields);
+			$this->save(registration: $registration, fields: $fields);
 		}
 	}//end requestChanged()
+
+	/**
+	 * Whether the request is paid while the registration is not yet marked paid.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $request The payment request.
+	 *
+	 * @return bool True when the registration is to be marked paid.
+	 */
+	private function becomesPaid(array $registration, array $request): bool {
+		return $this->isPaid(request: $request) === true && (string)($registration['paymentState'] ?? '') !== RegistrationPaymentService::PAID;
+	}//end becomesPaid()
+
+	/**
+	 * The registration a changed payment request belongs to, when the request
+	 * carries something to update (paid, an invoice or credit), else null.
+	 *
+	 * @param array<string, mixed> $request The payment request, with its `id`.
+	 *
+	 * @return array<string, mixed>|null The registration.
+	 */
+	private function registrationToUpdate(array $request): ?array {
+		$requestId = (string)($request['id'] ?? '');
+		if ($requestId === '' || ($this->isPaid(request: $request) === false && $this->hasNews(request: $request) === false)) {
+			return null;
+		}
+
+		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
+
+		return ($rows[0] ?? null);
+	}//end registrationToUpdate()
 
 	/**
 	 * Whether an unpaid request carries something the registration shows:
@@ -245,6 +270,20 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return 'none';
 		}
 
+		return $this->overdueOutcome(registration: $registration, request: $request, payBy: $payBy, now: $now);
+	}//end followUp()
+
+	/**
+	 * An unpaid registration with a pay-by date: expired, reminded or nothing yet.
+	 *
+	 * @param array<string, mixed>      $registration The registration.
+	 * @param array<string, mixed>|null $request      Its payment request, when it has one.
+	 * @param DateTimeImmutable         $payBy        The pay-by moment.
+	 * @param DateTimeImmutable         $now          The moment of the run.
+	 *
+	 * @return string What happened.
+	 */
+	private function overdueOutcome(array $registration, ?array $request, DateTimeImmutable $payBy, DateTimeImmutable $now): string {
 		if ($request !== null && $now >= $payBy->add(new DateInterval(self::EXPIRE_AFTER))) {
 			$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
 			$this->save(registration: $registration, fields: $expired);
@@ -257,7 +296,8 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 		}
 
 		return 'none';
-	}//end followUp()
+
+	}//end overdueOutcome()
 
 	/**
 	 * The registration's request as shillinq holds it, or null when it cannot be read.

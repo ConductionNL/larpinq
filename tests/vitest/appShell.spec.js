@@ -12,7 +12,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isReactive } from 'vue'
 import App from '../../src/App.vue'
 
-const calls = vi.hoisted(() => ({ loadState: [], startActiveWorld: [], translate: [] }))
+const calls = vi.hoisted(() => ({
+	loadState: [],
+	startActiveWorld: [],
+	translate: [],
+}))
 const tenantUuid = vi.hoisted(() => ({ value: 'org-7' }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -106,7 +110,9 @@ describe('App data() and provide()', () => {
 
 describe('App permissions', () => {
 	it('passes the current user permissions through', () => {
-		globalThis.window = { OC: { currentUser: { permissions: ['read', 'write'] } } }
+		globalThis.window = {
+			OC: { currentUser: { permissions: ['read', 'write'] } },
+		}
 
 		expect(App.computed.permissions.call({})).toEqual(['read', 'write'])
 	})
@@ -130,10 +136,12 @@ describe('App customComponents', () => {
 		const Page = { name: 'Page' }
 		const Modal = { name: 'Modal' }
 
-		expect(compute({
-			SkillTree: { kind: 'page', component: Page },
-			XpAwardDialog: { kind: 'modal', component: Modal, propsSchema: {} },
-		})).toEqual({ SkillTree: Page, XpAwardDialog: Modal })
+		expect(
+			compute({
+				SkillTree: { kind: 'page', component: Page },
+				XpAwardDialog: { kind: 'modal', component: Modal, propsSchema: {} },
+			}),
+		).toEqual({ SkillTree: Page, XpAwardDialog: Modal })
 	})
 
 	it('skips handlers, metadata-only and empty entries, but keeps a falsy component', () => {
@@ -159,7 +167,9 @@ describe('App customComponents', () => {
 
 describe('App translateForApp', () => {
 	it('translates in the larpinq domain', () => {
-		expect(App.methods.translateForApp('Characters')).toBe('[larpinq] Characters')
+		expect(App.methods.translateForApp('Characters')).toBe(
+			'[larpinq] Characters',
+		)
 		expect(calls.translate).toEqual([['larpinq', 'Characters']])
 	})
 })

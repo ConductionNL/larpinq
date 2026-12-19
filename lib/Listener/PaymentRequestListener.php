@@ -115,8 +115,7 @@ class PaymentRequestListener implements IEventListener {
 	 */
 	private function changed(object $entity, ?object $old): void {
 		$data = PreWriteEvent::dataOf(entity: $entity);
-		$schema = $this->config->getValueString('larpinq', 'registration_schema', '');
-		if ($schema !== '' && is_callable([$entity, 'getSchema']) === true && (string)$entity->getSchema() === $schema) {
+		if ($this->isRegistration(entity: $entity) === true) {
 			$before = null;
 			if ($old !== null) {
 				$before = PreWriteEvent::dataOf(entity: $old);
@@ -131,6 +130,24 @@ class PaymentRequestListener implements IEventListener {
 			$this->followUp->requestChanged(request: $data);
 		}
 	}//end changed()
+
+	/**
+	 * Whether the stored object is in the configured registration schema.
+	 *
+	 * @param object $entity The object as stored.
+	 *
+	 * @return bool True for a registration.
+	 *
+	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
+	 */
+	private function isRegistration(object $entity): bool {
+		$schema = $this->config->getValueString('larpinq', 'registration_schema', '');
+		if ($schema === '' || is_callable([$entity, 'getSchema']) === false) {
+			return false;
+		}
+
+		return (string)$entity->getSchema() === $schema;
+	}//end isRegistration()
 
 	/**
 	 * The signed-in user, or an empty string for a system write.

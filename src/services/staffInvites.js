@@ -112,6 +112,22 @@ export async function fetchTeam() {
 }
 
 /**
+ * The refusal of a write: the server's reason, or a generic one.
+ *
+ * @param {{body: object}} answer The answer of call().
+ * @return {{ok: false, error: string}} The refusal.
+ *
+ * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-a-game-master-invites-with-a-link-req-asr-004
+ */
+function refusal(answer) {
+	return {
+		ok: false,
+		error:
+			answer.body?.error || t('larpinq', 'Failed to save. Please try again.'),
+	}
+}
+
+/**
  * Create an invite link.
  *
  * @param {string} role The role group.
@@ -124,9 +140,13 @@ export async function fetchTeam() {
 export async function createInvite(role, days, maxUses) {
 	const answer = await call('/staff-invites', 'POST', { role, days, maxUses })
 	if (!answer.ok) {
-		return { ok: false, error: answer.body?.error || t('larpinq', 'Failed to save. Please try again.') }
+		return refusal(answer)
 	}
-	return { ok: true, link: String(answer.body?.link || ''), invite: answer.body?.invite || {} }
+	return {
+		ok: true,
+		link: String(answer.body?.link || ''),
+		invite: answer.body?.invite || {},
+	}
 }
 
 /**
@@ -151,9 +171,12 @@ export async function revokeInvite(id) {
  * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-game-masters-see-and-manage-the-team-req-asr-005
  */
 export async function removeMember(role, uid) {
-	const answer = await call(`/staff/${encodeURIComponent(role)}/members/${encodeURIComponent(uid)}`, 'DELETE')
+	const answer = await call(
+		`/staff/${encodeURIComponent(role)}/members/${encodeURIComponent(uid)}`,
+		'DELETE',
+	)
 	if (!answer.ok) {
-		return { ok: false, error: answer.body?.error || t('larpinq', 'Failed to save. Please try again.') }
+		return refusal(answer)
 	}
 	return { ok: true }
 }
@@ -177,7 +200,10 @@ export async function inspectInvite(token) {
 	if (!answer.ok) {
 		return { state: 'failed' }
 	}
-	return { state: String(answer.body?.state || ''), role: String(answer.body?.role || '') }
+	return {
+		state: String(answer.body?.state || ''),
+		role: String(answer.body?.role || ''),
+	}
 }
 
 /**
@@ -199,5 +225,8 @@ export async function redeemInvite(token) {
 	if (!answer.ok) {
 		return { state: 'failed' }
 	}
-	return { state: answer.body?.joined ? 'joined' : 'member', role: String(answer.body?.role || '') }
+	return {
+		state: answer.body?.joined ? 'joined' : 'member',
+		role: String(answer.body?.role || ''),
+	}
 }

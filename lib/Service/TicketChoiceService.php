@@ -136,17 +136,18 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			return $this->keptLines(new: $new, old: $before);
 		}
 
-		[$ticketId, $optionIds, $code] = $this->choicesOf(registration: $new);
-		if ($ticketId === '' && $optionIds === [] && $code === '') {
+		if ($this->choicesOf(registration: $new) === ['', [], '']) {
 			return $this->noLines(new: $new);
 		}
+
+		[$ticketId, $optionIds, $code] = $this->choicesOf(registration: $new);
 
 		$eventId = (string)($new['event'] ?? '');
 		if ($this->registrations->hold(eventId: $eventId) === false) {
 			throw new TicketChoiceRefusedException('The event is busy. Try again in a moment.');
 		}
 
-		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, registration: $new, keptCode: (string)($before['accessCode'] ?? ''));
+		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, holder: $this->holderOf(new: $new, before: $before));
 		$choice = (new TicketChoice(registration: $new, stored: $before))->withCode(codeRow: $codeRow);
 		$lines = [];
 		if ($ticketId !== '') {
@@ -225,6 +226,18 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	}//end codeState()
 
 	/**
+	 * The registration a code is matched for, and the code it already keeps.
+	 *
+	 * @param array<string, mixed> $new The registration as it will be saved.
+	 * @param array<string, mixed> $before The stored registration.
+	 *
+	 * @return array{registrationId: string, keptCode: string}
+	 */
+	private function holderOf(array $new, array $before): array {
+		return ['registrationId' => (string)($new['id'] ?? ''), 'keptCode' => (string)($before['accessCode'] ?? '')];
+	}//end holderOf()
+
+	/**
 	 * The code row a typed code matches for this registration.
 	 *
 	 * @param array<string, mixed> $registration The registration.
@@ -238,8 +251,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 		return $this->catalog->matchCode(
 			eventId: (string)($registration['event'] ?? ''),
 			code: $code,
-			registration: $registration,
-			keptCode: (string)($registration['accessCode'] ?? '')
+			holder: ['registrationId' => (string)($registration['id'] ?? ''), 'keptCode' => (string)($registration['accessCode'] ?? '')]
 		);
 	}//end matchedCode()
 
@@ -376,6 +388,22 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			return $kept;
 		}
 
+		$this->assertTicketAvailable(choice: $choice, ticket: $ticket);
+
+		return $this->line(kind: 'ticket', row: $ticket);
+	}//end ticketLine()
+
+	/**
+	 * Refuse a ticket type that is not on sale or is full.
+	 *
+	 * @param TicketChoice         $choice The choice under check.
+	 * @param array<string, mixed> $ticket The ticket type row.
+	 *
+	 * @return void
+	 *
+	 * @throws TicketChoiceRefusedException When it may not be chosen.
+	 */
+	private function assertTicketAvailable(TicketChoice $choice, array $ticket): void {
 		if ($this->catalog->onSale(ticket: $ticket) === false) {
 			throw new TicketChoiceRefusedException('This ticket type is not on sale now.');
 		}
@@ -385,8 +413,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			throw new TicketChoiceRefusedException('This ticket type is full.');
 		}
 
-		return $this->line(kind: 'ticket', row: $ticket);
-	}//end ticketLine()
+	}//end assertTicketAvailable()
 
 	/**
 	 * The price lines of the chosen options, checked.

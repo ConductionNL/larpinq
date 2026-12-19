@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Larpinq\BackgroundJob;
 
 use OCA\Larpinq\Kernel\Contracts\EventFeedbackServiceInterface;
+use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,14 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md
  */
-class EventFeedbackJob extends TimedJob {
-
-	/**
-	 * Seconds between runs.
-	 *
-	 * @var int
-	 */
-	private const INTERVAL = 86400;
+class EventFeedbackJob extends DailyJob {
 
 	/**
 	 * Constructor.
@@ -54,22 +47,21 @@ class EventFeedbackJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
 	}//end __construct()
 
 	/**
 	 * Run the daily round.
 	 *
-	 * @param mixed $argument Unused: a TimedJob is scheduled without one.
+	 * @param DateTimeImmutable $now The moment of the run.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md
 	 */
-	protected function run($argument): void {
-		unset($argument);
-		$counts = $this->feedback->daily(now: $this->time->now());
+	#[\Override]
+	protected function daily(DateTimeImmutable $now): void {
+		$counts = $this->feedback->daily(now: $now);
 		$this->logger->info('Larpinq: post-event feedback for {events} events: {invited} invited, {reminded} reminded.', $counts);
-	}//end run()
+	}//end daily()
 
 }//end class

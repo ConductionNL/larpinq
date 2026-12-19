@@ -87,24 +87,51 @@ class CastingService {
 		// Only players who ranked an open character take part, earliest sign-up first.
 		$players = array_values(array_filter(array_keys($registrations), static fn (string $id): bool => isset($ranks[$id]) === true));
 
-		try {
-			$result = $this->solver->solve(players: $players, characters: array_keys($characters), ranks: $ranks);
-		} catch (InvalidArgumentException $e) {
-			throw new CastingRefusedException($e->getMessage(), 0, $e);
-		}
-
-		$pairs = [];
-		foreach ($result['pairs'] as $pair) {
-			$pair['characterName'] = (string)($characters[$pair['character']]['name'] ?? '');
-			$pairs[] = $pair;
-		}
+		$result = $this->solve(players: $players, characters: array_keys($characters), ranks: $ranks);
 
 		return [
-			'pairs' => $pairs,
+			'pairs' => $this->withNames(pairs: $result['pairs'], characters: $characters),
 			'unmatched' => $result['unmatched'],
 			'characters' => $this->rankCounts(characters: $characters, ranks: $ranks),
 		];
 	}//end propose()
+
+	/**
+	 * The best overall casting, turning an oversized event into a refusal.
+	 *
+	 * @param array<int, string> $players The registrations that ranked an open character.
+	 * @param array<int, string> $characters The open characters.
+	 * @param array<string, array<string, int>> $ranks The ranks per registration.
+	 *
+	 * @return array{pairs: list<array{registration: string, character: string, rank: int}>, unmatched: list<string>} The solver result.
+	 *
+	 * @throws CastingRefusedException When the event is too large to solve.
+	 */
+	private function solve(array $players, array $characters, array $ranks): array {
+		try {
+			return $this->solver->solve(players: $players, characters: $characters, ranks: $ranks);
+		} catch (InvalidArgumentException $e) {
+			throw new CastingRefusedException($e->getMessage(), 0, $e);
+		}
+	}//end solve()
+
+	/**
+	 * Each pair with the name of its character.
+	 *
+	 * @param list<array{registration: string, character: string, rank: int}> $pairs The pairs.
+	 * @param array<string, array<string, mixed>> $characters The open characters by id.
+	 *
+	 * @return list<array<string, mixed>> The pairs with `characterName`.
+	 */
+	private function withNames(array $pairs, array $characters): array {
+		$named = [];
+		foreach ($pairs as $pair) {
+			$pair['characterName'] = (string)($characters[$pair['character']]['name'] ?? '');
+			$named[] = $pair;
+		}
+
+		return $named;
+	}//end withNames()
 
 	/**
 	 * Confirm the casting the game master kept or changed.
@@ -132,41 +159,38 @@ class CastingService {
 		$refused = [];
 		$seen    = ['registration' => [], 'character' => []];
 		foreach ($pairs as $pair) {
-			$registrationId = (string)($pair['registration'] ?? '');
-			$characterId    = (string)($pair['character'] ?? '');
-			$reason         = $this->refusal(
-				registration: ($registrations[$registrationId] ?? null),
-				character: ($characters[$characterId] ?? null),
-				twice: (isset($seen['registration'][$registrationId]) === true || isset($seen['character'][$characterId]) === true)
-			);
-			$seen['registration'][$registrationId] = true;
-			$seen['character'][$characterId]       = true;
+			$row          = ['registration' => (string)($pair['registration'] ?? ''), 'character' => (string)($pair['character'] ?? '')];
+			$registration = ($registrations[$row['registration']] ?? null);
+			$twice        = (isset($seen['registration'][$row['registration']]) === true || isset($seen['character'][$row['character']]) === true);
+			$reason       = ($this->refusal(registration: $registration, character: ($characters[$row['character']] ?? null))
+				?? $this->castable(registration: (array)$registration, twice: $twice));
+			$seen['registration'][$row['registration']] = true;
+			$seen['character'][$row['character']]       = true;
 
 			if ($reason === null) {
-				$reason = $this->write(registration: $registrations[$registrationId], characterId: $characterId, registrationId: $registrationId);
+				$reason = $this->write(player: (string)$registration['player'], pair: $row);
 			}
 
 			if ($reason !== null) {
-				$refused[] = ['registration' => $registrationId, 'character' => $characterId, 'reason' => $reason];
+				$refused[] = $row + ['reason' => $reason];
 				continue;
 			}
 
-			$written[] = ['registration' => $registrationId, 'character' => $characterId];
+			$written[] = $row;
 		}//end foreach
 
 		return ['written' => $written, 'refused' => $refused];
 	}//end confirm()
 
 	/**
-	 * Why a pair cannot be confirmed, or null when it can.
+	 * Why a pair cannot be confirmed because one side is not part of the casting, or null when both are.
 	 *
 	 * @param array<string, mixed>|null $registration The accepted registration, or null when it is not one of this event.
 	 * @param array<string, mixed>|null $character    The open character, or null when it is not open on this event.
-	 * @param bool                      $twice        Whether the registration or the character is already in an earlier pair.
 	 *
 	 * @return string|null The reason, or null.
 	 */
-	private function refusal(?array $registration, ?array $character, bool $twice): ?string {
+	private function refusal(?array $registration, ?array $character): ?string {
 		if ($registration === null) {
 			return 'registration-not-accepted';
 		}
@@ -175,6 +199,18 @@ class CastingService {
 			return 'character-not-open';
 		}
 
+		return null;
+	}//end refusal()
+
+	/**
+	 * Why an accepted registration cannot take its character, or null when it can.
+	 *
+	 * @param array<string, mixed> $registration The accepted registration.
+	 * @param bool                 $twice        Whether the registration or the character is already in an earlier pair.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function castable(array $registration, bool $twice): ?string {
 		if ($twice === true) {
 			return 'cast-twice';
 		}
@@ -184,25 +220,24 @@ class CastingService {
 		}
 
 		return null;
-	}//end refusal()
+	}//end castable()
 
 	/**
 	 * Write one pair: the character to its player, the registration to its character.
 	 *
-	 * @param array<string, mixed> $registration   The registration.
-	 * @param string               $characterId    The character id.
-	 * @param string               $registrationId The registration id.
+	 * @param string                                          $player The player the character goes to.
+	 * @param array{registration: string, character: string} $pair   The registration id and the character id.
 	 *
 	 * @return string|null The reason the write was refused, or null when both were written.
 	 *
 	 * @spec openspec/specs/event-casting/spec.md
 	 */
-	private function write(array $registration, string $characterId, string $registrationId): ?string {
+	private function write(string $player, array $pair): ?string {
 		try {
 			$this->fetcher->updateObject(
 				objectType: 'character',
-				data: ['ocName' => (string)$registration['player'], 'castingEvent' => null],
-				uuid: $characterId
+				data: ['ocName' => $player, 'castingEvent' => null],
+				uuid: $pair['character']
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('[CastingService] The character could not be cast: ' . $e->getMessage());
@@ -210,7 +245,7 @@ class CastingService {
 		}
 
 		try {
-			$this->fetcher->updateObject(objectType: 'registration', data: ['character' => $characterId], uuid: $registrationId);
+			$this->fetcher->updateObject(objectType: 'registration', data: ['character' => $pair['character']], uuid: $pair['registration']);
 		} catch (\Throwable $e) {
 			$this->logger->warning('[CastingService] The registration could not take the character: ' . $e->getMessage());
 			return 'registration-not-written';

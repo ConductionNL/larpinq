@@ -713,6 +713,11 @@
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"available\");",
 									"    pm.expect(b).to.have.property(\"templates\");",
+									"});",
+									"pm.test('available is a boolean and templates is a list', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.available).to.be.a('boolean');",
+									"    pm.expect(b.templates).to.be.an('array');",
 									"});"
 								]
 							}
@@ -834,6 +839,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -901,6 +909,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -1418,6 +1429,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -1485,6 +1499,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -2215,6 +2232,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -2282,6 +2302,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -3602,6 +3625,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -3669,6 +3695,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -4001,6 +4030,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -4068,6 +4100,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -4395,6 +4430,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for a non-admin is a boolean, never a list or string', function () {",
+									"    pm.expect(pm.response.json().allowed).to.be.a('boolean');",
 									"});"
 								]
 							}
@@ -4462,6 +4500,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"allowed\");",
+									"});",
+									"pm.test('the access answer for an admin is the boolean true', function () {",
+									"    pm.expect(pm.response.json().allowed).to.equal(true);",
 									"});"
 								]
 							}
@@ -4847,6 +4888,13 @@
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"invites\");",
 									"    pm.expect(b).to.have.property(\"roles\");",
+									"});",
+									"pm.test('roles lists the five staff roles, each with a members list; invites is a list', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.invites).to.be.an('array');",
+									"    pm.expect(b.roles).to.be.an('array');",
+									"    pm.expect(b.roles.map(function (r) { return r.role; })).to.include.members(['gamemasters', 'larpinq-writers', 'larpinq-rules', 'larpinq-treasurers', 'larpinq-stewards']);",
+									"    b.roles.forEach(function (r) { pm.expect(r.members).to.be.an('array'); });",
 									"});"
 								]
 							}
@@ -5109,6 +5157,13 @@
 									"    pm.expect(b).to.have.property(\"isAdmin\");",
 									"    pm.expect(b).to.have.property(\"objectTypes\");",
 									"    pm.expect(b).to.have.property(\"openRegisters\");",
+									"});",
+									"pm.test('an admin is told isAdmin true and gets register and object-type lists', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.isAdmin).to.equal(true);",
+									"    pm.expect(b.availableRegisters).to.be.an('array');",
+									"    pm.expect(b.objectTypes).to.be.an('array');",
+									"    pm.expect(b.configuration).to.be.an('object');",
 									"});"
 								]
 							}
@@ -5305,6 +5360,13 @@
 									"    pm.expect(b).to.have.property(\"provisioned\");",
 									"    pm.expect(b).to.have.property(\"steps\");",
 									"    pm.expect(b).to.have.property(\"version\");",
+									"});",
+									"pm.test('the setup status has boolean flags and a dataset list with id and label', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.completed).to.be.a('boolean');",
+									"    pm.expect(b.provisioned).to.be.a('boolean');",
+									"    pm.expect(b.datasets).to.be.an('array').that.is.not.empty;",
+									"    b.datasets.forEach(function (ds) { pm.expect(ds.id).to.be.a('string'); pm.expect(ds.label).to.be.a('string'); });",
 									"});"
 								]
 							}

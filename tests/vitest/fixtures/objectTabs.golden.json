@@ -556,7 +556,7 @@
 		}
 	},
 	"EventRoster": {
-		"templateRenderSha256": "24d722b9a16c38f9308d72ac16466c21f59fbedbd2c036a3bd6a78c3a79a704e",
+		"templateRenderSha256": "c3451c1f815af4c7922b220313b1f999ee9834c20f2b87a2ae150743aa990b34",
 		"styleSha256": "54ffa3e41ebd03ffb62e2ebaf8df5c94dfd908094c0d5c982a0f062e57f1fa6f",
 		"scenarios": {
 			"prop wins": {

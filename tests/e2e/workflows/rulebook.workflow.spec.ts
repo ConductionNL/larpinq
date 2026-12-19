@@ -54,7 +54,10 @@ const names = {
  * @param {object} body The fields.
  * @return {Promise<string>} Its id.
  */
-async function createBySlug(slug: string, body: Record<string, unknown>): Promise<string> {
+async function createBySlug(
+	slug: string,
+	body: Record<string, unknown>,
+): Promise<string> {
 	const res = await admin.post(`${OBJECTS}/${slug}`, {
 		headers: { 'OCS-APIRequest': 'true' },
 		data: body,
@@ -75,7 +78,9 @@ async function createBySlug(slug: string, body: Record<string, unknown>): Promis
 async function openRulebook(page: Page): Promise<Locator> {
 	await page.goto(`${BASE_URL}/index.php${BASE}/rulebook/${ids.world}`)
 	const book = page.getByTestId('rulebook')
-	await expect(book.getByTestId('rulebook-reference')).toBeVisible({ timeout: 60_000 })
+	await expect(book.getByTestId('rulebook-reference')).toBeVisible({
+		timeout: 60_000,
+	})
 	return book
 }
 
@@ -93,7 +98,10 @@ test.beforeAll(async () => {
 	})
 	expect(made.ok(), await made.text()).toBe(true)
 
-	ids.world = ledger.track('setting', await createObject(admin, 'setting', { name: fixtureName('Aldmoor') }))
+	ids.world = ledger.track(
+		'setting',
+		await createObject(admin, 'setting', { name: fixtureName('Aldmoor') }),
+	)
 	const world = { setting: ids.world }
 	const past = '2026-01-01T00:00:00+00:00'
 
@@ -126,7 +134,14 @@ test.beforeAll(async () => {
 		body: 'Only for the game masters.',
 	})
 
-	ids.mana = ledger.track('ability', await createObject(admin, 'ability', { ...world, name: names.mana, base: 2 }))
+	ids.mana = ledger.track(
+		'ability',
+		await createObject(admin, 'ability', {
+			...world,
+			name: names.mana,
+			base: 2,
+		}),
+	)
 	ids.list = await createBySlug('larping_skill_list', {
 		...world,
 		name: names.list,
@@ -134,27 +149,36 @@ test.beforeAll(async () => {
 		costAbility: ids.mana,
 		description: 'Spells of the arcane school.',
 	})
-	const cost = ledger.track('effect', await createObject(admin, 'effect', {
-		...world,
-		name: fixtureName('Firebolt cost'),
-		modifier: 3,
-		modification: 'negative',
-		cumulative: 'cumulative',
-		abilities: [ids.mana],
-	}))
-	ids.firebolt = ledger.track('skill', await createObject(admin, 'skill', {
-		...world,
-		name: names.firebolt,
-		list: ids.list,
-		effects: [cost],
-		effect: 'A bolt of fire at one target.',
-	}))
-	ids.rite = ledger.track('skill', await createObject(admin, 'skill', {
-		...world,
-		name: names.rite,
-		list: ids.list,
-		hiddenFromRulebook: true,
-	}))
+	const cost = ledger.track(
+		'effect',
+		await createObject(admin, 'effect', {
+			...world,
+			name: fixtureName('Firebolt cost'),
+			modifier: 3,
+			modification: 'negative',
+			cumulative: 'cumulative',
+			abilities: [ids.mana],
+		}),
+	)
+	ids.firebolt = ledger.track(
+		'skill',
+		await createObject(admin, 'skill', {
+			...world,
+			name: names.firebolt,
+			list: ids.list,
+			effects: [cost],
+			effect: 'A bolt of fire at one target.',
+		}),
+	)
+	ids.rite = ledger.track(
+		'skill',
+		await createObject(admin, 'skill', {
+			...world,
+			name: names.rite,
+			list: ids.list,
+			hiddenFromRulebook: true,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -162,7 +186,9 @@ test.afterAll(async () => {
 		await admin.delete(url, { headers: { 'OCS-APIRequest': 'true' } })
 	}
 	await cleanupLedger(admin, ledger)
-	await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${annaUid}`, { headers: OCS })
+	await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${annaUid}`, {
+		headers: OCS,
+	})
 	await admin.dispose()
 })
 
@@ -177,17 +203,26 @@ test.afterAll(async () => {
 async function pick(page: Page, box: Locator, label: string): Promise<void> {
 	await box.click()
 	await box.fill(label)
-	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 }
 
 test.describe('skill lists', () => {
 	// @e2e rulebook::a-game-master-creates-the-arcane-spells
-	test('a game master creates Arcane spells paid from Mana and places Firebolt in it', async ({ page }) => {
+	test('a game master creates Arcane spells paid from Mana and places Firebolt in it', async ({
+		page,
+	}) => {
 		const listName = fixtureName('Arcane spells (made in the form)')
-		const skill = ledger.track('skill', await createObject(admin, 'skill', {
-			setting: ids.world,
-			name: fixtureName('Firebolt (to place)'),
-		}))
+		const skill = ledger.track(
+			'skill',
+			await createObject(admin, 'skill', {
+				setting: ids.world,
+				name: fixtureName('Firebolt (to place)'),
+			}),
+		)
 
 		await page.goto(`${BASE_URL}/index.php${BASE}/skill-lists`)
 		await page.getByRole('button', { name: 'Add Skill list' }).click()
@@ -199,7 +234,10 @@ test.describe('skill lists', () => {
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		// Read back what the form stored, and keep it for cleanup.
-		const found = await admin.get(`${OBJECTS}/larping_skill_list?name=${encodeURIComponent(listName)}`, { headers: OCS })
+		const found = await admin.get(
+			`${OBJECTS}/larping_skill_list?name=${encodeURIComponent(listName)}`,
+			{ headers: OCS },
+		)
 		const stored = ((await found.json())?.results ?? [])[0]
 		const listId = String(stored?.id ?? stored?.['@self']?.id ?? '')
 		expect(listId, 'the list was stored').not.toBe('')
@@ -212,38 +250,57 @@ test.describe('skill lists', () => {
 		await page.getByRole('button', { name: 'Edit List' }).click()
 		await pick(page, page.getByRole('combobox', { name: 'List' }), listName)
 		// A select commits on choosing: the field shows the list's name again.
-		await expect(page.getByRole('button', { name: 'Edit List' })).toContainText(listName, { timeout: 30_000 })
-		await expect.poll(async () => (await getObject(admin, 'skill', skill))?.list, { timeout: 30_000 }).toBe(listId)
+		await expect(page.getByRole('button', { name: 'Edit List' })).toContainText(
+			listName,
+			{ timeout: 30_000 },
+		)
+		await expect
+			.poll(async () => (await getObject(admin, 'skill', skill))?.list, {
+				timeout: 30_000,
+			})
+			.toBe(listId)
 
 		// The Skill lists page shows the list, and the list holds Firebolt.
 		await page.goto(`${BASE_URL}/index.php${BASE}/skill-lists`)
 		await page.getByRole('button', { name: 'Table' }).click()
-		const row = page.getByRole('row', { name: new RegExp(listName.replace(/[()]/g, '.')) })
+		const row = page.getByRole('row', {
+			name: new RegExp(listName.replace(/[()]/g, '.')),
+		})
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await expect(row).toContainText('spells')
 		await expect(row).toContainText(names.mana)
 		await row.getByTestId('cn-row-link').click()
-		await expect(page).toHaveURL(new RegExp(`/skill-lists/${listId}`), { timeout: 30_000 })
-		await expect(page.getByText(fixtureName('Firebolt (to place)'))).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/skill-lists/${listId}`), {
+			timeout: 30_000,
+		})
+		await expect(page.getByText(fixtureName('Firebolt (to place)'))).toBeVisible(
+			{ timeout: 30_000 },
+		)
 	})
 })
 
 test.describe('rulebook', () => {
 	// @e2e rulebook::anna-reads-about-casting
-	test('Anna reads both chapters in order and Firebolt under Arcane spells at 3 mana', async ({ browser }) => {
+	test('Anna reads both chapters in order and Firebolt under Arcane spells at 3 mana', async ({
+		browser,
+	}) => {
 		const page = await signedInPage(browser, annaUid, annaPass)
 		const book = await openRulebook(page)
 
 		const chapters = book.getByTestId('rulebook-chapter').locator('h2')
 		await expect(chapters).toHaveText(['How combat works', 'Casting a spell'])
-		await expect(book.getByTestId('rulebook-chapter').first()).toContainText('Every hit costs one point of health.')
+		await expect(book.getByTestId('rulebook-chapter').first()).toContainText(
+			'Every hit costs one point of health.',
+		)
 		await expect(book).not.toContainText('Referee notes')
 
-		const list = book.getByTestId('rulebook-list').filter({ has: page.getByRole('heading', { name: names.list }) })
+		const list = book
+			.getByTestId('rulebook-list')
+			.filter({ has: page.getByRole('heading', { name: names.list }) })
 		await expect(list).toContainText(`Paid from ${names.mana}`)
-		await expect(list.getByTestId('rulebook-skill').filter({ hasText: names.firebolt })).toContainText(
-			`${names.firebolt}, 3 ${names.mana.toLowerCase()}`,
-		)
+		await expect(
+			list.getByTestId('rulebook-skill').filter({ hasText: names.firebolt }),
+		).toContainText(`${names.firebolt}, 3 ${names.mana.toLowerCase()}`)
 		await page.context().close()
 	})
 
@@ -252,8 +309,14 @@ test.describe('rulebook', () => {
 		const page = await signedInPage(browser, annaUid, annaPass)
 		const book = await openRulebook(page)
 
-		await expect(book.getByTestId('rulebook-skill').filter({ hasText: `${names.firebolt}, 3` })).toHaveCount(1)
-		await expect(book.getByTestId('rulebook-skill').filter({ hasText: names.rite })).toHaveCount(0)
+		await expect(
+			book
+				.getByTestId('rulebook-skill')
+				.filter({ hasText: `${names.firebolt}, 3` }),
+		).toHaveCount(1)
+		await expect(
+			book.getByTestId('rulebook-skill').filter({ hasText: names.rite }),
+		).toHaveCount(0)
 		await expect(book).not.toContainText(names.rite)
 		await page.context().close()
 	})

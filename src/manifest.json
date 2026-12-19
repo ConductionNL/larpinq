@@ -2569,6 +2569,7 @@
 			"_note": "The page id and route stay `Settings` / `/settings`: they are deep-link surface and the persisted OpenRegister property is still `setting`. Only the user-visible TITLE is renamed to `Worlds` — see the SettingDetail _note below for why.",
 			"title": "Worlds",
 			"config": {
+				"defaultOrder": "-@self.created",
 				"register": "larpinq",
 				"schema": "setting",
 				"allowExport": true,

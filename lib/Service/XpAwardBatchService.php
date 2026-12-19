@@ -132,7 +132,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 
 		foreach ($rows as $row) {
 			$row = $this->normaliseRow(row: $row);
-			$refusal = $this->refusalOf(row: $row, onRoster: $onRoster, awarded: $awarded);
+			$refusal = $this->refusalOf(row: $row, state: ['onRoster' => $onRoster, 'awarded' => $awarded]);
 			if ($refusal !== null) {
 				$refused[] = ['character' => $row['character'], 'reason' => $refusal];
 				continue;
@@ -141,7 +141,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			try {
 				$created[] = $this->objectFetcher->saveObject(
 					objectType: self::OBJECT_TYPE,
-					data: $this->payload(eventId: $eventId, row: $row, actingUid: $actingUid)
+					data: $this->payload(row: array_merge($row, ['eventId' => $eventId]), actingUid: $actingUid)
 				);
 				$awarded[$row['character']] = (($awarded[$row['character']] ?? 0) + 1);
 			} catch (\Exception $exception) {
@@ -156,17 +156,16 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * The xpAward object written for a row. Provenance is the server's: the
 	 * acting game master and the time of the write.
 	 *
-	 * @param string $eventId The event UUID.
-	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
+	 * @param array{eventId: string, character: string, amount: int|float|null, reason: string, extra: bool} $row The row, with the event UUID.
 	 * @param string $actingUid The acting game master.
 	 *
 	 * @return array<string,mixed> The payload.
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
-	public function payload(string $eventId, array $row, string $actingUid): array {
+	public function payload(array $row, string $actingUid): array {
 		$payload = [
-			'event' => $eventId,
+			'event' => $row['eventId'],
 			'character' => $row['character'],
 			'amount' => $row['amount'],
 			'awardedBy' => $actingUid,
@@ -193,15 +192,6 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			$row = [];
 		}
 
-		$amount = ($row['amount'] ?? null);
-		if (is_string($amount) === true && is_numeric($amount) === true) {
-			$amount = $this->numericString(value: $amount);
-		}
-
-		if (is_int($amount) === false && is_float($amount) === false) {
-			$amount = null;
-		}
-
 		$character = '';
 		if (is_string($row['character'] ?? null) === true) {
 			$character = $row['character'];
@@ -214,11 +204,31 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 
 		return [
 			'character' => $character,
-			'amount' => $amount,
+			'amount' => $this->amountOf(raw: $row['amount'] ?? null),
 			'reason' => $reason,
 			'extra' => ($row['extra'] ?? false) === true,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * The amount a row asks for as a number, or null when it is not one.
+	 *
+	 * @param mixed $raw The raw amount.
+	 *
+	 * @return int|float|null The amount.
+	 */
+	private function amountOf(mixed $raw): int|float|null {
+		if (is_string($raw) === true && is_numeric($raw) === true) {
+			return $this->numericString(value: $raw);
+		}
+
+		if (is_int($raw) === true || is_float($raw) === true) {
+			return $raw;
+		}
+
+		return null;
+
+	}//end amountOf()
 
 	/**
 	 * A numeric string as the number it spells: an int for a whole number, a float otherwise.
@@ -241,13 +251,13 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * Why a row is refused, or null when it may be written.
 	 *
 	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
-	 * @param array<string,bool> $onRoster The roster's character ids.
-	 * @param array<string,int> $awarded Awards so far per character for this event.
+	 * @param array{onRoster: array<string,bool>, awarded: array<string,int>} $state The roster's character ids and the awards so far
+	 *        per character for this event.
 	 *
 	 * @return string|null The refusal code: not-on-roster, invalid-amount, duplicate, extra-needs-reason.
 	 */
-	private function refusalOf(array $row, array $onRoster, array $awarded): ?string {
-		if (isset($onRoster[$row['character']]) === false) {
+	private function refusalOf(array $row, array $state): ?string {
+		if (isset($state['onRoster'][$row['character']]) === false) {
 			return 'not-on-roster';
 		}
 
@@ -255,7 +265,19 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			return 'invalid-amount';
 		}
 
-		if (($awarded[$row['character']] ?? 0) === 0) {
+		return $this->repeatRefusal(row: $row, awarded: (int)($state['awarded'][$row['character']] ?? 0));
+	}//end refusalOf()
+
+	/**
+	 * Why a row for an already-awarded character is refused, or null when it is a valid extra.
+	 *
+	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
+	 * @param int $awarded The awards the character already has for this event.
+	 *
+	 * @return string|null The refusal code: duplicate, extra-needs-reason.
+	 */
+	private function repeatRefusal(array $row, int $awarded): ?string {
+		if ($awarded === 0) {
 			return null;
 		}
 
@@ -268,7 +290,8 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 		}
 
 		return null;
-	}//end refusalOf()
+
+	}//end repeatRefusal()
 
 	/**
 	 * The event's existing awards, per character: {id, amount, reason, awardedBy, awardedAt}.

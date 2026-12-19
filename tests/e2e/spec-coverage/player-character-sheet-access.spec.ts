@@ -72,10 +72,13 @@ let canRender = false
  * @return The response.
  */
 function download(caller: APIRequestContext, id: string): Promise<APIResponse> {
-	return caller.get(`${BASE_URL}/index.php/apps/larpinq/characters/${id}/download/${templateId}`, {
-		maxRedirects: 0,
-		failOnStatusCode: false,
-	})
+	return caller.get(
+		`${BASE_URL}/index.php/apps/larpinq/characters/${id}/download/${templateId}`,
+		{
+			maxRedirects: 0,
+			failOnStatusCode: false,
+		},
+	)
 }
 
 test.beforeAll(async () => {
@@ -87,15 +90,25 @@ test.beforeAll(async () => {
 		form: { groupid: 'gamemasters' },
 	})
 	for (const [who, group] of Object.entries(people) as Array<[Who, string]>) {
-		const form: Record<string, string> = { userid: uid(who), password: password(who) }
+		const form: Record<string, string> = {
+			userid: uid(who),
+			password: password(who),
+		}
 		if (group !== '') {
 			form['groups[]'] = group
 		}
-		const made = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, { headers: OCS, form })
+		const made = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
+			headers: OCS,
+			form,
+		})
 		expect(made.ok(), await made.text()).toBe(true)
 		as[who] = await request.newContext({
 			storageState: EMPTY_STATE,
-			httpCredentials: { username: uid(who), password: password(who), send: 'always' },
+			httpCredentials: {
+				username: uid(who),
+				password: password(who),
+				send: 'always',
+			},
 		})
 	}
 
@@ -110,14 +123,22 @@ test.beforeAll(async () => {
 	)
 	unownedId = ledger.track(
 		'character',
-		await createObject(admin, 'character', { name: fixtureName('Unclaimed knight') }),
+		await createObject(admin, 'character', {
+			name: fixtureName('Unclaimed knight'),
+		}),
 	)
 
-	const templates = await admin.get(`${BASE_URL}/index.php/apps/larpinq/api/pdf/templates`, {
-		headers: OCS,
-	})
+	const templates = await admin.get(
+		`${BASE_URL}/index.php/apps/larpinq/api/pdf/templates`,
+		{
+			headers: OCS,
+		},
+	)
 	if (templates.ok()) {
-		const state = (await templates.json()) as { available?: boolean, templates?: Array<{ id: string }> }
+		const state = (await templates.json()) as {
+			available?: boolean
+			templates?: Array<{ id: string }>
+		}
 		if (state.available === true && (state.templates ?? []).length > 0) {
 			templateId = state.templates![0].id
 			canRender = true
@@ -129,12 +150,15 @@ test.afterAll(async () => {
 	await cleanupLedger(admin, ledger)
 	for (const who of Object.keys(people) as Who[]) {
 		await as[who]?.dispose()
-		await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(who)}`, { headers: OCS })
+		await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(who)}`, {
+			headers: OCS,
+		})
 	}
 	await admin.dispose()
 })
 
-const NEEDS_DOCUDESK = 'needs DocuDesk with a larpinq template: without it every caller gets 424 before the access check'
+const NEEDS_DOCUDESK =
+	'needs DocuDesk with a larpinq template: without it every caller gets 424 before the access check'
 
 test.describe('player-character-sheet-access', () => {
 	// @e2e pdf-export::owner-downloads-their-own-character-sheet

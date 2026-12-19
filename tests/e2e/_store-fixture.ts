@@ -82,7 +82,9 @@ function searchBody(repos: FixtureRepo[], base: string): Record<string, unknown>
  * @param repos The repos it publishes.
  * @return The running fixture.
  */
-export async function startStoreFixture(repos: FixtureRepo[]): Promise<StoreFixture> {
+export async function startStoreFixture(
+	repos: FixtureRepo[],
+): Promise<StoreFixture> {
 	let base = ''
 	const server: Server = createServer((req, res) => {
 		const url = new URL(req.url ?? '/', 'http://fixture.invalid')
@@ -94,16 +96,33 @@ export async function startStoreFixture(repos: FixtureRepo[]): Promise<StoreFixt
 		if (req.method === 'GET' && url.pathname === '/search/repositories') {
 			// Only the configuration-set topic carries these repos; a search for
 			// another type (flows) finds nothing, as on GitHub.
-			const topical = (url.searchParams.get('q') ?? '').includes(`topic:${TOPIC}`)
+			const topical = (url.searchParams.get('q') ?? '').includes(
+				`topic:${TOPIC}`,
+			)
 			send(200, searchBody(topical ? repos : [], base))
 			return
 		}
 
-		const contents = /^\/repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(url.pathname)
-		const repo = contents ? repos.find((r) => r.fullName === decodeURIComponent(contents[1])) : undefined
-		if (req.method === 'GET' && repo && decodeURIComponent(contents![2]) === 'openregister.json') {
-			const content = Buffer.from(JSON.stringify(repo.bundle)).toString('base64')
-			send(200, { name: 'openregister.json', path: 'openregister.json', encoding: 'base64', content })
+		const contents = /^\/repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(
+			url.pathname,
+		)
+		const repo = contents
+			? repos.find((r) => r.fullName === decodeURIComponent(contents[1]))
+			: undefined
+		if (
+			req.method === 'GET'
+			&& repo
+			&& decodeURIComponent(contents![2]) === 'openregister.json'
+		) {
+			const content = Buffer.from(JSON.stringify(repo.bundle)).toString(
+				'base64',
+			)
+			send(200, {
+				name: 'openregister.json',
+				path: 'openregister.json',
+				encoding: 'base64',
+				content,
+			})
 			return
 		}
 
@@ -130,14 +149,22 @@ export async function startStoreFixture(repos: FixtureRepo[]): Promise<StoreFixt
  * @param count How many skills.
  * @return The bundle.
  */
-export function skillBundle(title: string, run: string, count: number): Record<string, unknown> {
+export function skillBundle(
+	title: string,
+	run: string,
+	count: number,
+): Record<string, unknown> {
 	return {
 		openapi: '3.0.0',
 		info: { title: `${title} ${run}`, version: '2.1.0', description: title },
 		'x-openregister': { type: 'configuration', app: 'larpinq' },
 		components: {
 			objects: Array.from({ length: count }, (_, i) => ({
-				'@self': { register: 'larpinq', schema: 'larping_skill', slug: `${run}-skill-${i + 1}` },
+				'@self': {
+					register: 'larpinq',
+					schema: 'larping_skill',
+					slug: `${run}-skill-${i + 1}`,
+				},
 				name: `${run} Vaardigheid ${i + 1}`,
 				description: `Vaardigheid ${i + 1} uit ${title}`,
 				requiredScore: i,

@@ -12,10 +12,9 @@
  */
 
 import { generateUrl } from '@nextcloud/router'
+import { fetchCharacterWithWorldList, objectId } from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
 import { bodyOf } from './responseBody.js'
-
-const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
 /** The coins, largest first, as the character and the item price store them. */
 export const COINS = ['gold', 'silver', 'copper']
@@ -83,7 +82,9 @@ export function purseOf(character) {
  * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
  */
 export function canPay(purse, price) {
-	return price !== null && COINS.every((coin) => (purse?.[coin] ?? 0) >= price[coin])
+	return (
+		price !== null && COINS.every((coin) => (purse?.[coin] ?? 0) >= price[coin])
+	)
 }
 
 /**
@@ -94,7 +95,11 @@ export function canPay(purse, price) {
  */
 function carried(character) {
 	const items = Array.isArray(character?.items) ? character.items : []
-	return new Set(items.map((entry) => String(entry && typeof entry === 'object' ? entry.id : entry)))
+	return new Set(
+		items.map((entry) =>
+			String(entry && typeof entry === 'object' ? entry.id : entry),
+		),
+	)
 }
 
 /**
@@ -107,30 +112,28 @@ function carried(character) {
  * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
  */
 export async function fetchPurchaseOptions(characterId) {
-	if (!characterId) {
+	const read = await fetchCharacterWithWorldList(characterId, 'larping_item')
+	if (read === null) {
 		return null
 	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!characterResponse.ok) {
-		return null
-	}
-	const character = await characterResponse.json()
-	const query = new URLSearchParams({ _limit: '500' })
-	if (character?.setting) {
-		query.set('setting', String(character.setting))
-	}
-	const itemsResponse = await fetch(generateUrl(`${OBJECTS}/larping_item?${query.toString()}`), {
-		headers: jsonHeaders(),
-	})
-	const body = itemsResponse.ok ? await itemsResponse.json() : {}
+	const { character, results } = read
 	const held = carried(character)
-	const items = (Array.isArray(body?.results) ? body.results : [])
-		.map((item) => ({ id: String(item?.id ?? item?.['@self']?.id ?? ''), name: String(item?.name ?? ''), price: priceOf(item) }))
-		.filter((item) => item.id !== '' && item.price !== null && !held.has(item.id))
-		.sort((a, b) => COINS.reduce((order, coin) => order || a.price[coin] - b.price[coin], 0) || a.name.localeCompare(b.name))
+	const items = results
+		.map((item) => ({
+			id: objectId(item),
+			name: String(item?.name ?? ''),
+			price: priceOf(item),
+		}))
+		.filter(
+			(item) => item.id !== '' && item.price !== null && !held.has(item.id),
+		)
+		.sort(
+			(a, b) =>
+				COINS.reduce(
+					(order, coin) => order || a.price[coin] - b.price[coin],
+					0,
+				) || a.name.localeCompare(b.name),
+		)
 	return { character, items }
 }
 
@@ -145,12 +148,19 @@ export async function fetchPurchaseOptions(characterId) {
  */
 export async function buyItem(characterId, itemId) {
 	const response = await fetch(
-		generateUrl(`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/purchases`),
+		generateUrl(
+			`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/purchases`,
+		),
 		{ method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ itemId }) },
 	)
 	const body = await bodyOf(response)
 	if (response.ok) {
 		return { ok: true, status: response.status, message: '', character: body }
 	}
-	return { ok: false, status: response.status, message: String(body.error ?? body.message ?? ''), character: null }
+	return {
+		ok: false,
+		status: response.status,
+		message: String(body.error ?? body.message ?? ''),
+		character: null,
+	}
 }

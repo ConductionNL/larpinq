@@ -272,6 +272,21 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The columns of an item or a condition the portal may show in its public
+	 * catalogue: the same for both, since a condition is written like an item.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OBJECT_FIELDS = [
+		'name',
+		'description',
+		'effect',
+		'effects',
+		'unique',
+		'setting',
+	];
+
+	/**
 	 * The columns of a skill the portal may show, in the public skill
 	 * catalogue and in the rulebook alike.
 	 *
@@ -321,27 +336,13 @@ class PortalContributionProvider {
 			'id' => 'itemCatalog',
 			'schema' => 'item',
 			'label' => 'Items',
-			'fields' => [
-				'name',
-				'description',
-				'effect',
-				'effects',
-				'unique',
-				'setting',
-			],
+			'fields' => self::OBJECT_FIELDS,
 		],
 		[
 			'id' => 'conditionCatalog',
 			'schema' => 'condition',
 			'label' => 'Conditions',
-			'fields' => [
-				'name',
-				'description',
-				'effect',
-				'effects',
-				'unique',
-				'setting',
-			],
+			'fields' => self::OBJECT_FIELDS,
 		],
 	];
 
@@ -857,34 +858,54 @@ class PortalContributionProvider {
 	 */
 	private function playerActions(): array {
 		return [
-			[
-				'id' => 'createCharacter',
-				'label' => 'Create a character',
-				'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
-				'method' => 'POST',
-				'scopeClaim' => 'ownerRef',
-				'fields' => [
-					'name',
-					'background',
-				],
-				'fieldConfigs' => [
-					'name' => ['label' => 'Character name', 'required' => true],
-					'background' => ['label' => 'Background story', 'size' => 'large'],
-				],
-			],
-			[
-				'id' => 'createPlayerProfile',
-				'type' => 'create',
-				'label' => 'Create your player profile',
-				'register' => self::REGISTER,
-				'schema' => 'player',
-				'scopeField' => 'portalSubjectRef',
-				'fields' => [
-					'name',
-					'description',
-				],
-			],
+			$this->createCharacterAction(),
+			$this->createPlayerProfileAction(),
 			self::ASK_QUESTION_ACTION,
 		];
 	}//end playerActions()
+
+	/**
+	 * The action that opens the character-creation endpoint.
+	 *
+	 * @return array<string, mixed> The declarative action.
+	 */
+	private function createCharacterAction(): array {
+		return [
+			'id' => 'createCharacter',
+			'label' => 'Create a character',
+			'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
+			'method' => 'POST',
+			'scopeClaim' => 'ownerRef',
+			'fields' => [
+				'name',
+				'background',
+			],
+			'fieldConfigs' => [
+				'name' => ['label' => 'Character name', 'required' => true],
+				'background' => ['label' => 'Background story', 'size' => 'large'],
+			],
+		];
+
+	}//end createCharacterAction()
+
+	/**
+	 * The action that creates the player's own profile.
+	 *
+	 * @return array<string, mixed> The declarative action.
+	 */
+	private function createPlayerProfileAction(): array {
+		return [
+			'id' => 'createPlayerProfile',
+			'type' => 'create',
+			'label' => 'Create your player profile',
+			'register' => self::REGISTER,
+			'schema' => 'player',
+			'scopeField' => 'portalSubjectRef',
+			'fields' => [
+				'name',
+				'description',
+			],
+		];
+
+	}//end createPlayerProfileAction()
 }//end class

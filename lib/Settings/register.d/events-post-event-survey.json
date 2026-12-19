@@ -30,12 +30,14 @@
           "feedbackInvitedAt": {
             "type": "string",
             "format": "date-time",
-            "title": "Feedback invitation sent"
+            "title": "Feedback invitation sent",
+            "description": "When the post-event feedback invitation was sent (server-stamped)"
           },
           "feedbackRemindedAt": {
             "type": "string",
             "format": "date-time",
-            "title": "Feedback reminder sent"
+            "title": "Feedback reminder sent",
+            "description": "When the post-event feedback reminder was sent (server-stamped)"
           }
         }
       }

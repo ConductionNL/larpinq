@@ -48,21 +48,47 @@ const names = {
  */
 async function chooseWorld(page: Page, label: string): Promise<void> {
 	await page.getByTestId('world-switcher-select').click()
-	await page.locator('.vs__dropdown-option').filter({ hasText: label }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: label })
+		.first()
+		.click()
 }
 
 test.beforeAll(async () => {
 	admin = await newApi()
 	await resolveSchemaIds(admin)
-	worlds.summer = ledger.track('setting', await createObject(admin, 'setting', { name: names.summer }))
-	worlds.winter = ledger.track('setting', await createObject(admin, 'setting', { name: names.winter }))
-	chars.knight = ledger.track('character', await createObject(admin, 'character', { name: names.knight, setting: worlds.summer }))
-	chars.robot = ledger.track('character', await createObject(admin, 'character', { name: names.robot, setting: worlds.winter }))
-	chars.wanderer = ledger.track('character', await createObject(admin, 'character', { name: names.wanderer }))
+	worlds.summer = ledger.track(
+		'setting',
+		await createObject(admin, 'setting', { name: names.summer }),
+	)
+	worlds.winter = ledger.track(
+		'setting',
+		await createObject(admin, 'setting', { name: names.winter }),
+	)
+	chars.knight = ledger.track(
+		'character',
+		await createObject(admin, 'character', {
+			name: names.knight,
+			setting: worlds.summer,
+		}),
+	)
+	chars.robot = ledger.track(
+		'character',
+		await createObject(admin, 'character', {
+			name: names.robot,
+			setting: worlds.winter,
+		}),
+	)
+	chars.wanderer = ledger.track(
+		'character',
+		await createObject(admin, 'character', { name: names.wanderer }),
+	)
 })
 
 test.afterAll(async () => {
 	await admin.put(`${BASE_URL}/index.php${BASE}/api/preferences/active-world`, {
+		headers: { 'OCS-APIRequest': 'true' },
 		data: { value: '' },
 	})
 	await cleanupLedger(admin, ledger)
@@ -72,9 +98,13 @@ test.afterAll(async () => {
 test.describe('characters and the active world', () => {
 	// @e2e openspec/specs/setting-management/spec.md#switching-the-active-setting-filters-the-characters-index
 	// @e2e openspec/specs/setting-management/spec.md#unscoped-entity-is-shared-across-settings
-	test('choosing Summer Realm keeps its characters and unscoped ones, hides Winter Station', async ({ page }) => {
+	test('choosing Summer Realm keeps its characters and unscoped ones, hides Winter Station', async ({
+		page,
+	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
-		const narrowed = page.waitForRequest((req) => req.url().includes(`setting=${worlds.summer}`))
+		const narrowed = page.waitForRequest((req) =>
+			req.url().includes(`setting=${worlds.summer}`),
+		)
 		await chooseWorld(page, names.summer)
 		await narrowed
 		await expect(page.getByText(names.knight)).toBeVisible()
