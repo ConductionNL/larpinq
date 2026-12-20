@@ -107,12 +107,9 @@ export async function fetchProposal(eventId) {
 	if (!eventId) {
 		return { state: 'failed' }
 	}
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/proposal`,
-		),
-		{ headers: jsonHeaders() },
-	)
+	const response = await fetch(castingUrl(eventId, 'proposal'), {
+		headers: jsonHeaders(),
+	})
 	const failure = failureOf(response)
 	if (failure) {
 		return failure
@@ -131,26 +128,58 @@ export async function fetchProposal(eventId) {
  * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
  */
 export async function confirmCasting(eventId, pairs) {
-	const kept = (pairs ?? [])
+	const response = await fetch(castingUrl(eventId, 'confirm'), {
+		method: 'POST',
+		headers: jsonHeaders(),
+		body: JSON.stringify({ pairs: keptPairs(pairs) }),
+	})
+	if (!response.ok) {
+		return { ok: false, written: [], refused: [] }
+	}
+	return confirmedOf(await bodyOf(response))
+}
+
+/**
+ * A casting endpoint of one event.
+ *
+ * @param {string} eventId The event uuid.
+ * @param {string} action proposal or confirm.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function castingUrl(eventId, action) {
+	return generateUrl(
+		`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/${action}`,
+	)
+}
+
+/**
+ * The pairs to confirm: only those with both a registration and a character.
+ *
+ * @param {Array<object>|null} pairs The pairs as edited.
+ * @return {Array<{registration: string, character: string}>} The pairs sent.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function keptPairs(pairs) {
+	return (pairs ?? [])
 		.filter((pair) => pair?.registration && pair?.character)
 		.map((pair) => ({
 			registration: String(pair.registration),
 			character: String(pair.character),
 		}))
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/confirm`,
-		),
-		{
-			method: 'POST',
-			headers: jsonHeaders(),
-			body: JSON.stringify({ pairs: kept }),
-		},
-	)
-	if (!response.ok) {
-		return { ok: false, written: [], refused: [] }
-	}
-	const body = await bodyOf(response)
+}
+
+/**
+ * The result of a confirmation: ok only when nothing was refused.
+ *
+ * @param {object} body The response body.
+ * @return {{ok: boolean, written: Array<object>, refused: Array<object>}} The result.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function confirmedOf(body) {
 	const written = Array.isArray(body.written) ? body.written : []
 	const refused = Array.isArray(body.refused) ? body.refused : []
 	return { ok: refused.length === 0, written, refused }
@@ -447,6 +476,26 @@ async function crewOf(eventId, assignments) {
 }
 
 /**
+ * The writes that store a ranking, removals first, so a rank freed by one
+ * character can go to another.
+ *
+ * @param {object} registration The registration (with its id and event).
+ * @param {{create: Array<object>, update: Array<object>, remove: Array<string>}} changes From rankingChanges().
+ * @return {Array<function(): Promise<{ok: boolean, message: string}>>} The writes, in order.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function rankingWrites(registration, { create, update, remove }) {
+	const schema = 'larping_casting_preference'
+	const owner = { event: String(registration?.event ?? ''), registration: idOf(registration) }
+	return [
+		...remove.map((id) => () => deleteObject(schema, id)),
+		...update.map(({ id, rank }) => () => writeObject(schema, { rank }, id)),
+		...create.map(({ character, rank }) => () => writeObject(schema, { ...owner, character, rank })),
+	]
+}
+
+/**
  * Save a player's ranking: create, update and delete preferences. Stops at
  * the first refusal and hands back its message.
  *
@@ -458,29 +507,7 @@ async function crewOf(eventId, assignments) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export async function saveRanking(registration, stored, ranks) {
-	const { create, update, remove } = rankingChanges(stored, ranks)
-	const event = String(registration?.event ?? '')
-	const registrationId = idOf(registration)
-	// Removals first, so a rank freed by one character can go to another.
-	const writes = [
-		...remove.map((id) => () => deleteObject('larping_casting_preference', id)),
-		...update.map(
-			({ id, rank }) =>
-				() =>
-					writeObject('larping_casting_preference', { rank }, id),
-		),
-		...create.map(
-			({ character, rank }) =>
-				() =>
-					writeObject('larping_casting_preference', {
-						event,
-						registration: registrationId,
-						character,
-						rank,
-					}),
-		),
-	]
-	for (const write of writes) {
+	for (const write of rankingWrites(registration, rankingChanges(stored, ranks))) {
 		const result = await write()
 		if (!result.ok) {
 			return result
