@@ -150,7 +150,7 @@ class PortalProfileListener implements IEventListener {
 	 * Screen a new player that names a portal subject.
 	 *
 	 * @param mixed $event The creating event.
-	 * @param mixed $entity The entity being created.
+	 * @param object $entity The entity being created.
 	 * @param array<string, mixed> $data The entity as it will be saved.
 	 *
 	 * @return void

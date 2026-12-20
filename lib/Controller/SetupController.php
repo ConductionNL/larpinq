@@ -506,7 +506,9 @@ class SetupController extends Controller {
 	 * A failed provisioning response.
 	 *
 	 * @param string $message The message for the admin page.
-	 * @param int    $status  The HTTP status.
+	 * @param int    $status  The HTTP status (412 or 500).
+	 *
+	 * @phpstan-param Http::STATUS_PRECONDITION_FAILED|Http::STATUS_INTERNAL_SERVER_ERROR $status
 	 *
 	 * @return DataResponse `{ success: false, message }`.
 	 */
