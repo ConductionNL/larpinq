@@ -226,6 +226,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thischaracter belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -439,6 +440,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisability belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -551,6 +553,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisskill belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -624,6 +627,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisitem belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -696,6 +700,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thiscondition belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -772,6 +777,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thiseffect belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -850,6 +856,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisevent belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
