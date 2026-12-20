@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Support\ReadsRowText;
+
 /**
  * Presents computed character stats with their sources.
  *
@@ -38,6 +40,7 @@ namespace OCA\Larpinq\Service;
  * @spec openspec/specs/character-management/spec.md
  */
 class CharacterStatsPresenter {
+	use ReadsRowText;
 
 	/**
 	 * The stat sheet for one computed character.
@@ -114,12 +117,7 @@ class CharacterStatsPresenter {
 			return self::awardSource(award: (array)($entry['award'] ?? []));
 		}
 
-		return [
-			'source' => (string)($entry['source'] ?? ''),
-			'sourceId' => (string)($entry['sourceId'] ?? ''),
-			'sourceName' => (string)($entry['sourceName'] ?? ''),
-			'effectName' => (string)($entry['effectName'] ?? ''),
-		];
+		return $this->textsOf(row: $entry, keys: ['source', 'sourceId', 'sourceName', 'effectName']);
 	}//end sourceOf()
 
 	/**

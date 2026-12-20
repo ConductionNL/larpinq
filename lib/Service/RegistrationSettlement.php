@@ -137,9 +137,21 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 			return false;
 		}
 
-		return (string)($new['paymentState'] ?? '') === RegistrationPaymentService::PAID && (string)($new['settlement'] ?? '') === '';
+		return $this->paidAndUnsettled(registration: $new);
 
 	}//end needsSettlement()
+
+	/**
+	 * Whether a registration is paid and has no settlement yet.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return bool True when paid and unsettled.
+	 */
+	private function paidAndUnsettled(array $registration): bool {
+		return (string)($registration['paymentState'] ?? '') === RegistrationPaymentService::PAID
+			&& (string)($registration['settlement'] ?? '') === '';
+	}//end paidAndUnsettled()
 
 	/**
 	 * The fields to store for the settlement of a cancelled, paid registration.

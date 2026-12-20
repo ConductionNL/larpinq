@@ -45,4 +45,23 @@ trait ReadsRowText {
 	private function textOf(array $row, string $key): string {
 		return (string)($row[$key] ?? '');
 	}//end textOf()
+
+	/**
+	 * Fields of a register row as strings, '' for an absent one, in the order asked.
+	 *
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The fields.
+	 *
+	 * @return array<string, string> The fields by name.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function textsOf(array $row, array $keys): array {
+		$texts = [];
+		foreach ($keys as $key) {
+			$texts[$key] = $this->textOf(row: $row, key: $key);
+		}
+
+		return $texts;
+	}//end textsOf()
 }//end trait

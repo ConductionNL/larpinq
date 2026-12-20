@@ -80,6 +80,8 @@ class FeedbackParticipantsTest extends TestCase {
 
 		$this->assertSame(expected: 'anna', actual: $reader->ownerOf(attendance: ['character' => 'c1']));
 		$this->assertSame(expected: 'anna', actual: $reader->ownerOf(attendance: ['character' => ['id' => 'c1']]));
+		$this->assertSame(expected: 'anna', actual: $reader->ownerOf(attendance: ['character' => ['@self' => ['id' => 'c1']]]));
+		$this->assertSame(expected: '', actual: $reader->ownerOf(attendance: ['character' => ['id' => 42]]));
 		$this->assertSame(expected: '', actual: $reader->ownerOf(attendance: ['character' => 'gone']));
 		$this->assertSame(expected: '', actual: $reader->ownerOf(attendance: []));
 		$this->assertSame(expected: 'Aldric', actual: $reader->characterName(attendance: ['character' => 'c1']));

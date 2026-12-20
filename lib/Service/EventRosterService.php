@@ -31,6 +31,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 
@@ -46,6 +47,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/event-checkin-roster/spec.md
  */
 class EventRosterService {
+	use ReadsRowText;
 	/**
 	 * Constructor for EventRosterService.
 	 *
@@ -224,30 +226,13 @@ class EventRosterService {
 		$record = $lookup->attendanceOf(character: $character);
 
 		return ['character' => (string)($character['id'] ?? '')]
-			+ $this->textFields(row: $character, keys: ['name', 'type'])
+			+ $this->textsOf(row: $character, keys: ['name', 'type'])
 			+ [
 				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
 				'status' => (string)($record['status'] ?? 'registered'),
 			]
-			+ $this->textFields(row: $record, keys: ['checkedInAt', 'checkedInBy', 'checkedOutAt', 'checkedOutBy']);
+			+ $this->textsOf(row: $record, keys: ['checkedInAt', 'checkedInBy', 'checkedOutAt', 'checkedOutBy']);
 	}//end buildRosterEntry()
-
-	/**
-	 * Fields of a row as strings, '' for an absent one, in the order asked.
-	 *
-	 * @param array<string, mixed> $row  The row.
-	 * @param array<int, string>   $keys The fields.
-	 *
-	 * @return array<string, string> The fields by name.
-	 */
-	private function textFields(array $row, array $keys): array {
-		$fields = [];
-		foreach ($keys as $key) {
-			$fields[$key] = (string)($row[$key] ?? '');
-		}
-
-		return $fields;
-	}//end textFields()
 
 	/**
 	 * Persist an attendance record for a participant.
@@ -399,7 +384,7 @@ class EventRosterService {
 	private function buildCastEntry(array $character, CastLookup $lookup): array {
 		$record = $lookup->attendanceOf(character: $character);
 
-		return $this->textFields(row: $character, keys: ['name', 'type', 'approved'])
+		return $this->textsOf(row: $character, keys: ['name', 'type', 'approved'])
 			+ [
 				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
 				'stats' => ($character['stats'] ?? []),
@@ -407,7 +392,7 @@ class EventRosterService {
 				'items' => ($character['items'] ?? []),
 				'attendanceStatus' => (string)($record['status'] ?? ''),
 			]
-			+ $this->textFields(row: $character, keys: ['slNotesPublic', 'slNotesPrivate']);
+			+ $this->textsOf(row: $character, keys: ['slNotesPublic', 'slNotesPrivate']);
 	}//end buildCastEntry()
 
 	/**

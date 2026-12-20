@@ -72,13 +72,25 @@ class RegistrationCharacterCheck {
 			return $reason;
 		}
 
+		return $this->worldRefusal(registration: $registration, character: $character);
+	}//end refusal()
+
+	/**
+	 * Why the character cannot come to the event's world, null when it may.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $character    The registration's character.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function worldRefusal(array $registration, array $character): ?string {
 		$world = $this->worldOf(eventId: (string)($registration['event'] ?? ''));
 		if ($world !== '' && (string)($character['setting'] ?? '') !== $world) {
 			return 'The character must belong to the world of the event.';
 		}
 
 		return null;
-	}//end refusal()
+	}//end worldRefusal()
 
 	/**
 	 * The character of a registration, or null when it cannot be read.

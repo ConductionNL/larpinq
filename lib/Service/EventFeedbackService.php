@@ -264,7 +264,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-an-event-has-a-feedback-form-req-eps-001
 	 */
 	public static function window(array $event): ?array {
-		$opens = self::moment(value: ($event['feedbackOpensAt'] ?? null)) ?? self::moment(value: ($event['endDate'] ?? null));
+		$opens = self::opensAt(event: $event);
 		if ($opens === null) {
 			return null;
 		}
@@ -273,6 +273,17 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 
 		return ['opens' => $opens, 'closes' => $closes];
 	}//end window()
+
+	/**
+	 * When an event's feedback opens: its own opening moment, else the event's end.
+	 *
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return DateTimeImmutable|null The moment, null when neither is readable.
+	 */
+	private static function opensAt(array $event): ?DateTimeImmutable {
+		return self::moment(value: ($event['feedbackOpensAt'] ?? null)) ?? self::moment(value: ($event['endDate'] ?? null));
+	}//end opensAt()
 
 	/**
 	 * The feedback run of an event whose window is open at $now, or null.
