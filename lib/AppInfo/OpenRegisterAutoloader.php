@@ -108,7 +108,7 @@ final class OpenRegisterAutoloader {
 	 *
 	 * Idempotent: a second call while registered is a no-op.
 	 *
-	 * @param string|null                    $appId      App id to register the
+	 * @param string                         $appId      App id to register the
 	 *                                                   autoloader for.
 	 *                                                   Production callers pass
 	 *                                                   nothing and get
@@ -133,10 +133,9 @@ final class OpenRegisterAutoloader {
 	 *
 	 * @spec openspec/specs/apphost-autoload-prelude/spec.md
 	 */
-	public static function register(?string $appId = null, ?\OCP\App\IAppManager $appManager = null): void {
+	public static function register(string $appId = 'openregister', ?\OCP\App\IAppManager $appManager = null): void {
 		try {
-			$appId ??= 'openregister';
-			$appManager ??= \OCP\Server::get(\OCP\App\IAppManager::class);
+			$appManager ??= self::appManager();
 
 			// Checked before the short-circuit: under a long-lived worker this
 			// static outlives the request, and an OpenRegister disabled since
@@ -159,6 +158,18 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * Resolve the public app manager from the server container.
+	 *
+	 * @return \OCP\App\IAppManager
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Composition root, no container to inject from.
+	 */
+	private static function appManager(): \OCP\App\IAppManager {
+		return \OCP\Server::get(\OCP\App\IAppManager::class);
+
+	}//end appManager()
 
 	/**
 	 * Put the PSR-4 loader for an app's `lib/` on the SPL chain.
