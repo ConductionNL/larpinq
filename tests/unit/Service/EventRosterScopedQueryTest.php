@@ -151,4 +151,61 @@ class EventRosterScopedQueryTest extends TestCase {
 		$this->assertSame(expected: 'Bob the player', actual: $roster['participants'][0]['playerName']);
 		$this->assertContains(needle: ['getObjects', 'character', null, ['events' => self::EVENT]], haystack: $this->reads);
 	}//end testAnUnreadablePlayerKeepsTheStoredName()
+
+	/**
+	 * The cast is sorted by name and carries each character's player name, stored stats and the cast count.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-cast-list-with-player-names-and-computed-stats
+	 *
+	 * @return void
+	 */
+	public function testTheCastListIsSortedWithPlayerNamesAndStats(): void {
+		$context = $this->service(characters: [
+			['id' => 'c2', 'name' => 'Merlin', 'events' => [self::EVENT], 'ocName' => 'Bob', 'stats' => ['hp' => 12]],
+			['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT],
+				'ocName' => self::ALICE, 'stats' => ['hp' => 27],
+			],
+		])->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
+
+		$this->assertSame(expected: 2, actual: $context['castCount']);
+		$this->assertSame(expected: 2, actual: $context['event']['castCount']);
+		$this->assertSame(expected: ['Lancelot', 'Merlin'], actual: array_column($context['cast'], 'name'));
+		$this->assertSame(expected: 'Alice de Vries', actual: $context['cast'][0]['playerName']);
+		$this->assertSame(expected: ['hp' => 27], actual: $context['cast'][0]['stats']);
+		$this->assertSame(expected: ['hp' => 12], actual: $context['cast'][1]['stats']);
+	}//end testTheCastListIsSortedWithPlayerNamesAndStats()
+
+	/**
+	 * A character without a player reference is still in the cast, with an empty player cell.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-character-without-a-linked-player-still-renders
+	 *
+	 * @return void
+	 */
+	public function testACharacterWithoutAPlayerKeepsAnEmptyPlayerCell(): void {
+		$stranger = ['id' => 'c9', 'name' => 'Mysterious Stranger', 'events' => [self::EVENT]];
+		$context = $this->service(characters: [$stranger])
+			->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
+
+		$this->assertSame(expected: 1, actual: $context['castCount']);
+		$this->assertSame(expected: 'Mysterious Stranger', actual: $context['cast'][0]['name']);
+		$this->assertSame(expected: '', actual: $context['cast'][0]['playerName']);
+	}//end testACharacterWithoutAPlayerKeepsAnEmptyPlayerCell()
+
+	/**
+	 * The run-sheet hands both the public and the GM-private notes to the template.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-gm-notes-are-available-to-the-template
+	 *
+	 * @return void
+	 */
+	public function testTheGmNotesReachTheRunsheetTemplate(): void {
+		$context = $this->service(characters: [[
+			'id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT],
+			'slNotesPublic' => 'Knight of the round table', 'slNotesPrivate' => 'Secretly the traitor',
+		]])->buildRunsheetContext(event: ['name' => 'Summer LARP 2026'], eventId: self::EVENT);
+
+		$this->assertSame(expected: 'Knight of the round table', actual: $context['cast'][0]['slNotesPublic']);
+		$this->assertSame(expected: 'Secretly the traitor', actual: $context['cast'][0]['slNotesPrivate']);
+	}//end testTheGmNotesReachTheRunsheetTemplate()
 }//end class

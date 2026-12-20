@@ -282,6 +282,7 @@ class CharactersControllerTest extends TestCase {
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $result);
 		self::assertSame(expected: 404, actual: $result->getStatus());
+		self::assertSame(expected: 'Template not found', actual: $result->getData()['error']);
 	}
 
 	/**
