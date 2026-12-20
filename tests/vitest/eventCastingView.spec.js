@@ -471,3 +471,55 @@ describe('EventCasting without a proposal', () => {
 		expect(self.assigning).toBe('')
 	})
 })
+
+describe('RegistrationCasting edges', () => {
+	it('starts with no ranks when the casting cannot be read', async () => {
+		fakeFetch([])
+		const self = instance(RegistrationCasting, { registrationId: 'r-x' })
+
+		await RegistrationCasting.mounted.call(self)
+
+		expect(self.view).toEqual({ state: 'failed' })
+		expect(self.ranks).toEqual({})
+		expect(self.loading).toBe(false)
+	})
+
+	it('shows an unranked or unknown rank as the first option, and a cleared choice as 0', () => {
+		const self = instance(RegistrationCasting, { registrationId: 'r-x' })
+		const first = self.rankOptions[0]
+
+		expect(self.optionOf(undefined)).toEqual(first)
+		expect(self.optionOf(99)).toEqual(first)
+		expect(self.optionOf('2')).toEqual(self.rankOptions.find((o) => o.id === 2))
+
+		self.saved = true
+		self.rankChanged('spy', null)
+		expect(self.ranks.spy).toBe(0)
+		expect(self.saved).toBe(false)
+	})
+
+	it('says the ranking could not be saved when the refusal gives no reason', async () => {
+		fakeFetch([
+			[`${OBJECTS}/larping_casting_preference`, 500, {}, 'POST'],
+			[
+				`${OBJECTS}/larping_registration/r-anna`,
+				200,
+				{ id: 'r-anna', event: 'ev-w' },
+			],
+			[`${OBJECTS}/larping_event/ev-w`, 200, { id: 'ev-w' }],
+			[`${OBJECTS}/character?`, 200, { results: [{ id: 'spy' }] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [] }],
+		])
+		const self = instance(RegistrationCasting, { registrationId: 'r-anna' })
+		await RegistrationCasting.mounted.call(self)
+
+		self.rankChanged('spy', { id: 1 })
+		await self.save()
+
+		expect(self.message).toBe('Could not save the ranking.')
+		expect(self.saved).toBe(false)
+		expect(self.saving).toBe(false)
+	})
+})
