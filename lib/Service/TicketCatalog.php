@@ -369,15 +369,7 @@ class TicketCatalog {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function counts(string $eventId): array {
-		$tickets = [];
-		$options = [];
-		foreach ($this->accepted(eventId: $eventId) as $registration) {
-			$ticket = (string)($registration['ticketType'] ?? '');
-			$tickets[$ticket] = (($tickets[$ticket] ?? 0) + 1);
-			foreach ($this->ids(value: $registration['options'] ?? []) as $option) {
-				$options[$option] = (($options[$option] ?? 0) + 1);
-			}
-		}
+		[$tickets, $options] = $this->tally(eventId: $eventId);
 
 		$result = ['ticketTypes' => [], 'options' => []];
 		foreach ($this->rows(objectType: 'tickettype', eventId: $eventId) as $row) {
@@ -390,4 +382,25 @@ class TicketCatalog {
 
 		return $result;
 	}//end counts()
+
+	/**
+	 * How many accepted registrations of an event hold each ticket type and each option.
+	 *
+	 * @param string $eventId The event.
+	 *
+	 * @return array{0: array<string, int>, 1: array<string, int>} The counts per ticket type and per option.
+	 */
+	private function tally(string $eventId): array {
+		$tickets = [];
+		$options = [];
+		foreach ($this->accepted(eventId: $eventId) as $registration) {
+			$ticket = (string)($registration['ticketType'] ?? '');
+			$tickets[$ticket] = (($tickets[$ticket] ?? 0) + 1);
+			foreach ($this->ids(value: $registration['options'] ?? []) as $option) {
+				$options[$option] = (($options[$option] ?? 0) + 1);
+			}
+		}
+
+		return [$tickets, $options];
+	}//end tally()
 }//end class
