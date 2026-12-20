@@ -143,14 +143,25 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return;
 		}
 
-		// An invoice shillinq issued later than the request (REQ-RPS-006), and
-		// the part paid from credit (REQ-RCT-005), land once.
+		$this->landLater(registration: $registration, request: $request);
+	}//end requestChanged()
+
+	/**
+	 * Store an invoice shillinq issued later than the request (REQ-RPS-006),
+	 * and the part paid from credit (REQ-RCT-005), once.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $request      The payment request.
+	 *
+	 * @return void
+	 */
+	private function landLater(array $registration, array $request): void {
 		$fields = $this->invoice->fields(registration: $registration, request: $request);
 		$fields += $this->credit->fields(registration: $registration, request: $request);
 		if ($fields !== []) {
 			$this->save(registration: $registration, fields: $fields);
 		}
-	}//end requestChanged()
+	}//end landLater()
 
 	/**
 	 * Whether the request is paid while the registration is not yet marked paid.

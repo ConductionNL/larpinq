@@ -230,6 +230,18 @@ class CastingPreferenceGuard {
 			return CastingSolver::MAX_RANK;
 		}
 
+		return self::countOthers(rows: $rows, ownId: $ownId);
+	}//end otherRankings()
+
+	/**
+	 * How many of the rankings are not the one being written.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The registration's rankings.
+	 * @param string                           $ownId The ranking being written; '' on create.
+	 *
+	 * @return int The count.
+	 */
+	private static function countOthers(array $rows, string $ownId): int {
 		$others = 0;
 		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
@@ -239,7 +251,7 @@ class CastingPreferenceGuard {
 		}
 
 		return $others;
-	}//end otherRankings()
+	}//end countOthers()
 
 	/**
 	 * The errors payload of a refusal.
