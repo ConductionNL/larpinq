@@ -95,40 +95,33 @@ class SkillRequirementService implements SkillRequirementServiceInterface {
 		$skills = $this->idList->normalise($candidate['skills'] ?? []);
 		$oldSkills = $this->idList->normalise($oldCharacter['skills'] ?? []);
 		$context = $this->candidateContext(candidate: $candidate, skills: $skills);
-
 		$requirements = $this->evaluateAdded(added: array_values(array_diff($skills, $oldSkills)), context: $context);
 		$pools = $this->poolBudgets(context: $context);
 
 		return [
 			'valid' => ($this->hasUnmet(requirements: $requirements, budgets: $pools['budgets']) === false),
 			'requirements' => $requirements,
-			'budget' => $pools['budget'],
-			'budgets' => $pools['budgets'],
-			'overspentPools' => SkillListPools::overspent(result: $pools),
 			'dependents' => $this->analyseRemovals(removed: array_values(array_diff($oldSkills, $skills)), context: $context),
-		];
+		] + $pools;
 	}//end validate()
 
 	/**
-	 * The XP budget and one block per pool: XP, then each skill list's own ability (REQ-RRS-002).
+	 * The XP budget and one budget block per pool: XP, then each skill list's own ability (REQ-RRS-002).
 	 *
-	 * @param array<string, mixed> $context The candidate context.
+	 * @param array<string,mixed> $context The candidate context.
 	 *
-	 * @return array{
-	 *   budget: array{ability: string, value: int, shortfall: int, ok: bool},
-	 *   budgets: list<array{ability: string, value: int, shortfall: int, ok: bool}>
-	 * }
+	 * @return array{budget: array<string,mixed>, budgets: list<array<string,mixed>>, overspentPools: list<array<string,mixed>>} The pools.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SkillListPools is a pure helper.
 	 */
 	private function poolBudgets(array $context): array {
-		$budget = $this->evaluateBudget(stats: $context['stats']);
+		$budget  = $this->evaluateBudget(stats: $context['stats']);
 		$budgets = SkillListPools::budgets(
 			context: ['budget' => $budget] + $context,
 			lists: fn (): array => $this->fetchIndexed(objectType: 'skillList')
 		);
-
-		return ['budget' => $budget, 'budgets' => $budgets];
+		$result = ['budget' => $budget, 'budgets' => $budgets];
+		return $result + ['overspentPools' => SkillListPools::overspent(result: $result)];
 	}//end poolBudgets()
 
 	/**

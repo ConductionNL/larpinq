@@ -428,26 +428,39 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	private function optionLines(TicketChoice $choice, array $optionIds): array {
 		$lines = [];
 		foreach ($optionIds as $optionId) {
-			$option = $this->catalog->find(objectType: 'registrationoption', eventId: $choice->eventId(), id: $optionId);
-			if ($option === null) {
-				throw new TicketChoiceRefusedException('This option is not offered for this event.');
-			}
-
-			$kept = $choice->keptLine(kind: 'option', ref: $optionId);
-			if ($kept !== null) {
-				$lines[] = $kept;
-				continue;
-			}
-
-			if ($this->places->optionFull(option: $option, registration: $choice->registration) === true) {
-				throw new TicketChoiceRefusedException('This option is full.');
-			}
-
-			$lines[] = $this->line(kind: 'option', row: $option);
+			$lines[] = $this->optionLine(choice: $choice, optionId: $optionId);
 		}
 
 		return $lines;
 	}//end optionLines()
+
+	/**
+	 * One option's price line: the kept line, or the option as listed now.
+	 *
+	 * @param TicketChoice $choice   The choice being built.
+	 * @param string       $optionId The option id.
+	 *
+	 * @return array<string,mixed> The line.
+	 *
+	 * @throws TicketChoiceRefusedException When the option may not be chosen.
+	 */
+	private function optionLine(TicketChoice $choice, string $optionId): array {
+		$option = $this->catalog->find(objectType: 'registrationoption', eventId: $choice->eventId(), id: $optionId);
+		if ($option === null) {
+			throw new TicketChoiceRefusedException('This option is not offered for this event.');
+		}
+
+		$kept = $choice->keptLine(kind: 'option', ref: $optionId);
+		if ($kept !== null) {
+			return $kept;
+		}
+
+		if ($this->places->optionFull(option: $option, registration: $choice->registration) === true) {
+			throw new TicketChoiceRefusedException('This option is full.');
+		}
+
+		return $this->line(kind: 'option', row: $option);
+	}//end optionLine()
 
 
 	/**
