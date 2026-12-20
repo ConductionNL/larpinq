@@ -111,6 +111,18 @@ class PaymentRequestListenerTest extends TestCase {
 	}//end testAnotherObjectsRequestIsIgnored()
 
 	/**
+	 * A request on an invoice, even one naming a registration as its subject,
+	 * is not a registration's request.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceRequestIsIgnored(): void {
+		$this->request['subjectKind'] = 'invoice';
+		$this->shillinqUpdates(state: 'captured');
+		$this->assertSame(expected: 'open', actual: $this->world->registration(self::SANNE_REG)['paymentState']);
+	}//end testAnInvoiceRequestIsIgnored()
+
+	/**
 	 * Scenario "A club pays for its member": an invoice shillinq issued on the
 	 * request lands on the registration once, while the payment stays open (REQ-RPS-006).
 	 *

@@ -145,19 +145,30 @@ final class ApiPathAliases {
 	public static function withVersionedAliases(array $routes): array {
 		$declared = [];
 		$insertAt = 0;
-		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
+		$original = array_values($routes['routes'] ?? []);
+		foreach ($original as $index => $route) {
 			$declared[self::key(route: $route)] = true;
-			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
+			if (self::isVersioned(route: $route) === true) {
 				$insertAt = ($index + 1);
 			}
 		}
 
-		$aliases = self::aliasesOf(routes: ($routes['routes'] ?? []), declared: $declared);
-		$original         = array_values($routes['routes'] ?? []);
+		$aliases = self::aliasesOf(routes: $original, declared: $declared);
 		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
 
 		return $routes;
 	}//end withVersionedAliases()
+
+	/**
+	 * Whether a route is declared under the versioned prefix.
+	 *
+	 * @param array<string, mixed> $route The route.
+	 *
+	 * @return bool True for a versioned route.
+	 */
+	private static function isVersioned(array $route): bool {
+		return str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true;
+	}//end isVersioned()
 
 	/**
 	 * The versioned alias of every deprecated route that has none declared yet.
