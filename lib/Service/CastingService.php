@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 use InvalidArgumentException;
+use OCA\Larpinq\Support\ReadsRowText;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/event-casting/spec.md#requirement-larpinq-proposes-the-best-overall-casting-req-ecc-002
  */
 class CastingService {
+	use ReadsRowText;
 
 	/**
 	 * The most rows read per object type: one more than the solver takes, so an
@@ -359,18 +361,36 @@ class CastingService {
 	private function ranks(string $eventId, array $registrations, array $characters): array {
 		$ranks = [];
 		foreach ($this->read(objectType: 'castingpreference', filters: ['event' => $eventId]) as $preference) {
-			$registration = (string)($preference['registration'] ?? '');
-			$character    = (string)($preference['character'] ?? '');
-			$rank         = (int)($preference['rank'] ?? 0);
-			if (isset($registrations[$registration], $characters[$character]) === false || $rank < 1 || $rank > CastingSolver::MAX_RANK) {
+			$entry = $this->rankOf(preference: $preference, known: [$registrations, $characters]);
+			if ($entry === null) {
 				continue;
 			}
 
+			[$registration, $character, $rank] = $entry;
 			$ranks[$registration][$character] = min($rank, ($ranks[$registration][$character] ?? CastingSolver::MAX_RANK));
 		}
 
 		return $ranks;
 	}//end ranks()
+
+	/**
+	 * One casting preference as registration, character and rank, null when it does not count.
+	 *
+	 * @param array<string, mixed>                       $preference The stored preference.
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $known      The event's registrations and characters, by id.
+	 *
+	 * @return array{0: string, 1: string, 2: int}|null The entry, null for an unknown registration or character or a rank out of range.
+	 */
+	private function rankOf(array $preference, array $known): ?array {
+		$registration = $this->textOf(row: $preference, key: 'registration');
+		$character    = $this->textOf(row: $preference, key: 'character');
+		$rank         = (int)($preference['rank'] ?? 0);
+		if (isset($known[0][$registration], $known[1][$character]) === false || $rank < 1 || $rank > CastingSolver::MAX_RANK) {
+			return null;
+		}
+
+		return [$registration, $character, $rank];
+	}//end rankOf()
 
 	/**
 	 * Per open character, how many players ranked it at each rank.

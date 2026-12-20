@@ -119,6 +119,7 @@ class CastingServiceTest extends TestCase {
 		self::assertSame([1 => 2, 2 => 0, 3 => 0, 4 => 0, 5 => 0], $counts['The Heir']);
 		self::assertSame([1 => 1, 2 => 1, 3 => 0, 4 => 0, 5 => 0], $counts['The Spy']);
 		self::assertSame([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0], $counts['The Chancellor']);
+		self::assertSame([1 => 0, 2 => 1, 3 => 0, 4 => 0, 5 => 0], $counts['The Bard'], 'A rank above the highest one does not count.');
 	}
 
 	public function testAPlayerWithoutARankedMatchIsListed(): void {

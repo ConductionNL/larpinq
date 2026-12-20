@@ -89,11 +89,11 @@ class TicketCatalog {
 		}
 
 		foreach ($this->rows(objectType: 'accesscode', eventId: $eventId) as $row) {
-			if (strcasecmp((string)($row['code'] ?? ''), $code) !== 0) {
+			if (strcasecmp($this->textOf(row: $row, key: 'code'), $code) !== 0) {
 				continue;
 			}
 
-			if ((string)($row['id'] ?? '') !== $holder['keptCode']) {
+			if ($this->textOf(row: $row, key: 'id') !== $holder['keptCode']) {
 				$this->checkCode(row: $row, registrationId: $holder['registrationId']);
 			}
 

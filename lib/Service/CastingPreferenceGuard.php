@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
+use OCA\Larpinq\Support\ReadsRowText;
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\IGroupManager;
 use Throwable;
@@ -41,6 +42,7 @@ use Throwable;
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 class CastingPreferenceGuard {
+	use ReadsRowText;
 
 	/**
 	 * Constructor.
@@ -96,8 +98,8 @@ class CastingPreferenceGuard {
 	 * @return array<string, mixed>|null The errors payload, or null.
 	 */
 	private function entryRefusal(array $candidate, string $uid): ?array {
-		$eventId        = (string)($candidate['event'] ?? '');
-		$registrationId = (string)($candidate['registration'] ?? '');
+		$eventId        = $this->textOf(row: $candidate, key: 'event');
+		$registrationId = $this->textOf(row: $candidate, key: 'registration');
 
 		if ($this->ownsRegistration(registrationId: $registrationId, eventId: $eventId, uid: $uid) === false) {
 			return $this->refuse(
@@ -107,11 +109,11 @@ class CastingPreferenceGuard {
 			);
 		}
 
-		if ($this->isOpenForCasting(characterId: (string)($candidate['character'] ?? ''), eventId: $eventId) === false) {
+		if ($this->isOpenForCasting(characterId: $this->textOf(row: $candidate, key: 'character'), eventId: $eventId) === false) {
 			return $this->refuse(code: 'casting_character_not_open', field: 'character', message: 'This character is not open for casting on this event.');
 		}
 
-		return $this->rankLimitRefusal(registrationId: $registrationId, ownId: (string)($candidate['id'] ?? ''));
+		return $this->rankLimitRefusal(registrationId: $registrationId, ownId: $this->textOf(row: $candidate, key: 'id'));
 	}//end entryRefusal()
 
 	/**
