@@ -414,6 +414,72 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The Mijn larp page (see myLarpPage()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const MY_LARP_PAGE = [
+		'id' => 'myLarp',
+		'label' => 'Mijn larp',
+		'group' => self::GROUP_CLUB,
+		'icon' => 'Sword',
+		'blocks' => [
+			[
+				'type' => 'richText',
+				'markdown' => 'Hier staan uw karakters en uw aanmeldingen voor evenementen.',
+			],
+			['type' => 'collection', 'collection' => 'myCharacters'],
+			['type' => 'detail', 'collection' => 'myCharacters'],
+			['type' => 'action', 'action' => 'createCharacter'],
+			['type' => 'collection', 'collection' => 'myRegistrations'],
+			['type' => 'detail', 'collection' => 'myRegistrations'],
+		],
+	];
+
+	/**
+	 * The rulebook page (see rulebookPage()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RULEBOOK_PAGE = [
+		'id' => 'rulebook',
+		'label' => 'Regelboek',
+		'group' => self::GROUP_CLUB,
+		'icon' => 'BookOpenVariant',
+		'blocks' => [
+			[
+				'type' => 'richText',
+				'markdown' => 'De spelregels, gepubliceerd door de spelleiding. Wat hier staat, geldt op elk evenement.',
+			],
+			['type' => 'collection', 'collection' => 'rulebookChapters'],
+			['type' => 'detail', 'collection' => 'rulebookChapters'],
+			['type' => 'collection', 'collection' => 'skillLists'],
+			['type' => 'collection', 'collection' => 'rulebookSkills'],
+		],
+	];
+
+	/**
+	 * The create-a-character action (see createCharacterAction()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CREATE_CHARACTER_ACTION = [
+		'id' => 'createCharacter',
+		'label' => 'Create a character',
+		'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
+		'method' => 'POST',
+		'scopeClaim' => 'ownerRef',
+		'fields' => [
+			'name',
+			'background',
+		],
+		'fieldConfigs' => [
+			'name' => ['label' => 'Character name', 'required' => true],
+			'background' => ['label' => 'Background story', 'size' => 'large'],
+		],
+	];
+
+	/**
 	 * The public read lists: events plus the skill, item and condition
 	 * catalogs, each projected to its non-sensitive reference columns.
 	 *
@@ -568,23 +634,7 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-has-a-mijn-larp-page-in-the-portal
 	 */
 	private function myLarpPage(): array {
-		return [
-			'id' => 'myLarp',
-			'label' => 'Mijn larp',
-			'group' => self::GROUP_CLUB,
-			'icon' => 'Sword',
-			'blocks' => [
-				[
-					'type' => 'richText',
-					'markdown' => 'Hier staan uw karakters en uw aanmeldingen voor evenementen.',
-				],
-				['type' => 'collection', 'collection' => 'myCharacters'],
-				['type' => 'detail', 'collection' => 'myCharacters'],
-				['type' => 'action', 'action' => 'createCharacter'],
-				['type' => 'collection', 'collection' => 'myRegistrations'],
-				['type' => 'detail', 'collection' => 'myRegistrations'],
-			],
-		];
+		return self::MY_LARP_PAGE;
 	}//end myLarpPage()
 
 	/**
@@ -597,22 +647,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md
 	 */
 	private function rulebookPage(): array {
-		return [
-			'id' => 'rulebook',
-			'label' => 'Regelboek',
-			'group' => self::GROUP_CLUB,
-			'icon' => 'BookOpenVariant',
-			'blocks' => [
-				[
-					'type' => 'richText',
-					'markdown' => 'De spelregels, gepubliceerd door de spelleiding. Wat hier staat, geldt op elk evenement.',
-				],
-				['type' => 'collection', 'collection' => 'rulebookChapters'],
-				['type' => 'detail', 'collection' => 'rulebookChapters'],
-				['type' => 'collection', 'collection' => 'skillLists'],
-				['type' => 'collection', 'collection' => 'rulebookSkills'],
-			],
-		];
+		return self::RULEBOOK_PAGE;
 	}//end rulebookPage()
 
 	/**
@@ -898,22 +933,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The declarative action.
 	 */
 	private function createCharacterAction(): array {
-		return [
-			'id' => 'createCharacter',
-			'label' => 'Create a character',
-			'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
-			'method' => 'POST',
-			'scopeClaim' => 'ownerRef',
-			'fields' => [
-				'name',
-				'background',
-			],
-			'fieldConfigs' => [
-				'name' => ['label' => 'Character name', 'required' => true],
-				'background' => ['label' => 'Background story', 'size' => 'large'],
-			],
-		];
-
+		return self::CREATE_CHARACTER_ACTION;
 	}//end createCharacterAction()
 
 	/**
