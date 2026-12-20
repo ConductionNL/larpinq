@@ -212,6 +212,8 @@ composable.
 
 #### Scenario: Tenant switch clears caches and refetches
 
+@e2e exclude needs two organisations behind the nc-vue tenant switcher; larpinq's part (stamp tenant B on the next fetch, clear the object store caches) is covered by tests/vitest/tenantSwitchScenarios.spec.js "clears the caches and stamps tenant B on the next fetch" (vitest)
+
 - GIVEN the user is viewing CharacterIndex in tenant A
 - AND the index has 12 cached characters
 - WHEN the user switches to tenant B via the nc-vue tenant switcher
@@ -223,6 +225,8 @@ composable.
 
 #### Scenario: Tenant switch on detail view navigates back
 
+@e2e exclude needs two organisations behind the nc-vue tenant switcher; covered by tests/vitest/tenantSwitchScenarios.spec.js "goes back to the index from a detail page" (vitest)
+
 - GIVEN the user is viewing a character detail in tenant A
 - WHEN the user switches to tenant B
 - THEN the detail view MUST navigate back to CharacterIndex (since
@@ -230,6 +234,8 @@ composable.
 - AND the index MUST refetch with B's session
 
 #### Scenario: Pre-release fallback
+
+@e2e exclude a library build without the tenant context cannot be installed beside the current one; covered by tests/vitest/tenantSwitchScenarios.spec.js "runs single-tenant when the library offers no tenant context" (vitest)
 
 - GIVEN nc-vue's exported version does not yet include
   `useTenantContext`
@@ -265,6 +271,8 @@ docker exec -w /var/www/html/custom_apps/larpinq nextcloud \
 NOT via host-side `composer test:unit`.
 
 #### Scenario: Container test invocation
+
+@e2e exclude a developer command, no screen; covered by tests/unit/Service/RegisterObjectFetcherResolverTest.php::testLookupIdIsUsedWhenOffered (phpunit, resolver bound) and tests/unit/Service/RegisterObjectFetcherTest.php::testFallsBackToAppConfigWhenResolverAbsent (phpunit, resolver null)
 
 - GIVEN the developer wants to run unit tests
 - WHEN they invoke the container command above
