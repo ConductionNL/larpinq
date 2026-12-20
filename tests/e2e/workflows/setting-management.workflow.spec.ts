@@ -90,6 +90,11 @@ async function switcherOptions(page: Page): Promise<string> {
 	await page.getByTestId('world-switcher-select').click()
 	const menu = page.locator('.vs__dropdown-menu')
 	await expect(menu).toBeVisible()
+	// The worlds load after the page; until then the menu holds only
+	// "All worlds". Every caller has at least one active world, so wait for it.
+	await expect
+		.poll(async () => menu.locator('.vs__dropdown-option').count())
+		.toBeGreaterThan(1)
 	// Labels are split over spans; drop the whitespace NcSelect puts between them.
 	const text = (await menu.innerText()).replace(/\s+/g, '')
 	await page.keyboard.press('Escape')
