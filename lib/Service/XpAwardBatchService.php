@@ -361,23 +361,35 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @return array<string,array<int,array<string,mixed>>> Awards by character id.
 	 */
 	private function awardsByCharacter(string $eventId): array {
+		$byCharacter = [];
+		foreach ($this->eventAwards(eventId: $eventId) as $award) {
+			$byCharacter[(string)($award['character'] ?? '')][] = $this->awardLine(award: $award);
+		}
+
+		return $byCharacter;
+	}//end awardsByCharacter()
+
+	/**
+	 * The stored awards of one event; none when they cannot be read.
+	 *
+	 * @param string $eventId The event UUID.
+	 *
+	 * @return array<int,array<string,mixed>> The awards whose event is this one.
+	 */
+	private function eventAwards(string $eventId): array {
 		try {
 			$awards = $this->objectFetcher->getObjects(objectType: self::OBJECT_TYPE, filters: ['event' => $eventId]);
 		} catch (\Exception $exception) {
 			return [];
 		}
 
-		$byCharacter = [];
-		foreach ($awards as $award) {
-			if (is_array($award) === false || (string)($award['event'] ?? '') !== $eventId) {
-				continue;
-			}
-
-			$byCharacter[(string)($award['character'] ?? '')][] = $this->awardLine(award: $award);
-		}
-
-		return $byCharacter;
-	}//end awardsByCharacter()
+		return array_values(
+			array_filter(
+				$awards,
+				static fn (mixed $award): bool => is_array($award) === true && (string)($award['event'] ?? '') === $eventId
+			)
+		);
+	}//end eventAwards()
 
 	/**
 	 * The fields of one stored award that the batch shows.
