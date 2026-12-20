@@ -132,6 +132,19 @@ class PaymentRequestBuilder {
 		}
 
 		$code = $this->code(event: $event);
+
+		return sprintf('%s-%04d', $code, $this->highestNumber(code: $code, event: $event) + 1);
+	}//end reference()
+
+	/**
+	 * The highest reference number the event's registrations already carry under its code.
+	 *
+	 * @param string               $code  The event's reference code.
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return int The number; 0 when none carries one.
+	 */
+	private function highestNumber(string $code, array $event): int {
 		$highest = 0;
 		$filters = ['event' => (string)($event['id'] ?? '')];
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: $filters, limit: self::MAX_ROWS);
@@ -141,8 +154,8 @@ class PaymentRequestBuilder {
 			}
 		}
 
-		return sprintf('%s-%04d', $code, $highest + 1);
-	}//end reference()
+		return $highest;
+	}//end highestNumber()
 
 	/**
 	 * The leaf payload for a registration.

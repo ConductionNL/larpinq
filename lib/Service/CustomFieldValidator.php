@@ -106,11 +106,22 @@ class CustomFieldValidator {
 			return null;
 		}
 
+		return self::typeMessage(type: $type);
+	}//end typeError()
+
+	/**
+	 * What a value of the wrong type is told.
+	 *
+	 * @param string $type The field type.
+	 *
+	 * @return string The message.
+	 */
+	private static function typeMessage(string $type): string {
 		return match ($type) {
 			'number' => 'The value must be a number.',
 			'yes-no' => 'The value must be yes or no (true or false).',
 			'choice' => 'The value must be one of the choices of the field.',
 			default => 'The value must be text.',
 		};
-	}//end typeError()
+	}//end typeMessage()
 }//end class

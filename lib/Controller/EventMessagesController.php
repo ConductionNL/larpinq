@@ -83,15 +83,22 @@ class EventMessagesController extends Controller {
 			return $this->notFound(what: 'Event');
 		}
 
-		$audience = [
+		return new JSONResponse(data: $this->messages->preview(eventId: $id, audience: $this->audience()));
+	}//end preview()
+
+	/**
+	 * The audience the request asks a preview for.
+	 *
+	 * @return array{statuses: mixed, checkedIn: mixed, paymentOpen: mixed, ticketRoles: mixed} The audience filters.
+	 */
+	private function audience(): array {
+		return [
 			'statuses'    => $this->listParam(name: 'statuses'),
 			'checkedIn'   => $this->request->getParam('checkedIn', false),
 			'paymentOpen' => $this->request->getParam('paymentOpen', false),
 			'ticketRoles' => $this->listParam(name: 'ticketRoles'),
 		];
-
-		return new JSONResponse(data: $this->messages->preview(eventId: $id, audience: $audience));
-	}//end preview()
+	}//end audience()
 
 	/**
 	 * Save a message to the event's participants as a draft.
