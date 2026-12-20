@@ -26,6 +26,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 use Throwable;
 
 /**
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/event-registration/spec.md
  */
 class TicketCatalog {
+	use ReadsRowText;
 
 	/**
 	 * Upper bound of the rows one event is read with.
@@ -120,10 +122,22 @@ class TicketCatalog {
 			throw new TicketChoiceRefusedException('This code has expired.');
 		}
 
-		if (is_numeric($row['maxUses'] ?? null) === true && $this->usedUp(row: $row, registrationId: $registrationId) === true) {
+		if ($this->usedUpCode(row: $row, registrationId: $registrationId) === true) {
 			throw new TicketChoiceRefusedException('This code has been used up.');
 		}
 	}//end checkCode()
+
+	/**
+	 * Whether a code with a use limit has no use left for this registration.
+	 *
+	 * @param array<string, mixed> $row            The access code.
+	 * @param string               $registrationId The registration that uses it.
+	 *
+	 * @return bool True when used up.
+	 */
+	private function usedUpCode(array $row, string $registrationId): bool {
+		return is_numeric($row['maxUses'] ?? null) === true && $this->usedUp(row: $row, registrationId: $registrationId) === true;
+	}//end usedUpCode()
 
 	/**
 	 * Whether the uses of a code (other registrations, not cancelled) reached its maximum.
@@ -330,18 +344,13 @@ class TicketCatalog {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function summary(array $row, array $fields): array {
-		$summary = [
-			'id' => (string)($row['id'] ?? ''),
-			'name' => (string)($row['name'] ?? ''),
-			'amount' => (int)($row['amount'] ?? 0),
-			'currency' => (string)($row['currency'] ?? 'EUR'),
-			'order' => (int)($row['order'] ?? 0),
-		];
-		foreach ($fields as $field) {
-			$summary[$field] = (string)($row[$field] ?? '');
-		}
-
-		return $summary;
+		return $this->textsOf(row: $row, keys: ['id', 'name'])
+			+ [
+				'amount' => (int)($row['amount'] ?? 0),
+				'currency' => (string)($row['currency'] ?? 'EUR'),
+				'order' => (int)($row['order'] ?? 0),
+			]
+			+ $this->textsOf(row: $row, keys: $fields);
 	}//end summary()
 
 	/**

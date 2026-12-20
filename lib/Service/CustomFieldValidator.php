@@ -78,13 +78,24 @@ class CustomFieldValidator {
 			return 'There is no such field for characters of this world.';
 		}
 
-		$visibility = (string)($definition['visibility'] ?? 'owner');
-		if ((self::PROPERTY_OF[$visibility] ?? 'customFields') !== $property) {
-			return 'This field belongs in ' . (self::PROPERTY_OF[$visibility] ?? 'customFields') . '.';
+		$expected = self::propertyFor(definition: $definition);
+		if ($expected !== $property) {
+			return 'This field belongs in ' . $expected . '.';
 		}
 
 		return null;
 	}//end placementError()
+
+	/**
+	 * The character property a field definition's values belong in, by its visibility.
+	 *
+	 * @param array<string, mixed> $definition The field definition.
+	 *
+	 * @return string The property.
+	 */
+	private static function propertyFor(array $definition): string {
+		return (self::PROPERTY_OF[(string)($definition['visibility'] ?? 'owner')] ?? 'customFields');
+	}//end propertyFor()
 
 	/**
 	 * The error when the value does not match the field type, or null.
@@ -97,9 +108,9 @@ class CustomFieldValidator {
 	private function typeError(array $definition, mixed $value): ?string {
 		$type = (string)($definition['fieldType'] ?? 'text');
 		$passes = match ($type) {
-			'number' => is_int($value) === true || is_float($value) === true,
+			'number' => self::isNumber(value: $value),
 			'yes-no' => is_bool($value) === true,
-			'choice' => is_string($value) === true && in_array($value, (array)($definition['choices'] ?? []), true) === true,
+			'choice' => self::isChoice(definition: $definition, value: $value),
 			default => is_string($value) === true,
 		};
 		if ($passes === true) {
@@ -108,6 +119,29 @@ class CustomFieldValidator {
 
 		return self::typeMessage(type: $type);
 	}//end typeError()
+
+	/**
+	 * Whether a value is a number.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for an int or a float.
+	 */
+	private static function isNumber(mixed $value): bool {
+		return is_int($value) === true || is_float($value) === true;
+	}//end isNumber()
+
+	/**
+	 * Whether a value is one of a choice field's choices.
+	 *
+	 * @param array<string, mixed> $definition The field definition.
+	 * @param mixed                $value      The value.
+	 *
+	 * @return bool True when it is one of the choices.
+	 */
+	private static function isChoice(array $definition, mixed $value): bool {
+		return is_string($value) === true && in_array($value, (array)($definition['choices'] ?? []), true) === true;
+	}//end isChoice()
 
 	/**
 	 * What a value of the wrong type is told.

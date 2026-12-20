@@ -44,12 +44,24 @@ final class UnchangedChoice {
 			$changes['lines'] = (array)($old['lines'] ?? []);
 		}
 
+		return $changes + self::keptCode(new: $new, old: $old);
+	}//end keptLines()
+
+	/**
+	 * The stored access code a write may not change, as a change to write back.
+	 *
+	 * @param array<string, mixed> $new The registration as written.
+	 * @param array<string, mixed> $old The registration as stored.
+	 *
+	 * @return array<string, mixed> The access code to restore, or nothing.
+	 */
+	private static function keptCode(array $new, array $old): array {
 		if (isset($old['accessCode']) === true && ($new['accessCode'] ?? null) !== $old['accessCode']) {
-			$changes['accessCode'] = $old['accessCode'];
+			return ['accessCode' => $old['accessCode']];
 		}
 
-		return $changes;
-	}//end keptLines()
+		return [];
+	}//end keptCode()
 
 	/**
 	 * Without choices there are no lines, whatever a client sent.
