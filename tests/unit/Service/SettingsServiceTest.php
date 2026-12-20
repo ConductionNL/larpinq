@@ -45,6 +45,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Get settings returns all config keys.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-settingsservice-config_keys-alignment
+	 *
 	 * @return void
 	 */
 	public function testGetSettingsReturnsAllConfigKeys(): void {
@@ -105,6 +107,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Get settings returns empty strings as defaults.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-default-configuration-on-fresh-install
 	 *
 	 * @return void
 	 */
@@ -249,5 +253,48 @@ class SettingsServiceTest extends TestCase {
 			->with('larpinq', 'register', 'new-id');
 
 		$this->service->setConfigValue('register', 'new-id');
+	}
+
+	/**
+	 * A saved configuration lives in IAppConfig only: a new service instance,
+	 * as after a server restart, reads back exactly what was saved.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configuration-persistence-across-restarts
+	 *
+	 * @return void
+	 */
+	public function testASavedConfigurationSurvivesANewServiceInstance(): void {
+		$stored    = [];
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$app][$key] = $value;
+				return true;
+			}
+		);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default) use (&$stored): string {
+				return ($stored[$app][$key] ?? $default);
+			}
+		);
+		$build = fn (): SettingsService => new SettingsService(
+			appConfig: $appConfig,
+			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$build()->updateSettings(
+			data: [
+				'character_source'   => 'openregister',
+				'character_register' => '5',
+				'character_schema'   => '12',
+			]
+		);
+		$after = $build()->getSettings();
+
+		$this->assertSame(expected: 'openregister', actual: $after['character_source']);
+		$this->assertSame(expected: '5', actual: $after['character_register']);
+		$this->assertSame(expected: '12', actual: $after['character_schema']);
+		$this->assertSame(expected: '', actual: $after['player_source']);
 	}
 }
