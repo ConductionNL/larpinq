@@ -105,6 +105,8 @@ describe('prices and purses', () => {
 		['a negative coin', { price: { gold: -1, silver: 3 } }, null],
 		['a fraction', { price: { silver: 1.5 } }, null],
 		['a list', { price: [1, 2] }, null],
+		['a null price', { price: null }, null],
+		['a list of coins', { price: Object.assign([], { gold: 1 }) }, null],
 	])('reads %s', (name, item, price) => {
 		expect(priceOf(item)).toEqual(price)
 	})

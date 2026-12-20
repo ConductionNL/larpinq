@@ -45,7 +45,7 @@ function amount(value) {
  */
 export function priceOf(item) {
 	const raw = item?.price
-	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+	if (!isPlainObject(raw)) {
 		return null
 	}
 	const coins = COINS.map((coin) => raw[coin] ?? 0)
@@ -53,6 +53,18 @@ export function priceOf(item) {
 		return null
 	}
 	return coins.some((value) => value > 0) ? Object.fromEntries(COINS.map((coin, i) => [coin, coins[i]])) : null
+}
+
+/**
+ * Whether a value is a plain object (not null, not a list).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object that is not a list.
+ *
+ * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 /**

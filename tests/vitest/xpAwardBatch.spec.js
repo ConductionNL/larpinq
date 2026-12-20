@@ -98,6 +98,23 @@ describe('the default ticks', () => {
 		expect(rows.map((r) => r.noCheckIn)).toEqual([false, false, false, true])
 		expect(rows.every((r) => r.amount === '' && r.reason === '')).toBe(true)
 	})
+
+	it('carries the names and attendance as text and defaults the rest', () => {
+		const [row] = initialRows([
+			{ character: 'c-1', name: 'Mirela', playerName: 'Anna', attendance: 'a-1' },
+		])
+		expect(row).toEqual({
+			character: 'c-1',
+			name: 'Mirela',
+			playerName: 'Anna',
+			attendance: 'a-1',
+			awards: [],
+			ticked: false,
+			noCheckIn: false,
+			amount: '',
+			reason: '',
+		})
+	})
 })
 
 describe('the rows a save sends', () => {
