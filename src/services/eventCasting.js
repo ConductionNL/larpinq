@@ -253,22 +253,43 @@ export function volunteersFor(registrations, ticketTypes, assignments) {
  * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
  */
 export function crewPlaces(roles, assignments) {
-	return (roles ?? []).map((role) => {
-		const id = idOf(role)
-		const own = (assignments ?? []).filter(
-			(assignment) => String(assignment?.crewRole ?? '') === id,
-		)
-		const places = Math.max(0, Number(role?.places) || 0)
-		return {
-			id,
-			name: String(role?.name ?? ''),
-			kind: String(role?.kind ?? ''),
-			places,
-			filled: own.length,
-			open: Math.max(0, places - own.length),
-			assignments: own,
-		}
-	})
+	return (roles ?? []).map((role) => crewPlace(role, assignments ?? []))
+}
+
+/**
+ * The role an assignment points at.
+ *
+ * @param {object} assignment The assignment.
+ * @return {string} The role id, or ''.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function roleOf(assignment) {
+	return String(assignment?.crewRole ?? '')
+}
+
+/**
+ * One crew or NPC role with its assignments and its filled and open places.
+ *
+ * @param {object} role The role.
+ * @param {Array<object>} assignments Every assignment; only the role's own count.
+ * @return {object} `{id, name, kind, places, filled, open, assignments}`.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function crewPlace(role, assignments) {
+	const id = idOf(role)
+	const own = assignments.filter((assignment) => roleOf(assignment) === id)
+	const places = Math.max(0, Number(role?.places) || 0)
+	return {
+		id,
+		name: String(role?.name ?? ''),
+		kind: String(role?.kind ?? ''),
+		places,
+		filled: own.length,
+		open: Math.max(0, places - own.length),
+		assignments: own,
+	}
 }
 
 /**
@@ -375,6 +396,23 @@ export function rankingIsValid(ranks) {
 }
 
 /**
+ * The stored preferences by character id.
+ *
+ * @param {Array<object>|null} stored The stored preferences.
+ * @return {Map<string, object>} The preferences.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function preferencesByCharacter(stored) {
+	return new Map(
+		(stored ?? []).map((preference) => [
+			String(preference?.character ?? ''),
+			preference,
+		]),
+	)
+}
+
+/**
  * The writes that turn the stored preferences into the wanted ranking.
  *
  * @param {Array<object>} stored The stored preferences of the registration.
@@ -384,12 +422,7 @@ export function rankingIsValid(ranks) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export function rankingChanges(stored, ranks) {
-	const byCharacter = new Map(
-		(stored ?? []).map((preference) => [
-			String(preference?.character ?? ''),
-			preference,
-		]),
-	)
+	const byCharacter = preferencesByCharacter(stored)
 	const writes = { create: [], update: [], remove: [] }
 	for (const [character, value] of Object.entries(ranks ?? {})) {
 		const rank = Number(value) || 0

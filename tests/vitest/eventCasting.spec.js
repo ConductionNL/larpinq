@@ -376,3 +376,17 @@ describe('ranking', () => {
 		expect(calls.map((call) => call.url)).toEqual([`${OBJECTS}/larping_registration/r-x`])
 	})
 })
+
+describe('crewPlaces bounds', () => {
+	it('never counts negative places or open places below zero', () => {
+		const [overfilled, negative] = crewPlaces(
+			[
+				{ id: 'r-1', name: 'Kitchen', places: 1 },
+				{ id: 'r-2', name: 'Gate', places: -2 },
+			],
+			[{ crewRole: 'r-1' }, { crewRole: 'r-1' }],
+		)
+		expect(overfilled).toMatchObject({ places: 1, filled: 2, open: 0 })
+		expect(negative).toMatchObject({ places: 0, filled: 0, open: 0 })
+	})
+})
