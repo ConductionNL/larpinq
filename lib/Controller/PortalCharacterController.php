@@ -141,6 +141,17 @@ class PortalCharacterController extends Controller {
 			return $player;
 		}
 
+		return $this->createFor(player: $player);
+	}//end create()
+
+	/**
+	 * Create the character a signed-in player asked for: refuse an invalid request, answer 503 when nothing was stored.
+	 *
+	 * @param string $player The player's reference, owner and OC name of the new character.
+	 *
+	 * @return JSONResponse 201 with the character, 400 or 503.
+	 */
+	private function createFor(string $player): JSONResponse {
 		$name = $this->text(name: 'name');
 		$background = $this->text(name: 'background');
 		if ($this->isValid(name: $name, background: $background) === false) {
@@ -154,7 +165,7 @@ class PortalCharacterController extends Controller {
 		}
 
 		return self::created(saved: $saved, name: $name);
-	}//end create()
+	}//end createFor()
 
 	/**
 	 * The 201 answer for a created character: its id and name.
