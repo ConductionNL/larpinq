@@ -403,3 +403,123 @@ describe('RegistrationCasting', () => {
 		expect(late.calls.filter((call) => call.method !== 'GET')).toEqual([])
 	})
 })
+
+describe('EventCasting without a proposal', () => {
+	it('shows empty tables when the casting cannot be read', async () => {
+		fakeFetch([[`${API}/proposal`, 500, {}]])
+		const self = instance(EventCasting, { eventId: 'ev-winter' })
+
+		await EventCasting.mounted.call(self)
+
+		expect(self.view).toEqual({ state: 'failed' })
+		expect([
+			self.rankRows,
+			self.proposalRows,
+			self.unmatchedNames,
+			self.crew,
+			self.cast,
+		]).toEqual([[], [], '', [], {}])
+		expect(self.characterOptions).toEqual([{ id: '', label: 'Not cast' }])
+		expect(self.nameOf('r-x')).toBe('r-x')
+	})
+
+	it('names the proposal columns player, character and rank', () => {
+		const self = instance(EventCasting, { eventId: 'ev-winter' })
+
+		expect(self.proposalColumns.map((column) => column.label)).toEqual([
+			'Player',
+			'Character',
+			'Rank',
+		])
+	})
+
+	it('casts a proposed character that is no longer open as not cast', async () => {
+		const { self } = await eventTab([
+			[
+				`${API}/proposal`,
+				200,
+				{
+					pairs: [{ registration: 'r-anna', character: 'gone', rank: 1 }],
+					characters: [{ id: 'heir', name: 'The Heir' }],
+				},
+			],
+		])
+
+		expect(self.cast['r-anna']).toEqual({ id: '', label: 'Not cast' })
+		expect(self.rankRows).toEqual([
+			{
+				id: 'heir',
+				name: 'The Heir',
+				rank1: 0,
+				rank2: 0,
+				rank3: 0,
+				rank4: 0,
+				rank5: 0,
+			},
+		])
+	})
+
+	it('reads a cleared choice as not cast, and assigns nothing without a choice', async () => {
+		const { self, calls } = await eventTab()
+
+		self.pick('r-anna', null)
+		expect(self.cast['r-anna']).toEqual({ id: '', label: 'Not cast' })
+
+		const before = calls.length
+		await self.assign({ id: 'kitchen' })
+		expect(calls.length).toBe(before)
+		expect(self.assigning).toBe('')
+	})
+})
+
+describe('RegistrationCasting edges', () => {
+	it('starts with no ranks when the casting cannot be read', async () => {
+		fakeFetch([])
+		const self = instance(RegistrationCasting, { registrationId: 'r-x' })
+
+		await RegistrationCasting.mounted.call(self)
+
+		expect(self.view).toEqual({ state: 'failed' })
+		expect(self.ranks).toEqual({})
+		expect(self.loading).toBe(false)
+	})
+
+	it('shows an unranked or unknown rank as the first option, and a cleared choice as 0', () => {
+		const self = instance(RegistrationCasting, { registrationId: 'r-x' })
+		const first = self.rankOptions[0]
+
+		expect(self.optionOf(undefined)).toEqual(first)
+		expect(self.optionOf(99)).toEqual(first)
+		expect(self.optionOf('2')).toEqual(self.rankOptions.find((o) => o.id === 2))
+
+		self.saved = true
+		self.rankChanged('spy', null)
+		expect(self.ranks.spy).toBe(0)
+		expect(self.saved).toBe(false)
+	})
+
+	it('says the ranking could not be saved when the refusal gives no reason', async () => {
+		fakeFetch([
+			[`${OBJECTS}/larping_casting_preference`, 500, {}, 'POST'],
+			[
+				`${OBJECTS}/larping_registration/r-anna`,
+				200,
+				{ id: 'r-anna', event: 'ev-w' },
+			],
+			[`${OBJECTS}/larping_event/ev-w`, 200, { id: 'ev-w' }],
+			[`${OBJECTS}/character?`, 200, { results: [{ id: 'spy' }] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [] }],
+		])
+		const self = instance(RegistrationCasting, { registrationId: 'r-anna' })
+		await RegistrationCasting.mounted.call(self)
+
+		self.rankChanged('spy', { id: 1 })
+		await self.save()
+
+		expect(self.message).toBe('Could not save the ranking.')
+		expect(self.saved).toBe(false)
+		expect(self.saving).toBe(false)
+	})
+})
