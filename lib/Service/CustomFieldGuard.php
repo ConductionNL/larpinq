@@ -180,19 +180,28 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 		$own = [];
 		foreach ($this->objectFetcher->getObjects(objectType: 'characterfield', limit: self::MAX_DEFINITIONS, offset: 0) as $definition) {
 			$key = $this->textOf(row: $definition, key: 'key');
-			$scope = $this->textOf(row: $definition, key: 'setting');
-			if ($key === '' || $this->isShadowed(scope: $scope, world: $world, claimed: isset($own[$key])) === true) {
+			$claimed = ($own[$key] ?? false);
+			if ($key === '' || $this->isShadowed(scope: $this->scopeOf(definition: $definition), world: $world, claimed: $claimed) === true) {
 				continue;
 			}
 
 			$byKey[$key] = $definition;
-			if ($scope !== '') {
-				$own[$key] = true;
-			}
+			$own[$key] = ($claimed || $this->scopeOf(definition: $definition) !== '');
 		}
 
 		return $byKey;
 	}//end definitionsFor()
+
+	/**
+	 * The world a definition is for, or empty when it is for every world.
+	 *
+	 * @param array<string, mixed> $definition The definition.
+	 *
+	 * @return string The world UUID, or empty.
+	 */
+	private function scopeOf(array $definition): string {
+		return $this->textOf(row: $definition, key: 'setting');
+	}//end scopeOf()
 
 	/**
 	 * Whether a definition is skipped: it belongs to another world, or the world already has its own for the key.
