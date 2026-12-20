@@ -67,6 +67,8 @@ and visible without migration.
 
 #### Scenario: Stranded setting reference does not break the entity
 
+@e2e exclude covered by tests/unit/Repair/RepairStrandedSettingReferencesTest.php::testARowOfADeletedWorldBecomesShared (phpunit)
+
 - GIVEN skill "Relic Lore" references a setting UUID that no longer exists
 - WHEN lists are filtered or the skill detail is opened
 - THEN the skill MUST be treated as shared (never hidden everywhere, never an error)

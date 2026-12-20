@@ -214,6 +214,9 @@ Maak een [featureverzoek](https://github.com/ConductionNL/larpinq/issues)
 			     (x-relation-filter status = active) keeps offering them.
 			     Idempotent; logs and continues. -->
 			<step>OCA\Larpinq\Repair\BackfillCharacterStatus</step>
+			<!-- setting-management: rows whose world was deleted get an empty setting,
+			     so they are shared under every lens again. Deletes nothing; idempotent. -->
+			<step>OCA\Larpinq\Repair\RepairStrandedSettingReferences</step>
 			<!-- admin-staff-roles-and-invites: creates the four staff role groups when missing; adds nobody. -->
 			<step>OCA\Larpinq\Repair\CreateStaffRoleGroups</step>
 		</post-migration>
