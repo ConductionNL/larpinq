@@ -72,13 +72,24 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 			return null;
 		}
 
+		return self::refusal(errors: $errors);
+	}//end check()
+
+	/**
+	 * The refusal for extra fields whose values do not match, fields in key order.
+	 *
+	 * @param array<string, mixed> $errors The errors by field key.
+	 *
+	 * @return array{code: string, message: string, fields: array<string, mixed>}
+	 */
+	private static function refusal(array $errors): array {
 		ksort($errors);
 		return [
 			'code' => 'custom_field_invalid',
 			'message' => 'One or more extra fields have a value that does not match the field.',
 			'fields' => $errors,
 		];
-	}//end check()
+	}//end refusal()
 
 	/**
 	 * The changed values of each custom-field property of the character.

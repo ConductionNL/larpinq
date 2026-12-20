@@ -221,10 +221,7 @@ class MigrateSchemaApplicationId implements IRepairStep {
 				[$appId]
 			)->fetchAll();
 		} catch (Exception $e) {
-			$this->logger->warning(
-				'MigrateSchemaApplicationId: could not read schemas on the '.$which.' application id; skipping.',
-				['exception' => $e->getMessage()]
-			);
+			$this->logUnread(which: $which, exception: $e);
 			return null;
 		}
 
@@ -233,6 +230,21 @@ class MigrateSchemaApplicationId implements IRepairStep {
 			$rows
 		);
 	}//end slugsUnder()
+
+	/**
+	 * Log schemas that could not be read on one application id.
+	 *
+	 * @param string    $which     'old' or 'new'.
+	 * @param Exception $exception Why they could not be read.
+	 *
+	 * @return void
+	 */
+	private function logUnread(string $which, Exception $exception): void {
+		$this->logger->warning(
+			'MigrateSchemaApplicationId: could not read schemas on the '.$which.' application id; skipping.',
+			['exception' => $exception->getMessage()]
+		);
+	}//end logUnread()
 
 	/**
 	 * Move one schema onto the new application id.

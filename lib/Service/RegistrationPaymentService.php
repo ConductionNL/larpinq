@@ -180,12 +180,7 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 			throw new PaymentRequestRefusedException('Only game masters request payments.', 403);
 		}
 
-		try {
-			$registration = $this->fetcher->getObject(objectType: 'registration', id: $registrationId);
-		} catch (Throwable $e) {
-			throw new PaymentRequestRefusedException('Registration not found.', 404);
-		}
-
+		$registration = $this->requestedRegistration(registrationId: $registrationId);
 		$this->assertRequestable(registration: $registration);
 		$event = $this->event(registration: $registration);
 		if ($this->builder->cents(registration: $registration) <= 0) {
@@ -194,6 +189,23 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 
 		return $this->raise(registration: $registration, event: $event);
 	}//end request()
+
+	/**
+	 * The registration a payment is requested for.
+	 *
+	 * @param string $registrationId The registration.
+	 *
+	 * @return array<string, mixed> The registration.
+	 *
+	 * @throws PaymentRequestRefusedException 404 when it cannot be read.
+	 */
+	private function requestedRegistration(string $registrationId): array {
+		try {
+			return $this->fetcher->getObject(objectType: 'registration', id: $registrationId);
+		} catch (Throwable $e) {
+			throw new PaymentRequestRefusedException('Registration not found.', 404);
+		}
+	}//end requestedRegistration()
 
 	/**
 	 * Whether a user is a game master (the group, or a Nextcloud admin).

@@ -125,18 +125,28 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 			return [];
 		}
 
-		$records = $this->objectFetcher->getObjectsWithAppAuthority(
-			objectType: 'attendance',
-			filters: ['character' => $characterId, 'status' => 'checked-in'],
-			limit: self::LIMIT
-		);
 		$rows = [];
-		foreach ($records as $record) {
+		foreach ($this->checkedIn(characterId: $characterId) as $record) {
 			$rows[] = $this->row(record: $record, character: $character);
 		}
 
 		return $rows;
 	}//end characterRows()
+
+	/**
+	 * The checked-in attendance records of a character.
+	 *
+	 * @param string $characterId The character.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function checkedIn(string $characterId): array {
+		return $this->objectFetcher->getObjectsWithAppAuthority(
+			objectType: 'attendance',
+			filters: ['character' => $characterId, 'status' => 'checked-in'],
+			limit: self::LIMIT
+		);
+	}//end checkedIn()
 
 	/**
 	 * One line of the history.
