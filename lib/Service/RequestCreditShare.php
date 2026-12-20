@@ -66,14 +66,25 @@ class RequestCreditShare {
 		$due = $this->cents(value: $request['amount'] ?? null);
 		$credit = min($credit, $due);
 		$fields = ['paidFromCredit' => $credit, 'amountOpen' => max(0, $due - $credit)];
-		if (($registration['paidFromCredit'] ?? null) === $fields['paidFromCredit']
-			&& ($registration['amountOpen'] ?? null) === $fields['amountOpen']
-		) {
+		if ($this->alreadyStored(registration: $registration, fields: $fields) === true) {
 			return [];
 		}
 
 		return $fields;
 	}//end fields()
+
+	/**
+	 * Whether the registration already carries these credit fields.
+	 *
+	 * @param array<string, mixed>                       $registration The registration.
+	 * @param array{paidFromCredit: int, amountOpen: int} $fields       The credit fields.
+	 *
+	 * @return bool True when nothing changes.
+	 */
+	private function alreadyStored(array $registration, array $fields): bool {
+		return ($registration['paidFromCredit'] ?? null) === $fields['paidFromCredit']
+			&& ($registration['amountOpen'] ?? null) === $fields['amountOpen'];
+	}//end alreadyStored()
 
 	/**
 	 * Whether shillinq settled the whole request from credit.

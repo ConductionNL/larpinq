@@ -403,13 +403,10 @@ class TicketCatalog {
 		$tickets = [];
 		$options = [];
 		foreach ($this->accepted(eventId: $eventId) as $registration) {
-			$ticket = (string)($registration['ticketType'] ?? '');
-			$tickets[$ticket] = (($tickets[$ticket] ?? 0) + 1);
-			foreach ($this->ids(value: $registration['options'] ?? []) as $option) {
-				$options[$option] = (($options[$option] ?? 0) + 1);
-			}
+			$tickets[] = $this->textOf(row: $registration, key: 'ticketType');
+			array_push($options, ...$this->ids(value: $registration['options'] ?? []));
 		}
 
-		return [$tickets, $options];
+		return [array_count_values($tickets), array_count_values($options)];
 	}//end tally()
 }//end class

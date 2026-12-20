@@ -137,6 +137,23 @@ class TransferOffersTest extends TestCase {
 	}//end testOnlyTheRightPeopleOfferAndAccept()
 
 	/**
+	 * An offer that names no account is accepted by nobody, not even a caller
+	 * without an account.
+	 *
+	 * @return void
+	 */
+	public function testAnOfferWithoutARecipientIsAcceptedByNobody(): void {
+		$this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'pieter']);
+		$this->world->store->objects['registration'][self::SANNE_REG]['transferToUid'] = '';
+		try {
+			$this->world->transfers()->accept(registrationId: self::SANNE_REG, actingUid: '');
+			$this->fail(message: 'nobody accepts an offer to nobody');
+		} catch (RegistrationChangeRefusedException $e) {
+			$this->assertSame(expected: 403, actual: $e->getStatus());
+		}
+	}//end testAnOfferWithoutARecipientIsAcceptedByNobody()
+
+	/**
 	 * An offer lapses after 7 days, or at the cancel-by date when that comes
 	 * first; the daily job lapses it, and accepting a lapsed offer is refused.
 	 *

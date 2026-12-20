@@ -223,7 +223,7 @@ class TransferOffers implements TransferOffersInterface {
 			throw new RegistrationChangeRefusedException('There is no open offer on this registration.', 409);
 		}
 
-		if ($actingUid === '' || (string)($registration['transferToUid'] ?? '') !== $actingUid) {
+		if ($this->isOfferedTo(registration: $registration, actingUid: $actingUid) === false) {
 			throw new RegistrationChangeRefusedException('This registration is offered to someone else.', 403);
 		}
 
@@ -231,6 +231,18 @@ class TransferOffers implements TransferOffersInterface {
 			throw new RegistrationChangeRefusedException('This offer has lapsed.', 409);
 		}
 	}//end assertOpenOfferFor()
+
+	/**
+	 * Whether a registration is offered to the acting user.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $actingUid    The acting user, '' when nobody is signed in.
+	 *
+	 * @return bool True when it is offered to them.
+	 */
+	private function isOfferedTo(array $registration, string $actingUid): bool {
+		return $actingUid !== '' && (string)($registration['transferToUid'] ?? '') === $actingUid;
+	}//end isOfferedTo()
 
 	/**
 	 * Withdraw an open offer: the participant or a game master.

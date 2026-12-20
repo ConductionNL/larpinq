@@ -181,22 +181,47 @@ class PaymentSettlementCommand {
 	 * @psalm-suppress MixedAssignment The payments app's event class is an optional dependency.
 	 */
 	private function answer(object $command, RegistrationSettlementRequested $event): ?string {
-		$result = $this->handledResult(command: $command);
-		if (is_array($result) === true && is_string($result['state'] ?? null) === true && $result['state'] !== '') {
-			return $result['state'];
-		}
-
-		$error = '';
-		if (method_exists($command, 'getError') === true) {
-			$error = (string)$command->getError();
+		$state = self::stateOf(result: $this->handledResult(command: $command));
+		if ($state !== '') {
+			return $state;
 		}
 
 		$this->logger->warning(
 			'Larpinq: the payments app did not take the {outcome} of registration {id}: {error}',
-			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId(), 'error' => $error]
+			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId(), 'error' => self::errorOf(command: $command)]
 		);
 		return null;
 	}//end answer()
+
+	/**
+	 * The settlement state a handled command answered, '' when it answered none.
+	 *
+	 * @param mixed $result The command's result.
+	 *
+	 * @return string The state.
+	 */
+	private static function stateOf(mixed $result): string {
+		if (is_array($result) === true && is_string($result['state'] ?? null) === true) {
+			return $result['state'];
+		}
+
+		return '';
+	}//end stateOf()
+
+	/**
+	 * The error a command reports, '' when it reports none.
+	 *
+	 * @param object $command The command.
+	 *
+	 * @return string The error.
+	 */
+	private static function errorOf(object $command): string {
+		if (method_exists($command, 'getError') === true) {
+			return (string)$command->getError();
+		}
+
+		return '';
+	}//end errorOf()
 
 	/**
 	 * The result of a command the payments app handled, or null when it did not take it.

@@ -253,11 +253,28 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 */
 	private function paidAmount(array $registration, string $requestId): float {
 		foreach ($this->leaf->requests(registrationId: (string)($registration['id'] ?? '')) as $request) {
-			if ((string)($request['id'] ?? '') === $requestId && is_numeric($request['amount'] ?? null) === true) {
-				return round((float)$request['amount'], 2);
+			$amount = self::amountOf(request: $request, requestId: $requestId);
+			if ($amount !== null) {
+				return $amount;
 			}
 		}
 
 		return round($this->builder->cents(registration: $registration) / 100, 2);
 	}//end paidAmount()
+
+	/**
+	 * The amount of one payment request when it is the paid one, null otherwise.
+	 *
+	 * @param array<string, mixed> $request   The payment request.
+	 * @param string               $requestId The paid request's id.
+	 *
+	 * @return float|null The amount, rounded to cents.
+	 */
+	private static function amountOf(array $request, string $requestId): ?float {
+		if ((string)($request['id'] ?? '') !== $requestId || is_numeric($request['amount'] ?? null) === false) {
+			return null;
+		}
+
+		return round((float)$request['amount'], 2);
+	}//end amountOf()
 }//end class
