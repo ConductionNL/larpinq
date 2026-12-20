@@ -353,6 +353,8 @@ and does not duplicate or replace any contacts-leaf field.
 
 #### Scenario: userUid is independent of the contacts leaf
 
+@e2e exclude a property of the register declaration, no screen of its own; covered by tests/unit/Settings/PlayerContactsLeafFragmentTest.php::testUserUidAndTheContactsLeafAreIndependent (phpunit)
+
 - GIVEN player "Bob" has a linked OR contact with email "bob@example.com"
   (via the `player-to-contacts-leaf` integration)
 - WHEN a game master separately sets `player.userUid` to `"bob"`
