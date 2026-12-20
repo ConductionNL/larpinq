@@ -245,33 +245,46 @@ class EventRosterService {
 	 *
 	 * @spec openspec/specs/event-checkin-roster/spec.md
 	 */
-	public function recordAttendance(
-		string $eventId,
-		string $characterId,
-		string $status,
-		string $actingUid,
-	): ?array {
+	public function recordAttendance(string $eventId, string $characterId, string $status, string $actingUid): ?array {
 		try {
 			[$existing, $available] = $this->loadAttendance(eventId: $eventId);
 			if ($available === false) {
 				return null;
 			}
 
-			$prior = $existing[$characterId] ?? [];
+			$ids = ['event' => $eventId, 'character' => $characterId, 'status' => $status];
 
-			return $this->objectFetcher->saveObject(
-				objectType: 'attendance',
-				data: (new AttendanceTransition())->payload(
-					ids: ['event' => $eventId, 'character' => $characterId, 'status' => $status],
-					stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
-					prior: $prior
-				),
-				uuid: (new AttendanceTransition())->recordId(prior: $prior)
-			);
+			return $this->saveTransition(ids: $ids, actingUid: $actingUid, prior: ($existing[$characterId] ?? []));
 		} catch (\Exception $exception) {
 			return null;
 		}
 	}//end recordAttendance()
+
+	/**
+	 * Save one attendance transition over the participant's prior record,
+	 * stamped with the acting uid and the server clock.
+	 *
+	 * @param array{event: string, character: string, status: string} $ids       The event, character and status.
+	 * @param string               $actingUid The acting game master's uid.
+	 * @param array<string,mixed>  $prior     The participant's current record, or [].
+	 *
+	 * @return array<string,mixed> The persisted record.
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md
+	 */
+	private function saveTransition(array $ids, string $actingUid, array $prior): array {
+		$transition = new AttendanceTransition();
+
+		return $this->objectFetcher->saveObject(
+			objectType: 'attendance',
+			data: $transition->payload(
+				ids: $ids,
+				stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
+				prior: $prior
+			),
+			uuid: $transition->recordId(prior: $prior)
+		);
+	}//end saveTransition()
 
 	/**
 	 * Whether a status may be recorded over a participant's current one; see
