@@ -43,7 +43,7 @@
         "Ability Name": "Ability Name",
         "Advanced settings": "Advanced settings",
         "Affected Characters": "Affected Characters",
-        "All worlds": "All settings",
+        "All worlds": "All worlds",
         "Amount of copper pieces": "Amount of copper pieces",
         "Amount of gold pieces": "Amount of gold pieces",
         "Amount of silver pieces": "Amount of silver pieces",
@@ -163,7 +163,7 @@
         "No events yet": "No events yet",
         "No prerequisites": "No prerequisites",
         "No skill data available": "No skill data available",
-        "No skills exist yet for the selected world.": "No skills exist yet for the selected setting.",
+        "No skills exist yet for the selected world.": "No skills exist yet for the selected world.",
         "No skills to show": "No skills to show",
         "No-show": "No-show",
         "None. This is a root skill.": "None. This is a root skill.",
@@ -1222,7 +1222,8 @@
         "When the game master recorded the check-out (server-stamped; ignored from the client body)": "When the game master recorded the check-out (server-stamped; ignored from the client body)",
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
-        "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)"
+        "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optional world (campaign) this character belongs to. Empty means shared across all worlds."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

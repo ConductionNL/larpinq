@@ -49,7 +49,7 @@ export const templateDownload = {
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	async mounted() {
-		const state = await fetchCharacterPdfTemplates()
+		const state = await fetchCharacterPdfTemplates(this.category)
 		this.available = state.available
 		this.forbidden = state.forbidden === true
 		this.templates = state.templates

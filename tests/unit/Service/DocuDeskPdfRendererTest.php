@@ -296,6 +296,56 @@ class DocuDeskPdfRendererTest extends TestCase {
 	}
 
 	/**
+	 * The picker of one kind never offers the other kind (RUN-003); an
+	 * uncategorised legacy template counts as a character sheet.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesSeparatesRunSheetsFromCharacterSheets(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willReturn([
+			['id' => 'run', 'name' => 'Field Run-Sheet', 'category' => 'runsheet'],
+			['id' => 'std', 'name' => 'Standard Character Sheet', 'category' => 'charactersheet'],
+			['id' => 'old', 'name' => 'Legacy'],
+		]);
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(
+			expected: [['id' => 'std', 'name' => 'Standard Character Sheet'], ['id' => 'old', 'name' => 'Legacy']],
+			actual: $this->renderer->listTemplates()
+		);
+		self::assertSame(
+			expected: [['id' => 'run', 'name' => 'Field Run-Sheet']],
+			actual: $this->renderer->listTemplates(category: 'runsheet')
+		);
+	}
+
+	/**
+	 * With only character sheets there are no run-sheet templates.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testNoRunSheetTemplatesAvailableWithoutThatCategory(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willReturn([
+			['id' => 'std', 'name' => 'Standard', 'category' => 'charactersheet'],
+		]);
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates(category: 'runsheet'));
+	}
+
+	/**
 	 * Without the document app's template service there are no templates.
 	 *
 	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
@@ -322,6 +372,25 @@ class DocuDeskPdfRendererTest extends TestCase {
 			->addMethods(['getTemplatesByNamespace'])
 			->getMock();
 		$templateService->method('getTemplatesByNamespace')->willReturn('nothing');
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
+	 * A failing template read gives no templates instead of an error.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWhenTheReadThrows(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willThrowException(new Exception('database gone'));
 
 		$this->container->method('get')->willReturn($templateService);
 

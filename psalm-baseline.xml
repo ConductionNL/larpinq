@@ -217,7 +217,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function getTemplate(string $templateId): ?array {]]></code>
       <code><![CDATA[public function isDocuDeskAvailable(): bool {]]></code>
-      <code><![CDATA[public function listTemplates(): array {]]></code>
       <code><![CDATA[public function normaliseTemplateId(string $template): ?string {]]></code>
       <code><![CDATA[public function render(array $templateData, array $context): ?string {]]></code>
     </MissingOverrideAttribute>

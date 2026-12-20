@@ -181,10 +181,10 @@ Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs followin
 
 #### Scenario: SettingsService CONFIG_KEYS alignment
 
-- GIVEN `SettingsService` defines CONFIG_KEYS as: register, character_schema, player_schema, ability_schema, skill_schema, item_schema, condition_schema, effect_schema, event_schema, setting_schema
+- GIVEN `SettingsService` defines CONFIG_KEYS as `register` plus, for every object type, `{type}_schema`, `{type}_register` and `{type}_source`
 - WHEN `getSettings()` is called
-- THEN only these 10 keys MUST be returned from IAppConfig
-- AND this simplified key structure (single register, per-type schemas) represents a newer configuration model
+- THEN exactly the CONFIG_KEYS MUST be returned from IAppConfig, each defaulting to ""
+- AND every `{type}_register` and `{type}_schema` that RegisterObjectFetcher reads at runtime MUST be among them, so a settings edit never leaves a register stale
 
 ---
 
@@ -422,15 +422,11 @@ The app MUST declare correct metadata in `info.xml` for Nextcloud compatibility.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `register` | string | "" | Shared OpenRegister register ID |
-| `character_schema` | string | "" | OpenRegister schema ID for characters |
-| `player_schema` | string | "" | OpenRegister schema ID for players |
-| `ability_schema` | string | "" | OpenRegister schema ID for abilities |
-| `skill_schema` | string | "" | OpenRegister schema ID for skills |
-| `item_schema` | string | "" | OpenRegister schema ID for items |
-| `condition_schema` | string | "" | OpenRegister schema ID for conditions |
-| `effect_schema` | string | "" | OpenRegister schema ID for effects |
-| `event_schema` | string | "" | OpenRegister schema ID for events |
-| `setting_schema` | string | "" | OpenRegister schema ID for settings |
+| `{type}_schema` | string | "" | OpenRegister schema ID for that object type |
+| `{type}_register` | string | "" | OpenRegister register ID for that object type |
+| `{type}_source` | string | "" | Where that object type is stored |
+
+`{type}` is every object type of the register: character, player, ability, skill, item, condition, effect, event, setting, attendance, staffinvite, lorepage, characterfield, faction, factionmember, relationship, characterbuild, xpaward, registration, tickettype, registrationoption, accesscode, castingpreference, crewrole, crewassignment, eventcarerecord, eventmessage, helpquestion, helpmessage. The list in `SettingsService::CONFIG_KEYS` is the source of truth.
 
 ### Settings API Response Structure
 

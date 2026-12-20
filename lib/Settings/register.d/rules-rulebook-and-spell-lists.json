@@ -46,6 +46,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this list belongs to. Empty means shared across all worlds.",
             "visible": false

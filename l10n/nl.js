@@ -1342,7 +1342,8 @@ OC.L10N.register(
         "When the game master recorded the check-out (server-stamped; ignored from the client body)": "Wanneer de spelleider het uitchecken heeft vastgelegd (door de server ingevuld; genegeerd als de client het meestuurt)",
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud-uid van de spelleider die het uitchecken heeft vastgelegd (door de server ingevuld; genegeerd als de client het meestuurt)",
         "When the post-event feedback invitation was sent (server-stamped)": "Wanneer de uitnodiging voor feedback na het evenement is verstuurd (door de server ingevuld)",
-        "When the post-event feedback reminder was sent (server-stamped)": "Wanneer de herinnering voor feedback na het evenement is verstuurd (door de server ingevuld)"
+        "When the post-event feedback reminder was sent (server-stamped)": "Wanneer de herinnering voor feedback na het evenement is verstuurd (door de server ingevuld)",
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optionele wereld (campagne) waar dit personage bij hoort. Leeg betekent gedeeld met alle werelden."
     },
     "nplurals=2; plural=(n != 1);"
 )

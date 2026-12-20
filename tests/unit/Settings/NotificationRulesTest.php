@@ -61,16 +61,24 @@ class NotificationRulesTest extends TestCase {
 	}
 
 	/**
-	 * Approval fires on the move to approved and reaches the owning player's uid.
+	 * Approval fires on the move to approved and reaches the owning player's uid,
+	 * the character's manage-ACL holders and the gamemasters group.
 	 *
 	 * @return void
 	 */
-	public function testApprovalNotifiesThePlayerByOwnerUid(): void {
+	public function testApprovalNotifiesThePlayerTheManagersAndTheGameMasters(): void {
 		$rule = $this->schema(name: 'character')['x-openregister-notifications']['character-approved'];
 
 		self::assertSame(expected: 'updated', actual: $rule['trigger']['type']);
 		self::assertSame(expected: 'approved', actual: $rule['trigger']['condition']['value']);
-		self::assertSame(expected: [['kind' => 'field', 'field' => 'ownerUid']], actual: $rule['recipients']);
+		self::assertSame(
+			expected: [
+				['kind' => 'field', 'field' => 'ownerUid'],
+				['kind' => 'object-acl', 'permission' => 'manage'],
+				['kind' => 'groups', 'groups' => ['gamemasters']],
+			],
+			actual: $rule['recipients']
+		);
 		self::assertStringContainsString(needle: '{{name}}', haystack: $rule['subject']['en']);
 		self::assertStringContainsString(needle: '{{name}}', haystack: $rule['subject']['nl']);
 	}

@@ -414,6 +414,8 @@ delegating to the same DocuDesk pipeline as character sheets.
 
 #### Scenario: Run-sheet templates do not pollute the character-sheet picker
 
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testListTemplatesSeparatesRunSheetsFromCharacterSheets (phpunit)
+
 - GIVEN templates "Field Run-Sheet" (category=runsheet) and "Standard Character Sheet" (category=charactersheet) exist under namespace=larpingapp
 - WHEN the user opens the character PDF download modal
 - THEN only "Standard Character Sheet" MUST be offered
@@ -505,6 +507,8 @@ modal pattern and graceful degradation as the character sheet.
 - AND a direct GET of `/events/{id}/runsheet/{template}` MUST return 424
 
 #### Scenario: No run-sheet templates available
+
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testNoRunSheetTemplatesAvailableWithoutThatCategory (phpunit)
 
 - GIVEN DocuDesk is enabled but no template with namespace=larpingapp and category=runsheet exists
 - WHEN the GM opens the run-sheet modal
