@@ -82,6 +82,18 @@ export function hasChanges(changes) {
 }
 
 /**
+ * The PATCH body of a build: the build's three lists, each an array.
+ *
+ * @param {object} lists The `lists` block of the report.
+ * @return {Record<string, Array<unknown>>} The lists to store.
+ */
+function buildBody(lists) {
+	return Object.fromEntries(
+		BUILD_LISTS.map((list) => [list, Array.isArray(lists?.[list]) ? lists[list] : []]),
+	)
+}
+
+/**
  * Apply a build: replace the character's three lists with the build's in one
  * PATCH (REQ-CMB-003). A refusal carries the listener's message and, when the
  * XP budget is short, its budget block.
@@ -93,17 +105,9 @@ export function hasChanges(changes) {
  * @spec openspec/specs/character-builds/spec.md
  */
 export async function applyBuild(characterId, lists) {
-	const body = {}
-	for (const list of BUILD_LISTS) {
-		body[list] = Array.isArray(lists?.[list]) ? lists[list] : []
-	}
 	const response = await fetch(
 		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{
-			method: 'PATCH',
-			headers: jsonHeaders(),
-			body: JSON.stringify(body),
-		},
+		{ method: 'PATCH', headers: jsonHeaders(), body: JSON.stringify(buildBody(lists)) },
 	)
 	if (response.ok) {
 		return { ok: true, message: '', shortfall: 0 }

@@ -49,11 +49,9 @@ export async function fetchAwardRoster(eventId) {
 	} catch {
 		return { status: 'failed', ...empty }
 	}
-	if (response.status === 401 || response.status === 403) {
-		return { status: 'forbidden', ...empty }
-	}
 	if (!response.ok) {
-		return { status: 'failed', ...empty }
+		const forbidden = response.status === 401 || response.status === 403
+		return { status: forbidden ? 'forbidden' : 'failed', ...empty }
 	}
 	return rosterOf(await bodyOf(response))
 }
@@ -140,15 +138,7 @@ export function rowsToSave(rows, defaultAmount, defaultReason) {
 export async function saveAwards(eventId, rows) {
 	let response
 	try {
-		response = await fetch(eventUrl(eventId, 'xp-awards'), {
-			method: 'POST',
-			headers: {
-				requesttoken: getRequestToken(),
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
-			},
-			body: JSON.stringify({ rows }),
-		})
+		response = await fetch(eventUrl(eventId, 'xp-awards'), awardsRequest(rows))
 	} catch (error) {
 		return awardFailure(error?.message || error)
 	}
@@ -157,6 +147,24 @@ export async function saveAwards(eventId, rows) {
 		return awardFailure(body.error || response.status)
 	}
 	return awardsSaved(body)
+}
+
+/**
+ * The POST request that saves the rows.
+ *
+ * @param {Array<object>} rows The rows from rowsToSave().
+ * @return {RequestInit} The fetch options.
+ */
+function awardsRequest(rows) {
+	return {
+		method: 'POST',
+		headers: {
+			requesttoken: getRequestToken(),
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify({ rows }),
+	}
 }
 
 /**

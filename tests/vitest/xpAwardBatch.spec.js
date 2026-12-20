@@ -157,6 +157,19 @@ describe('the server calls', () => {
 		expect((await fetchAwardRoster(EVENT)).status).toBe('forbidden')
 	})
 
+	it('says forbidden on a 401 too, and failed on any other refusal', async () => {
+		mockFetch({ ok: false, status: 401, json: {} })
+		expect((await fetchAwardRoster(EVENT)).status).toBe('forbidden')
+		mockFetch({ ok: false, status: 500, json: {} })
+		expect((await fetchAwardRoster(EVENT)).status).toBe('failed')
+	})
+
+	it('sends the rows as JSON', async () => {
+		const fetch = mockFetch({ json: { created: [], refused: [] } })
+		await saveAwards(EVENT, [])
+		expect(fetch.mock.calls[0][1].headers['Content-Type']).toBe('application/json')
+	})
+
 	it('posts the rows and returns what was made and refused', async () => {
 		const fetch = mockFetch({
 			json: {
