@@ -169,21 +169,10 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 */
 	public function addParticipant(string $registrationId, string $actingUid, array $participant): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		$signedUp = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
-		if ($signedUp === false || (string)($registration['status'] ?? '') === 'cancelled') {
-			throw new RegistrationChangeRefusedException('Only the person who signed up can add participants to this booking.', 403);
-		}
+		$this->assertMayAddTo(registration: $registration, actingUid: $actingUid);
 
 		$player = $this->participant(actingUid: $actingUid, participant: $participant);
-		$group = (string)($registration['bookingGroup'] ?? '');
-		if ($group === '') {
-			$group = $this->uuid();
-			$this->fetcher->saveObjectWithAppAuthority(
-				objectType: 'registration',
-				data: ['bookingGroup' => $group, 'bookedByUid' => $actingUid],
-				uuid: $registrationId
-			);
-		}
+		$group  = $this->bookingGroupOf(registration: ['id' => $registrationId] + $registration, actingUid: $actingUid);
 
 		return $this->fetcher->saveObjectWithAppAuthority(
 			objectType: 'registration',
@@ -197,6 +186,51 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 			]
 		);
 	}//end addParticipant()
+
+	/**
+	 * Refuse an add to a booking the caller did not sign up for, or that is cancelled.
+	 *
+	 * @param array<string, mixed> $registration The caller's registration.
+	 * @param string $actingUid Who books.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When the caller may not add to this booking.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function assertMayAddTo(array $registration, string $actingUid): void {
+		$signedUp = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
+		if ($signedUp === false || (string)($registration['status'] ?? '') === 'cancelled') {
+			throw new RegistrationChangeRefusedException('Only the person who signed up can add participants to this booking.', 403);
+		}
+	}//end assertMayAddTo()
+
+	/**
+	 * The booking group of the caller's registration, starting one on it when it has none yet.
+	 *
+	 * @param array<string, mixed> $registration The caller's registration, with its id.
+	 * @param string $actingUid Who books.
+	 *
+	 * @return string The booking group.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function bookingGroupOf(array $registration, string $actingUid): string {
+		$group = (string)($registration['bookingGroup'] ?? '');
+		if ($group !== '') {
+			return $group;
+		}
+
+		$group = $this->uuid();
+		$this->fetcher->saveObjectWithAppAuthority(
+			objectType: 'registration',
+			data: ['bookingGroup' => $group, 'bookedByUid' => $actingUid],
+			uuid: (string)$registration['id']
+		);
+
+		return $group;
+	}//end bookingGroupOf()
 
 	/**
 	 * What the caller may change on a registration now, for the page.

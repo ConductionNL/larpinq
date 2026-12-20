@@ -196,6 +196,22 @@ class RegistrationChangeServiceTest extends TestCase {
 	}//end testOnlyTheBookerAddsParticipants()
 
 	/**
+	 * A cancelled booking takes no new participants, not even from its booker.
+	 *
+	 * @return void
+	 */
+	public function testACancelledBookingTakesNoNewParticipants(): void {
+		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'cancelled', more: ['submitterUid' => 'joris']);
+
+		try {
+			$this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
+			$this->fail(message: 'a cancelled booking must refuse a new participant');
+		} catch (RegistrationChangeRefusedException $e) {
+			$this->assertSame(expected: 403, actual: $e->getStatus());
+		}
+	}//end testACancelledBookingTakesNoNewParticipants()
+
+	/**
 	 * A player the booker booked before is added again by id, without a new player.
 	 *
 	 * @covers \OCA\Larpinq\Service\RegistrationChangeService
