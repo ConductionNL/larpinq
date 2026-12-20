@@ -208,4 +208,35 @@ class CharacterStatStagesTest extends TestCase {
 
 		self::assertSame(expected: [11, 9], actual: [$stats['str']['value'], $stats['dex']['value']]);
 	}
+
+	/**
+	 * Skills, items and conditions stored in OpenRegister all feed one stat, in that order, each with its audit line.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-rpg-system-in-openregister-mode
+	 *
+	 * @return void
+	 */
+	public function testSkillItemAndConditionEffectsChainOnOneStat(): void {
+		$stat = $this->service(world: [
+			'ability' => [['id' => 'hp', 'name' => 'Hit Points', 'base' => 20]],
+			'effect' => [
+				['id' => 'tough', 'name' => 'Tough +5', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['hp']],
+				['id' => 'mail', 'name' => 'Mail +3', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['hp']],
+				['id' => 'wound', 'name' => 'Wounded -2', 'modifier' => 2, 'modification' => 'negative', 'abilities' => ['hp']],
+			],
+			'skill' => [['id' => 'endurance', 'name' => 'Endurance', 'effects' => ['tough']]],
+			'item' => [['id' => 'excalibur-mail', 'name' => 'Chain Mail', 'unique' => true, 'effects' => ['mail']]],
+			'condition' => [['id' => 'bleeding', 'name' => 'Bleeding', 'effects' => ['wound']]],
+		])->calculateCharacter([
+			'id' => 'lancelot',
+			'skills' => ['endurance'],
+			'items' => ['excalibur-mail'],
+			'conditions' => ['bleeding'],
+		])['stats']['hp'];
+
+		self::assertSame(expected: 26, actual: $stat['value'], message: '20 + 5 + 3 - 2');
+		self::assertSame(expected: ['skill', 'item', 'condition'], actual: array_column($stat['audit'], 'source'));
+		self::assertSame(expected: [20, 25, 28], actual: array_column($stat['audit'], 'old'));
+		self::assertSame(expected: [25, 28, 26], actual: array_column($stat['audit'], 'new'));
+	}//end testSkillItemAndConditionEffectsChainOnOneStat()
 }//end class

@@ -390,6 +390,8 @@ All RPG entities have a dual data model. Internal storage is skeletal; full func
 
 #### Scenario: RPG system in OpenRegister mode
 
+@e2e exclude the stat engine, no screen of its own; covered by tests/unit/Service/CharacterStatStagesTest.php::testSkillItemAndConditionEffectsChainOnOneStat (phpunit) and tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
+
 - GIVEN all entity types are configured for OpenRegister
 - WHEN a game master creates skills with effects, items with unique flags, conditions with effects
 - AND assigns them to characters
