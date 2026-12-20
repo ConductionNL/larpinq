@@ -368,9 +368,11 @@ describe('ranking', () => {
 	})
 
 	it('fails when the registration cannot be read', async () => {
-		fakeFetch([[`${OBJECTS}/larping_registration/r-x`, 404, {}]])
+		const calls = fakeFetch([[`${OBJECTS}/larping_registration/r-x`, 404, {}]])
 
 		expect(await fetchRegistrationCasting('r-x')).toEqual({ state: 'failed' })
 		expect(await fetchRegistrationCasting('')).toEqual({ state: 'failed' })
+		// Nothing else is read once the registration is missing.
+		expect(calls.map((call) => call.url)).toEqual([`${OBJECTS}/larping_registration/r-x`])
 	})
 })

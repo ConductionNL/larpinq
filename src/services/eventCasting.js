@@ -272,16 +272,30 @@ export async function fetchEventCasting(eventId) {
 	if (proposal.state !== 'ok') {
 		return { state: proposal.state }
 	}
-	const [registrations, ticketTypes, roles] = await Promise.all([
-		listObjects('larping_registration', { event: eventId }),
-		listObjects('larping_ticket_type', { event: eventId }),
-		listObjects('larping_crew_role', { event: eventId }),
-	])
-	if ([registrations, ticketTypes, roles].includes(null)) {
+	const lists = await eventLists(eventId)
+	if (lists.includes(null)) {
 		return { state: 'failed' }
 	}
+	const [registrations, ticketTypes, roles] = lists
 	const assignments = await crewAssignmentsOf(roles)
 	return { state: 'ok', proposal, registrations, ticketTypes, roles, assignments }
+}
+
+/**
+ * The registrations, ticket types and crew roles of an event; null for a list
+ * that could not be read.
+ *
+ * @param {string} eventId The event uuid.
+ * @return {Promise<Array<Array<object>|null>>} The three lists, in that order.
+ *
+ * @spec openspec/specs/event-casting/spec.md
+ */
+function eventLists(eventId) {
+	return Promise.all(
+		['larping_registration', 'larping_ticket_type', 'larping_crew_role'].map(
+			(schema) => listObjects(schema, { event: eventId }),
+		),
+	)
 }
 
 /**
@@ -405,20 +419,32 @@ function changeFor({ character, rank }, existing) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export async function fetchRegistrationCasting(registrationId) {
-	if (!registrationId) {
+	const registration = await readRegistration(registrationId)
+	if (registration === null) {
 		return { state: 'failed' }
+	}
+	const eventId = String(registration.event ?? '')
+	const rest = await castingRest({ eventId, registrationId })
+	return rest ? { state: 'ok', registration, ...rest } : { state: 'failed' }
+}
+
+/**
+ * One registration, or null without an id or when it cannot be read.
+ *
+ * @param {string} registrationId The registration uuid.
+ * @return {Promise<object|null>} The registration.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+async function readRegistration(registrationId) {
+	if (!registrationId) {
+		return null
 	}
 	const response = await fetch(
 		generateUrl(`${OBJECTS}/larping_registration/${encodeURIComponent(registrationId)}`),
 		{ headers: jsonHeaders() },
 	)
-	if (!response.ok) {
-		return { state: 'failed' }
-	}
-	const registration = await bodyOf(response)
-	const eventId = String(registration.event ?? '')
-	const rest = await castingRest({ eventId, registrationId })
-	return rest ? { state: 'ok', registration, ...rest } : { state: 'failed' }
+	return response.ok ? await bodyOf(response) : null
 }
 
 /**
@@ -449,12 +475,8 @@ async function castingRest({ eventId, registrationId }) {
 	if (!eventResponse.ok || [characters, preferences, assignments].includes(null)) {
 		return null
 	}
-	return {
-		event: await bodyOf(eventResponse),
-		characters,
-		preferences,
-		crew: await crewOf(eventId, assignments),
-	}
+	const event = await bodyOf(eventResponse)
+	return { event, characters, preferences, crew: await crewOf(eventId, assignments) }
 }
 
 /**
