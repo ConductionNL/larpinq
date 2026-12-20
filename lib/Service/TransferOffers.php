@@ -250,23 +250,33 @@ class TransferOffers implements TransferOffersInterface {
 		$lapsed = 0;
 		$open = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['transferStatus' => self::OFFERED], limit: self::PAGE);
 		foreach ($open as $registration) {
-			if ($this->hasLapsed(registration: $registration, now: $now) === false) {
-				continue;
-			}
-
-			try {
-				$this->save(registrationId: (string)($registration['id'] ?? ''), fields: ['transferStatus' => 'lapsed', 'transferToUid' => '']);
-				$lapsed++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'Larpinq: the transfer offer on registration {id} did not lapse.',
-					['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
-				);
+			if ($this->hasLapsed(registration: $registration, now: $now) === true) {
+				$lapsed += $this->lapseOffer(registration: $registration);
 			}
 		}
 
 		return $lapsed;
 	}//end lapse()
+
+	/**
+	 * Lapse the offer on one registration.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return int 1 when the offer lapsed, 0 when storing it failed.
+	 */
+	private function lapseOffer(array $registration): int {
+		try {
+			$this->save(registrationId: (string)($registration['id'] ?? ''), fields: ['transferStatus' => 'lapsed', 'transferToUid' => '']);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Larpinq: the transfer offer on registration {id} did not lapse.',
+				['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
+			);
+			return 0;
+		}
+	}//end lapseOffer()
 
 	/**
 	 * Whether an offer stood 7 days, or the cancel-by date came.

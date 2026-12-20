@@ -175,13 +175,7 @@ final class ApiPathAliases {
 				continue;
 			}
 
-			$alias = array_merge(
-				$route,
-				[
-					'url'     => self::versioned(path: self::renamed(path: $url)),
-					'postfix' => ($route['postfix'] ?? '').'v1',
-				]
-			);
+			$alias = self::aliasOf(route: $route, url: $url);
 			if (isset($declared[self::key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
@@ -190,6 +184,25 @@ final class ApiPathAliases {
 		return $aliases;
 
 	}//end aliasesOf()
+
+	/**
+	 * The versioned alias of a deprecated route: its renamed path under /v1, with its own postfix.
+	 *
+	 * @param array<string, mixed> $route The deprecated route.
+	 * @param string               $url   The route's path with a leading slash.
+	 *
+	 * @return array<string, mixed> The alias route.
+	 */
+	private static function aliasOf(array $route, string $url): array {
+		return array_merge(
+			$route,
+			[
+				'url'     => self::versioned(path: self::renamed(path: $url)),
+				'postfix' => ($route['postfix'] ?? '').'v1',
+			]
+		);
+
+	}//end aliasOf()
 
 	/**
 	 * Whether a route is the API fallback, a single placeholder after `/api/` that spans segments.

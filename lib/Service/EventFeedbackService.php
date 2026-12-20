@@ -142,17 +142,30 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			}
 
 			$counts['events']++;
-			try {
-				$done = $this->forEvent(run: $run);
-				$counts['invited']  += $done['invited'];
-				$counts['reminded'] += $done['reminded'];
-			} catch (Throwable $e) {
-				$this->logger->error('Larpinq: feedback for event {id} was not sent.', ['id' => (string)($event['id'] ?? ''), 'exception' => $e]);
-			}
+			$done = $this->sendFor(run: $run, event: $event);
+			$counts['invited']  += $done['invited'];
+			$counts['reminded'] += $done['reminded'];
 		}
 
 		return $counts;
 	}//end daily()
+
+	/**
+	 * Send one event's invitations and reminders; a failure is logged and counts nothing.
+	 *
+	 * @param array{event: array, formId: int, remindFrom: DateTimeImmutable, now: DateTimeImmutable} $run   The event's open feedback run.
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return array{invited: int, reminded: int} What was sent.
+	 */
+	private function sendFor(array $run, array $event): array {
+		try {
+			return $this->forEvent(run: $run);
+		} catch (Throwable $e) {
+			$this->logger->error('Larpinq: feedback for event {id} was not sent.', ['id' => (string)($event['id'] ?? ''), 'exception' => $e]);
+			return ['invited' => 0, 'reminded' => 0];
+		}
+	}//end sendFor()
 
 	/**
 	 * Who was invited to give feedback on an event and who answered, for game masters (REQ-EPS-004).
