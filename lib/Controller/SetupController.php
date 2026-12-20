@@ -480,6 +480,16 @@ class SetupController extends Controller {
 			);
 		}
 
+		return $this->provisioned();
+
+	}//end provisionRegister()
+
+	/**
+	 * Provision the register and answer what was done, or the failure with its reason.
+	 *
+	 * @return DataResponse `{ success, message }`.
+	 */
+	private function provisioned(): DataResponse {
 		try {
 			return new DataResponse(['success' => true, 'message' => $this->provisionedMessage()]);
 		} catch (\Throwable $e) {
@@ -490,7 +500,7 @@ class SetupController extends Controller {
 			);
 		}//end try
 
-	}//end provisionRegister()
+	}//end provisioned()
 
 	/**
 	 * A failed provisioning response.
