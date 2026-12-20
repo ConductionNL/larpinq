@@ -17,7 +17,8 @@
 
 import type { APIRequestContext } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request, test } from '@playwright/test'
+import { BASE_URL } from '../_base-url.ts'
 import {
 	cleanupLedger,
 	createObject,
@@ -243,5 +244,68 @@ test.describe('rules-unique-holder-enforcement', () => {
 		expect(body.errors.unique[0].heldBy).toEqual(
 			expect.arrayContaining([queenName, bertramName]),
 		)
+	})
+
+	// @e2e rpg-system::a-dutch-speaking-game-master-sees-the-holder
+	test('a Dutch-speaking game master reads the refusal in Dutch, with the holder named', async () => {
+		const uid = `nl-gm-${Date.now()}`
+		const password = `Nl-${crypto.randomUUID()}`
+		const ocs = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+		const made = await api.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
+			headers: ocs,
+			form: { userid: uid, password, 'groups[]': 'admin', language: 'nl' },
+		})
+		expect(made.ok()).toBe(true)
+		const dutch = await request.newContext({
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { username: uid, password, send: 'always' },
+		})
+		try {
+			const crown = ledger.track(
+				'item',
+				await createObject(api, 'item', {
+					name: fixtureName('Crown of Aldmoor'),
+					unique: true,
+				}),
+			)
+			const queenName = fixtureName('Queen Isolde')
+			ledger.track(
+				'character',
+				await createObject(api, 'character', {
+					ocName: playerRef,
+					name: queenName,
+					items: [crown],
+				}),
+			)
+			const bertram = ledger.track(
+				'character',
+				await createObject(api, 'character', {
+					ocName: playerRef,
+					name: fixtureName('Sir Bertram'),
+				}),
+			)
+
+			// The character page shows this field error as the server words it.
+			const res = await dutch.patch(
+				`${OR_BASE}/${REGISTER_ID}/${SCHEMA_IDS.character}/${bertram}`,
+				{
+					headers: {
+						'OCS-APIRequest': 'true',
+						'Content-Type': 'application/json',
+					},
+					data: { items: [crown] },
+				},
+			)
+
+			expect(res.status()).toBe(422)
+			const message = (await res.json()).errors.items[0].message
+			expect(message).toContain('is al in bezit van')
+			expect(message).toContain(queenName)
+		} finally {
+			await dutch.dispose()
+			await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid}`, {
+				headers: ocs,
+			})
+		}
 	})
 })

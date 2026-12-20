@@ -311,7 +311,12 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'PDF generation failed. Please contact your administrator.'], statusCode: 500);
 		}
 
-		$fileName = ((string)($character['name'] ?? 'character')) . '_character_sheet.pdf';
+		$name = trim((string)($character['name'] ?? ''));
+		if ($name === '') {
+			$name = 'character';
+		}
+
+		$fileName = $name . '_character_sheet.pdf';
 
 		return new DataDownloadResponse($pdfString, $fileName, 'application/pdf');
 	}//end characterSheetFile()

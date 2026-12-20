@@ -27,6 +27,8 @@ character write MUST be refused when any pool would go below zero.
 
 #### Scenario: Out of mana, not out of XP
 
+@e2e exclude covered by tests/unit/Service/SkillRequirementPoolsTest.php::testASpellIsRefusedOnManaWhileXpIsFine (phpunit)
+
 - GIVEN "Mirela the Wanderer" has 30 XP left and 2 mana
 - WHEN a game master adds "Firebolt" (3 mana) to her skills
 - THEN the write is refused with a shortfall of 1 on "Mana"

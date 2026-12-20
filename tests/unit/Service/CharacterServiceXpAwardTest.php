@@ -35,6 +35,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 	 * @param array $effects The effects.
 	 * @param array $skills The skills.
 	 * @param array $xpAwards The XP awards.
+	 * @param array $events The events.
 	 *
 	 * @return CharacterService The service over a world with these abilities, effects, skills and awards.
 	 */
@@ -43,15 +44,17 @@ class CharacterServiceXpAwardTest extends TestCase {
 		array $effects = [],
 		array $skills = [],
 		array $xpAwards = [],
+		array $events = [],
 	): CharacterService {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
-			function (string $type) use ($abilities, $effects, $skills, $xpAwards): array {
+			function (string $type) use ($abilities, $effects, $skills, $xpAwards, $events): array {
 				return match ($type) {
 					'ability' => $abilities,
 					'effect' => $effects,
 					'skill' => $skills,
 					'xpAward' => $xpAwards,
+					'event' => $events,
 					default => [],
 				};
 			}
@@ -125,6 +128,35 @@ class CharacterServiceXpAwardTest extends TestCase {
 	}
 
 	/**
+	 * A skill effect, an event effect and an award land on XP in that order,
+	 * and the total is base - 10 + 2 + 5.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSkillEffectEventEffectAndAwardCombineInOrder(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 20]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 10, 'modification' => 'negative', 'abilities' => ['xpid']],
+			['id' => 'feast', 'name' => 'Feast', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 's1', 'name' => 'Veteran', 'effects' => ['cost']]];
+		$events = [['id' => 'ev-1', 'name' => 'Winter Court', 'effects' => ['feast']]];
+		$xpAwards = [['id' => 'a1', 'character' => 'char-1', 'event' => 'ev-1', 'amount' => 5]];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills, xpAwards: $xpAwards, events: $events);
+
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['s1'], 'events' => ['ev-1']]);
+
+		self::assertSame(expected: 20 - 10 + 2 + 5, actual: $result['stats']['xpid']['value']);
+		$audit = $result['stats']['xpid']['audit'];
+		self::assertSame(
+			expected: [['effect', 'skill'], ['effect', 'event'], ['xpAward', null]],
+			actual: array_map(static fn (array $entry): array => [$entry['type'], $entry['source'] ?? null], $audit)
+		);
+	}
+
+	/**
 	 * Four stage regression unchanged when no awards.
 	 *
 	 * @return void
@@ -154,6 +186,26 @@ class CharacterServiceXpAwardTest extends TestCase {
 
 		$result = $service->calculateCharacter(['id' => 'char-1', 'name' => 'Hero']);
 		self::assertSame(expected: 0, actual: $result['stats']['xpid']['value']);
+	}
+
+	/**
+	 * An award whose event is gone still counts; one whose character is gone is ignored.
+	 *
+	 * @return void
+	 */
+	public function testDanglingAwardReferencesAreSkippedGracefully(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 0]];
+		$xpAwards = [
+			['id' => 'a1', 'character' => 'char-1', 'event' => 'gone-event', 'amount' => 4],
+			['id' => 'a2', 'character' => 'gone-character', 'event' => 'ev-1', 'amount' => 9],
+			['id' => 'a3', 'character' => 'char-1', 'amount' => 2],
+		];
+		$service = $this->makeService(abilities: $abilities, xpAwards: $xpAwards);
+
+		$result = $service->calculateCharacter(['id' => 'char-1', 'name' => 'Hero']);
+
+		self::assertSame(expected: 6, actual: $result['stats']['xpid']['value']);
+		self::assertCount(expectedCount: 2, haystack: $result['stats']['xpid']['audit']);
 	}
 
 	/**
