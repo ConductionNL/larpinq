@@ -58,6 +58,7 @@ class RepairStrandedSettingReferences extends RegisterBackfillStep implements IR
 	 *
 	 * @spec openspec/specs/setting-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Make Larpinq rows that point at a deleted world shared again';
 	}//end getName()
@@ -71,6 +72,7 @@ class RepairStrandedSettingReferences extends RegisterBackfillStep implements IR
 	 *
 	 * @spec openspec/specs/setting-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$worlds = [];

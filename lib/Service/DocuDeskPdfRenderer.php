@@ -53,10 +53,14 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 */
 	public const TEMPLATE_NAMESPACE = 'larpingapp';
 
-	/** The category of character-sheet templates; uncategorised templates count as these. */
+	/**
+	 * The category of character-sheet templates; uncategorised templates count as these.
+	 */
 	public const CATEGORY_CHARACTER_SHEET = 'charactersheet';
 
-	/** The category of event run-sheet templates. */
+	/**
+	 * The category of event run-sheet templates.
+	 */
 	public const CATEGORY_RUN_SHEET = 'runsheet';
 
 	/**
@@ -153,6 +157,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
+	#[\Override]
 	public function listTemplates(string $category = self::CATEGORY_CHARACTER_SHEET): array {
 		try {
 			$templateService = FleetAppId::getService($this->container, 'filinq', 'Service\TemplateService');
@@ -195,7 +200,11 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 * @return bool True when the row is in the category.
 	 */
 	private function inCategory(mixed $row, string $category): bool {
-		$own = is_array($row) === true ? ($row['category'] ?? '') : '';
+		$own = '';
+		if (is_array($row) === true) {
+			$own = ($row['category'] ?? '');
+		}
+
 		if (is_string($own) === false || $own === '') {
 			$own = self::CATEGORY_CHARACTER_SHEET;
 		}
