@@ -133,15 +133,16 @@ class CancellationPolicy {
 	 * @return DateTimeImmutable|null The date.
 	 */
 	private function dateOf(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
+		if (is_string($value) === true && $value !== '') {
+			try {
+				return new DateTimeImmutable($value);
+			} catch (Throwable $e) {
+				// An unreadable date counts as no date: the next one is tried.
+				unset($e);
+			}
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
-		}
+		return null;
 	}//end dateOf()
 
 	/**

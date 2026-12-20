@@ -235,26 +235,25 @@ class MigrateRegisterSlug implements IRepairStep {
 			return false;
 		}
 
-		return $this->storeValue(key: $key, old: $current, new: $new);
+		return $this->storeValue(key: $key, change: ['old' => $current, 'new' => $new]);
 	}//end repointKey()
 
 	/**
 	 * Write a re-pointed app-config value; a failed write is logged.
 	 *
-	 * @param string $key The app-config key.
-	 * @param string $old The old slug.
-	 * @param string $new The new slug.
+	 * @param string                           $key    The app-config key.
+	 * @param array{old: string, new: string} $change The old and the new slug.
 	 *
 	 * @return bool True when the value was written.
 	 */
-	private function storeValue(string $key, string $old, string $new): bool {
+	private function storeValue(string $key, array $change): bool {
 		try {
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $new);
+			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $change['new']);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'MigrateRegisterSlug: could not re-point app config.',
-				['key' => $key, 'old' => $old, 'new' => $new, 'exception' => $e->getMessage()]
+				['key' => $key] + $change + ['exception' => $e->getMessage()]
 			);
 			return false;
 		}

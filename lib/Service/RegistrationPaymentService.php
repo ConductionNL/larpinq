@@ -273,27 +273,24 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 
 		return $this->store(
 			id: $id,
-			fields: $this->requestFields(registration: $registration, created: $created, reference: $reference, payBy: $payBy)
+			fields: $this->requestFields(created: $created, terms: ['paymentReference' => $reference, 'payBy' => $payBy])
+				+ $this->settlementFields(registration: $registration, created: $created)
 		);
 	}//end raise()
 
 	/**
-	 * The fields a raised request stores on its registration: its state, id, reference, pay-by day and any credit settled.
+	 * The fields a raised request stores on its registration: its state, id, reference and pay-by day.
 	 *
-	 * @param array<string, mixed> $registration The registration.
-	 * @param array<string, mixed> $created      The created payment request.
-	 * @param string               $reference    The payment reference.
-	 * @param string               $payBy        The day the player pays by.
+	 * @param array<string, mixed>                          $created The created payment request.
+	 * @param array{paymentReference: string, payBy: string} $terms   The payment reference and the day the player pays by.
 	 *
 	 * @return array<string, mixed> The fields to store.
 	 */
-	private function requestFields(array $registration, array $created, string $reference, string $payBy): array {
+	private function requestFields(array $created, array $terms): array {
 		return [
 			'paymentState' => $this->stateOf(created: $created),
 			'paymentRequestId' => (string)($created['id'] ?? ''),
-			'paymentReference' => $reference,
-			'payBy' => $payBy,
-		] + $this->settlementFields(registration: $registration, created: $created);
+		] + $terms;
 	}//end requestFields()
 
 	/**
