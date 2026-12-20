@@ -233,14 +233,7 @@ class PaymentRequestBuilder {
 	 */
 	public function debtor(array $registration): array {
 		$uid = (string)($registration['playerUid'] ?? '');
-		$debtor = ['name' => $uid];
-		try {
-			$player = $this->fetcher->getObject(objectType: 'player', id: (string)($registration['player'] ?? ''));
-			$debtor['name'] = (string)($player['name'] ?? $uid);
-		} catch (Throwable $e) {
-			$this->logger->debug('Larpinq: the player of a registration could not be read for its payment.', ['exception' => $e]);
-		}
-
+		$debtor = ['name' => $this->debtorName(registration: $registration, uid: $uid)];
 		if ($uid === '') {
 			return $debtor;
 		}
@@ -252,4 +245,22 @@ class PaymentRequestBuilder {
 
 		return $debtor;
 	}//end debtor()
+
+	/**
+	 * The name the request is made out to: the player's, else their user id.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $uid          The player's user id.
+	 *
+	 * @return string The name.
+	 */
+	private function debtorName(array $registration, string $uid): string {
+		try {
+			$player = $this->fetcher->getObject(objectType: 'player', id: (string)($registration['player'] ?? ''));
+			return (string)($player['name'] ?? $uid);
+		} catch (Throwable $e) {
+			$this->logger->debug('Larpinq: the player of a registration could not be read for its payment.', ['exception' => $e]);
+			return $uid;
+		}
+	}//end debtorName()
 }//end class
