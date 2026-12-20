@@ -189,10 +189,21 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return null;
 		}
 
+		return $this->registrationWithRequest(requestId: $requestId);
+	}//end registrationToUpdate()
+
+	/**
+	 * The registration a payment request belongs to.
+	 *
+	 * @param string $requestId The payment request id.
+	 *
+	 * @return array<string, mixed>|null The registration, null when none carries the request.
+	 */
+	private function registrationWithRequest(string $requestId): ?array {
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
 
 		return ($rows[0] ?? null);
-	}//end registrationToUpdate()
+	}//end registrationWithRequest()
 
 	/**
 	 * Whether an unpaid request carries something the registration shows:
@@ -228,9 +239,9 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return false;
 		}
 
-		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['paymentRequestId' => $requestId], limit: 1);
-		if ($rows !== [] && (string)($rows[0]['settlement'] ?? '') !== $state) {
-			$this->save(registration: $rows[0], fields: ['settlement' => $state]);
+		$registration = $this->registrationWithRequest(requestId: $requestId);
+		if ($registration !== null && (string)($registration['settlement'] ?? '') !== $state) {
+			$this->save(registration: $registration, fields: ['settlement' => $state]);
 		}
 
 		return true;
@@ -323,6 +334,18 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return null;
 		}
 
+		return $this->requestWithId(registration: $registration, requestId: $requestId);
+	}//end requestOf()
+
+	/**
+	 * One payment request of a registration, by id.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $requestId    The request id.
+	 *
+	 * @return array<string, mixed>|null The request, null when the registration has no such request.
+	 */
+	private function requestWithId(array $registration, string $requestId): ?array {
 		foreach ($this->leaf->requests(registrationId: (string)($registration['id'] ?? '')) as $request) {
 			if ((string)($request['id'] ?? '') === $requestId) {
 				return $request;
@@ -330,7 +353,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 		}
 
 		return null;
-	}//end requestOf()
+	}//end requestWithId()
 
 	/**
 	 * Mark a registration paid, keeping the payment link shillinq has and,

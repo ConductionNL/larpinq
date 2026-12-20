@@ -171,11 +171,7 @@ class UniqueHolderService {
 	public function objectId(array $object): string {
 		$id = $object['id'] ?? null;
 		if (is_string($id) === false || $id === '') {
-			$self = $object['@self'] ?? [];
-			$id = '';
-			if (is_array($self) === true) {
-				$id = $self['id'] ?? '';
-			}
+			$id = $this->selfId(object: $object);
 		}
 
 		if (is_scalar($id) === false) {
@@ -184,6 +180,22 @@ class UniqueHolderService {
 
 		return (string)$id;
 	}//end objectId()
+
+	/**
+	 * The id in an object's @self block, '' when there is none.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return mixed The stored id.
+	 */
+	private function selfId(array $object): mixed {
+		$self = $object['@self'] ?? [];
+		if (is_array($self) === false) {
+			return '';
+		}
+
+		return $self['id'] ?? '';
+	}//end selfId()
 
 	/**
 	 * Holders found on the character side of the relation.

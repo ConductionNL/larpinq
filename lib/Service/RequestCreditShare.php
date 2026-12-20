@@ -104,13 +104,26 @@ class RequestCreditShare {
 
 		$cents = 0;
 		foreach ($settlements as $settlement) {
-			if (is_array($settlement) === true && (string)($settlement['method'] ?? '') === self::CREDIT) {
-				$cents += $this->cents(value: $settlement['amount'] ?? null);
-			}
+			$cents += $this->creditOf(settlement: $settlement);
 		}
 
 		return $cents;
 	}//end creditCents()
+
+	/**
+	 * The cents one settlement pays from credit, 0 for any other settlement.
+	 *
+	 * @param mixed $settlement The settlement.
+	 *
+	 * @return int The cents.
+	 */
+	private function creditOf(mixed $settlement): int {
+		if (is_array($settlement) === false || (string)($settlement['method'] ?? '') !== self::CREDIT) {
+			return 0;
+		}
+
+		return $this->cents(value: $settlement['amount'] ?? null);
+	}//end creditOf()
 
 	/**
 	 * A decimal amount from shillinq in cents; zero when it is not a number.
