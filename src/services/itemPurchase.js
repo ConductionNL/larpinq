@@ -48,15 +48,21 @@ export function priceOf(item) {
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 		return null
 	}
-	const price = {}
-	for (const coin of COINS) {
-		const value = raw[coin] ?? 0
-		if (!Number.isInteger(value) || value < 0) {
-			return null
-		}
-		price[coin] = value
+	const coins = COINS.map((coin) => raw[coin] ?? 0)
+	if (!coins.every(isWholeCoin)) {
+		return null
 	}
-	return COINS.some((coin) => price[coin] > 0) ? price : null
+	return coins.some((value) => value > 0) ? Object.fromEntries(COINS.map((coin, i) => [coin, coins[i]])) : null
+}
+
+/**
+ * Whether a coin value is a whole, non-negative number.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a whole number of zero or more.
+ */
+function isWholeCoin(value) {
+	return Number.isInteger(value) && value >= 0
 }
 
 /**

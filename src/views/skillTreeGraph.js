@@ -71,26 +71,46 @@ export function computeStateBySkill({ skills, ownedIds, report }) {
 		return state
 	}
 	const budgetOk = report?.budget?.ok !== false
+	const bySkill = statusesBySkill(report)
+	for (const skill of Array.isArray(skills) ? skills : []) {
+		const id = String(skill.id)
+		state[id] = stateOfSkill({ owned: ownedIds.has(id), statuses: bySkill[id], budgetOk })
+	}
+	return state
+}
+
+/**
+ * Group the report's requirement statuses by skill id.
+ *
+ * @param {object|null} report The requirementReport response, or null.
+ * @return {Record<string, string[]>} skillId → statuses.
+ */
+function statusesBySkill(report) {
 	const bySkill = {}
 	for (const entry of report?.requirements ?? []) {
 		;(bySkill[entry.skill] = bySkill[entry.skill] || []).push(entry.status)
 	}
-	for (const skill of Array.isArray(skills) ? skills : []) {
-		const id = String(skill.id)
-		if (ownedIds.has(id)) {
-			state[id] = 'owned'
-			continue
-		}
-		const statuses = bySkill[id]
-		if (!statuses) {
-			state[id] = 'unknown'
-			continue
-		}
-		const blocked =
-			statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
-		state[id] = blocked ? 'locked' : 'available'
+	return bySkill
+}
+
+/**
+ * One skill's state from the server's classification only.
+ *
+ * @param {object} options          The inputs.
+ * @param {boolean} options.owned   Whether the character owns the skill.
+ * @param {string[]|undefined} options.statuses The report's statuses for the skill.
+ * @param {boolean} options.budgetOk Whether the XP budget is ok.
+ * @return {string} owned, unknown, locked or available.
+ */
+function stateOfSkill({ owned, statuses, budgetOk }) {
+	if (owned) {
+		return 'owned'
 	}
-	return state
+	if (!statuses) {
+		return 'unknown'
+	}
+	const blocked = statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
+	return blocked ? 'locked' : 'available'
 }
 
 /**
