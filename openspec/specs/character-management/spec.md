@@ -576,6 +576,8 @@ player downloads of their own character MUST NOT contain `slNotesPrivate`.
 
 #### Scenario: The run sheet still has the secrets
 
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheGmNotesReachTheRunsheetContext (phpunit)
+
 - GIVEN a game master downloads the run sheet of event "Summer Siege 2026"
 - WHEN the cast list is built
 - THEN each cast entry carries its private notes
