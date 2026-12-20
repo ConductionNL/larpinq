@@ -176,15 +176,7 @@ class SettingsLoadService {
 		$data = $this->fileLoader->ensureSourceType(data: $data);
 
 		$configurationService = $this->getConfigurationService();
-		$currentAppVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
-
-		// ADR-037: fold the merged register-fragment signature into the import
-		// version so OpenRegister's version-gated import re-runs whenever any
-		// lib/Settings/register.d/*.json fragment changes.
-		$fragmentSignature = $this->fileLoader->getFragmentSignature();
-		if ($fragmentSignature !== '') {
-			$currentAppVersion .= '+frag.' . $fragmentSignature;
-		}
+		$currentAppVersion = $this->importVersion();
 
 		// @psalm-suppress MixedMethodCall ConfigurationService is from OpenRegister.
 		// @var array $result
@@ -232,6 +224,25 @@ class SettingsLoadService {
 		$this->pointObjectTypes(schemaMap: $schemaMap, registerId: $registerId);
 
 	}//end updateObjectTypeConfiguration()
+
+	/**
+	 * The version the register is imported under.
+	 *
+	 * ADR-037: fold the merged register-fragment signature into the import
+	 * version so OpenRegister's version-gated import re-runs whenever any
+	 * lib/Settings/register.d/*.json fragment changes.
+	 *
+	 * @return string The app version, with the fragment signature when there are fragments.
+	 */
+	private function importVersion(): string {
+		$version = $this->appManager->getAppVersion(AppIdentity::APP_ID);
+		$fragmentSignature = $this->fileLoader->getFragmentSignature();
+		if ($fragmentSignature !== '') {
+			$version .= '+frag.' . $fragmentSignature;
+		}
+
+		return $version;
+	}//end importVersion()
 
 	/**
 	 * Point every object type whose schema was imported at that schema and register.
