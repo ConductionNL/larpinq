@@ -98,6 +98,10 @@ class DashboardControllerTest extends TestCase {
 			}
 		);
 
+		$config->method('getUserKeys')->willReturnCallback(
+			fn (string $uid, string $app): array => ($uid === 'anna' && $app === 'larpinq') ? array_keys($this->preferences) : []
+		);
+
 		$this->controller = new DashboardController(
 			request: $this->createMock(originalClassName: IRequest::class),
 			initialState: $initialState,
@@ -189,6 +193,27 @@ class DashboardControllerTest extends TestCase {
 		$this->signedIn = false;
 		$this->controller->page();
 		self::assertSame(expected: [], actual: $this->provided['walkthrough_preferences']);
+	}
+
+	/**
+	 * Every stored preference travels as user_preferences, an empty object when none is stored, nothing signed out.
+	 *
+	 * @return void
+	 */
+	public function testEveryStoredPreferenceReachesThePageAsUserPreferences(): void {
+		$this->controller->page();
+		self::assertSame(expected: '{}', actual: json_encode($this->provided['user_preferences']['values']));
+
+		$this->preferences = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_columnsworlds' => '["name"]', 'pref_gone' => '', 'other' => 'x'];
+		$this->controller->page();
+		self::assertEquals(
+			expected: ['values' => (object)['cnsavedviewmenu' => '{"views":[]}', 'columnsworlds' => '["name"]']],
+			actual: $this->provided['user_preferences']
+		);
+
+		$this->signedIn = false;
+		$this->controller->page();
+		self::assertNull($this->provided['user_preferences']);
 	}
 
 	/**
