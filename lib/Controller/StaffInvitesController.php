@@ -205,7 +205,24 @@ class StaffInvitesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->invites->redeem(token: $token, user: $user));
+			return $this->redeemAnswer(redeem: fn (): array => $this->invites->redeem(token: $token, user: $user));
+		} finally {
+			$this->inviteLink->unlock(token: $token);
+		}
+	}//end redeem()
+
+	/**
+	 * The answer to a redeem: the redeemed invite, or the refusal its exception names.
+	 *
+	 * @param callable(): array<string, mixed> $redeem Redeems the invite for the caller.
+	 *
+	 * @return JSONResponse 200 with the result; 404, 410 or 500.
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md
+	 */
+	private function redeemAnswer(callable $redeem): JSONResponse {
+		try {
+			return new JSONResponse(data: $redeem());
 		} catch (OutOfBoundsException) {
 			return new JSONResponse(data: ['error' => 'No such invite'], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (DomainException $exception) {
@@ -214,10 +231,8 @@ class StaffInvitesController extends Controller {
 		} catch (Throwable $exception) {
 			$this->logger->error('[StaffInvitesController] redeeming an invite failed: ' . $exception->getMessage());
 			return new JSONResponse(data: ['error' => 'The invite could not be redeemed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		} finally {
-			$this->inviteLink->unlock(token: $token);
 		}
-	}//end redeem()
+	}//end redeemAnswer()
 
 	/**
 	 * Revoke an invite.
