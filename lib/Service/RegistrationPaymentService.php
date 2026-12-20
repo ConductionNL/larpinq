@@ -271,15 +271,30 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 			payload: $this->builder->payload(registration: $registration, event: $event, reference: $reference, payBy: $payBy)
 		);
 
-		$fields = [
+		return $this->store(
+			id: $id,
+			fields: $this->requestFields(registration: $registration, created: $created, reference: $reference, payBy: $payBy)
+		);
+	}//end raise()
+
+	/**
+	 * The fields a raised request stores on its registration: its state, id, reference, pay-by day and any credit settled.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $created      The created payment request.
+	 * @param string               $reference    The payment reference.
+	 * @param string               $payBy        The day the player pays by.
+	 *
+	 * @return array<string, mixed> The fields to store.
+	 */
+	private function requestFields(array $registration, array $created, string $reference, string $payBy): array {
+		return [
 			'paymentState' => $this->stateOf(created: $created),
 			'paymentRequestId' => (string)($created['id'] ?? ''),
 			'paymentReference' => $reference,
 			'payBy' => $payBy,
 		] + $this->settlementFields(registration: $registration, created: $created);
-
-		return $this->store(id: $id, fields: $fields);
-	}//end raise()
+	}//end requestFields()
 
 	/**
 	 * The state of a new payment request: paid at once when the player's open credit covers it whole (REQ-RCT-005), open otherwise.
