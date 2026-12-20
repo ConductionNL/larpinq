@@ -26,6 +26,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/event-registration/spec.md
  */
 class PaymentFollowUp implements PaymentFollowUpInterface {
+	use ReadsRowText;
 
 	/**
 	 * Shillinq's states that mean the money came.
@@ -172,7 +174,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return bool True when the registration is to be marked paid.
 	 */
 	private function becomesPaid(array $registration, array $request): bool {
-		return $this->isPaid(request: $request) === true && (string)($registration['paymentState'] ?? '') !== RegistrationPaymentService::PAID;
+		return $this->isPaid(request: $request) === true && $this->textOf(row: $registration, key: 'paymentState') !== RegistrationPaymentService::PAID;
 	}//end becomesPaid()
 
 	/**
@@ -184,7 +186,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return array<string, mixed>|null The registration.
 	 */
 	private function registrationToUpdate(array $request): ?array {
-		$requestId = (string)($request['id'] ?? '');
+		$requestId = $this->textOf(row: $request, key: 'id');
 		if ($requestId === '' || ($this->isPaid(request: $request) === false && $this->hasNews(request: $request) === false)) {
 			return null;
 		}
@@ -216,7 +218,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
 	 */
 	private function hasNews(array $request): bool {
-		if (trim((string)($request['invoiceReference'] ?? '')) !== '') {
+		if (trim($this->textOf(row: $request, key: 'invoiceReference')) !== '') {
 			return true;
 		}
 
@@ -233,14 +235,14 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-paid-cancellation-is-refunded-or-credited-through-shillinq-req-rct-003
 	 */
 	private function moneyBack(array $request): bool {
-		$requestId = (string)($request['id'] ?? '');
-		$state = (string)($request['state'] ?? '');
+		$requestId = $this->textOf(row: $request, key: 'id');
+		$state = $this->textOf(row: $request, key: 'state');
 		if ($requestId === '' || in_array($state, self::SETTLED, true) === false) {
 			return false;
 		}
 
 		$registration = $this->registrationWithRequest(requestId: $requestId);
-		if ($registration !== null && (string)($registration['settlement'] ?? '') !== $state) {
+		if ($registration !== null && $this->textOf(row: $registration, key: 'settlement') !== $state) {
 			$this->save(registration: $registration, fields: ['settlement' => $state]);
 		}
 
@@ -264,7 +266,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			try {
 				$counts[$this->followUp(registration: $registration, now: $now)]++;
 			} catch (Throwable $e) {
-				$context = ['id' => (string)($registration['id'] ?? ''), 'exception' => $e];
+				$context = ['id' => $this->textOf(row: $registration, key: 'id'), 'exception' => $e];
 				$this->logger->error('Larpinq: the payment of registration {id} was not followed up.', $context);
 			}
 		}
@@ -312,7 +314,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return 'expired';
 		}
 
-		if ((string)($registration['paymentReminderAt'] ?? '') === '' && $now >= $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
+		if ($this->textOf(row: $registration, key: 'paymentReminderAt') === '' && $now >= $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
 			$this->save(registration: $registration, fields: ['paymentReminderAt' => $now->format(DateTimeInterface::ATOM)]);
 			return 'reminded';
 		}
@@ -329,7 +331,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return array<string, mixed>|null The request.
 	 */
 	private function requestOf(array $registration): ?array {
-		$requestId = (string)($registration['paymentRequestId'] ?? '');
+		$requestId = $this->textOf(row: $registration, key: 'paymentRequestId');
 		if ($requestId === '') {
 			return null;
 		}
@@ -346,8 +348,8 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return array<string, mixed>|null The request, null when the registration has no such request.
 	 */
 	private function requestWithId(array $registration, string $requestId): ?array {
-		foreach ($this->leaf->requests(registrationId: (string)($registration['id'] ?? '')) as $request) {
-			if ((string)($request['id'] ?? '') === $requestId) {
+		foreach ($this->leaf->requests(registrationId: $this->textOf(row: $registration, key: 'id')) as $request) {
+			if ($this->textOf(row: $request, key: 'id') === $requestId) {
 				return $request;
 			}
 		}
@@ -370,13 +372,13 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 */
 	private function markPaid(array $registration, array $request): void {
 		$fields = ['paymentState' => RegistrationPaymentService::PAID];
-		if ((string)($registration['paymentLink'] ?? '') === '' && (string)($request['paymentLink'] ?? '') !== '') {
+		if ($this->textOf(row: $registration, key: 'paymentLink') === '' && $this->textOf(row: $request, key: 'paymentLink') !== '') {
 			$fields['paymentLink'] = (string)$request['paymentLink'];
 		}
 
 		// Shillinq stamps `settledVia` when a bank statement line quoting the
 		// reference settled the request (REQ-RPS-007).
-		if ((string)($request['settledVia'] ?? '') === self::BANK_TRANSFER) {
+		if ($this->textOf(row: $request, key: 'settledVia') === self::BANK_TRANSFER) {
 			$fields['paymentMethod'] = self::BANK_TRANSFER;
 		}
 
@@ -397,7 +399,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
 	 */
 	private function isPaid(array $request): bool {
-		if (in_array((string)($request['state'] ?? ''), self::CAPTURED, true) === true) {
+		if (in_array($this->textOf(row: $request, key: 'state'), self::CAPTURED, true) === true) {
 			return true;
 		}
 
@@ -432,6 +434,6 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return void
 	 */
 	private function save(array $registration, array $fields): void {
-		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: (string)($registration['id'] ?? ''));
+		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: $this->textOf(row: $registration, key: 'id'));
 	}//end save()
 }//end class
