@@ -27,21 +27,31 @@ export async function markPlayersReviewed(ids) {
 	const reviewed = []
 	const refused = []
 	for (const id of ids || []) {
-		let ok
-		try {
-			const response = await fetch(
-				generateUrl(`${OBJECTS}/player/${encodeURIComponent(id)}`),
-				{
-					method: 'PATCH',
-					headers: jsonHeaders(),
-					body: JSON.stringify({ awaitingReview: false }),
-				},
-			)
-			ok = response.ok
-		} catch {
-			ok = false
-		}
-		;(ok ? reviewed : refused).push(id)
+		;((await markReviewed(id)) ? reviewed : refused).push(id)
 	}
 	return { reviewed, refused }
+}
+
+/**
+ * Mark one player reviewed.
+ *
+ * @param {string} id The player id.
+ * @return {Promise<boolean>} Whether the write went through.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md
+ */
+async function markReviewed(id) {
+	try {
+		const response = await fetch(
+			generateUrl(`${OBJECTS}/player/${encodeURIComponent(id)}`),
+			{
+				method: 'PATCH',
+				headers: jsonHeaders(),
+				body: JSON.stringify({ awaitingReview: false }),
+			},
+		)
+		return response.ok
+	} catch {
+		return false
+	}
 }

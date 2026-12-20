@@ -151,9 +151,20 @@ class PaymentLeaf implements PaymentLeafInterface {
 			return false;
 		}
 
+		return $this->isOurSchema(subject: $subject);
+	}//end isRegistrationSubject()
+
+	/**
+	 * Whether a subject names larpinq's registration register and schema.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function isOurSchema(array $subject): bool {
 		return (string)($subject['register'] ?? '') === $this->register()
 			&& (string)($subject['schema'] ?? '') === $this->schema();
-	}//end isRegistrationSubject()
+	}//end isOurSchema()
 
 	/**
 	 * The subject shillinq gives a payment request on a registration.

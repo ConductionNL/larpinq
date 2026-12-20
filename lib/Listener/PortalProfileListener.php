@@ -118,10 +118,24 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		if (($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) === false) {
-			return;
+		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) {
+			$this->beforeCreate(event: $event);
 		}
+	}//end handle()
 
+	/**
+	 * Before a character or player is created: default a character's OC name, screen a new player.
+	 *
+	 * @param \OCA\OpenRegister\Event\ObjectCreatingEvent $event The creating event.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress UndefinedClass  OpenRegister event classes are optional dependencies.
+	 * @psalm-suppress MixedMethodCall OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedArgument   OpenRegister event/entity classes are optional dependencies.
+	 */
+	private function beforeCreate(\OCA\OpenRegister\Event\ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
 		$data = (array)$entity->getObject();
 		if ($this->isSchema(entity: $entity, key: 'character_schema') === true) {
@@ -130,13 +144,13 @@ class PortalProfileListener implements IEventListener {
 		}
 
 		$this->screenIfPlayer(event: $event, entity: $entity, data: $data);
-	}//end handle()
+	}//end beforeCreate()
 
 	/**
 	 * Screen a new player that names a portal subject.
 	 *
 	 * @param mixed $event The creating event.
-	 * @param mixed $entity The entity being created.
+	 * @param object $entity The entity being created.
 	 * @param array<string, mixed> $data The entity as it will be saved.
 	 *
 	 * @return void
@@ -226,12 +240,23 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		$subject = (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
+		$subject = self::subjectRefOf(entity: $entity);
 		$uuid = $this->uuidOf(entity: $entity);
 		if ($subject !== '' && $uuid !== '') {
 			$this->dispatchClaim(subject: $subject, uuid: $uuid);
 		}
 	}//end requestClaim()
+
+	/**
+	 * The portal subject a saved player names, '' when it names none.
+	 *
+	 * @param object $entity The saved object entity (it has getObject()).
+	 *
+	 * @return string The portal subject reference.
+	 */
+	private static function subjectRefOf(object $entity): string {
+		return (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
+	}//end subjectRefOf()
 
 	/**
 	 * The uuid of an entity, or an empty string when it has none.

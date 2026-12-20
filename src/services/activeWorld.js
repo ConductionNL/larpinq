@@ -69,21 +69,31 @@ export function applyWorld(bag, worldId) {
 	if (!bag || typeof bag !== 'object') {
 		return
 	}
-	const isRef = 'value' in bag
-	const next = { ...((isRef ? bag.value : bag) || {}) }
-	if (worldId) {
-		next[WORLD_KEY] = worldId
-	} else {
-		delete next[WORLD_KEY]
-	}
-	if (isRef) {
-		bag.value = next
+	if ('value' in bag) {
+		bag.value = withWorld(bag.value, worldId)
 		return
 	}
 	if (!worldId) {
 		delete bag[WORLD_KEY]
 	}
-	Object.assign(bag, next)
+	Object.assign(bag, withWorld(bag, worldId))
+}
+
+/**
+ * A copy of a workspace with the world set, or removed for all worlds.
+ *
+ * @param {object|undefined} workspace The workspace.
+ * @param {string} worldId The world UUID, or '' for all worlds.
+ * @return {object} The new workspace.
+ */
+function withWorld(workspace, worldId) {
+	const next = { ...(workspace || {}) }
+	if (worldId) {
+		next[WORLD_KEY] = worldId
+	} else {
+		delete next[WORLD_KEY]
+	}
+	return next
 }
 
 /**

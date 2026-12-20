@@ -180,12 +180,7 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 			throw new PaymentRequestRefusedException('Only game masters request payments.', 403);
 		}
 
-		try {
-			$registration = $this->fetcher->getObject(objectType: 'registration', id: $registrationId);
-		} catch (Throwable $e) {
-			throw new PaymentRequestRefusedException('Registration not found.', 404);
-		}
-
+		$registration = $this->requestedRegistration(registrationId: $registrationId);
 		$this->assertRequestable(registration: $registration);
 		$event = $this->event(registration: $registration);
 		if ($this->builder->cents(registration: $registration) <= 0) {
@@ -194,6 +189,23 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 
 		return $this->raise(registration: $registration, event: $event);
 	}//end request()
+
+	/**
+	 * The registration a payment is requested for.
+	 *
+	 * @param string $registrationId The registration.
+	 *
+	 * @return array<string, mixed> The registration.
+	 *
+	 * @throws PaymentRequestRefusedException 404 when it cannot be read.
+	 */
+	private function requestedRegistration(string $registrationId): array {
+		try {
+			return $this->fetcher->getObject(objectType: 'registration', id: $registrationId);
+		} catch (Throwable $e) {
+			throw new PaymentRequestRefusedException('Registration not found.', 404);
+		}
+	}//end requestedRegistration()
 
 	/**
 	 * Whether a user is a game master (the group, or a Nextcloud admin).
@@ -259,12 +271,54 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 			payload: $this->builder->payload(registration: $registration, event: $event, reference: $reference, payBy: $payBy)
 		);
 
-		$fields = [
-			'paymentState' => self::OPEN,
+		return $this->store(
+			id: $id,
+			fields: $this->requestFields(created: $created, terms: ['paymentReference' => $reference, 'payBy' => $payBy])
+				+ $this->settlementFields(registration: $registration, created: $created)
+		);
+	}//end raise()
+
+	/**
+	 * The fields a raised request stores on its registration: its state, id, reference and pay-by day.
+	 *
+	 * @param array<string, mixed>                          $created The created payment request.
+	 * @param array{paymentReference: string, payBy: string} $terms   The payment reference and the day the player pays by.
+	 *
+	 * @return array<string, mixed> The fields to store.
+	 */
+	private function requestFields(array $created, array $terms): array {
+		return [
+			'paymentState' => $this->stateOf(created: $created),
 			'paymentRequestId' => (string)($created['id'] ?? ''),
-			'paymentReference' => $reference,
-			'payBy' => $payBy,
-		];
+		] + $terms;
+	}//end requestFields()
+
+	/**
+	 * The state of a new payment request: paid at once when the player's open credit covers it whole (REQ-RCT-005), open otherwise.
+	 *
+	 * @param array<string, mixed> $created The created payment request.
+	 *
+	 * @return string The payment state.
+	 */
+	private function stateOf(array $created): string {
+		if ($this->credit->coversAll(request: $created) === true) {
+			return self::PAID;
+		}
+
+		return self::OPEN;
+	}//end stateOf()
+
+	/**
+	 * What the created request adds to the registration: its payment link, the
+	 * invoice and the part the player's credit pays.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $created      The payment request as created.
+	 *
+	 * @return array<string, mixed> The registration fields.
+	 */
+	private function settlementFields(array $registration, array $created): array {
+		$fields = [];
 		if ((string)($created['paymentLink'] ?? '') !== '') {
 			$fields['paymentLink'] = (string)$created['paymentLink'];
 		}
@@ -274,15 +328,9 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 		$fields += $this->invoice->fields(registration: $registration, request: $created);
 
 		// Shillinq pays a new request from the player's open credit first
-		// (REQ-RCT-005): the registration shows that part and what is still
-		// open, and a request the credit covers whole is paid at once.
-		$fields += $this->credit->fields(registration: $registration, request: $created);
-		if ($this->credit->coversAll(request: $created) === true) {
-			$fields['paymentState'] = self::PAID;
-		}
-
-		return $this->store(id: $id, fields: $fields);
-	}//end raise()
+		// (REQ-RCT-005): the registration shows that part and what is still open.
+		return $fields + $this->credit->fields(registration: $registration, request: $created);
+	}//end settlementFields()
 
 	/**
 	 * Whether the registration became accepted with this write.

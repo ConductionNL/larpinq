@@ -107,6 +107,8 @@ describe('the campaign (REQ-AIE-003)', () => {
 		expect(resolveRegisterId({ register: 3 })).toBe('3')
 		expect(resolveRegisterId({})).toBeNull()
 		expect(resolveRegisterId(null)).toBeNull()
+		expect(resolveRegisterId({ register: '' })).toBeNull()
+		expect(resolveRegisterId({ register: null })).toBeNull()
 	})
 
 	it('exports the whole register as one Excel workbook', () => {

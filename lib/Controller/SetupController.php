@@ -132,13 +132,7 @@ class SetupController extends Controller {
 	public function status(): DataResponse {
 		$provisionDone = $this->isProvisioned();
 
-		// No step is required, so setup is complete by definition. A missing
-		// OpenRegister is the manifest's dependency gate, not a wizard step.
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			'setup_completed_version',
-			(string)self::SETUP_VERSION
-		);
+		$this->markSetupCompleted();
 
 		// DEALT WITH, not "demo objects exist". An operator who declines demo
 		// data has finished the step; re-offering it every visit would make
@@ -154,19 +148,43 @@ class SetupController extends Controller {
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
 				'datasets' => $this->demoDataService->listChoices(),
-				// Exactly the ids of `manifest.setup.steps`: a step the server
-				// never reports stays open and reopens the wizard.
-				'steps' => [
-					'welcome' => ['done' => true],
-					// A pick without a load still counts: a wizard that
-					// predates `loadAction` can only record the pick.
-					'demo-data' => ['done' => $demoStepDone],
-					'done' => ['done' => true],
-				],
+				'steps' => $this->stepStatus(demoStepDone: $demoStepDone),
 			]
 		);
 
 	}//end status()
+
+	/**
+	 * Record setup as complete: no step is required, so it is by definition.
+	 * A missing OpenRegister is the manifest's dependency gate, not a wizard step.
+	 *
+	 * @return void
+	 */
+	private function markSetupCompleted(): void {
+		$this->appConfig->setValueString(
+			AppIdentity::APP_ID,
+			'setup_completed_version',
+			(string)self::SETUP_VERSION
+		);
+	}//end markSetupCompleted()
+
+	/**
+	 * Per-step done flags: exactly the ids of `manifest.setup.steps`, since a
+	 * step the server never reports stays open and reopens the wizard.
+	 *
+	 * @param bool $demoStepDone Whether the demo-data step is dealt with.
+	 *
+	 * @return array<string, array{done: bool}> Step id => done flag.
+	 */
+	private function stepStatus(bool $demoStepDone): array {
+		// A pick without a load still counts: a wizard that predates
+		// `loadAction` can only record the pick.
+		return [
+			'welcome' => ['done' => true],
+			'demo-data' => ['done' => $demoStepDone],
+			'done' => ['done' => true],
+		];
+	}//end stepStatus()
 
 	/**
 	 * Whether the demo-data step is dealt with: declined, or a dataset picked.
@@ -456,26 +474,47 @@ class SetupController extends Controller {
 	 */
 	private function provisionRegister(): DataResponse {
 		if ($this->appManager->isInstalled('openregister') === false) {
-			return new DataResponse(
-				[
-					'success' => false,
-					'message' => 'OpenRegister is not installed — install and enable it, then run this step.',
-				],
-				Http::STATUS_PRECONDITION_FAILED,
+			return $this->failure(
+				message: 'OpenRegister is not installed — install and enable it, then run this step.',
+				status: Http::STATUS_PRECONDITION_FAILED
 			);
 		}
 
+		return $this->provisioned();
+
+	}//end provisionRegister()
+
+	/**
+	 * Provision the register and answer what was done, or the failure with its reason.
+	 *
+	 * @return DataResponse `{ success, message }`.
+	 */
+	private function provisioned(): DataResponse {
 		try {
 			return new DataResponse(['success' => true, 'message' => $this->provisionedMessage()]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Larpinq setup provisioning failed', ['exception' => $e->getMessage()]);
-			return new DataResponse(
-				['success' => false, 'message' => 'Provisioning failed: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR,
+			return $this->failure(
+				message: 'Provisioning failed: ' . $e->getMessage(),
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
 
-	}//end provisionRegister()
+	}//end provisioned()
+
+	/**
+	 * A failed provisioning response.
+	 *
+	 * @param string $message The message for the admin page.
+	 * @param int    $status  The HTTP status (412 or 500).
+	 *
+	 * @phpstan-param Http::STATUS_PRECONDITION_FAILED|Http::STATUS_INTERNAL_SERVER_ERROR $status
+	 *
+	 * @return DataResponse `{ success: false, message }`.
+	 */
+	private function failure(string $message, int $status): DataResponse {
+		return new DataResponse(['success' => false, 'message' => $message], $status);
+	}//end failure()
 
 	/**
 	 * Load the settings and say what was provisioned.

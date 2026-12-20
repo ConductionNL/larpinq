@@ -84,19 +84,42 @@ class InitializeRegister implements IRepairStep {
 			$this->settingsService->loadSettings();
 			$output->info('Larpinq configuration imported successfully.');
 		} catch (\RuntimeException $e) {
-			// OpenRegister not available — skip gracefully.
-			$output->warning('OpenRegister is not installed or enabled. Skipping auto-configuration.');
-			$this->logger->warning(
-				'Larpinq: OpenRegister not available, skipping register initialization',
-				['exception' => $e->getMessage()]
-			);
+			$this->skipWithoutOpenRegister(output: $output, exception: $e);
 		} catch (\Throwable $e) {
-			$output->warning('Could not auto-configure Larpinq: ' . $e->getMessage());
-			$this->logger->error(
-				'Larpinq initialization failed',
-				['exception' => $e->getMessage()]
-			);
-		}//end try
+			$this->reportFailure(output: $output, exception: $e);
+		}
 
 	}//end run()
+
+	/**
+	 * Skip the configuration when OpenRegister is not available.
+	 *
+	 * @param IOutput           $output    The output interface for progress reporting.
+	 * @param \RuntimeException $exception Why OpenRegister could not be used.
+	 *
+	 * @return void
+	 */
+	private function skipWithoutOpenRegister(IOutput $output, \RuntimeException $exception): void {
+		$output->warning('OpenRegister is not installed or enabled. Skipping auto-configuration.');
+		$this->logger->warning(
+			'Larpinq: OpenRegister not available, skipping register initialization',
+			['exception' => $exception->getMessage()]
+		);
+	}//end skipWithoutOpenRegister()
+
+	/**
+	 * Report a configuration that failed for any other reason.
+	 *
+	 * @param IOutput    $output    The output interface for progress reporting.
+	 * @param \Throwable $exception What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(IOutput $output, \Throwable $exception): void {
+		$output->warning('Could not auto-configure Larpinq: ' . $exception->getMessage());
+		$this->logger->error(
+			'Larpinq initialization failed',
+			['exception' => $exception->getMessage()]
+		);
+	}//end reportFailure()
 }//end class

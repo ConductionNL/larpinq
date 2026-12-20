@@ -37,6 +37,7 @@ use OCA\Larpinq\Kernel\Contracts\PlayerAttendanceServiceInterface;
  */
 class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 	use \OCA\Larpinq\Support\ReadsRelationId;
+	use \OCA\Larpinq\Support\ReadsRowText;
 
 	/**
 	 * The most characters of one player, and check-ins of one character, read.
@@ -105,24 +106,48 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 			limit: self::LIMIT
 		);
 		foreach ($characters as $character) {
-			$characterId = $this->idOf(value: ($character['id'] ?? null));
-			if ($characterId === '') {
-				continue;
-			}
-
-			$records = $this->objectFetcher->getObjectsWithAppAuthority(
-				objectType: 'attendance',
-				filters: ['character' => $characterId, 'status' => 'checked-in'],
-				limit: self::LIMIT
-			);
-			foreach ($records as $record) {
-				$rows[] = $this->row(record: $record, character: $character);
-			}
+			array_push($rows, ...$this->characterRows(character: $character));
 		}
 
 		return $rows;
 
 	}//end attendanceRows()
+
+	/**
+	 * The history lines of one character: its checked-in attendance.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 *
+	 * @return list<array<string, mixed>> The lines; none for a character without an id.
+	 */
+	private function characterRows(array $character): array {
+		$characterId = $this->idOf(value: ($character['id'] ?? null));
+		if ($characterId === '') {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($this->checkedIn(characterId: $characterId) as $record) {
+			$rows[] = $this->row(record: $record, character: $character);
+		}
+
+		return $rows;
+	}//end characterRows()
+
+	/**
+	 * The checked-in attendance records of a character.
+	 *
+	 * @param string $characterId The character.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function checkedIn(string $characterId): array {
+		return $this->objectFetcher->getObjectsWithAppAuthority(
+			objectType: 'attendance',
+			filters: ['character' => $characterId, 'status' => 'checked-in'],
+			limit: self::LIMIT
+		);
+	}//end checkedIn()
 
 	/**
 	 * One line of the history.
@@ -134,14 +159,14 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 	 */
 	private function row(array $record, array $character): array {
 		$eventId = $this->idOf(value: ($record['event'] ?? null));
-		$event = $this->event(eventId: $eventId);
+		$event = ($this->event(eventId: $eventId) ?? []);
 
 		return [
 			'id' => $this->idOf(value: ($record['id'] ?? null)),
-			'event' => ['id' => $eventId, 'name' => (string)($event['name'] ?? '')],
-			'character' => ['id' => $this->idOf(value: ($character['id'] ?? null)), 'name' => (string)($character['name'] ?? '')],
-			'eventStartDate' => (string)($event['startDate'] ?? ''),
-			'checkedInAt' => (string)($record['checkedInAt'] ?? ''),
+			'event' => ['id' => $eventId, 'name' => $this->textOf(row: $event, key: 'name')],
+			'character' => ['id' => $this->idOf(value: ($character['id'] ?? null)), 'name' => $this->textOf(row: $character, key: 'name')],
+			'eventStartDate' => $this->textOf(row: $event, key: 'startDate'),
+			'checkedInAt' => $this->textOf(row: $record, key: 'checkedInAt'),
 		];
 	}//end row()
 

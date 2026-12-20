@@ -248,11 +248,7 @@ class ApiContractMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = [
-			'type'   => 'about:blank',
-			'title'  => $this->titleOf(status: $status),
-			'status' => $status,
-		];
+		$problem = $this->blankProblem(status: $status);
 		if ($this->conflicts(problem: $problem, data: $data) === true) {
 			return null;
 		}
@@ -264,6 +260,21 @@ class ApiContractMiddleware extends Middleware {
 
 		return array_merge($problem, $data);
 	}//end problemFor()
+
+	/**
+	 * The problem document of a status before any detail: type about:blank and the reason phrase.
+	 *
+	 * @param int $status The response status.
+	 *
+	 * @return array{type: string, title: string, status: int} The problem.
+	 */
+	private function blankProblem(int $status): array {
+		return [
+			'type'   => 'about:blank',
+			'title'  => $this->titleOf(status: $status),
+			'status' => $status,
+		];
+	}//end blankProblem()
 
 	/**
 	 * The HTTP reason phrase of an error status.

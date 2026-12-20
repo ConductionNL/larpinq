@@ -90,19 +90,28 @@ class UniqueHoldersCheck extends Command {
 		}
 
 		foreach ($conflicts as $conflict) {
-			$output->writeln(
-				sprintf(
-					'%s "%s" (%s) is held by: %s',
-					$conflict['kind'],
-					$conflict['name'],
-					$conflict['id'],
-					implode(', ', $conflict['holders'])
-				)
-			);
+			$output->writeln(self::conflictLine(conflict: $conflict));
 		}
 
 		$output->writeln(sprintf('%d conflict(s). Remove all but one holder from each.', count($conflicts)));
 
 		return 1;
 	}//end execute()
+
+	/**
+	 * One line of the report: the item or condition and who holds it.
+	 *
+	 * @param array{kind:string,id:string,name:string,holders:array<int,string>} $conflict The conflict.
+	 *
+	 * @return string The line.
+	 */
+	private static function conflictLine(array $conflict): string {
+		return sprintf(
+			'%s "%s" (%s) is held by: %s',
+			$conflict['kind'],
+			$conflict['name'],
+			$conflict['id'],
+			implode(', ', $conflict['holders'])
+		);
+	}//end conflictLine()
 }//end class

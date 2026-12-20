@@ -141,29 +141,77 @@ class PortalCharacterController extends Controller {
 			return $player;
 		}
 
+		return $this->createFor(player: $player);
+	}//end create()
+
+	/**
+	 * Create the character a signed-in player asked for: refuse an invalid request, answer 503 when nothing was stored.
+	 *
+	 * @param string $player The player's reference, owner and OC name of the new character.
+	 *
+	 * @return JSONResponse 201 with the character, 400 or 503.
+	 */
+	private function createFor(string $player): JSONResponse {
 		$name = $this->text(name: 'name');
 		$background = $this->text(name: 'background');
 		if ($this->isValid(name: $name, background: $background) === false) {
 			return new JSONResponse(['error' => 'invalid_request'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$data = ['name' => $name, 'ownerRef' => $player, 'ocName' => $player];
-		if ($background !== '') {
-			$data['background'] = $background;
-		}
-
-		try {
-			$saved = $this->fetcher->saveObjectWithAppAuthority('character', $data);
-		} catch (Throwable $e) {
-			$this->logger->warning('Larpinq: portal character not saved', ['reason' => $e->getMessage()]);
+		$data = ['name' => $name, 'ownerRef' => $player, 'ocName' => $player] + $this->backgroundField(background: $background);
+		$saved = $this->saveCharacter(data: $data);
+		if ($saved === null) {
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		return self::created(saved: $saved, name: $name);
+	}//end createFor()
+
+	/**
+	 * The 201 answer for a created character: its id and name.
+	 *
+	 * @param array<string, mixed> $saved The character as stored.
+	 * @param string               $name  Its name.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private static function created(array $saved, string $name): JSONResponse {
 		return new JSONResponse(
 			['id' => (string)($saved['id'] ?? ($saved['uuid'] ?? '')), 'name' => $name],
 			Http::STATUS_CREATED
 		);
-	}//end create()
+	}//end created()
+
+	/**
+	 * The background field, or nothing when the player left it empty.
+	 *
+	 * @param string $background The background story.
+	 *
+	 * @return array<string, string> The field to merge in.
+	 */
+	private function backgroundField(string $background): array {
+		if ($background === '') {
+			return [];
+		}
+
+		return ['background' => $background];
+	}//end backgroundField()
+
+	/**
+	 * Store the character with the app's own authority.
+	 *
+	 * @param array<string, string> $data The character's fields.
+	 *
+	 * @return array<string, mixed>|null The stored object, or null when it could not be saved.
+	 */
+	private function saveCharacter(array $data): ?array {
+		try {
+			return $this->fetcher->saveObjectWithAppAuthority('character', $data);
+		} catch (Throwable $e) {
+			$this->logger->warning('Larpinq: portal character not saved', ['reason' => $e->getMessage()]);
+			return null;
+		}
+	}//end saveCharacter()
 
 	/**
 	 * Whether the name and background are within the allowed lengths.
@@ -194,13 +242,29 @@ class PortalCharacterController extends Controller {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$player = ($claims[self::PLAYER_CLAIM] ?? null);
-		if (($claims['audience'] ?? null) !== self::AUDIENCE || is_string($player) === false || trim($player) === '') {
+		$player = self::playerClaim(claims: $claims);
+		if ($player === '') {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return trim($player);
+		return $player;
 	}//end player()
+
+	/**
+	 * The player a portal assertion names for this app, '' when it is for another audience or names none.
+	 *
+	 * @param array<string, mixed> $claims The verified claims.
+	 *
+	 * @return string The player id.
+	 */
+	private static function playerClaim(array $claims): string {
+		$player = ($claims[self::PLAYER_CLAIM] ?? null);
+		if (($claims['audience'] ?? null) !== self::AUDIENCE || is_string($player) === false) {
+			return '';
+		}
+
+		return trim($player);
+	}//end playerClaim()
 
 	/**
 	 * A trimmed string parameter, or '' when absent or not a string.

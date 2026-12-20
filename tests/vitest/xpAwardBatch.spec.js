@@ -98,6 +98,23 @@ describe('the default ticks', () => {
 		expect(rows.map((r) => r.noCheckIn)).toEqual([false, false, false, true])
 		expect(rows.every((r) => r.amount === '' && r.reason === '')).toBe(true)
 	})
+
+	it('carries the names and attendance as text and defaults the rest', () => {
+		const [row] = initialRows([
+			{ character: 'c-1', name: 'Mirela', playerName: 'Anna', attendance: 'a-1' },
+		])
+		expect(row).toEqual({
+			character: 'c-1',
+			name: 'Mirela',
+			playerName: 'Anna',
+			attendance: 'a-1',
+			awards: [],
+			ticked: false,
+			noCheckIn: false,
+			amount: '',
+			reason: '',
+		})
+	})
 })
 
 describe('the rows a save sends', () => {
@@ -155,6 +172,19 @@ describe('the server calls', () => {
 	it('says when the user may not award', async () => {
 		mockFetch({ ok: false, status: 403, json: { error: 'Access denied' } })
 		expect((await fetchAwardRoster(EVENT)).status).toBe('forbidden')
+	})
+
+	it('says forbidden on a 401 too, and failed on any other refusal', async () => {
+		mockFetch({ ok: false, status: 401, json: {} })
+		expect((await fetchAwardRoster(EVENT)).status).toBe('forbidden')
+		mockFetch({ ok: false, status: 500, json: {} })
+		expect((await fetchAwardRoster(EVENT)).status).toBe('failed')
+	})
+
+	it('sends the rows as JSON', async () => {
+		const fetch = mockFetch({ json: { created: [], refused: [] } })
+		await saveAwards(EVENT, [])
+		expect(fetch.mock.calls[0][1].headers['Content-Type']).toBe('application/json')
 	})
 
 	it('posts the rows and returns what was made and refused', async () => {

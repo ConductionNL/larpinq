@@ -102,6 +102,21 @@ describe('eventMessages service', () => {
 		expect(audienceQuery({ statuses: [], ticketRoles: [] })).toBe('')
 	})
 
+	it('adds an open payment to the query', () => {
+		expect(audienceQuery({ paymentOpen: true })).toBe('paymentOpen=true')
+	})
+
+	it('reports a preview or a send that never reached the server', async () => {
+		globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline'))
+
+		expect((await previewAudience('ev-1', { statuses: [] })).error).toBe('offline')
+		expect(await sendMessage('ev-1', { subject: 's', body: 'b', audience: {} })).toEqual({
+			ok: false,
+			message: null,
+			error: 'offline',
+		})
+	})
+
 	it('previews the recipients of an audience', async () => {
 		const calls = fakeFetch([
 			{

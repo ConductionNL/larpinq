@@ -43,21 +43,33 @@ export async function fetchCharacterWithWorldList(
 	schema,
 	needsList = () => true,
 ) {
-	if (!characterId) {
+	const character = await readCharacter(characterId)
+	if (character === null) {
 		return null
 	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!characterResponse.ok) {
-		return null
-	}
-	const character = await characterResponse.json()
 	if (!needsList(character)) {
 		return { character, results: [] }
 	}
 	return { character, results: await listOfWorld(schema, character?.setting) }
+}
+
+/**
+ * One character as the user may read it.
+ *
+ * @param {string} characterId The character, or ''.
+ * @return {Promise<object|null>} The character; null without an id or when it cannot be read.
+ *
+ * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
+ */
+async function readCharacter(characterId) {
+	if (!characterId) {
+		return null
+	}
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
+		{ headers: jsonHeaders() },
+	)
+	return response.ok ? await response.json() : null
 }
 
 /**

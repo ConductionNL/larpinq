@@ -16,12 +16,28 @@
 export function buildStorageSettingsPayload(configuration) {
 	const payload = {}
 	for (const [type, config] of Object.entries(configuration || {})) {
-		const source = config?.source?.value || 'internal'
-		payload[`${type}_source`] = source
-		if (source === 'openregister') {
-			payload[`${type}_register`] = config.register?.value || ''
-			payload[`${type}_schema`] = config.schema?.value || ''
-		}
+		Object.assign(payload, typeSettings(type, config))
 	}
 	return payload
+}
+
+/**
+ * The saved keys of one object type: its source, and with OpenRegister its
+ * register and schema.
+ *
+ * @param {string} type The object type.
+ * @param {{source?: {value: string}, register?: {value: string}|null, schema?: {value: string}|null}|null} config Its form state.
+ * @return {Object<string, string>} The keys of this type.
+ * @spec openspec/specs/settings-management-ui/spec.md#REQ-003
+ */
+function typeSettings(type, config) {
+	const source = config?.source?.value || 'internal'
+	if (source !== 'openregister') {
+		return { [`${type}_source`]: source }
+	}
+	return {
+		[`${type}_source`]: source,
+		[`${type}_register`]: config.register?.value || '',
+		[`${type}_schema`]: config.schema?.value || '',
+	}
 }

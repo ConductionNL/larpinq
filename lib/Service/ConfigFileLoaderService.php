@@ -100,6 +100,26 @@ class ConfigFileLoaderService {
 		$appPath = $this->appManager->getAppPath(AppIdentity::APP_ID);
 		$absoluteFilePath = $appPath . self::REGISTER_FILE;
 
+		$data = $this->readJsonFile(absoluteFilePath: $absoluteFilePath);
+
+		// ADR-037: deep-merge modular register fragments over the monolith so
+		// concurrent same-app builds add disjoint fragment files instead of
+		// editing this shared document.
+		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
+
+		return $data;
+	}//end loadConfigurationFile()
+
+	/**
+	 * Read and decode the JSON configuration file.
+	 *
+	 * @param string $absoluteFilePath The file to read.
+	 *
+	 * @return array<string, mixed> The decoded data.
+	 *
+	 * @throws RuntimeException When the file is missing, unreadable or not a JSON object.
+	 */
+	private function readJsonFile(string $absoluteFilePath): array {
 		if (file_exists($absoluteFilePath) === false) {
 			throw new RuntimeException("Configuration file not found: {$absoluteFilePath}");
 		}
@@ -115,13 +135,8 @@ class ConfigFileLoaderService {
 			throw new RuntimeException('Invalid JSON in configuration file: ' . json_last_error_msg());
 		}
 
-		// ADR-037: deep-merge modular register fragments over the monolith so
-		// concurrent same-app builds add disjoint fragment files instead of
-		// editing this shared document.
-		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
-
 		return $data;
-	}//end loadConfigurationFile()
+	}//end readJsonFile()
 
 	/**
 	 * Deep-merge every lib/Settings/register.d/*.json fragment over the monolith.
@@ -152,12 +167,25 @@ class ConfigFileLoaderService {
 			$signatureParts[] = basename($fragmentFile) . ':' . md5($fragment['content']);
 		}
 
-		if (empty($signatureParts) === false) {
-			$this->fragmentSignature = substr(md5(implode('|', $signatureParts)), 0, 12);
-		}
+		$this->fragmentSignature = $this->signatureOf(parts: $signatureParts);
 
 		return $data;
 	}//end mergeRegisterFragments()
+
+	/**
+	 * The short signature of the merged fragments, empty when there are none.
+	 *
+	 * @param array<int, string> $parts One `file:hash` entry per merged fragment.
+	 *
+	 * @return string The signature.
+	 */
+	private function signatureOf(array $parts): string {
+		if ($parts === []) {
+			return '';
+		}
+
+		return substr(md5(implode('|', $parts)), 0, 12);
+	}//end signatureOf()
 
 	/**
 	 * The register fragment files, in a deterministic order so the signature

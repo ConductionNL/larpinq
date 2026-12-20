@@ -107,17 +107,33 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
 
-		$leader = $this->read(objectType: 'character', id: ($faction['leader'] ?? null));
-		if ($leader === null) {
-			return $this->refuse(code: 'group_leader_own_character_only');
+		return $this->characterRefusal(
+			characterId: ($faction['leader'] ?? null),
+			check: ['user' => $userId, 'missing' => 'group_leader_own_character_only', 'notOwn' => 'group_leader_own_character_only']
+		);
+	}//end checkFaction()
+
+	/**
+	 * Why the caller may not connect a character, null when it is theirs.
+	 *
+	 * @param mixed                                              $characterId The character the write names.
+	 * @param array{user: string, missing: string, notOwn: string} $check       The caller, and the refusal codes for a
+	 *                                                            character that cannot be read and for one that is not theirs.
+	 *
+	 * @return array<string, string>|null The refusal, or null to allow.
+	 */
+	private function characterRefusal(mixed $characterId, array $check): ?array {
+		$character = $this->read(objectType: 'character', id: $characterId);
+		if ($character === null) {
+			return $this->refuse(code: $check['missing']);
 		}
 
-		if (($leader['ownerUid'] ?? '') !== $userId) {
-			return $this->refuse(code: 'group_leader_own_character_only');
+		if (($character['ownerUid'] ?? '') !== $check['user']) {
+			return $this->refuse(code: $check['notOwn']);
 		}
 
 		return null;
-	}//end checkFaction()
+	}//end characterRefusal()
 
 	/**
 	 * A membership write by a player.
@@ -140,18 +156,29 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
 
-		[$faction, $character] = $pair;
-		if (($faction['kind'] ?? '') !== 'group') {
+		if (($pair[0]['kind'] ?? '') !== 'group') {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
 
-		$caller = new MembershipCaller(
+		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $this->callerOf(pair: $pair, userId: $userId));
+	}//end checkMembership()
+
+	/**
+	 * How the caller stands to a membership's faction and character.
+	 *
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $pair   The faction and the character.
+	 * @param string                                                  $userId The caller.
+	 *
+	 * @return MembershipCaller Whether the caller leads the faction and owns the character.
+	 */
+	private function callerOf(array $pair, string $userId): MembershipCaller {
+		[$faction, $character] = $pair;
+
+		return new MembershipCaller(
 			isLeader: ($faction['leaderOwnerUid'] ?? '') === $userId,
 			isOwner: ($character['ownerUid'] ?? '') === $userId
 		);
-
-		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $caller);
-	}//end checkMembership()
+	}//end callerOf()
 
 	/**
 	 * A membership write by a caller already known to be a leader and/or an owner.
@@ -205,16 +232,10 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'relationship_game_masters_only');
 		}
 
-		$from = $this->read(objectType: 'character', id: ($relationship['from'] ?? null));
-		if ($from === null) {
-			return $this->refuse(code: 'connection_unverifiable');
-		}
-
-		if (($from['ownerUid'] ?? '') !== $userId) {
-			return $this->refuse(code: 'relationship_own_character_only');
-		}
-
-		return null;
+		return $this->characterRefusal(
+			characterId: ($relationship['from'] ?? null),
+			check: ['user' => $userId, 'missing' => 'connection_unverifiable', 'notOwn' => 'relationship_own_character_only']
+		);
 	}//end checkRelationship()
 
 	/**
@@ -230,22 +251,14 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @spec openspec/specs/character-builds/spec.md
 	 */
 	public function checkBuild(array $build, ?array $old, string $userId): ?array {
-		if ($old !== null
-			&& $this->idOf(value: ($build['character'] ?? null)) !== $this->idOf(value: ($old['character'] ?? null))
-		) {
+		if ($old !== null && $this->idOf(value: ($build['character'] ?? null)) !== $this->idOf(value: ($old['character'] ?? null))) {
 			return $this->refuse(code: 'build_moved');
 		}
 
-		$character = $this->read(objectType: 'character', id: ($build['character'] ?? null));
-		if ($character === null) {
-			return $this->refuse(code: 'connection_unverifiable');
-		}
-
-		if (($character['ownerUid'] ?? '') !== $userId) {
-			return $this->refuse(code: 'build_own_character_only');
-		}
-
-		return null;
+		return $this->characterRefusal(
+			characterId: ($build['character'] ?? null),
+			check: ['user' => $userId, 'missing' => 'connection_unverifiable', 'notOwn' => 'build_own_character_only']
+		);
 	}//end checkBuild()
 
 	/**

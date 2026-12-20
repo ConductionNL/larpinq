@@ -116,20 +116,44 @@ class PaymentRequestListener implements IEventListener {
 	private function changed(object $entity, ?object $old): void {
 		$data = PreWriteEvent::dataOf(entity: $entity);
 		if ($this->isRegistration(entity: $entity) === true) {
-			$before = null;
-			if ($old !== null) {
-				$before = PreWriteEvent::dataOf(entity: $old);
-			}
-
+			$before = self::dataOrNull(entity: $old);
 			$this->payments->afterWrite(new: $data, old: $before, actingUid: $this->actingUid());
 			$this->settlement->afterWrite(new: $data, old: $before);
 			return;
 		}
 
-		if (($data['subjectKind'] ?? '') === 'object' && $this->leaf->isRegistrationSubject(subject: $data['subject'] ?? null) === true) {
+		if ($this->isRegistrationRequest(data: $data) === true) {
 			$this->followUp->requestChanged(request: $data);
 		}
 	}//end changed()
+
+	/**
+	 * The data of an entity, null when there is none.
+	 *
+	 * @param object|null $entity The entity as stored before the write, null on create.
+	 *
+	 * @return array<string, mixed>|null The data.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the entity it is handed.
+	 */
+	private static function dataOrNull(?object $entity): ?array {
+		if ($entity === null) {
+			return null;
+		}
+
+		return PreWriteEvent::dataOf(entity: $entity);
+	}//end dataOrNull()
+
+	/**
+	 * Whether a written object is a payment request about a registration.
+	 *
+	 * @param array<string, mixed> $data The written object.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function isRegistrationRequest(array $data): bool {
+		return ($data['subjectKind'] ?? '') === 'object' && $this->leaf->isRegistrationSubject(subject: $data['subject'] ?? null) === true;
+	}//end isRegistrationRequest()
 
 	/**
 	 * Whether the stored object is in the configured registration schema.
@@ -141,12 +165,7 @@ class PaymentRequestListener implements IEventListener {
 	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
 	 */
 	private function isRegistration(object $entity): bool {
-		$schema = $this->config->getValueString('larpinq', 'registration_schema', '');
-		if ($schema === '' || is_callable([$entity, 'getSchema']) === false) {
-			return false;
-		}
-
-		return (string)$entity->getSchema() === $schema;
+		return (new ConfiguredSchema(config: $this->config, key: 'registration_schema'))->matches(entity: $entity);
 	}//end isRegistration()
 
 	/**

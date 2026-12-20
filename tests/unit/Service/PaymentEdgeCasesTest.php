@@ -138,6 +138,8 @@ class PaymentEdgeCasesTest extends TestCase {
 		$this->world->leaf->failList = true;
 		$this->assertSame(expected: [], actual: $this->world->paymentLeaf()->requests(registrationId: self::REG));
 		$this->assertFalse(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: null));
+		$this->assertTrue(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: ['register' => '3', 'schema' => 'registration', 'id' => self::REG]));
+		$this->assertFalse(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: ['register' => '3', 'schema' => 'character', 'id' => self::REG]));
 
 		$this->world->shillinq = false;
 		try {
@@ -246,4 +248,48 @@ class PaymentEdgeCasesTest extends TestCase {
 		$this->world->followUp()->requestChanged(request: ['id' => $request, 'state' => 'credited']);
 		$this->assertSame(expected: 'credited', actual: $this->world->registration(id: self::REG)['settlement']);
 	}//end testShillinqsRefundOrCreditShowsOnTheRegistration()
+
+	/**
+	 * A settlement the registration already shows is not written again.
+	 *
+	 * @return void
+	 */
+	public function testASettlementAlreadyShownIsNotWrittenAgain(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjectsWithAppAuthority')->willReturn([['id' => self::REG, 'settlement' => 'refunded']]);
+		$fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
+
+		(new PaymentFollowUp(fetcher: $fetcher, leaf: $this->world->paymentLeaf(), logger: new NullLogger(), invoice: $this->world->invoice()))
+			->requestChanged(request: ['id' => 'f1', 'state' => 'refunded']);
+	}//end testASettlementAlreadyShownIsNotWrittenAgain()
+
+	/**
+	 * The daily pass reads the registration's own request, not another request
+	 * of the same registration that happens to be paid.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheRegistrationsOwnRequestCounts(): void {
+		$this->world->seedRegistration(
+			id: self::REG,
+			player: PaymentWorld::ANNA,
+			status: 'accepted',
+			more: ['paymentState' => 'open', 'paymentRequestId' => 'f2']
+		);
+		foreach (['f1' => 'captured', 'f2' => 'open'] as $id => $state) {
+			$this->world->leaf->requests[$id] = [
+				'id' => $id,
+				'subject' => ['register' => '3', 'schema' => 'registration', 'id' => self::REG],
+				'state' => $state,
+				'amount' => 120,
+				'currency' => 'EUR',
+				'requestType' => 'other',
+				'description' => '',
+				'paymentLink' => 'https://pay.example.org/r/'.$id,
+			];
+		}
+
+		$this->world->followUp()->daily(now: $this->world->now);
+		$this->assertSame(expected: 'open', actual: $this->world->registration(id: self::REG)['paymentState']);
+	}//end testOnlyTheRegistrationsOwnRequestCounts()
 }//end class

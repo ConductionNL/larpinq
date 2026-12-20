@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
+use OCA\Larpinq\Support\ReadsRowText;
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\IGroupManager;
 use Throwable;
@@ -41,6 +42,7 @@ use Throwable;
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 class CastingPreferenceGuard {
+	use ReadsRowText;
 
 	/**
 	 * Constructor.
@@ -96,8 +98,8 @@ class CastingPreferenceGuard {
 	 * @return array<string, mixed>|null The errors payload, or null.
 	 */
 	private function entryRefusal(array $candidate, string $uid): ?array {
-		$eventId        = (string)($candidate['event'] ?? '');
-		$registrationId = (string)($candidate['registration'] ?? '');
+		$eventId        = $this->textOf(row: $candidate, key: 'event');
+		$registrationId = $this->textOf(row: $candidate, key: 'registration');
 
 		if ($this->ownsRegistration(registrationId: $registrationId, eventId: $eventId, uid: $uid) === false) {
 			return $this->refuse(
@@ -107,18 +109,29 @@ class CastingPreferenceGuard {
 			);
 		}
 
-		if ($this->isOpenForCasting(characterId: (string)($candidate['character'] ?? ''), eventId: $eventId) === false) {
+		if ($this->isOpenForCasting(characterId: $this->textOf(row: $candidate, key: 'character'), eventId: $eventId) === false) {
 			return $this->refuse(code: 'casting_character_not_open', field: 'character', message: 'This character is not open for casting on this event.');
 		}
 
-		$others = $this->otherRankings(registrationId: $registrationId, ownId: (string)($candidate['id'] ?? ''));
-		if ($others >= CastingSolver::MAX_RANK) {
-			$message = 'A registration ranks at most ' . CastingSolver::MAX_RANK . ' characters.';
-			return $this->refuse(code: 'casting_too_many', field: 'character', message: $message);
+		return $this->rankLimitRefusal(registrationId: $registrationId, ownId: $this->textOf(row: $candidate, key: 'id'));
+	}//end entryRefusal()
+
+	/**
+	 * Refuse a ranking beyond the per-registration maximum.
+	 *
+	 * @param string $registrationId The registration being ranked on.
+	 * @param string $ownId          The ranking being edited (excluded from the count).
+	 *
+	 * @return array<string, mixed>|null The errors payload, or null.
+	 */
+	private function rankLimitRefusal(string $registrationId, string $ownId): ?array {
+		if ($this->otherRankings(registrationId: $registrationId, ownId: $ownId) < CastingSolver::MAX_RANK) {
+			return null;
 		}
 
-		return null;
-	}//end entryRefusal()
+		$message = 'A registration ranks at most ' . CastingSolver::MAX_RANK . ' characters.';
+		return $this->refuse(code: 'casting_too_many', field: 'character', message: $message);
+	}//end rankLimitRefusal()
 
 	/**
 	 * Whether the registration exists, belongs to the event and is the player's own.
@@ -230,6 +243,18 @@ class CastingPreferenceGuard {
 			return CastingSolver::MAX_RANK;
 		}
 
+		return self::countOthers(rows: $rows, ownId: $ownId);
+	}//end otherRankings()
+
+	/**
+	 * How many of the rankings are not the one being written.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The registration's rankings.
+	 * @param string                           $ownId The ranking being written; '' on create.
+	 *
+	 * @return int The count.
+	 */
+	private static function countOthers(array $rows, string $ownId): int {
 		$others = 0;
 		foreach ($rows as $row) {
 			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
@@ -239,7 +264,7 @@ class CastingPreferenceGuard {
 		}
 
 		return $others;
-	}//end otherRankings()
+	}//end countOthers()
 
 	/**
 	 * The errors payload of a refusal.

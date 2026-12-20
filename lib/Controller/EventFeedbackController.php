@@ -83,12 +83,22 @@ class EventFeedbackController extends Controller {
 			return new JSONResponse(data: ['error' => 'Event not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$summary = $this->feedback->summary(event: $event);
+		return new JSONResponse(data: $this->withResultsLink(summary: $this->feedback->summary(event: $event)));
+	}//end summary()
+
+	/**
+	 * A feedback summary with the link to its form's results; null when the event has no form.
+	 *
+	 * @param array<string, mixed> $summary The summary, with its `formId`.
+	 *
+	 * @return array<string, mixed> The summary with `resultsLink`.
+	 */
+	private function withResultsLink(array $summary): array {
 		$summary['resultsLink'] = null;
 		if ($summary['formId'] > 0) {
 			$summary['resultsLink'] = $this->delivery->resultsLink(formId: $summary['formId']);
 		}
 
-		return new JSONResponse(data: $summary);
-	}//end summary()
+		return $summary;
+	}//end withResultsLink()
 }//end class

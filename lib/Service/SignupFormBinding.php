@@ -113,15 +113,26 @@ class SignupFormBinding implements SignupFormBindingInterface {
 				continue;
 			}
 
-			$fields[] = [
-				'field' => (string)($row['field'] ?? ''),
-				'type' => (string)($row['type'] ?? ''),
-				'property' => (string)($row['property'] ?? ''),
-			];
+			$fields[] = self::mappingRow(row: $row);
 		}
 
 		return ['fields' => $fields, 'fixed' => self::LISTENER_FIXED];
 	}//end mapping()
+
+	/**
+	 * One stored mapping row: the form field, its type and the registration property it fills.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return array{field: string, type: string, property: string} The row.
+	 */
+	private static function mappingRow(array $row): array {
+		return [
+			'field' => (string)($row['field'] ?? ''),
+			'type' => (string)($row['type'] ?? ''),
+			'property' => (string)($row['property'] ?? ''),
+		];
+	}//end mappingRow()
 
 	/**
 	 * Every problem with the event's binding, judged by OpenRegister.

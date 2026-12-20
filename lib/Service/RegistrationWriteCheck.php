@@ -65,14 +65,29 @@ class RegistrationWriteCheck implements RegistrationWriteCheckInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function check(array $new, ?array $stored): array {
-		$character = (string)($new['character'] ?? '');
-		if ($character !== '' && $character !== (string)($stored['character'] ?? '')) {
-			$refusal = $this->characterCheck->refusal(registration: $new);
-			if ($refusal !== null) {
-				return ['refusal' => $refusal, 'changes' => []];
-			}
+		$refusal = $this->characterRefusal(new: $new, stored: $stored);
+		if ($refusal !== null) {
+			return ['refusal' => $refusal, 'changes' => []];
 		}
 
 		return $this->ticketChoices->check(new: $new, old: $stored);
 	}//end check()
+
+	/**
+	 * Why the registration may not bring the character it now names, null when
+	 * it may or when the character did not change.
+	 *
+	 * @param array<string, mixed>      $new    The registration as written.
+	 * @param array<string, mixed>|null $stored The registration as stored, null on create.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function characterRefusal(array $new, ?array $stored): ?string {
+		$character = (string)($new['character'] ?? '');
+		if ($character === '' || $character === (string)($stored['character'] ?? '')) {
+			return null;
+		}
+
+		return $this->characterCheck->refusal(registration: $new);
+	}//end characterRefusal()
 }//end class

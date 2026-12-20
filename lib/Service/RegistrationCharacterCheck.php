@@ -62,9 +62,8 @@ class RegistrationCharacterCheck {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function refusal(array $registration): ?string {
-		try {
-			$character = $this->fetcher->getObject(objectType: 'character', id: (string)($registration['character'] ?? ''));
-		} catch (Throwable $e) {
+		$character = $this->characterOf(registration: $registration);
+		if ($character === null) {
 			return 'This character does not exist or is not yours.';
 		}
 
@@ -73,13 +72,40 @@ class RegistrationCharacterCheck {
 			return $reason;
 		}
 
+		return $this->worldRefusal(registration: $registration, character: $character);
+	}//end refusal()
+
+	/**
+	 * Why the character cannot come to the event's world, null when it may.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $character    The registration's character.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function worldRefusal(array $registration, array $character): ?string {
 		$world = $this->worldOf(eventId: (string)($registration['event'] ?? ''));
 		if ($world !== '' && (string)($character['setting'] ?? '') !== $world) {
 			return 'The character must belong to the world of the event.';
 		}
 
 		return null;
-	}//end refusal()
+	}//end worldRefusal()
+
+	/**
+	 * The character of a registration, or null when it cannot be read.
+	 *
+	 * @param array<string, mixed> $registration The registration as it will be.
+	 *
+	 * @return array<string, mixed>|null The character.
+	 */
+	private function characterOf(array $registration): ?array {
+		try {
+			return $this->fetcher->getObject(objectType: 'character', id: (string)($registration['character'] ?? ''));
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end characterOf()
 
 	/**
 	 * Why this player may not bring this character for who or what it is, or null.

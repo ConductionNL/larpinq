@@ -30,11 +30,8 @@ export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
 	const response = await fetch(templatesUrl(category), {
 		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
 	})
-	if (response.status === 403) {
-		return { available: true, forbidden: true, templates: [] }
-	}
 	if (!response.ok) {
-		return { available: false, forbidden: false, templates: [] }
+		return refusedListOf(response.status)
 	}
 
 	const body = await response.json()
@@ -43,6 +40,20 @@ export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
 		forbidden: false,
 		templates: validTemplates(body),
 	}
+}
+
+/**
+ * The state of a refused list: a 403 means export exists but this user may
+ * not use it, anything else that it is not available.
+ *
+ * @param {number} status The HTTP status.
+ * @return {{available: boolean, forbidden: boolean, templates: Array}} The state.
+ *
+ * @spec openspec/specs/pdf-export/spec.md
+ */
+function refusedListOf(status) {
+	const forbidden = status === 403
+	return { available: forbidden, forbidden, templates: [] }
 }
 
 /**
