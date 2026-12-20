@@ -350,6 +350,16 @@
               {
                 "kind": "field",
                 "field": "ownerUid"
+              },
+              {
+                "kind": "object-acl",
+                "permission": "manage"
+              },
+              {
+                "kind": "groups",
+                "groups": [
+                  "gamemasters"
+                ]
               }
             ],
             "subject": {
