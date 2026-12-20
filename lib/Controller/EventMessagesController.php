@@ -173,14 +173,26 @@ class EventMessagesController extends Controller {
 			return $this->notFound(what: 'Message');
 		}
 
+		return $this->queued(message: $message, sending: ['event' => $event, 'uid' => $uid]);
+	}//end send()
+
+	/**
+	 * Queue a message and answer with the queued send, or why it was refused.
+	 *
+	 * @param array<string, mixed>                            $message The message.
+	 * @param array{event: array<string, mixed>, uid: string} $sending The event it is sent for and the game master sending it.
+	 *
+	 * @return JSONResponse 202 with the queued send, or 409 with the refusal.
+	 */
+	private function queued(array $message, array $sending): JSONResponse {
 		try {
-			$queued = $this->messages->queue(message: $message, sending: ['event' => $event, 'uid' => $uid]);
+			$queued = $this->messages->queue(message: $message, sending: $sending);
 		} catch (EventMessageRefusedException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		return new JSONResponse(data: $queued, statusCode: Http::STATUS_ACCEPTED);
-	}//end send()
+	}//end queued()
 
 	/**
 	 * A message of the event; one of another event is not this event's to send.

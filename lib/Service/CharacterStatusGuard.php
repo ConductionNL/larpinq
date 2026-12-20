@@ -65,11 +65,7 @@ class CharacterStatusGuard {
 			return null;
 		}
 
-		$added = array_diff(
-			$this->idList->normalise($candidate['events'] ?? []),
-			$this->idList->normalise($old['events'] ?? [])
-		);
-		if ($added === []) {
+		if ($this->joinsNewEvents(candidate: $candidate, old: $old) === false) {
 			return null;
 		}
 
@@ -81,4 +77,21 @@ class CharacterStatusGuard {
 			'fields' => ['events' => [$message]],
 		];
 	}//end check()
+
+	/**
+	 * Whether the write adds the character to an event it was not in.
+	 *
+	 * @param array<string, mixed> $candidate The character as it would be stored.
+	 * @param array<string, mixed> $old       The character before the write.
+	 *
+	 * @return bool True when an event is added.
+	 */
+	private function joinsNewEvents(array $candidate, array $old): bool {
+		$added = array_diff(
+			$this->idList->normalise($candidate['events'] ?? []),
+			$this->idList->normalise($old['events'] ?? [])
+		);
+
+		return $added !== [];
+	}//end joinsNewEvents()
 }//end class
