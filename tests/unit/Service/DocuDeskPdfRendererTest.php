@@ -379,6 +379,25 @@ class DocuDeskPdfRendererTest extends TestCase {
 	}
 
 	/**
+	 * A failing template read gives no templates instead of an error.
+	 *
+	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
+	 * @uses   \OCA\Larpinq\Support\FleetAppId
+	 *
+	 * @return void
+	 */
+	public function testListTemplatesIsEmptyWhenTheReadThrows(): void {
+		$templateService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getTemplatesByNamespace'])
+			->getMock();
+		$templateService->method('getTemplatesByNamespace')->willThrowException(new Exception('database gone'));
+
+		$this->container->method('get')->willReturn($templateService);
+
+		self::assertSame(expected: [], actual: $this->renderer->listTemplates());
+	}
+
+	/**
 	 * Without the document app's PDF service nothing is rendered and nothing logged.
 	 *
 	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer

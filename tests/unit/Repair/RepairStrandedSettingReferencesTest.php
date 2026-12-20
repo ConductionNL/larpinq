@@ -137,6 +137,30 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	}//end testFailuresNeverStopTheUpgrade()
 
 	/**
+	 * A type whose rows cannot be read is skipped with a warning; the other
+	 * types are still repaired.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTypeIsSkippedAndTheRestRepaired(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturnCallback(
+			static fn (string $objectType): array => match ($objectType) {
+				'setting' => [['id' => 'w1']],
+				'character' => throw new \RuntimeException('no schema'),
+				'item' => [['id' => 'i1', 'setting' => 'gone']],
+				default => [],
+			}
+		);
+		$fetcher->expects($this->once())->method('saveObject')
+			->with('item', ['id' => 'i1', 'setting' => ''], 'i1')
+			->willReturnArgument(1);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('warning')->with($this->stringContains('character'));
+		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+	}//end testAnUnreadableTypeIsSkippedAndTheRestRepaired()
+
+	/**
 	 * The step names what it does.
 	 *
 	 * @return void
