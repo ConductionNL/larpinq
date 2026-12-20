@@ -219,21 +219,33 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 		$open = $this->policy->isOpen(event: $event, now: $this->time->now());
 		$live = in_array((string)($registration['status'] ?? ''), self::CANCELLABLE, true);
 		$participant = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
-		$cancelBy = $this->policy->cancelBy(event: $event);
 
 		return [
 			'canCancel' => $live === true && $this->mayCancel(registration: $registration, uid: $actingUid, gameMaster: $gameMaster, open: $open),
-			'cancelBy' => $cancelBy?->format(DateTimeInterface::ATOM),
-			'paid' => (string)($registration['paymentState'] ?? '') === RegistrationPaymentService::PAID,
-			'choosesMoneyBack' => $this->policy->choosesMoneyBack(event: $event),
 			'canAddParticipant' => $live === true && $participant === true,
-			'transferStatus' => (string)($registration['transferStatus'] ?? ''),
-			'settlement' => (string)($registration['settlement'] ?? ''),
-		] + $this->transferAnswers(
+		] + $this->standing(registration: $registration, event: $event) + $this->transferAnswers(
 			registration: $registration,
 			roles: ['uid' => $actingUid, 'live' => $live, 'open' => $open, 'participant' => $participant, 'gameMaster' => $gameMaster]
 		);
 	}//end whatMayChange()
+
+	/**
+	 * Where a registration stands, whoever asks: its cancel-by date, payment, refund choice, transfer and settlement.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $event        Its event.
+	 *
+	 * @return array<string, mixed> The answers.
+	 */
+	private function standing(array $registration, array $event): array {
+		return [
+			'cancelBy' => $this->policy->cancelBy(event: $event)?->format(DateTimeInterface::ATOM),
+			'paid' => (string)($registration['paymentState'] ?? '') === RegistrationPaymentService::PAID,
+			'choosesMoneyBack' => $this->policy->choosesMoneyBack(event: $event),
+			'transferStatus' => (string)($registration['transferStatus'] ?? ''),
+			'settlement' => (string)($registration['settlement'] ?? ''),
+		];
+	}//end standing()
 
 	/**
 	 * What the caller may do with a transfer of this registration.
