@@ -111,4 +111,31 @@ class LeafIntegrationsFragmentTest extends TestCase {
 			actual: $fragment
 		);
 	}//end testTheLeavesComeFromTheirOwnFragment()
+	/**
+	 * Only the leaf-integrations fragment declares talk, polls or deck: the
+	 * monolith and every other register file declare none of them (REQ-003).
+	 *
+	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-003-leaves-are-declared-via-a-register-fragment-not-the-monolith
+	 *
+	 * @return void
+	 */
+	public function testNoOtherRegisterFileDeclaresTheseLeaves(): void {
+		$settings = dirname(__DIR__, 3) . '/lib/Settings';
+		$files = array_merge([$settings . '/larpinq_register.json'], glob($settings . '/register.d/*.json'));
+		$this->assertGreaterThan(expected: 2, actual: count($files));
+
+		$declaring = [];
+		foreach ($files as $file) {
+			$register = json_decode((string)file_get_contents($file), true);
+			$this->assertIsArray(actual: $register, message: basename($file));
+			foreach (($register['components']['schemas'] ?? []) as $schema) {
+				$types = (array)($schema['configuration']['linkedTypes'] ?? []);
+				if (array_intersect(['talk', 'polls', 'deck'], $types) !== []) {
+					$declaring[] = basename($file);
+				}
+			}
+		}
+
+		$this->assertSame(expected: ['leaf-integrations.json', 'leaf-integrations.json'], actual: $declaring);
+	}//end testNoOtherRegisterFileDeclaresTheseLeaves()
 }//end class
