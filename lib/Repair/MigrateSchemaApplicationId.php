@@ -189,23 +189,12 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 * @return array<int, string>|null Lower-cased slugs, or null when unreadable.
 	 */
 	private function slugsUnderNewAppId(): ?array {
-		try {
-			$rows = $this->db->executeQuery(
-				'SELECT slug FROM `*PREFIX*openregister_schemas` WHERE application = ?',
-				[self::NEW_APP_ID]
-			)->fetchAll();
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'MigrateSchemaApplicationId: could not read schemas on the new application id; skipping.',
-				['exception' => $e->getMessage()]
-			);
+		$slugs = $this->slugsUnder(appId: self::NEW_APP_ID, which: 'new');
+		if ($slugs === null) {
 			return null;
 		}
 
-		return array_map(
-			static fn (array $row): string => strtolower((string)($row['slug'] ?? '')),
-			$rows
-		);
+		return array_map(strtolower(...), $slugs);
 	}//end slugsUnderNewAppId()
 
 	/**
@@ -214,24 +203,36 @@ class MigrateSchemaApplicationId implements IRepairStep {
 	 * @return array<int, string>
 	 */
 	private function slugsUnderOldAppId(): array {
+		return array_values(array_filter($this->slugsUnder(appId: self::OLD_APP_ID, which: 'old') ?? []));
+	}//end slugsUnderOldAppId()
+
+	/**
+	 * The slugs of the schemas under an application id, as stored.
+	 *
+	 * @param string $appId The old or the new application id.
+	 * @param string $which 'old' or 'new', for the log.
+	 *
+	 * @return array<int, string>|null The slugs; null when they cannot be read.
+	 */
+	private function slugsUnder(string $appId, string $which): ?array {
 		try {
 			$rows = $this->db->executeQuery(
 				'SELECT slug FROM `*PREFIX*openregister_schemas` WHERE application = ?',
-				[self::OLD_APP_ID]
+				[$appId]
 			)->fetchAll();
 		} catch (Exception $e) {
 			$this->logger->warning(
-				'MigrateSchemaApplicationId: could not read schemas on the old application id; skipping.',
+				'MigrateSchemaApplicationId: could not read schemas on the '.$which.' application id; skipping.',
 				['exception' => $e->getMessage()]
 			);
-			return [];
+			return null;
 		}
 
-		return array_values(array_filter(array_map(
+		return array_map(
 			static fn (array $row): string => (string)($row['slug'] ?? ''),
 			$rows
-		)));
-	}//end slugsUnderOldAppId()
+		);
+	}//end slugsUnder()
 
 	/**
 	 * Move one schema onto the new application id.

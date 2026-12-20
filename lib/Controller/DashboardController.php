@@ -180,19 +180,27 @@ class DashboardController extends Controller {
 			return [];
 		}
 
-		$read = function (string $key) use ($user): ?string {
-			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 59);
-			$value   = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
-			if ($value === '') {
-				return null;
-			}
-
-			return $value;
-		};
-
 		return [
-			'seen'     => $read(self::WALKTHROUGH_KEY),
-			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
+			'seen'     => $this->preference(uid: $user->getUID(), key: self::WALKTHROUGH_KEY),
+			'progress' => $this->preference(uid: $user->getUID(), key: self::WALKTHROUGH_KEY.'-progress'),
 		];
 	}//end walkthroughPreferences()
+
+	/**
+	 * A user's stored preference, under the key the preferences endpoint stores it.
+	 *
+	 * @param string $uid The user.
+	 * @param string $key The preference key.
+	 *
+	 * @return string|null The value; null when nothing is stored.
+	 */
+	private function preference(string $uid, string $key): ?string {
+		$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 59);
+		$value   = (string)$this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end preference()
 }//end class
