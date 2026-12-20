@@ -138,29 +138,27 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->sheetForCaller(id: $id, template: $template, uid: $user->getUID());
+		return $this->sheetForCaller(request: ['id' => $id, 'template' => $template, 'uid' => $user->getUID()]);
 	}//end downloadPdf()
 
 	/**
 	 * The sheet of a character for a signed-in caller: the template is checked first, then the caller's access.
 	 *
-	 * @param string $id       The character id.
-	 * @param string $template The template id as requested.
-	 * @param string $uid      The signed-in user.
+	 * @param array{id: string, template: string, uid: string} $request The character id, the template id as requested and the signed-in user.
 	 *
 	 * @return DataDownloadResponse|JSONResponse The PDF, or the refusal.
 	 */
-	private function sheetForCaller(string $id, string $template, string $uid): DataDownloadResponse|JSONResponse {
+	private function sheetForCaller(array $request): DataDownloadResponse|JSONResponse {
 		// The template id and DocuDesk come first: they are properties of the
 		// request and the instance, answered the same for every caller.
-		$templateId = $this->usableTemplateId(template: $template);
+		$templateId = $this->usableTemplateId(template: $request['template']);
 		if ($templateId instanceof JSONResponse) {
 			return $templateId;
 		}
 
 		// Access is admin / game master / owner, decided once the character is
 		// fetched (closes #205: never a 404 for a non-owner).
-		$character = $this->authorisedCharacter(id: $id, uid: $uid);
+		$character = $this->authorisedCharacter(id: $request['id'], uid: $request['uid']);
 		if ($character instanceof JSONResponse) {
 			return $character;
 		}
