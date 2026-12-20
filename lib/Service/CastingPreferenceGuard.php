@@ -111,14 +111,26 @@ class CastingPreferenceGuard {
 			return $this->refuse(code: 'casting_character_not_open', field: 'character', message: 'This character is not open for casting on this event.');
 		}
 
-		$others = $this->otherRankings(registrationId: $registrationId, ownId: (string)($candidate['id'] ?? ''));
-		if ($others >= CastingSolver::MAX_RANK) {
-			$message = 'A registration ranks at most ' . CastingSolver::MAX_RANK . ' characters.';
-			return $this->refuse(code: 'casting_too_many', field: 'character', message: $message);
+		return $this->rankingRefusal(registrationId: $registrationId, ownId: (string)($candidate['id'] ?? ''));
+	}//end entryRefusal()
+
+	/**
+	 * The refusal for one ranking too many on a registration; null when there is room.
+	 *
+	 * @param string $registrationId The registration.
+	 * @param string $ownId          The preference being saved, not counted.
+	 *
+	 * @return array<string, mixed>|null The errors payload, or null.
+	 */
+	private function rankingRefusal(string $registrationId, string $ownId): ?array {
+		$others = $this->otherRankings(registrationId: $registrationId, ownId: $ownId);
+		if ($others < CastingSolver::MAX_RANK) {
+			return null;
 		}
 
-		return null;
-	}//end entryRefusal()
+		$message = 'A registration ranks at most ' . CastingSolver::MAX_RANK . ' characters.';
+		return $this->refuse(code: 'casting_too_many', field: 'character', message: $message);
+	}//end rankingRefusal()
 
 	/**
 	 * Whether the registration exists, belongs to the event and is the player's own.

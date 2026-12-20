@@ -107,21 +107,31 @@ class CharacterBuildsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Build not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
+		return new JSONResponse(data: $this->reportBody(id: $id, read: $read));
+	}//end report()
+
+	/**
+	 * The report of one build against its character.
+	 *
+	 * @param string                                           $id   The build id.
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $read The build and its character.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function reportBody(string $id, array $read): array {
 		[$build, $character] = $read;
 		$candidate = $this->candidate(character: $character, build: $build);
 		$stats = $this->statSheet->stats(character: $candidate);
 
-		return new JSONResponse(
-			data: [
-				'build' => ['id' => $id, 'name' => (string)($build['name'] ?? '')],
-				'character' => ['id' => (string)($character['id'] ?? ''), 'name' => (string)($character['name'] ?? '')],
-				'report' => $this->statSheet->report(candidate: $candidate, character: $character),
-				'lists' => array_intersect_key($candidate, self::LISTS),
-				'changes' => $this->changes(character: $character, candidate: $candidate),
-				'stats' => $this->statSheet->present(stats: $stats),
-			]
-		);
-	}//end report()
+		return [
+			'build' => ['id' => $id, 'name' => (string)($build['name'] ?? '')],
+			'character' => ['id' => (string)($character['id'] ?? ''), 'name' => (string)($character['name'] ?? '')],
+			'report' => $this->statSheet->report(candidate: $candidate, character: $character),
+			'lists' => array_intersect_key($candidate, self::LISTS),
+			'changes' => $this->changes(character: $character, candidate: $candidate),
+			'stats' => $this->statSheet->present(stats: $stats),
+		];
+	}//end reportBody()
 
 	/**
 	 * A build and the character it is for.
