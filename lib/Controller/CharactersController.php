@@ -138,8 +138,19 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		return $this->sheetForCaller(id: $id, template: $template, uid: $user->getUID());
+	}//end downloadPdf()
 
+	/**
+	 * The sheet of a character for a signed-in caller: the template is checked first, then the caller's access.
+	 *
+	 * @param string $id       The character id.
+	 * @param string $template The template id as requested.
+	 * @param string $uid      The signed-in user.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The PDF, or the refusal.
+	 */
+	private function sheetForCaller(string $id, string $template, string $uid): DataDownloadResponse|JSONResponse {
 		// The template id and DocuDesk come first: they are properties of the
 		// request and the instance, answered the same for every caller.
 		$templateId = $this->usableTemplateId(template: $template);
@@ -155,7 +166,7 @@ class CharactersController extends Controller {
 		}
 
 		return $this->sheetFor(character: $character, templateId: $templateId);
-	}//end downloadPdf()
+	}//end sheetForCaller()
 
 	/**
 	 * The normalised template id, once it is a UUID and DocuDesk is there; else the error.
