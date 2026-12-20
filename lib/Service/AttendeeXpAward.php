@@ -143,14 +143,29 @@ class AttendeeXpAward {
 
 		$ids = [];
 		foreach ($rows as $row) {
-			$characterId = (string)($row['character'] ?? '');
-			if ($characterId !== '' && ($row['status'] ?? '') === 'checked-in') {
+			$characterId = $this->checkedInCharacter(row: $row);
+			if ($characterId !== '') {
 				$ids[$characterId] = $characterId;
 			}
 		}
 
 		return array_values($ids);
 	}//end checkedIn()
+
+	/**
+	 * The character of a checked-in attendance row, '' for any other row.
+	 *
+	 * @param array<string, mixed> $row The attendance row.
+	 *
+	 * @return string The character id.
+	 */
+	private function checkedInCharacter(array $row): string {
+		if (($row['status'] ?? '') !== 'checked-in') {
+			return '';
+		}
+
+		return (string)($row['character'] ?? '');
+	}//end checkedInCharacter()
 
 	/**
 	 * Write one award and report it.

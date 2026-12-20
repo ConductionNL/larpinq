@@ -249,7 +249,7 @@ class ParticipantContact {
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
 	private function activeAddress(mixed $link): string {
-		if (is_array($link) === false || ($link['active'] ?? true) === false) {
+		if (self::isActiveLink(link: $link) === false) {
 			return '';
 		}
 
@@ -260,4 +260,17 @@ class ParticipantContact {
 
 		return $email;
 	}//end activeAddress()
+
+	/**
+	 * Whether a contact link is an active one.
+	 *
+	 * @param mixed $link The stored link.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $link
+	 *
+	 * @return bool True for a link object that is not switched off.
+	 */
+	private static function isActiveLink(mixed $link): bool {
+		return is_array($link) === true && ($link['active'] ?? true) !== false;
+	}//end isActiveLink()
 }//end class

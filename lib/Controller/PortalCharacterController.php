@@ -242,13 +242,29 @@ class PortalCharacterController extends Controller {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$player = ($claims[self::PLAYER_CLAIM] ?? null);
-		if (($claims['audience'] ?? null) !== self::AUDIENCE || is_string($player) === false || trim($player) === '') {
+		$player = self::playerClaim(claims: $claims);
+		if ($player === '') {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return trim($player);
+		return $player;
 	}//end player()
+
+	/**
+	 * The player a portal assertion names for this app, '' when it is for another audience or names none.
+	 *
+	 * @param array<string, mixed> $claims The verified claims.
+	 *
+	 * @return string The player id.
+	 */
+	private static function playerClaim(array $claims): string {
+		$player = ($claims[self::PLAYER_CLAIM] ?? null);
+		if (($claims['audience'] ?? null) !== self::AUDIENCE || is_string($player) === false) {
+			return '';
+		}
+
+		return trim($player);
+	}//end playerClaim()
 
 	/**
 	 * A trimmed string parameter, or '' when absent or not a string.

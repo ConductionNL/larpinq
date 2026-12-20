@@ -171,15 +171,8 @@ class EventRosterService {
 	 * @return array<string,mixed> The header.
 	 */
 	private function runsheetEvent(array $event, int $castCount): array {
-		return [
-			'name' => (string)($event['name'] ?? ''),
-			'description' => (string)($event['description'] ?? ''),
-			'startDate' => (string)($event['startDate'] ?? ''),
-			'endDate' => (string)($event['endDate'] ?? ''),
-			'location' => (string)($event['location'] ?? ''),
-			'effects' => ($event['effects'] ?? []),
-			'castCount' => $castCount,
-		];
+		return $this->textsOf(row: $event, keys: ['name', 'description', 'startDate', 'endDate', 'location'])
+			+ ['effects' => ($event['effects'] ?? []), 'castCount' => $castCount];
 	}//end runsheetEvent()
 
 	/**
@@ -547,8 +540,8 @@ class EventRosterService {
 	 * @spec openspec/specs/event-checkin-roster/spec.md
 	 */
 	private function resolvePlayerName(array $character, array $players): string {
-		$playerName = (string)($character['ocName'] ?? '');
-		$playerId = (string)($character['player'] ?? ($character['ocName'] ?? ''));
+		$playerName = $this->textOf(row: $character, key: 'ocName');
+		$playerId = (string)($character['player'] ?? $playerName);
 		if ($playerId !== '' && isset($players[$playerId]) === true) {
 			$playerName = (string)($players[$playerId]['name'] ?? '');
 		}
