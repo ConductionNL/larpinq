@@ -88,6 +88,8 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards feed the skill-purchase budget
 
+@e2e exclude server-side write validation, no screen of its own; covered by SkillRequirementServiceTest::testAwardedXpPaysForASkill (phpunit)
+
 - GIVEN `skill-requirement-enforcement` is active and character "Novice" has computed XP 5 from awards
 - WHEN the GM assigns a skill carrying effect "XP Cost -5"
 - THEN the budget validation MUST pass (the engine-computed XP includes the awards)
