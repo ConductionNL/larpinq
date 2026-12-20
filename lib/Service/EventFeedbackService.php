@@ -182,8 +182,25 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 */
 	public function summary(array $event): array {
 		$formId  = (int)($event['feedbackForm'] ?? 0);
-		$window  = self::window(event: $event);
-		$summary = [
+		$summary = self::emptySummary(event: $event, formId: $formId);
+		if ($formId <= 0 || (string)($event['id'] ?? '') === '') {
+			return $summary;
+		}
+
+		return $this->withAnswers(summary: $summary, invited: $this->participants->invitees(eventId: (string)$event['id']));
+	}//end summary()
+
+	/**
+	 * The summary of an event before anyone is counted: its form and feedback window.
+	 *
+	 * @param array<string, mixed> $event  The event.
+	 * @param int                  $formId The feedback form, 0 for none.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function emptySummary(array $event, int $formId): array {
+		$window = self::window(event: $event);
+		return [
 			'formId' => $formId,
 			'opensAt' => $window['opens']?->format(DateTimeInterface::ATOM),
 			'closesAt' => $window['closes']?->format(DateTimeInterface::ATOM),
@@ -191,12 +208,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			'answered' => null,
 			'notAnswered' => null,
 		];
-		if ($formId <= 0 || (string)($event['id'] ?? '') === '') {
-			return $summary;
-		}
-
-		return $this->withAnswers(summary: $summary, invited: $this->participants->invitees(eventId: (string)$event['id']));
-	}//end summary()
+	}//end emptySummary()
 
 	/**
 	 * The summary with how many invitees answered and who has not, when Forms can tell.

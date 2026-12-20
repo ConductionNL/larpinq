@@ -122,21 +122,36 @@ class CharacterXpHistory {
 	private function refundLines(array $character, iterable $logs): array {
 		$lines = [];
 		foreach ($logs as $log) {
-			foreach ($this->removedSkills(log: (array)$log) as $skillId) {
-				$lines[] = [
-					'type' => 'refund',
-					'skillId' => $skillId,
-					'skillName' => $this->skillName(skillId: $skillId),
-					'xp' => $this->costOf(character: $character, skillId: $skillId),
-					'date' => $this->dateOf(log: (array)$log),
-					'user' => (string)($log['userName'] ?? ($log['user'] ?? '')),
-				];
-			}
+			$lines = array_merge($lines, $this->refundsIn(character: $character, log: (array)$log));
 		}
 
 		return $lines;
 
 	}//end refundLines()
+
+	/**
+	 * The refund lines of one audit log entry: one per skill it removed.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 * @param array<string, mixed> $log       The audit log entry.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function refundsIn(array $character, array $log): array {
+		$lines = [];
+		foreach ($this->removedSkills(log: $log) as $skillId) {
+			$lines[] = [
+				'type' => 'refund',
+				'skillId' => $skillId,
+				'skillName' => $this->skillName(skillId: $skillId),
+				'xp' => $this->costOf(character: $character, skillId: $skillId),
+				'date' => $this->dateOf(log: $log),
+				'user' => (string)($log['userName'] ?? ($log['user'] ?? '')),
+			];
+		}
+
+		return $lines;
+	}//end refundsIn()
 
 	/**
 	 * The skill ids one audit row removed from the character.

@@ -170,10 +170,7 @@ class RegistrationListener implements IEventListener {
 		}
 
 		$new = PreWriteEvent::dataOf(entity: $entities[0]);
-		$stored = null;
-		if ($entities[1] !== null) {
-			$stored = PreWriteEvent::dataOf(entity: $entities[1]);
-		}
+		$stored = self::storedData(entity: $entities[1]);
 
 		$checked = $this->writeCheck->check(new: $new, stored: $stored);
 		if ($checked['refusal'] !== null) {
@@ -183,6 +180,23 @@ class RegistrationListener implements IEventListener {
 
 		$this->modify(event: $event, changes: array_merge($checked['changes'], $this->decided(new: $new, stored: $stored)));
 	}//end beforeWrite()
+
+	/**
+	 * The data of the stored registration; null on create.
+	 *
+	 * @param object|null $entity The stored registration entity.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper.
+	 */
+	private static function storedData(?object $entity): ?array {
+		if ($entity === null) {
+			return null;
+		}
+
+		return PreWriteEvent::dataOf(entity: $entity);
+	}//end storedData()
 
 	/**
 	 * Add fields to the object the pre-write event is about to store.
