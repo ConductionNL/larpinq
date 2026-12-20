@@ -125,13 +125,25 @@ class UniqueHolderConflictFinder implements UniqueHolderConflictFinderInterface 
 			return null;
 		}
 
-		return [
-			'kind' => $holdings->kind(),
-			'id' => $objectId,
-			'name' => $this->holders->nameOf(object: $object, fallback: $objectId),
-			'holders' => $holders,
-		];
+		return $this->conflict(object: $object, found: ['kind' => $holdings->kind(), 'id' => $objectId, 'holders' => $holders]);
 	}//end conflictOf()
+
+	/**
+	 * The conflict row of an object held more than once, named.
+	 *
+	 * @param array<string,mixed>                                       $object The item or condition data.
+	 * @param array{kind:string,id:string,holders:array<int,string>} $found  Its kind, id and holder names.
+	 *
+	 * @return array{kind:string,id:string,name:string,holders:array<int,string>} The conflict.
+	 */
+	private function conflict(array $object, array $found): array {
+		return [
+			'kind' => $found['kind'],
+			'id' => $found['id'],
+			'name' => $this->holders->nameOf(object: $object, fallback: $found['id']),
+			'holders' => $found['holders'],
+		];
+	}//end conflict()
 
 	/**
 	 * The id of an object that is unique, or an empty string when it has no id or is not unique.
