@@ -103,7 +103,7 @@ class FormSubmissionListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		$payload = $this->submittedPayload(event: $event);
-		$formId = (int)(((array)($payload['form'] ?? []))['id'] ?? 0);
+		$formId = self::formIdOf(payload: $payload);
 		$submission = (array)($payload['submission'] ?? []);
 		if ($formId <= 0) {
 			return;
@@ -115,6 +115,17 @@ class FormSubmissionListener implements IEventListener {
 			$this->logger->error('Larpinq: a sign-up on form {form} did not become a registration.', ['form' => $formId, 'exception' => $e]);
 		}
 	}//end handle()
+
+	/**
+	 * The id of the form a submission payload names, 0 when it names none.
+	 *
+	 * @param array<string, mixed> $payload The submitted payload.
+	 *
+	 * @return int The form id.
+	 */
+	private static function formIdOf(array $payload): int {
+		return (int)(((array)($payload['form'] ?? []))['id'] ?? 0);
+	}//end formIdOf()
 
 	/**
 	 * The webhook payload of a Forms submission event; empty for any other event.
