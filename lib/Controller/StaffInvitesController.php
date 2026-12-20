@@ -104,13 +104,19 @@ class StaffInvitesController extends Controller {
 			return $denied;
 		}
 
+		return $this->createFor(actingUid: $actingUid);
+	}//end create()
+
+	/**
+	 * Create an invite from the request for a game master: 201 with its link, 400 on a bad request, 500 on a failure.
+	 *
+	 * @param string $actingUid The game master.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFor(string $actingUid): JSONResponse {
 		try {
-			$created = $this->invites->create(
-				role: (string)$this->request->getParam('role', ''),
-				days: (int)$this->request->getParam('days', StaffInviteService::DEFAULT_DAYS),
-				maxUses: (int)$this->request->getParam('maxUses', 1),
-				actingUid: $actingUid
-			);
+			$created = $this->requestedInvite(actingUid: $actingUid);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $exception) {
@@ -120,7 +126,25 @@ class StaffInvitesController extends Controller {
 
 		$created['link'] = $this->inviteLink->url(token: $created['token']);
 		return new JSONResponse(data: $created, statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end createFor()
+
+	/**
+	 * Create the invite the request asks for: role, days valid and number of uses.
+	 *
+	 * @param string $actingUid The game master.
+	 *
+	 * @return array<string, mixed> The created invite, with its `token`.
+	 *
+	 * @throws InvalidArgumentException When the request is not a valid invite.
+	 */
+	private function requestedInvite(string $actingUid): array {
+		return $this->invites->create(
+			role: (string)$this->request->getParam('role', ''),
+			days: (int)$this->request->getParam('days', StaffInviteService::DEFAULT_DAYS),
+			maxUses: (int)$this->request->getParam('maxUses', 1),
+			actingUid: $actingUid
+		);
+	}//end requestedInvite()
 
 	/**
 	 * The role and state of the invite `token` opens, for the landing page.
