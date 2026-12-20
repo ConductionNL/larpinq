@@ -38,6 +38,13 @@ use Throwable;
 class RepairStrandedSettingReferences extends RegisterBackfillStep implements IRepairStep {
 
 	/**
+	 * The ids of the worlds that exist, read once per run.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $worlds = [];
+
+	/**
 	 * Rows read per page.
 	 *
 	 * @var int
@@ -74,19 +81,15 @@ class RepairStrandedSettingReferences extends RegisterBackfillStep implements IR
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$worlds = [];
-			foreach ($this->allRows(objectType: 'setting') as $world) {
-				$worlds[(string)($world['id'] ?? '')] = true;
-			}
-		} catch (Throwable $e) {
-			$output->warning('Could not read the worlds, so no reference was repaired: ' . $e->getMessage());
+		$worlds = $this->existingWorlds(output: $output);
+		if ($worlds === null) {
 			return;
 		}
 
-		$repaired = 0;
+		$this->worlds = $worlds;
+		$repaired     = 0;
 		foreach (self::SCOPED_TYPES as $type) {
-			$repaired += $this->repairType(objectType: $type, worlds: $worlds, output: $output);
+			$repaired += $this->repairType(objectType: $type, output: $output);
 		}
 
 		$output->info($repaired . ' rows pointed at a deleted world and are now shared.');
@@ -94,15 +97,36 @@ class RepairStrandedSettingReferences extends RegisterBackfillStep implements IR
 	}//end run()
 
 	/**
+	 * The ids of the worlds that exist, or null (with a warning) when they
+	 * cannot be read, so nothing is repaired on a partial picture.
+	 *
+	 * @param IOutput $output The output.
+	 *
+	 * @return array<string, true>|null
+	 */
+	private function existingWorlds(IOutput $output): ?array {
+		try {
+			$worlds = [];
+			foreach ($this->allRows(objectType: 'setting') as $world) {
+				$worlds[(string)($world['id'] ?? '')] = true;
+			}
+		} catch (Throwable $e) {
+			$output->warning('Could not read the worlds, so no reference was repaired: ' . $e->getMessage());
+			return null;
+		}
+
+		return $worlds;
+	}//end existingWorlds()
+
+	/**
 	 * Empty the stranded `setting` of one object type.
 	 *
-	 * @param string              $objectType The object type.
-	 * @param array<string, true> $worlds     The ids of the worlds that exist.
-	 * @param IOutput             $output     The output.
+	 * @param string  $objectType The object type.
+	 * @param IOutput $output     The output.
 	 *
 	 * @return int The rows repaired.
 	 */
-	private function repairType(string $objectType, array $worlds, IOutput $output): int {
+	private function repairType(string $objectType, IOutput $output): int {
 		try {
 			$rows = $this->allRows(objectType: $objectType);
 		} catch (Throwable $e) {
@@ -112,27 +136,71 @@ class RepairStrandedSettingReferences extends RegisterBackfillStep implements IR
 
 		$done = 0;
 		foreach ($rows as $row) {
-			$world = (string)($row['setting'] ?? '');
-			$uuid = (string)($row['id'] ?? '');
-			if ($world === '' || $uuid === '' || isset($worlds[$world]) === true) {
-				continue;
-			}
-
-			unset($row['@self']);
-			$row['setting'] = '';
-			try {
-				$this->objectFetcher->saveObject(objectType: $objectType, data: $row, uuid: $uuid);
-				$done++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Larpinq: could not repair the setting of {type} {id}',
-					['type' => $objectType, 'id' => $uuid, 'exception' => $e->getMessage()]
-				);
-			}
+			$done += $this->repairRow(objectType: $objectType, row: $row);
 		}
 
 		return $done;
 	}//end repairType()
+
+	/**
+	 * Empty one row's `setting` when it names a world that no longer exists.
+	 *
+	 * @param string               $objectType The object type.
+	 * @param array<string, mixed> $row        The row.
+	 *
+	 * @return int 1 when the row was repaired, else 0.
+	 */
+	private function repairRow(string $objectType, array $row): int {
+		$uuid = $this->strandedUuid(row: $row);
+		if ($uuid === null) {
+			return 0;
+		}
+
+		unset($row['@self']);
+		$row['setting'] = '';
+
+		return $this->saveRow(objectType: $objectType, row: $row);
+	}//end repairRow()
+
+	/**
+	 * Save a repaired row under its own id; a failure is logged, not thrown.
+	 *
+	 * @param string               $objectType The object type.
+	 * @param array<string, mixed> $row        The repaired row.
+	 *
+	 * @return int 1 when saved, else 0.
+	 */
+	private function saveRow(string $objectType, array $row): int {
+		$uuid = (string)($row['id'] ?? '');
+		try {
+			$this->objectFetcher->saveObject(objectType: $objectType, data: $row, uuid: $uuid);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Larpinq: could not repair the setting of {type} {id}',
+				['type' => $objectType, 'id' => $uuid, 'exception' => $e->getMessage()]
+			);
+			return 0;
+		}
+	}//end saveRow()
+
+	/**
+	 * The row's uuid when its `setting` names a world that no longer exists,
+	 * else null.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null
+	 */
+	private function strandedUuid(array $row): ?string {
+		$world = (string)($row['setting'] ?? '');
+		$uuid  = (string)($row['id'] ?? '');
+		if ($world === '' || $uuid === '' || isset($this->worlds[$world]) === true) {
+			return null;
+		}
+
+		return $uuid;
+	}//end strandedUuid()
 
 	/**
 	 * Every stored row of an object type, read in full before any write so the

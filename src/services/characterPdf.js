@@ -27,13 +27,9 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/specs/pdf-export/spec.md
  */
 export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
-	const query = category === 'runsheet' ? '?category=runsheet' : ''
-	const response = await fetch(
-		generateUrl('/apps/larpinq/api/pdf/templates') + query,
-		{
-			headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
-		},
-	)
+	const response = await fetch(templatesUrl(category), {
+		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+	})
 	if (response.status === 403) {
 		return { available: true, forbidden: true, templates: [] }
 	}
@@ -42,13 +38,37 @@ export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
 	}
 
 	const body = await response.json()
-	const templates = Array.isArray(body?.templates)
-		? body.templates.filter(
-				(row) => typeof row?.id === 'string' && row.id !== '',
-			)
-		: []
+	return {
+		available: body?.available === true,
+		forbidden: false,
+		templates: validTemplates(body),
+	}
+}
 
-	return { available: body?.available === true, forbidden: false, templates }
+/**
+ * The templates endpoint, asking for run sheets when that is the category.
+ *
+ * @param {string} category 'charactersheet' or 'runsheet'.
+ * @return {string} The URL.
+ */
+function templatesUrl(category) {
+	const query = category === 'runsheet' ? '?category=runsheet' : ''
+	return generateUrl('/apps/larpinq/api/pdf/templates') + query
+}
+
+/**
+ * The answer's templates that carry an id.
+ *
+ * @param {object|null} body The parsed answer.
+ * @return {Array<{id: string, name: string}>} The templates.
+ */
+function validTemplates(body) {
+	if (!Array.isArray(body?.templates)) {
+		return []
+	}
+	return body.templates.filter(
+		(row) => typeof row?.id === 'string' && row.id !== '',
+	)
 }
 
 /**
