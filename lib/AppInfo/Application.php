@@ -224,21 +224,32 @@ class Application extends App implements IBootstrap {
 		if (class_exists('OCA\OpenRegister\AppHost\Controller\GenericMetricsController') === true) {
 			$context->registerService(
 				'OCA\Larpinq\Controller\MetricsController',
-				static function (ContainerInterface $c): object {
-					$class = 'OCA\OpenRegister\AppHost\Controller\GenericMetricsController';
-					return new $class(
-						appName: self::APP_ID,
-						request: $c->get('OCP\IRequest'),
-						manifestLoader: $c->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
-						engine: $c->get('OCA\OpenRegister\AppHost\Observability\MetricsEngine'),
-						// Without the guard the controller refuses every caller
-						// (403), the admin included: it fails closed by design.
-						accessGuard: $c->get('OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard')
-					);
-				}
+				fn (ContainerInterface $c): object => $this->metricsController(container: $c)
 			);
 		}
 	}//end registerMetricsController()
+
+	/**
+	 * Build the generic metrics controller from OpenRegister under this app's id.
+	 *
+	 * @param ContainerInterface $container The service container.
+	 *
+	 * @return object The controller.
+	 *
+	 * @psalm-suppress UndefinedClass The class ships with OpenRegister, an optional dependency.
+	 */
+	private function metricsController(ContainerInterface $container): object {
+		$class = 'OCA\OpenRegister\AppHost\Controller\GenericMetricsController';
+		return new $class(
+			appName: self::APP_ID,
+			request: $container->get('OCP\IRequest'),
+			manifestLoader: $container->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
+			engine: $container->get('OCA\OpenRegister\AppHost\Observability\MetricsEngine'),
+			// Without the guard the controller refuses every caller
+			// (403), the admin included: it fails closed by design.
+			accessGuard: $container->get('OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard')
+		);
+	}//end metricsController()
 
 	/**
 	 * Alias OpenRegister's generic store controller under this app's class name.

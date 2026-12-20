@@ -137,18 +137,9 @@ class RegistrationPlaces {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function placesTaken(array $event, string $excludeId): int {
-		$accepted = $this->accepted(eventId: (string)($event['id'] ?? ''));
-		$brought = [];
-		$count = 0;
-		foreach ($accepted as $registration) {
-			if ((string)($registration['id'] ?? '') === $excludeId) {
-				continue;
-			}
-
-			$count++;
-			$brought[(string)($registration['character'] ?? '')] = true;
-		}
-
+		$characters = $this->acceptedCharacters(eventId: (string)($event['id'] ?? ''), excludeId: $excludeId);
+		$brought = array_flip($characters);
+		$count = count($characters);
 		foreach ((array)($event['players'] ?? []) as $character) {
 			if (isset($brought[(string)$character]) === false) {
 				$count++;
@@ -157,6 +148,25 @@ class RegistrationPlaces {
 
 		return $count;
 	}//end placesTaken()
+
+	/**
+	 * The characters of an event's accepted registrations, one entry per registration.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param string $excludeId A registration not to count.
+	 *
+	 * @return array<int, string> The character ids.
+	 */
+	private function acceptedCharacters(string $eventId, string $excludeId): array {
+		$characters = [];
+		foreach ($this->accepted(eventId: $eventId) as $registration) {
+			if ((string)($registration['id'] ?? '') !== $excludeId) {
+				$characters[] = (string)($registration['character'] ?? '');
+			}
+		}
+
+		return $characters;
+	}//end acceptedCharacters()
 
 	/**
 	 * Whether an option with a place limit has no place left for this registration.

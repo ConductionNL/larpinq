@@ -192,23 +192,29 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			$row = [];
 		}
 
-		$character = '';
-		if (is_string($row['character'] ?? null) === true) {
-			$character = $row['character'];
-		}
-
-		$reason = '';
-		if (is_string($row['reason'] ?? null) === true) {
-			$reason = trim($row['reason']);
-		}
-
 		return [
-			'character' => $character,
+			'character' => $this->textOf(row: $row, key: 'character'),
 			'amount' => $this->amountOf(raw: $row['amount'] ?? null),
-			'reason' => $reason,
+			'reason' => trim($this->textOf(row: $row, key: 'reason')),
 			'extra' => ($row['extra'] ?? false) === true,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * A row's value for a key when it is a string, else an empty string.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 * @param string $key The key.
+	 *
+	 * @return string The text.
+	 */
+	private function textOf(array $row, string $key): string {
+		if (is_string($row[$key] ?? null) === true) {
+			return $row[$key];
+		}
+
+		return '';
+	}//end textOf()
 
 	/**
 	 * The amount a row asks for as a number, or null when it is not one.
