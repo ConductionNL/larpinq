@@ -181,13 +181,24 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class);
 		}
 
+		$this->registerRequirementListener(context: $context);
+	}//end registerOpenRegisterHooks()
+
+	/**
+	 * Register the skill requirement check on OpenRegister's pre-write events, when it has them.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerRequirementListener(IRegistrationContext $context): void {
 		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $name) {
 			$event = 'OCA\\OpenRegister\\Event\\' . $name;
 			if (class_exists($event) === true) {
 				$context->registerEventListener($event, CharacterRequirementListener::class);
 			}
 		}
-	}//end registerOpenRegisterHooks()
+	}//end registerRequirementListener()
 
 	/**
 	 * Register the listener that carries a player's changed care details into

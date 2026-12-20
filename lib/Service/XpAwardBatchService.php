@@ -102,11 +102,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 */
 	private function rosterRow(array $participant, array $awards): array {
 		$characterId = (string)($participant['character'] ?? '');
-		$attendance = (string)($participant['status'] ?? '');
-		if (in_array($attendance, self::RECORDED, true) === false) {
-			$attendance = '';
-		}
-
+		$attendance = self::recordedAttendance(participant: $participant);
 		$existing = ($awards[$characterId] ?? []);
 		return [
 			'character' => $characterId,
@@ -117,6 +113,22 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			'ticked' => $attendance === 'checked-in' && $existing === [],
 		];
 	}//end rosterRow()
+
+	/**
+	 * The participant's recorded attendance, or '' when none is recorded.
+	 *
+	 * @param array<string, mixed> $participant The roster participant.
+	 *
+	 * @return string The attendance status.
+	 */
+	private static function recordedAttendance(array $participant): string {
+		$attendance = (string)($participant['status'] ?? '');
+		if (in_array($attendance, self::RECORDED, true) === false) {
+			return '';
+		}
+
+		return $attendance;
+	}//end recordedAttendance()
 
 	/**
 	 * Create one award per row. Each row stands or falls on its own: a row
