@@ -112,11 +112,15 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Effect with both abilities[] and stat_id
 
+@e2e exclude server-side stat engine; covered by CharacterStatStagesTest::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
+
 - GIVEN effect "Legacy Boost" with abilities=["str-uuid"] and stat_id="dex-uuid"
 - WHEN `collectEffectAbilities()` processes it
 - THEN the result MUST include both "str-uuid" and "dex-uuid"
 
 #### Scenario: Null effect in entity's effects array
+
+@e2e exclude server-side stat engine; covered by CharacterStatStagesTest::testANullEffectIsSkippedAndTheOthersApply (phpunit)
 
 - GIVEN a skill has effects=["valid-uuid", null, "another-uuid"]
 - WHEN `applyEffects()` processes the array
@@ -150,6 +154,8 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Prerequisites enforced on character assignment
 
+@e2e exclude server-side write refusal; covered by CharacterRequirementListenerTest::testRejectsCreateWithUnmetPrerequisite (phpunit, itemised payload)
+
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" who does not have "Basic Swordplay"
 - WHEN "Advanced Swordplay" is assigned to "Squire" without a GM override
@@ -157,6 +163,8 @@ Skills represent learnable abilities that characters acquire. They carry effects
 - AND the unmet prerequisite MUST be itemised in the error payload
 
 #### Scenario: XP budget enforced on character assignment
+
+@e2e exclude server-side write refusal; covered by CharacterRequirementListenerPoolsTest::testOutOfXpOnlyKeepsTheXpMessage (phpunit)
 
 - GIVEN character "Novice" whose computed XP ability value is 10
 - AND skill "Master Smithing" carrying effect "XP Cost -15"
@@ -270,6 +278,8 @@ Conditions represent positive or negative states applied to characters during ga
 - THEN HP MUST include both: base + 3 - 2
 
 #### Scenario: Unique condition enforcement
+
+@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAUniqueConditionIsRefusedOnASecondCharacter (phpunit)
 
 - GIVEN condition "The Chosen One" with unique=true
 - AND it is assigned to character "Hero"
@@ -418,6 +428,8 @@ the current holder. A holder MUST be counted from both the character's
 
 #### Scenario: An unrelated edit is not blocked by an old conflict
 
+@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAnUnrelatedEditIsNotBlockedByAnOldConflict (phpunit)
+
 - GIVEN "Crown of Aldmoor" is already held by both "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN a game master changes only the background of "Sir Bertram"
 - THEN the save succeeds
@@ -475,6 +487,8 @@ is not a failed lookup: REQ-UHE-007 covers it.
 
 #### Scenario: OpenRegister cannot answer while a holder is added
 
+@e2e exclude needs OpenRegister to fail mid-write, not reproducible in a browser; covered by UniqueHolderListenerTest::testAFailingItemReadRefusesWithTryAgain (phpunit)
+
 - GIVEN the holder lookup fails because OpenRegister does not answer
 - WHEN a game master adds "Crown of Aldmoor" to character "Sir Bertram"
 - THEN the save is refused on `items`
@@ -482,11 +496,15 @@ is not a failed lookup: REQ-UHE-007 covers it.
 
 #### Scenario: An edit that adds no holder still saves
 
+@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testWritesThatAddNoHolderPassWhileTheLookupFails (phpunit)
+
 - GIVEN the holder lookup fails because OpenRegister does not answer
 - WHEN a game master changes only the background of "Sir Bertram"
 - THEN the save succeeds
 
 #### Scenario: Bulk saves and imports run the check
+
+@e2e exclude register configuration (fireEventsOnBulkWrites); covered by UniqueHolderBulkWritesFragmentTest::testTheGuardedSchemasFireEventsOnBulkWrites (phpunit)
 
 - GIVEN a game master imports characters, items or conditions in bulk
 - WHEN a row adds a second holder of a unique item or condition
@@ -514,6 +532,8 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: An item the caller cannot read looks like a missing one
 
+@e2e exclude server-side refusal shape; covered by UniqueHolderListenerTest::testAnUnreadableItemGetsTheSameAnswerAsAMissingOne (phpunit)
+
 - GIVEN "Crown of Aldmoor" exists but the game master may not read it
 - WHEN the game master adds it to "Sir Bertram"
 - THEN the refusal is the same, field for field, as for an item that does not exist
@@ -526,6 +546,8 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: An import row names an item that comes later in the import
 
+@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAnImportRowWithAForwardReferenceIsRefusedAsUnknown (phpunit)
+
 - GIVEN a bulk import whose character row names an item created by a later row
 - WHEN that character row is saved
 - THEN the row is refused as an unknown item, and the other rows are checked on their own
@@ -537,6 +559,8 @@ that more than one character holds, with the holders, through
 `occ larpinq:unique-holders:check`.
 
 #### Scenario: An administrator finds an old conflict
+
+@e2e exclude an occ command, no screen; covered by UniqueHoldersCheckTest::testAConflictIsListedAndExitsNonZero (phpunit)
 
 - GIVEN "Crown of Aldmoor" is held by "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN an administrator runs `occ larpinq:unique-holders:check`

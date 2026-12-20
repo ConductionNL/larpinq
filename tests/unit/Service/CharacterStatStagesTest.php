@@ -168,4 +168,44 @@ class CharacterStatStagesTest extends TestCase {
 		self::assertSame(expected: 4, actual: $stat['value']);
 		self::assertSame(expected: ['a1'], actual: array_map(static fn (array $line): string => $line['award']['id'], $stat['audit']));
 	}
+
+	/**
+	 * A null in a skill's effect list is skipped and the effects around it still apply.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-null-effect-in-entitys-effects-array
+	 *
+	 * @return void
+	 */
+	public function testANullEffectIsSkippedAndTheOthersApply(): void {
+		$stat = $this->service(world: [
+			'ability' => [['id' => 'str', 'name' => 'Strength', 'base' => 10]],
+			'effect' => [
+				['id' => 'valid', 'name' => '+2', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['str']],
+				['id' => 'another', 'name' => '+3', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['str']],
+			],
+			'skill' => [['id' => 'drill', 'name' => 'Drill', 'effects' => ['valid', null, 'another']]],
+		])->calculateCharacter(['id' => 'squire', 'skills' => ['drill']])['stats']['str'];
+
+		self::assertSame(expected: 15, actual: $stat['value']);
+		self::assertCount(expectedCount: 2, haystack: $stat['audit']);
+	}
+
+	/**
+	 * A legacy effect with both abilities[] and a different stat_id changes both abilities.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-effect-with-both-abilities-and-stat_id
+	 *
+	 * @return void
+	 */
+	public function testAnEffectWithAbilitiesAndAStatIdChangesBoth(): void {
+		$stats = $this->service(world: [
+			'ability' => [['id' => 'str', 'name' => 'Strength', 'base' => 10], ['id' => 'dex', 'name' => 'Dexterity', 'base' => 8]],
+			'effect' => [
+				['id' => 'boost', 'name' => 'Legacy Boost', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['str'], 'stat_id' => 'dex'],
+			],
+			'skill' => [['id' => 'old', 'name' => 'Old Skill', 'effects' => ['boost']]],
+		])->calculateCharacter(['id' => 'veteran', 'skills' => ['old']])['stats'];
+
+		self::assertSame(expected: [11, 9], actual: [$stats['str']['value'], $stats['dex']['value']]);
+	}
 }//end class
