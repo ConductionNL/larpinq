@@ -169,6 +169,19 @@ class CharactersController extends Controller {
 	/**
 	 * The normalised template id, once it is a UUID and DocuDesk is there; else the error.
 	 *
+	 * The template id is validated to a UUID before delegating to DocuDesk,
+	 * preventing path-traversal or injection via a crafted template value.
+	 *
+	 * This runs BEFORE the DocuDesk availability probe on purpose. Input
+	 * validation is a property of the REQUEST and must not depend on which
+	 * optional apps happen to be installed: a malformed template id is a
+	 * 400 whether or not DocuDesk is present. With the order reversed, an
+	 * instance without DocuDesk answered 424 to every request, so a
+	 * crafted template value was never rejected on its own merits and the
+	 * endpoint's documented 400 contract was unreachable — which is
+	 * precisely what the Newman assertion "invalid (non-UUID) template ->
+	 * 400 not 500" caught on CI, where DocuDesk is not installed.
+	 *
 	 * @param string $template The template id as requested.
 	 *
 	 * @return string|JSONResponse The template UUID, or a 400 / 424 response.
@@ -176,18 +189,7 @@ class CharactersController extends Controller {
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	private function usableTemplateId(string $template): string|JSONResponse {
-		// Validate the template ID to a UUID before delegating to DocuDesk,
-		// preventing path-traversal or injection via a crafted template value.
-		//
-		// This runs BEFORE the DocuDesk availability probe on purpose. Input
-		// validation is a property of the REQUEST and must not depend on which
-		// optional apps happen to be installed: a malformed template id is a
-		// 400 whether or not DocuDesk is present. With the order reversed, an
-		// instance without DocuDesk answered 424 to every request, so a
-		// crafted template value was never rejected on its own merits and the
-		// endpoint's documented 400 contract was unreachable — which is
-		// precisely what the Newman assertion "invalid (non-UUID) template ->
-		// 400 not 500" caught on CI, where DocuDesk is not installed.
+		// UUID first, then DocuDesk: see the docblock for why the order matters.
 		$templateId = $this->pdfRenderer->normaliseTemplateId($template);
 		if ($templateId === null) {
 			return new JSONResponse(data: ['error' => 'Invalid template ID: expected a UUID'], statusCode: Http::STATUS_BAD_REQUEST);
