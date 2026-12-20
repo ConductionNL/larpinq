@@ -208,3 +208,76 @@ describe('SkillTree lifecycle', () => {
 		]).toEqual([[], false, null, 4])
 	})
 })
+
+describe('SkillTree live refresh', () => {
+	it("copies the store's fresh skill and character collections into the view", () => {
+		const fresh = {
+			skill: [{ id: 's9', name: 'Archery' }],
+			character: [{ id: 'c9', name: 'Robin' }],
+		}
+		const vm = view({ skills: SKILLS, characters: [] })
+
+		vm.syncFromStore({ getCollection: (type) => fresh[type] })
+
+		expect(vm.skills).toEqual(fresh.skill)
+		expect(vm.characters).toEqual(fresh.character)
+	})
+
+	it('keeps the local copies when the store holds no list for a type', () => {
+		const characters = [{ id: 'c1', name: 'Aria' }]
+		const vm = view({ skills: SKILLS, characters })
+
+		vm.syncFromStore({ getCollection: () => undefined })
+
+		expect(vm.skills).toBe(SKILLS)
+		expect(vm.characters).toBe(characters)
+	})
+})
+
+describe('SkillTree node detail', () => {
+	it('selects a node, and deselects it on a second click', () => {
+		const vm = view()
+
+		vm.selectNode({ id: 's2' })
+		expect(vm.selectedNodeId).toBe('s2')
+		vm.selectNode({ id: 's3' })
+		expect(vm.selectedNodeId).toBe('s3')
+		vm.selectNode({ id: 's3' })
+		expect(vm.selectedNodeId).toBeNull()
+	})
+
+	it('says whether a node declares any kind of requirement', () => {
+		const vm = view()
+		const none = {
+			requiredSkills: [],
+			requiredStats: [],
+			requiredConditions: [],
+			requiredEffects: [],
+		}
+
+		expect(vm.hasAnyRequirement(none)).toBe(false)
+		expect(vm.hasAnyRequirement({ ...none, requiredSkills: ['s1'] })).toBe(true)
+		expect(vm.hasAnyRequirement({ ...none, requiredStats: [{}] })).toBe(true)
+		expect(vm.hasAnyRequirement({ ...none, requiredConditions: ['c'] })).toBe(
+			true,
+		)
+		expect(vm.hasAnyRequirement({ ...none, requiredEffects: ['e'] })).toBe(true)
+	})
+
+	it('labels and colours each state, an unknown state as Unknown', () => {
+		const vm = view({ t: (app, key) => `${app}:${key}` })
+
+		expect(
+			['owned', 'available', 'locked', 'unknown', 'bogus'].map((state) => [
+				vm.stateLabel(state),
+				vm.stateVariant(state),
+			]),
+		).toEqual([
+			['larpinq:Owned', 'success'],
+			['larpinq:Available', 'primary'],
+			['larpinq:Locked', 'error'],
+			['larpinq:Unknown', 'default'],
+			['larpinq:Unknown', 'default'],
+		])
+	})
+})

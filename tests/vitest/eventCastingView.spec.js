@@ -403,3 +403,71 @@ describe('RegistrationCasting', () => {
 		expect(late.calls.filter((call) => call.method !== 'GET')).toEqual([])
 	})
 })
+
+describe('EventCasting without a proposal', () => {
+	it('shows empty tables when the casting cannot be read', async () => {
+		fakeFetch([[`${API}/proposal`, 500, {}]])
+		const self = instance(EventCasting, { eventId: 'ev-winter' })
+
+		await EventCasting.mounted.call(self)
+
+		expect(self.view).toEqual({ state: 'failed' })
+		expect([
+			self.rankRows,
+			self.proposalRows,
+			self.unmatchedNames,
+			self.crew,
+			self.cast,
+		]).toEqual([[], [], '', [], {}])
+		expect(self.characterOptions).toEqual([{ id: '', label: 'Not cast' }])
+		expect(self.nameOf('r-x')).toBe('r-x')
+	})
+
+	it('names the proposal columns player, character and rank', () => {
+		const self = instance(EventCasting, { eventId: 'ev-winter' })
+
+		expect(self.proposalColumns.map((column) => column.label)).toEqual([
+			'Player',
+			'Character',
+			'Rank',
+		])
+	})
+
+	it('casts a proposed character that is no longer open as not cast', async () => {
+		const { self } = await eventTab([
+			[
+				`${API}/proposal`,
+				200,
+				{
+					pairs: [{ registration: 'r-anna', character: 'gone', rank: 1 }],
+					characters: [{ id: 'heir', name: 'The Heir' }],
+				},
+			],
+		])
+
+		expect(self.cast['r-anna']).toEqual({ id: '', label: 'Not cast' })
+		expect(self.rankRows).toEqual([
+			{
+				id: 'heir',
+				name: 'The Heir',
+				rank1: 0,
+				rank2: 0,
+				rank3: 0,
+				rank4: 0,
+				rank5: 0,
+			},
+		])
+	})
+
+	it('reads a cleared choice as not cast, and assigns nothing without a choice', async () => {
+		const { self, calls } = await eventTab()
+
+		self.pick('r-anna', null)
+		expect(self.cast['r-anna']).toEqual({ id: '', label: 'Not cast' })
+
+		const before = calls.length
+		await self.assign({ id: 'kitchen' })
+		expect(calls.length).toBe(before)
+		expect(self.assigning).toBe('')
+	})
+})
