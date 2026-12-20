@@ -69,6 +69,17 @@ class CharacterStatusGuard {
 			return null;
 		}
 
+		return self::notActive(status: $status);
+	}//end check()
+
+	/**
+	 * The refusal for a character whose status keeps it out of new events.
+	 *
+	 * @param string $status The character's status.
+	 *
+	 * @return array{code: string, message: string, fields: array<string, list<string>>} The refusal.
+	 */
+	private static function notActive(string $status): array {
 		$message = 'A ' . $status . ' character cannot join new events. Set the status to active first.';
 
 		return [
@@ -76,7 +87,7 @@ class CharacterStatusGuard {
 			'message' => $message,
 			'fields' => ['events' => [$message]],
 		];
-	}//end check()
+	}//end notActive()
 
 	/**
 	 * Whether the write adds the character to an event it was not in.
