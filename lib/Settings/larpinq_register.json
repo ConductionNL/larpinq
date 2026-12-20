@@ -227,8 +227,8 @@
             "format": "uuid",
             "$ref": "setting",
             "onDelete": "RESTRICT",
-            "description": "Optional world (campaign) thischaracter belongs to. Empty means shared across all worlds.",
-            "visible": false,
+            "description": "Optional world (campaign) this character belongs to. Empty means shared across all worlds.",
+            "visible": true,
             "title": "World"
           },
           "requirementOverrides": {

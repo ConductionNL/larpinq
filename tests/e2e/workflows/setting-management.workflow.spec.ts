@@ -7,7 +7,8 @@
  * As admin (a game master): creates a world from the Worlds index, reads a
  * world's overview of what is scoped to it, keeps the active world across a
  * fresh sign-in, opens a character outside the lens by its link, goes back
- * to all worlds, archives a finished campaign and deletes an empty one.
+ * to all worlds, archives a finished campaign, scopes a character to a world
+ * in its edit form and deletes an empty one.
  *
  * Worlds Summer Realm and Winter Station, characters Knight A (Summer Realm),
  * Robot B (Winter Station) and Wanderer C (no world), and two Summer Realm
@@ -17,7 +18,7 @@
  * Not here, because the app does not do it yet (see the lane's NOTE in the
  * coordinator queue): the lens hides entities without a world instead of
  * sharing them (unscoped/stranded/switching/dashboard scenarios), the
- * character edit form has no World field, the pickers have no "show all
+ * pickers have no "show all
  * worlds" toggle. Deleting a populated world IS blocked (OpenRegister answers
  * 409 through onDelete RESTRICT), but the dialog gives one total count, not the
  * per-type counts and reassign/archive hint the spec asks for: that dialog is
@@ -58,6 +59,7 @@ const names = {
 	tourney: fixtureName('Summer Tourney'),
 	created: fixtureName('Autumn Vale'),
 	empty: fixtureName('Test World'),
+	lancelot: fixtureName('Sir Lancelot'),
 }
 const PREF_URL = `${BASE_URL}/index.php${BASE}/api/preferences/active-world`
 
@@ -140,6 +142,10 @@ test.beforeAll(async () => {
 	ids.wanderer = ledger.track(
 		'character',
 		await createObject(admin, 'character', { name: names.wanderer }),
+	)
+	ids.lancelot = ledger.track(
+		'character',
+		await createObject(admin, 'character', { name: names.lancelot }),
 	)
 	for (const name of [names.feast, names.tourney]) {
 		ledger.track(
@@ -396,6 +402,39 @@ test.describe('worlds as campaigns', () => {
 			page.getByRole('row', { name: new RegExp(names.summer) }),
 		).toBeVisible()
 		expect(await getObject(admin, 'setting', ids.summer)).not.toBeNull()
+	})
+
+	// @e2e setting-management::scope-a-character-to-a-setting
+	test('a game master scopes a character to a world in its edit form', async ({
+		page,
+	}) => {
+		await page.goto(`${BASE_URL}/index.php${BASE}/characters/${ids.lancelot}`)
+		await expect(
+			page.getByRole('heading', { name: names.lancelot, level: 2 }),
+		).toBeVisible()
+		await page.getByRole('button', { name: 'Edit' }).first().click()
+		const dialog = page.getByRole('dialog', { name: 'Edit' })
+		await dialog.getByRole('combobox', { name: 'World' }).click()
+		await page
+			.locator('.vs__dropdown-option')
+			.filter({ hasText: names.winter })
+			.first()
+			.click()
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toHaveCount(0)
+		await expect
+			.poll(
+				async () =>
+					(await getObject(admin, 'character', ids.lancelot))?.setting,
+			)
+			.toBe(ids.winter)
+
+		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
+		// Winter Station: Summer Realm was archived and re-activated above.
+		await chooseWorld(page, names.winter)
+		await expect(page.getByText(names.knight)).toHaveCount(0)
+		await expect(page.getByText(names.lancelot)).toBeVisible()
+		await page.getByTestId('world-switcher-all').click()
 	})
 
 	// @e2e setting-management::empty-setting-can-be-deleted
