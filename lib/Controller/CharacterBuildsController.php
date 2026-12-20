@@ -102,13 +102,12 @@ class CharacterBuildsController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function report(string $id): JSONResponse {
-		try {
-			$build = $this->objectFetcher->getObject(objectType: 'characterbuild', id: $id);
-			$character = $this->objectFetcher->getObject(objectType: 'character', id: $this->idOf(value: ($build['character'] ?? null)));
-		} catch (\Exception $exception) {
+		$read = $this->buildAndCharacter(id: $id);
+		if ($read === null) {
 			return new JSONResponse(data: ['error' => 'Build not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
+		[$build, $character] = $read;
 		$candidate = $this->candidate(character: $character, build: $build);
 		$stats = $this->statSheet->stats(character: $candidate);
 
@@ -123,6 +122,24 @@ class CharacterBuildsController extends Controller {
 			]
 		);
 	}//end report()
+
+	/**
+	 * A build and the character it is for.
+	 *
+	 * @param string $id The build id.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}|null The build and its character; null when either cannot be read.
+	 */
+	private function buildAndCharacter(string $id): ?array {
+		try {
+			$build = $this->objectFetcher->getObject(objectType: 'characterbuild', id: $id);
+			$character = $this->objectFetcher->getObject(objectType: 'character', id: $this->idOf(value: ($build['character'] ?? null)));
+		} catch (\Exception $exception) {
+			return null;
+		}
+
+		return [$build, $character];
+	}//end buildAndCharacter()
 
 	/**
 	 * Whether the caller may apply builds to character sheets: game masters

@@ -233,14 +233,7 @@ class CastingService {
 	 * @spec openspec/specs/event-casting/spec.md
 	 */
 	private function write(string $player, array $pair): ?string {
-		try {
-			$this->fetcher->updateObject(
-				objectType: 'character',
-				data: ['ocName' => $player, 'castingEvent' => null],
-				uuid: $pair['character']
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('[CastingService] The character could not be cast: ' . $e->getMessage());
+		if ($this->castCharacter(player: $player, characterId: $pair['character']) === false) {
 			return 'character-not-written';
 		}
 
@@ -253,6 +246,29 @@ class CastingService {
 
 		return null;
 	}//end write()
+
+	/**
+	 * Give the character to the player and take it out of the casting.
+	 *
+	 * @param string $player      The player's user id.
+	 * @param string $characterId The character.
+	 *
+	 * @return bool False when the character could not be written.
+	 */
+	private function castCharacter(string $player, string $characterId): bool {
+		try {
+			$this->fetcher->updateObject(
+				objectType: 'character',
+				data: ['ocName' => $player, 'castingEvent' => null],
+				uuid: $characterId
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('[CastingService] The character could not be cast: ' . $e->getMessage());
+			return false;
+		}
+
+		return true;
+	}//end castCharacter()
 
 	/**
 	 * The characters open for casting on the event, keyed by id.
