@@ -272,19 +272,29 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 		);
 
 		$fields = [
-			'paymentState' => self::OPEN,
+			'paymentState' => $this->stateOf(created: $created),
 			'paymentRequestId' => (string)($created['id'] ?? ''),
 			'paymentReference' => $reference,
 			'payBy' => $payBy,
 		] + $this->settlementFields(registration: $registration, created: $created);
 
-		// A request the player's open credit covers whole is paid at once (REQ-RCT-005).
-		if ($this->credit->coversAll(request: $created) === true) {
-			$fields['paymentState'] = self::PAID;
-		}
-
 		return $this->store(id: $id, fields: $fields);
 	}//end raise()
+
+	/**
+	 * The state of a new payment request: paid at once when the player's open credit covers it whole (REQ-RCT-005), open otherwise.
+	 *
+	 * @param array<string, mixed> $created The created payment request.
+	 *
+	 * @return string The payment state.
+	 */
+	private function stateOf(array $created): string {
+		if ($this->credit->coversAll(request: $created) === true) {
+			return self::PAID;
+		}
+
+		return self::OPEN;
+	}//end stateOf()
 
 	/**
 	 * What the created request adds to the registration: its payment link, the

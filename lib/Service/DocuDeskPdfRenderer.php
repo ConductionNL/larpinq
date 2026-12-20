@@ -238,25 +238,11 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @return string|null The rendered PDF bytes, or null on failure.
 	 *
-	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
-	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	public function render(array $templateData, array $context): ?string {
 		try {
-			// @var object $pdfService
-			$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
-			if ($pdfService === null) {
-				return null;
-			}
-
-			// @var string $pdfString
-			$pdfString = $pdfService->renderPdf(
-				(string)($templateData['content'] ?? ''),
-				$context,
-				self::pageOptions(templateData: $templateData)
-			);
-			return $pdfString;
+			return $this->renderWithDocuDesk(templateData: $templateData, context: $context);
 		} catch (\Exception $exception) {
 			// Log full exception server-side; the caller returns a generic
 			// message to avoid leaking DocuDesk internals (paths/traces).
@@ -264,6 +250,34 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * Render through DocuDesk's PDF service; null when that service is not there.
+	 *
+	 * @param array<string, mixed> $templateData The template, with its `content` and page options.
+	 * @param array<string, mixed> $context      The template context.
+	 *
+	 * @return string|null The PDF bytes, or null.
+	 *
+	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId is a pure helper.
+	 */
+	private function renderWithDocuDesk(array $templateData, array $context): ?string {
+		// @var object $pdfService
+		$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
+		if ($pdfService === null) {
+			return null;
+		}
+
+		// @var string $pdfString
+		$pdfString = $pdfService->renderPdf(
+			(string)($templateData['content'] ?? ''),
+			$context,
+			self::pageOptions(templateData: $templateData)
+		);
+		return $pdfString;
+	}//end renderWithDocuDesk()
 
 	/**
 	 * The page format and orientation of a template, A4 portrait when it names none.
