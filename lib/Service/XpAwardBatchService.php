@@ -86,25 +86,37 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 
 		$rows = [];
 		foreach ($roster['participants'] as $participant) {
-			$characterId = (string)($participant['character'] ?? '');
-			$attendance = (string)($participant['status'] ?? '');
-			if (in_array($attendance, self::RECORDED, true) === false) {
-				$attendance = '';
-			}
-
-			$existing = ($awards[$characterId] ?? []);
-			$rows[] = [
-				'character' => $characterId,
-				'name' => (string)($participant['name'] ?? ''),
-				'playerName' => (string)($participant['playerName'] ?? ''),
-				'attendance' => $attendance,
-				'awards' => $existing,
-				'ticked' => $attendance === 'checked-in' && $existing === [],
-			];
+			$rows[] = $this->rosterRow(participant: $participant, awards: $awards);
 		}
 
 		return ['rows' => $rows, 'attendanceAvailable' => $roster['attendanceAvailable']];
 	}//end awardRoster()
+
+	/**
+	 * One row of the award roster.
+	 *
+	 * @param array<string, mixed> $participant The roster participant.
+	 * @param array<string, array<int, array<string, mixed>>> $awards The event's awards, by character.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function rosterRow(array $participant, array $awards): array {
+		$characterId = (string)($participant['character'] ?? '');
+		$attendance = (string)($participant['status'] ?? '');
+		if (in_array($attendance, self::RECORDED, true) === false) {
+			$attendance = '';
+		}
+
+		$existing = ($awards[$characterId] ?? []);
+		return [
+			'character' => $characterId,
+			'name' => (string)($participant['name'] ?? ''),
+			'playerName' => (string)($participant['playerName'] ?? ''),
+			'attendance' => $attendance,
+			'awards' => $existing,
+			'ticked' => $attendance === 'checked-in' && $existing === [],
+		];
+	}//end rosterRow()
 
 	/**
 	 * Create one award per row. Each row stands or falls on its own: a row

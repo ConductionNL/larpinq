@@ -181,12 +181,11 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class);
 		}
 
-		if (class_exists('OCA\OpenRegister\Event\ObjectCreatingEvent') === true) {
-			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', CharacterRequirementListener::class);
-		}
-
-		if (class_exists('OCA\OpenRegister\Event\ObjectUpdatingEvent') === true) {
-			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', CharacterRequirementListener::class);
+		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $name) {
+			$event = 'OCA\\OpenRegister\\Event\\' . $name;
+			if (class_exists($event) === true) {
+				$context->registerEventListener($event, CharacterRequirementListener::class);
+			}
 		}
 	}//end registerOpenRegisterHooks()
 

@@ -197,21 +197,32 @@ class Application extends App implements IBootstrap {
 		if (class_exists('OCA\OpenRegister\AppHost\Controller\GenericHealthController') === true) {
 			$context->registerService(
 				'OCA\Larpinq\Controller\HealthController',
-				static function (ContainerInterface $c): object {
-					$class = 'OCA\OpenRegister\AppHost\Controller\GenericHealthController';
-					return new $class(
-						appName: self::APP_ID,
-						request: $c->get('OCP\IRequest'),
-						manifestLoader: $c->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
-						executor: $c->get('OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor')
-					);
-				}
+				fn (ContainerInterface $c): object => $this->healthController(container: $c)
 			);
 		}
 
 		$this->registerMetricsController(context: $context);
 		$this->registerStoreController(context: $context);
 	}//end registerAppHostGenerics()
+
+	/**
+	 * Build the generic health controller from OpenRegister under this app's id.
+	 *
+	 * @param ContainerInterface $container The service container.
+	 *
+	 * @return object The controller.
+	 *
+	 * @psalm-suppress UndefinedClass The class ships with OpenRegister, an optional dependency.
+	 */
+	private function healthController(ContainerInterface $container): object {
+		$class = 'OCA\OpenRegister\AppHost\Controller\GenericHealthController';
+		return new $class(
+			appName: self::APP_ID,
+			request: $container->get('OCP\IRequest'),
+			manifestLoader: $container->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
+			executor: $container->get('OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor')
+		);
+	}//end healthController()
 
 	/**
 	 * Register the generic metrics controller under this app's conventional class name.

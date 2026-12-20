@@ -201,9 +201,25 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 * @return RegistrationRefundRequested|RegistrationCreditRequested The command.
 	 */
 	private function request(array $registration, string $outcome): RegistrationRefundRequested|RegistrationCreditRequested {
+		$args = $this->requestArguments(registration: $registration);
+		if ($outcome === CancellationPolicy::CREDIT) {
+			return new RegistrationCreditRequested(...$args);
+		}
+
+		return new RegistrationRefundRequested(...$args);
+	}//end request()
+
+	/**
+	 * The constructor arguments shared by the refund and credit requests.
+	 *
+	 * @param array<string, mixed> $registration The cancelled, paid registration.
+	 *
+	 * @return array<string, mixed> The arguments, by name.
+	 */
+	private function requestArguments(array $registration): array {
 		$id = (string)($registration['id'] ?? '');
 		$requestId = (string)($registration['paymentRequestId'] ?? '');
-		$args = [
+		return [
 			'registrationId' => $id,
 			'paymentRequestId' => $requestId,
 			'eventId' => (string)($registration['event'] ?? ''),
@@ -213,12 +229,7 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 			'currency' => $this->builder->currency(registration: $registration),
 			'subject' => $this->leaf->subject(registrationId: $id),
 		];
-		if ($outcome === CancellationPolicy::CREDIT) {
-			return new RegistrationCreditRequested(...$args);
-		}
-
-		return new RegistrationRefundRequested(...$args);
-	}//end request()
+	}//end requestArguments()
 
 	/**
 	 * The amount of the paid request as shillinq holds it, else the registration's price lines.
