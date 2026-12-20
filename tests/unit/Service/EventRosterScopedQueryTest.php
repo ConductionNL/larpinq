@@ -175,6 +175,7 @@ class EventRosterScopedQueryTest extends TestCase {
 	 * Both GM note fields reach the run-sheet context; printing them is the template's choice.
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md#requirement-run-sheet-data-context
+	 * @spec openspec/specs/character-management/spec.md#scenario-the-run-sheet-still-has-the-secrets
 	 *
 	 * @return void
 	 */

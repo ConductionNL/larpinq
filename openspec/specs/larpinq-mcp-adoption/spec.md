@@ -104,7 +104,7 @@ The `x-openregister-mcp` blocks introduced by this change MUST live in a new
 per this repo's own `register.d/README.md` convention.
 
 #### Scenario: The monolith is untouched
-
+@e2e exclude covered by tests/unit/Settings/McpAdoptionFragmentTest.php::testOnlyTheAdoptionFragmentCarriesTheMcpDialect (phpunit): the monolith and every other register file carry no x-openregister-mcp block, only the adoption fragment does; a repository-content check, not browser-navigable.
 @e2e exclude a statement about the change's own diff, checked at review time; there is no runtime behaviour to drive
 - GIVEN a diff of this change against the base commit
 - WHEN inspecting which files changed under `lib/Settings/`

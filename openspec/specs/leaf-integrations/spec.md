@@ -57,9 +57,8 @@ The talk/polls/deck declarations MUST live in a dedicated
 be edited by this change.
 
 #### Scenario: Monolith and existing fragments untouched
-
+@e2e exclude covered by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testNoOtherRegisterFileDeclaresTheseLeaves and testTheLeavesComeFromTheirOwnFragment (phpunit): no register file but leaf-integrations.json declares talk, polls or deck; a repository-content check, not browser-navigable.
 @e2e exclude a property of the register files, no screen; covered by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testNoOtherRegisterFileDeclaresTheNewLeaves (phpunit) and ::testTheLeavesComeFromTheirOwnFragment (phpunit)
-
 - GIVEN this change applied
 - WHEN `larpinq_register.json` and the six pre-existing `register.d` files are diffed against HEAD
 - THEN they MUST be byte-identical
