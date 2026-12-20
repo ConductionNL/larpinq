@@ -499,4 +499,27 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertTrue(condition: $result['valid']);
 		$this->assertSame(expected: ['ability' => '', 'value' => 0, 'shortfall' => 0, 'ok' => true], actual: $result['budget']);
 	}
-}
+
+	/**
+	 * A required effect counts when another assigned skill grants it; a skill that is not loaded grants nothing.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARequiredEffectIsMetByAnotherAssignedSkill(): void {
+		$skills = [
+			['id' => 'attune', 'name' => 'Attunement', 'effects' => ['arcane-sight']],
+			['id' => 'ritual', 'name' => 'Ritual Casting', 'requiredEffects' => ['arcane-sight']],
+		];
+		$service = $this->makeService(effects: [['id' => 'arcane-sight', 'name' => 'Arcane Sight']], skills: $skills);
+
+		$this->assertTrue(condition: $service->validate(['skills' => ['attune', 'ritual']], ['skills' => []])['valid']);
+
+		$without = $service->validate(['skills' => ['gone', 'ritual']], ['skills' => []]);
+		$unmet   = array_values(array_filter($without['requirements'], fn ($r) => $r['status'] === 'unmet'));
+		$this->assertFalse(condition: $without['valid']);
+		$this->assertSame(expected: ['requiredEffect'], actual: array_column($unmet, 'type'));
+		$this->assertSame(expected: ['arcane-sight'], actual: array_column($unmet, 'target'));
+	}//end testARequiredEffectIsMetByAnotherAssignedSkill()
+}//end class

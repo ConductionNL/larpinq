@@ -401,19 +401,13 @@ class SkillRequirementService implements SkillRequirementServiceInterface {
 	 * @return array<int,string> The effect ids in play.
 	 */
 	private function collectAssignedEffects(array $character, array $allSkills): array {
-		$effects = [];
+		$perSkill = [];
 		foreach ($this->idList->normalise($character['skills'] ?? []) as $skillId) {
-			$skill = $allSkills[$skillId] ?? null;
-			if ($skill === null) {
-				continue;
-			}
-
-			foreach ($this->idList->normalise($skill['effects'] ?? []) as $effectId) {
-				$effects[] = $effectId;
-			}
+			// A skill that is not loaded grants nothing.
+			$perSkill[] = $this->idList->normalise($allSkills[$skillId]['effects'] ?? []);
 		}
 
-		return array_values(array_unique($effects));
+		return array_values(array_unique(array_merge([], ...$perSkill)));
 	}//end collectAssignedEffects()
 
 	/**
