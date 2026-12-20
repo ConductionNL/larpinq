@@ -25,7 +25,8 @@ response MUST report per-character results so partial failures are visible.
 
 #### Scenario: "Award 5 XP to everyone who attended Saturday's event"
 
-@e2e exclude an agent tool call, no larpinq screen; covered by CuratedMcpToolsTest::testOnlyCheckedInCharactersAreAwarded (phpunit: three checked-in awarded, no-show not, server-stamped awardedAt/awardedBy)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testOnlyCheckedInCharactersAreAwarded (phpunit)
+
 - GIVEN an event with three attendance rows `checked-in` and one `no-show`
 - WHEN an agent invokes `larpinq.awardXpToAttendees` with amount 5 and a reason, and the game master approves the gate
 - THEN exactly three `xpAward` objects MUST be created, one per checked-in character, each with `amount` 5
@@ -34,7 +35,8 @@ response MUST report per-character results so partial failures are visible.
 
 #### Scenario: Empty roster refuses instead of silently succeeding
 
-@e2e exclude an agent tool call, no larpinq screen; covered by CuratedMcpToolsTest::testAnEventWithoutCheckInsIsRefusedAndNothingIsWritten (phpunit)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testAnEventWithoutCheckInsIsRefusedAndNothingIsWritten (phpunit)
+
 - GIVEN an event with no checked-in attendance
 - WHEN the tool is invoked
 - THEN it MUST return an error naming the empty roster
@@ -59,7 +61,8 @@ implement its own grant or approval mechanism.
 
 #### Scenario: A non-gamemaster principal cannot write through the tool
 
-@e2e exclude OpenRegister's object authorization on the xpAward create, no screen; the gamemasters-only create is pinned by McpAdoptionFragmentTest::testTheWritesKeepTheirBoundingGates (phpunit, merged register)
+@e2e exclude covered by tests/unit/Settings/McpAdoptionFragmentTest.php::testTheWritesKeepTheirBoundingGates (phpunit)
+
 - GIVEN a caller outside the `gamemasters` group holding a (mis)grant for the tool
 - WHEN the tool executes its per-character creates
 - THEN OpenRegister's `authorization.create` on `xpAward` MUST reject every write
@@ -75,7 +78,8 @@ not-found for a character the invoking principal cannot read.
 
 #### Scenario: "What's Alice's current sheet?"
 
-@e2e exclude an agent tool call, no larpinq screen; covered by CuratedMcpToolsTest::testTheSheetIsTheCalculatedCharacterWithoutPrivateNotes (phpunit)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testTheSheetIsTheCalculatedCharacterWithoutPrivateNotes (phpunit)
+
 - GIVEN an approved character "Alice" with skills and items affecting her stats
 - WHEN an agent invokes `larpinq.getCharacterSheet` for Alice
 - THEN the result MUST contain the calculated stat totals as the app's own sheet view computes them
@@ -83,7 +87,8 @@ not-found for a character the invoking principal cannot read.
 
 #### Scenario: Sheet reads leave no game-state trace
 
-@e2e exclude an agent tool call, no screen; covered by CuratedMcpToolsTest::testTheSheetIsTheCalculatedCharacterWithoutPrivateNotes (phpunit: saveObject is never called)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testTheSheetIsTheCalculatedCharacterWithoutPrivateNotes (phpunit)
+
 - GIVEN any invocation of `getCharacterSheet`
 - WHEN it completes
 - THEN no register object MUST have been created or modified
@@ -99,7 +104,8 @@ change.
 
 #### Scenario: The tool surface is exactly derived-plus-two
 
-@e2e exclude the tool catalogue, no larpinq screen; covered by CuratedMcpToolsTest::testExactlyTheTwoToolsAreExposedWithHonestHints and McpAdoptionFragmentTest::testCuratedSchemasExposeExactlyTheirVerbs (phpunit)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testExactlyTheTwoToolsAreExposedWithHonestHints and tests/unit/Settings/McpAdoptionFragmentTest.php::testCuratedSchemasExposeExactlyTheirVerbs (phpunit)
+
 - GIVEN the register imported and the scannable services registered
 - WHEN Hermiq lists the `larpinq.*` tool catalog
 - THEN it MUST contain the 21 derived tools plus `awardXpToAttendees` and `getCharacterSheet`
@@ -119,7 +125,8 @@ the UI or via derived `xpAward.create`.
 
 #### Scenario: An audit question is answerable
 
-@e2e exclude stored attribution fields, no screen of their own; covered by CuratedMcpToolsTest::testOnlyCheckedInCharactersAreAwarded (phpunit: awardedVia mcp, awardedBy the invoking principal)
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testOnlyCheckedInCharactersAreAwarded (phpunit)
+
 - GIVEN XP awards created by an agent fan-out and others created manually
 - WHEN the awards for the event are inspected
 - THEN the agent-created ones MUST carry the `mcp` attribution and the invoking principal

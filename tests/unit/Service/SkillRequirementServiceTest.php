@@ -52,6 +52,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @param array $effects The effects.
 	 * @param array $skills The skills.
 	 * @param array $conditions The conditions.
+	 * @param array $xpAwards The XP awards.
 	 *
 	 * @return SkillRequirementService The make service.
 	 */
@@ -60,15 +61,17 @@ class SkillRequirementServiceTest extends TestCase {
 		array $effects = [],
 		array $skills = [],
 		array $conditions = [],
+		array $xpAwards = [],
 	): SkillRequirementService {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
-			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions): array {
+			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions, $xpAwards): array {
 				return match ($type) {
 					'ability' => $abilities,
 					'effect' => $effects,
 					'skill' => $skills,
 					'condition' => $conditions,
+					'xpAward' => $xpAwards,
 					default => [],
 				};
 			});
@@ -237,6 +240,33 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['budget']['ok']);
 		$this->assertSame(expected: -3, actual: $result['budget']['value']);
 		$this->assertSame(expected: 3, actual: $result['budget']['shortfall']);
+	}
+
+	/**
+	 * XP the character earned from awards pays for a skill: the budget check
+	 * uses the engine's XP, awards included.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAwardsFeedTheSkillPurchaseBudget(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 0]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 5, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'lore', 'name' => 'Lore', 'effects' => ['cost']]];
+		$awards = [['id' => 'a1', 'character' => 'novice', 'event' => 'ev-1', 'amount' => 5]];
+
+		$withAwards = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills, xpAwards: $awards)
+			->validate(['id' => 'novice', 'skills' => ['lore']], ['id' => 'novice', 'skills' => []]);
+		$this->assertTrue(condition: $withAwards['valid']);
+		$this->assertTrue(condition: $withAwards['budget']['ok']);
+		$this->assertSame(expected: 0, actual: $withAwards['budget']['value']);
+
+		$withoutAwards = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills)
+			->validate(['id' => 'novice', 'skills' => ['lore']], ['id' => 'novice', 'skills' => []]);
+		$this->assertFalse(condition: $withoutAwards['budget']['ok'], message: 'control: without the award the skill is unaffordable');
 	}
 
 	/**

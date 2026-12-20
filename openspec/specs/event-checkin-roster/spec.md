@@ -174,6 +174,8 @@ player.
 
 #### Scenario: Anna's registration is accepted
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testAnAcceptedRegistrationGetsACheckinCode and tests/unit/Settings/CheckinCodeFragmentTest.php::testOnlyGameMastersAndTheOwnPlayerReadTheCode (phpunit)
+
 - GIVEN Anna's registration for "Winter Court 2026" is pending
 - WHEN a game master accepts it
 - THEN the registration has a check-in code

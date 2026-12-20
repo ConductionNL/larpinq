@@ -45,6 +45,8 @@ The manifest MUST set:
 
 #### Scenario: Manifest validation fails build
 
+@e2e exclude covered by tests/vitest/validateManifest.spec.js::'fails a manifest whose page has no id' (vitest)
+
 - GIVEN a developer commits `src/manifest.json` with a missing
   `pages[].id` field
 - WHEN `npm run check:manifest` runs
@@ -52,6 +54,8 @@ The manifest MUST set:
 - AND CI MUST fail
 
 #### Scenario: Manifest declares OR dependency
+
+@e2e exclude covered by tests/unit/AppInfo/PackagingStatementsTest.php::testTheManifestDeclaresTheOpenRegisterDependency (phpunit)
 
 - GIVEN `src/manifest.json`
 - WHEN reading `manifest.dependencies`

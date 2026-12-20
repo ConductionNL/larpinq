@@ -103,6 +103,18 @@ class EffectApplierGoldenTest extends TestCase {
 	}//end abilities()
 
 	/**
+	 * Abilities that both carry a current value.
+	 *
+	 * @return array<string,array<string,mixed>> The abilities.
+	 */
+	private static function valued(): array {
+		return [
+			'str' => ['name' => 'Strength', 'base' => 10, 'value' => 10, 'audit' => []],
+			'dex' => ['name' => 'Dexterity', 'base' => 8, 'value' => 8, 'audit' => []],
+		];
+	}//end valued()
+
+	/**
 	 * A null effect id is skipped, even when an effect has the empty id it would cast to.
 	 *
 	 * @return void
@@ -115,6 +127,35 @@ class EffectApplierGoldenTest extends TestCase {
 		self::assertSame(expected: self::abilities(), actual: $run->abilities);
 		self::assertSame(expected: [], actual: $run->applied);
 	}//end testANullEffectIdIsSkipped()
+
+	/**
+	 * An effect that lists one ability and names another as its stat id changes both.
+	 *
+	 * @return void
+	 */
+	public function testAnEffectWithAbilitiesAndAStatIdChangesBoth(): void {
+		$effect = ['id' => 'legacy', 'name' => 'Legacy Boost', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['str'], 'stat_id' => 'dex'];
+		$run = new EffectRun(abilities: self::valued(), effects: ['legacy' => $effect]);
+		(new EffectApplier())->applyEffects(run: $run, effectIds: ['legacy']);
+
+		self::assertSame(expected: 12, actual: $run->abilities['str']['value']);
+		self::assertSame(expected: 10, actual: $run->abilities['dex']['value']);
+	}//end testAnEffectWithAbilitiesAndAStatIdChangesBoth()
+
+	/**
+	 * A null between two valid effect ids is skipped and both valid effects apply.
+	 *
+	 * @return void
+	 */
+	public function testANullBetweenTwoValidEffectsLeavesBothApplied(): void {
+		$lookup = self::lookup();
+		$run = new EffectRun(abilities: self::valued(), effects: $lookup);
+		(new EffectApplier())->applyEffects(run: $run, effectIds: ['plus3', null, 'default']);
+
+		self::assertSame(expected: 13, actual: $run->abilities['str']['value']);
+		self::assertSame(expected: 12, actual: $run->abilities['dex']['value']);
+		self::assertSame(expected: ['plus3' => true, 'default' => true], actual: $run->applied);
+	}//end testANullBetweenTwoValidEffectsLeavesBothApplied()
 
 	/**
 	 * Every case matches the recorded outcome.

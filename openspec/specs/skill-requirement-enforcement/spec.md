@@ -32,7 +32,7 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Unrelated edit is not blocked by a pre-existing violation
 
-@e2e exclude server-side write validation; covered by CharacterRequirementListenerTest::testDiffScopedUnrelatedEditPasses (phpunit)
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testDiffScopedUnrelatedEditPasses (phpunit)
 
 - GIVEN character "Legacy Hero" already violates a prerequisite (assigned before enforcement shipped)
 - WHEN a GM updates only the character's background text
@@ -132,7 +132,7 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: Non-GM cannot write overrides
 
-@e2e exclude server-side write refusal (no screen offers a non-GM the override); covered by CharacterRequirementListenerTest::testOverrideRejectedFromNonGm (phpunit)
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideRejectedFromNonGm (phpunit)
 
 - GIVEN a user who is not in the GM group
 - WHEN their character write contains a new requirementOverrides entry
@@ -165,7 +165,7 @@ All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST co
 
 #### Scenario: Validator and engine agree on the persisted value
 
-@e2e exclude server-side invariant between validator and stat engine; covered by SkillRequirementServiceTest::testValidatorXpAgreesWithEngine (phpunit)
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testValidatorXpAgreesWithEngine (phpunit)
 
 - GIVEN any accepted assignment write
 - WHEN the character is persisted and stats recalculated (CHAR-010)

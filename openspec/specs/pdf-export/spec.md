@@ -52,7 +52,7 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF includes computed stats
 
-@e2e exclude render context, no screen of its own; covered by CharacterSheetContentTest::testTheComputedStatsReachTheTemplate (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testTheRenderContextCarriesTheStoredComputedStats (phpunit)
 
 - GIVEN character "Merlin" has stats: Arcane Mana=25 (base 0 + skills), HP=18 (base 20 - conditions)
 - WHEN a PDF is generated for Merlin
@@ -61,7 +61,7 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF uses template format and orientation
 
-@e2e exclude options handed to the document app, no screen of its own; covered by CharactersControllerTest::testDownloadPdfPassesUnchangedContentContextAndOptionsToDocuDesk (phpunit, A3 / L)
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testRenderPassesContentContextAndOptionsThrough (phpunit)
 
 - GIVEN template "Landscape Sheet" has format "A3" and orientation "L"
 - WHEN `renderPdf()` is called for this template
@@ -69,7 +69,7 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF filename uses character name
 
-@e2e exclude a download header, not browser behaviour; covered by CharacterSheetContentTest::testTheFileIsNamedAfterTheCharacter (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testANameWithAnApostropheIsKeptInTheFileName (phpunit)
 
 - GIVEN character name is "Drizzt Do'Urden"
 - WHEN the PDF is generated
@@ -77,7 +77,7 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: PDF for character with no name
 
-@e2e exclude a download header, not browser behaviour; covered by CharacterSheetContentTest::testACharacterWithoutANameGetsTheDefaultFileName (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testACharacterWithoutANameUsesTheDefaultFileName (phpunit)
 
 - GIVEN a character exists with name="" (empty)
 - WHEN the PDF is generated
@@ -144,7 +144,7 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: Character not found
 
-@e2e exclude API-only error contract; covered by CharactersControllerTest::testDownloadPdfTranslatesDoesNotExistExceptionTo404 (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAMissingCharacterAnswersNotFound (phpunit)
 
 - GIVEN no character with ID "nonexistent-uuid" exists
 - WHEN the user navigates to `/characters/nonexistent-uuid/download/template-123`
@@ -153,7 +153,7 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: Template not found
 
-@e2e exclude API-only error contract; covered by CharactersControllerTest::testDownloadPdfReturns404WhenTemplateNotFound (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAnUnknownTemplateAnswersNotFound (phpunit)
 
 - GIVEN character "Merlin" exists but template ID "bad-template" does not exist in DocuDesk
 - WHEN the user navigates to `/characters/{merlinId}/download/bad-template`
@@ -162,7 +162,7 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: PDF rendering fails
 
-@e2e exclude API-only error contract; covered by CharactersControllerTest::testDownloadPdfReturns500OnRenderFailureWithGenericMessage (phpunit; the body is a generic message so the document app's internals do not leak, #218)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAFailedRenderAnswersAServerError (phpunit)
 
 - GIVEN character and template both exist
 - BUT `PdfService::renderPdf()` throws an exception (e.g., invalid Twig syntax)
@@ -172,7 +172,7 @@ The controller MUST handle all error cases with appropriate HTTP status codes.
 
 #### Scenario: Multiple error layers
 
-@e2e exclude API-only error contract; covered by CharacterSheetContentTest::testAFailingRenderIsAServerErrorWhenEverythingElseIsThere (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAFailedRenderAnswersAServerError (phpunit)
 
 - GIVEN DocuDesk is installed
 - AND the character exists
@@ -262,7 +262,7 @@ The data context passed to DocuDesk's `PdfService::renderPdf()` MUST expose char
 
 #### Scenario: Template accesses character stats
 
-@e2e exclude the Twig render is the document app's; larpinq's part (the context it hands over) is covered by CharacterSheetContentTest::testTheComputedStatsReachTheTemplate (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
 
 - GIVEN a Twig template with `{{ character.name }}` and `{% for stat in character.stats %}{{ stat.name }}: {{ stat.value }}{% endfor %}`
 - WHEN the PDF is rendered for character "Merlin" with Strength=15
@@ -270,7 +270,7 @@ The data context passed to DocuDesk's `PdfService::renderPdf()` MUST expose char
 
 #### Scenario: Template accesses currency
 
-@e2e exclude the Twig render is the document app's; larpinq's part (the context it hands over) is covered by CharacterSheetContentTest::testCurrencyAndApprovalReachTheTemplate (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
 
 - GIVEN a Twig template with `Gold: {{ character.gold }}, Silver: {{ character.silver }}`
 - WHEN the PDF is rendered for a character with gold=5, silver=12
@@ -278,7 +278,7 @@ The data context passed to DocuDesk's `PdfService::renderPdf()` MUST expose char
 
 #### Scenario: Template accesses approval status
 
-@e2e exclude the Twig render is the document app's; larpinq's part (the context it hands over) is covered by CharacterSheetContentTest::testCurrencyAndApprovalReachTheTemplate (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testATemplateReadsStatsCurrencyAndApprovalFromTheContext (phpunit)
 
 - GIVEN a Twig template with `Status: {{ character.approved }}`
 - WHEN the PDF is rendered for an approved character
@@ -369,7 +369,7 @@ When the caller is authorized by ownership only (not admin and not in the GM gro
 
 #### Scenario: Owner render context excludes GM-private notes
 
-@e2e exclude render context, invisible in a browser; covered by CharacterSheetAccessTest::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
 
 - GIVEN character "Sir Lancelot" owned by "alice" with non-empty `slNotesPrivate` and `slNotesPublic`
 - WHEN "alice" (owner, non-admin, non-GM) downloads the character sheet
@@ -378,7 +378,7 @@ When the caller is authorized by ownership only (not admin and not in the GM gro
 
 #### Scenario: GM render context keeps GM-private notes
 
-@e2e exclude render context, invisible in a browser; covered by CharacterSheetAccessTest::testAGameMasterGetsTheSheetWithTheGmPrivateNotes (phpunit)
+@e2e exclude covered by tests/unit/Controller/CharacterPdfOutcomesTest.php::testAnAdminRenderContextKeepsTheGmPrivateNotes (phpunit)
 
 - GIVEN the same character
 - WHEN an admin or `gamemasters` member downloads the character sheet
@@ -460,7 +460,7 @@ a GM team can run the field from the printed document.
 
 #### Scenario: Cast list with player names and computed stats
 
-@e2e exclude render context, no screen of its own; covered by EventRosterScopedQueryTest::testTheCastListIsSortedWithPlayerNamesAndStats and RunsheetUniqueItemsTest::testCastEntriesCarryConditionAndUniqueItemNames (phpunit)
+@e2e exclude covered by tests/unit/Service/RunsheetUniqueItemsTest.php::testTheCastListCarriesPlayersStatsConditionsAndUniqueItems (phpunit)
 
 - GIVEN event "Summer LARP 2026" with characters "Lancelot" (player "Alice", HP 27, condition "Blessed") and "Merlin" (player "Bob", unique item "Excalibur")
 - WHEN the run-sheet context is built
@@ -470,7 +470,7 @@ a GM team can run the field from the printed document.
 
 #### Scenario: Character without a linked player still renders
 
-@e2e exclude render context, no screen of its own; covered by EventRosterScopedQueryTest::testACharacterWithoutAPlayerKeepsAnEmptyPlayerCell (phpunit)
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testACharacterWithoutAPlayerRendersWithAnEmptyPlayerCell (phpunit)
 
 - GIVEN participating character "Mysterious Stranger" has no resolvable player
 - WHEN the run-sheet is generated
@@ -479,7 +479,7 @@ a GM team can run the field from the printed document.
 
 #### Scenario: GM notes are available to the template
 
-@e2e exclude render context, no screen of its own; covered by EventRosterScopedQueryTest::testTheGmNotesReachTheRunsheetTemplate (phpunit)
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheGmNotesReachTheRunsheetContext (phpunit)
 
 - GIVEN character "Lancelot" has slNotesPrivate "Secretly the traitor"
 - WHEN the run-sheet context is built
@@ -525,7 +525,7 @@ player in the register.
 
 #### Scenario: Runsheet query does not scan unrelated characters
 
-@e2e exclude server-side query shape; covered by EventRosterScopedQueryTest::testTheCastReadIsScopedToTheEvent and testACharacterOfAnotherEventStaysOutOfTheCast (phpunit)
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheCastReadIsScopedToTheEvent and tests/unit/Service/EventRosterScopedQueryTest.php::testACharacterOfAnotherEventStaysOutOfTheCast (phpunit)
 
 - GIVEN an OpenRegister `character` register containing characters linked to many different
   events, including characters with no `events` reference to the target event

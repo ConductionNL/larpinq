@@ -311,7 +311,7 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'PDF generation failed. Please contact your administrator.'], statusCode: 500);
 		}
 
-		$name = (string)($character['name'] ?? '');
+		$name = trim((string)($character['name'] ?? ''));
 		if ($name === '') {
 			$name = 'character';
 		}

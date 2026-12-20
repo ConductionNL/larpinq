@@ -112,7 +112,7 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Effect with both abilities[] and stat_id
 
-@e2e exclude server-side stat engine; covered by CharacterStatStagesTest::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
 
 - GIVEN effect "Legacy Boost" with abilities=["str-uuid"] and stat_id="dex-uuid"
 - WHEN `collectEffectAbilities()` processes it
@@ -120,7 +120,7 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Null effect in entity's effects array
 
-@e2e exclude server-side stat engine; covered by CharacterStatStagesTest::testANullEffectIsSkippedAndTheOthersApply (phpunit)
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testANullBetweenTwoValidEffectsLeavesBothApplied (phpunit)
 
 - GIVEN a skill has effects=["valid-uuid", null, "another-uuid"]
 - WHEN `applyEffects()` processes the array
@@ -154,7 +154,7 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Prerequisites enforced on character assignment
 
-@e2e exclude server-side write refusal; covered by CharacterRequirementListenerTest::testRejectsCreateWithUnmetPrerequisite (phpunit, itemised payload)
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testRejectsCreateWithUnmetPrerequisite and tests/unit/Service/SkillRequirementServiceTest.php::testMissingPrerequisiteSkillIsUnmet (phpunit)
 
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" who does not have "Basic Swordplay"
@@ -164,7 +164,7 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: XP budget enforced on character assignment
 
-@e2e exclude server-side write refusal; covered by CharacterRequirementListenerPoolsTest::testOutOfXpOnlyKeepsTheXpMessage (phpunit)
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetRejectsOverspend (phpunit)
 
 - GIVEN character "Novice" whose computed XP ability value is 10
 - AND skill "Master Smithing" carrying effect "XP Cost -15"
@@ -428,7 +428,7 @@ the current holder. A holder MUST be counted from both the character's
 
 #### Scenario: An unrelated edit is not blocked by an old conflict
 
-@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAnUnrelatedEditIsNotBlockedByAnOldConflict (phpunit)
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnUnrelatedEditIsNotBlockedByAnOldConflict (phpunit)
 
 - GIVEN "Crown of Aldmoor" is already held by both "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN a game master changes only the background of "Sir Bertram"
@@ -487,7 +487,7 @@ is not a failed lookup: REQ-UHE-007 covers it.
 
 #### Scenario: OpenRegister cannot answer while a holder is added
 
-@e2e exclude needs OpenRegister to fail mid-write, not reproducible in a browser; covered by UniqueHolderListenerTest::testAFailingItemReadRefusesWithTryAgain (phpunit)
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAFailingItemReadRefusesWithTryAgain and tests/unit/Listener/UniqueHolderListenerTest.php::testAFailingHolderLookupRefusesAGainedCondition (phpunit)
 
 - GIVEN the holder lookup fails because OpenRegister does not answer
 - WHEN a game master adds "Crown of Aldmoor" to character "Sir Bertram"
@@ -496,7 +496,7 @@ is not a failed lookup: REQ-UHE-007 covers it.
 
 #### Scenario: An edit that adds no holder still saves
 
-@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testWritesThatAddNoHolderPassWhileTheLookupFails (phpunit)
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testWritesThatAddNoHolderPassWhileTheLookupFails (phpunit)
 
 - GIVEN the holder lookup fails because OpenRegister does not answer
 - WHEN a game master changes only the background of "Sir Bertram"
@@ -504,7 +504,7 @@ is not a failed lookup: REQ-UHE-007 covers it.
 
 #### Scenario: Bulk saves and imports run the check
 
-@e2e exclude register configuration (fireEventsOnBulkWrites); covered by UniqueHolderBulkWritesFragmentTest::testTheGuardedSchemasFireEventsOnBulkWrites (phpunit)
+@e2e exclude covered by tests/unit/Settings/UniqueHolderBulkWritesFragmentTest.php::testTheGuardedSchemasFireEventsOnBulkWrites and tests/unit/Listener/UniqueHolderListenerTest.php::testACreateWithAHeldUniqueItemIsRefused (phpunit)
 
 - GIVEN a game master imports characters, items or conditions in bulk
 - WHEN a row adds a second holder of a unique item or condition
@@ -532,7 +532,7 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: An item the caller cannot read looks like a missing one
 
-@e2e exclude server-side refusal shape; covered by UniqueHolderListenerTest::testAnUnreadableItemGetsTheSameAnswerAsAMissingOne (phpunit)
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnUnreadableItemGetsTheSameAnswerAsAMissingOne (phpunit)
 
 - GIVEN "Crown of Aldmoor" exists but the game master may not read it
 - WHEN the game master adds it to "Sir Bertram"
@@ -546,7 +546,7 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: An import row names an item that comes later in the import
 
-@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAnImportRowWithAForwardReferenceIsRefusedAsUnknown (phpunit)
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnImportRowWithAForwardReferenceIsRefusedAsUnknown (phpunit)
 
 - GIVEN a bulk import whose character row names an item created by a later row
 - WHEN that character row is saved
@@ -560,7 +560,7 @@ that more than one character holds, with the holders, through
 
 #### Scenario: An administrator finds an old conflict
 
-@e2e exclude an occ command, no screen; covered by UniqueHoldersCheckTest::testAConflictIsListedAndExitsNonZero (phpunit)
+@e2e exclude covered by tests/unit/Command/UniqueHoldersCheckTest.php::testAConflictIsListedAndExitsNonZero (phpunit)
 
 - GIVEN "Crown of Aldmoor" is held by "Queen Isolde" and "Sir Bertram" from before this change
 - WHEN an administrator runs `occ larpinq:unique-holders:check`
