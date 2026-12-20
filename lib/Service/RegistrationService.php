@@ -395,9 +395,8 @@ class RegistrationService implements RegistrationServiceInterface {
 	 */
 	private function syncParticipants(array $new, ?array $old): void {
 		$eventId = (string)($new['event'] ?? '');
-		$remove  = $this->acceptedCharacter(registration: $old);
-		$add     = $this->acceptedCharacter(registration: $new);
-		if ($remove === $add) {
+		$move    = $this->places->playerMove(new: $new, old: $old);
+		if ($move['remove'] === $move['add']) {
 			return;
 		}
 
@@ -406,28 +405,13 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		$next = $this->places->playersAfter(event: $event, move: ['remove' => $remove, 'add' => $add]);
+		$next = $this->places->playersAfter(event: $event, move: $move);
 		if ($next === array_map('strval', (array)($event['players'] ?? []))) {
 			return;
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'event', data: ['players' => $next], uuid: $eventId);
 	}//end syncParticipants()
-
-	/**
-	 * The character of an accepted registration, or '' when it is not accepted (or absent).
-	 *
-	 * @param array<string, mixed>|null $registration The registration.
-	 *
-	 * @return string The character id, or ''.
-	 */
-	private function acceptedCharacter(?array $registration): string {
-		if ((string)($registration['status'] ?? '') !== self::ACCEPTED) {
-			return '';
-		}
-
-		return (string)($registration['character'] ?? '');
-	}//end acceptedCharacter()
 
 	/**
 	 * Accept the oldest waitlisted registration of the event, through the same decision.

@@ -241,6 +241,40 @@ class RegistrationPlaces {
 	}//end playersAfter()
 
 	/**
+	 * The character that leaves the event and the one that joins it when a registration changes.
+	 *
+	 * A registration brings its character only while it is accepted.
+	 *
+	 * @param array<string, mixed>      $new The stored registration.
+	 * @param array<string, mixed>|null $old The registration before.
+	 *
+	 * @return array{remove: string, add: string} Each '' for none.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	public function playerMove(array $new, ?array $old): array {
+		return [
+			'remove' => $this->acceptedCharacter(registration: $old),
+			'add'    => $this->acceptedCharacter(registration: $new),
+		];
+	}//end playerMove()
+
+	/**
+	 * The character of an accepted registration, or '' when it is not accepted (or absent).
+	 *
+	 * @param array<string, mixed>|null $registration The registration.
+	 *
+	 * @return string The character id, or ''.
+	 */
+	private function acceptedCharacter(?array $registration): string {
+		if ((string)($registration['status'] ?? '') !== RegistrationService::ACCEPTED) {
+			return '';
+		}
+
+		return (string)($registration['character'] ?? '');
+	}//end acceptedCharacter()
+
+	/**
 	 * The event's accepted registrations.
 	 *
 	 * @param string $eventId The event.
