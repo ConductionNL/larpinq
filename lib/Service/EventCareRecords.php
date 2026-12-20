@@ -137,14 +137,26 @@ class EventCareRecords implements EventCareRecordsInterface {
 			return false;
 		}
 
-		$uuid = $this->existingCopyId(registrationId: (string)$registration['id']);
+		return $this->saveRecord(record: $record, registrationId: (string)$registration['id']);
+	}//end writeCopy()
+
+	/**
+	 * Save a care copy over the registration's existing one; a new copy is only written when it carries details.
+	 *
+	 * @param array<string, mixed> $record         The copy.
+	 * @param string               $registrationId The registration it belongs to.
+	 *
+	 * @return bool Whether a copy was written.
+	 */
+	private function saveRecord(array $record, string $registrationId): bool {
+		$uuid = $this->existingCopyId(registrationId: $registrationId);
 		if ($uuid === null && self::isEmpty(record: $record) === true) {
 			return false;
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'eventcarerecord', data: $record, uuid: $uuid);
 		return true;
-	}//end writeCopy()
+	}//end saveRecord()
 
 	/**
 	 * The id of the copy a registration already has, or null.
@@ -202,13 +214,25 @@ class EventCareRecords implements EventCareRecordsInterface {
 				limit: self::MAX_REGISTRATIONS
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Larpinq: the registrations of player {player} could not be read to refresh their care copies.',
-				['player' => $playerId, 'exception' => $e]
-			);
-			return [];
+			return $this->unreadRegistrations(playerId: $playerId, exception: $e);
 		}
 	}//end acceptedRegistrations()
+
+	/**
+	 * Log registrations that could not be read and answer none.
+	 *
+	 * @param string    $playerId  The player.
+	 * @param Throwable $exception Why they could not be read.
+	 *
+	 * @return array<int, array<string, mixed>> Always empty.
+	 */
+	private function unreadRegistrations(string $playerId, Throwable $exception): array {
+		$this->logger->error(
+			'Larpinq: the registrations of player {player} could not be read to refresh their care copies.',
+			['player' => $playerId, 'exception' => $exception]
+		);
+		return [];
+	}//end unreadRegistrations()
 
 	/**
 	 * The copy of a player's care details for one event, or null when the event has no end to count from.

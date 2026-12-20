@@ -96,21 +96,36 @@ class TransferOffers implements TransferOffersInterface {
 		$this->assertCanOffer(registration: $registration, actingUid: $parties['actingUid']);
 
 		$recipientUid = trim($parties['recipientUid']);
-		$players = $this->recipients(recipientUid: $recipientUid, actingUid: $parties['actingUid']);
-		if ($players === []) {
-			throw new RegistrationChangeRefusedException('There is no other player with that account.', 404);
-		}
 
 		return $this->save(
 			registrationId: $registrationId,
 			fields: [
-				'transferTo' => (string)($players[0]['id'] ?? ''),
+				'transferTo' => $this->recipientPlayerId(recipientUid: $recipientUid, actingUid: $parties['actingUid']),
 				'transferToUid' => $recipientUid,
 				'transferStatus' => self::OFFERED,
 				'transferOfferedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
 			]
 		);
 	}//end offer()
+
+	/**
+	 * The player id of the account an offer goes to.
+	 *
+	 * @param string $recipientUid The account the offer goes to.
+	 * @param string $actingUid    The account making the offer.
+	 *
+	 * @return string The recipient's player id.
+	 *
+	 * @throws RegistrationChangeRefusedException When that account has no other player.
+	 */
+	private function recipientPlayerId(string $recipientUid, string $actingUid): string {
+		$players = $this->recipients(recipientUid: $recipientUid, actingUid: $actingUid);
+		if ($players === []) {
+			throw new RegistrationChangeRefusedException('There is no other player with that account.', 404);
+		}
+
+		return (string)($players[0]['id'] ?? '');
+	}//end recipientPlayerId()
 
 	/**
 	 * Refuse an offer by someone who is not the player, or on a registration that cannot move.

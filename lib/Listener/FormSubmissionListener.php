@@ -102,12 +102,7 @@ class FormSubmissionListener implements IEventListener {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::SUBMITTED_EVENT) === false || is_callable([$event, 'getWebhookSerializable']) === false) {
-			return;
-		}
-
-		// @phpstan-ignore-next-line Nextcloud Forms is optional; is_a() and is_callable() checked it above.
-		$payload = (array)$event->getWebhookSerializable();
+		$payload = $this->submittedPayload(event: $event);
 		$formId = (int)(((array)($payload['form'] ?? []))['id'] ?? 0);
 		$submission = (array)($payload['submission'] ?? []);
 		if ($formId <= 0) {
@@ -120,6 +115,24 @@ class FormSubmissionListener implements IEventListener {
 			$this->logger->error('Larpinq: a sign-up on form {form} did not become a registration.', ['form' => $formId, 'exception' => $e]);
 		}
 	}//end handle()
+
+	/**
+	 * The webhook payload of a Forms submission event; empty for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<array-key, mixed> The payload.
+	 *
+	 * @psalm-suppress MixedMethodCall Nextcloud Forms classes are optional dependencies.
+	 */
+	private function submittedPayload(Event $event): array {
+		if (is_a($event, self::SUBMITTED_EVENT) === false || is_callable([$event, 'getWebhookSerializable']) === false) {
+			return [];
+		}
+
+		// @phpstan-ignore-next-line Nextcloud Forms is optional; is_a() and is_callable() checked it above.
+		return (array)$event->getWebhookSerializable();
+	}//end submittedPayload()
 
 	/**
 	 * Create the registration for one submission, when it is due.
