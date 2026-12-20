@@ -213,17 +213,29 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 */
 	private function templateId(array $row): string {
 		$self = $row['@self'] ?? [];
-		if (is_array($self) === false) {
-			$self = [];
+		foreach ([[$row, 'id'], [$row, 'uuid'], [$self, 'id']] as [$source, $key]) {
+			if (is_array($source) === true && isset($source[$key]) === true) {
+				return $this->stringOrEmpty(value: $source[$key]);
+			}
 		}
 
-		$id = $row['id'] ?? ($row['uuid'] ?? ($self['id'] ?? ''));
-		if (is_string($id) === false) {
+		return '';
+	}//end templateId()
+
+	/**
+	 * A value when it is a string, '' otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The string.
+	 */
+	private function stringOrEmpty(mixed $value): string {
+		if (is_string($value) === false) {
 			return '';
 		}
 
-		return $id;
-	}//end templateId()
+		return $value;
+	}//end stringOrEmpty()
 
 	/**
 	 * The display name of a template row, falling back to its id.
