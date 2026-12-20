@@ -187,11 +187,7 @@ class CharacterBuildsController extends Controller {
 		$changes = [];
 		foreach (self::LISTS as $list => $objectType) {
 			$now = array_map(fn (mixed $value): string => $this->idOf(value: $value), (array)($character[$list] ?? []));
-			$names = [];
-			foreach ($this->objectFetcher->getObjects(objectType: $objectType) as $object) {
-				$names[(string)($object['id'] ?? '')] = (string)($object['name'] ?? '');
-			}
-
+			$names = $this->namesOf(objectType: $objectType);
 			$named = static fn (string $uuid): array => ['id' => $uuid, 'name' => ($names[$uuid] ?? $uuid)];
 			$changes[$list] = [
 				'added' => array_map($named, array_values(array_diff($candidate[$list], $now))),
@@ -201,6 +197,22 @@ class CharacterBuildsController extends Controller {
 
 		return $changes;
 	}//end changes()
+
+	/**
+	 * The names of every object of a type, by id.
+	 *
+	 * @param string $objectType The object type.
+	 *
+	 * @return array<string, string>
+	 */
+	private function namesOf(string $objectType): array {
+		$names = [];
+		foreach ($this->objectFetcher->getObjects(objectType: $objectType) as $object) {
+			$names[(string)($object['id'] ?? '')] = (string)($object['name'] ?? '');
+		}
+
+		return $names;
+	}//end namesOf()
 
 	/**
 	 * The character with the build's skills, items and conditions in place of

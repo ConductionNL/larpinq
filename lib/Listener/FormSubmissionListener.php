@@ -149,18 +149,34 @@ class FormSubmissionListener implements IEventListener {
 		}
 
 		$uid = (string)($submission['userId'] ?? '');
-		if ($this->isAccount(uid: $uid) === false) {
-			$this->logger->info('Larpinq: an anonymous sign-up for event {event} is not a registration.', ['event' => $eventId]);
-			return;
-		}
-
-		if ($this->hasRegistration(eventId: $eventId, uid: $uid) === true) {
-			$this->logger->info('Larpinq: {user} signed up for event {event} again; the first registration stands.', ['user' => $uid, 'event' => $eventId]);
+		if ($this->isFirstSignup(eventId: $eventId, uid: $uid) === false) {
 			return;
 		}
 
 		$this->store(registration: $this->newRegistration(submission: $submission, eventId: $eventId), uid: $uid, formId: $formId);
 	}//end intake()
+
+	/**
+	 * Whether a sign-up is an account's first for the event; an anonymous or repeated one is logged and skipped.
+	 *
+	 * @param string $eventId The event signed up for.
+	 * @param string $uid     The account that signed up, or ''.
+	 *
+	 * @return bool Whether it becomes a registration.
+	 */
+	private function isFirstSignup(string $eventId, string $uid): bool {
+		if ($this->isAccount(uid: $uid) === false) {
+			$this->logger->info('Larpinq: an anonymous sign-up for event {event} is not a registration.', ['event' => $eventId]);
+			return false;
+		}
+
+		if ($this->hasRegistration(eventId: $eventId, uid: $uid) === true) {
+			$this->logger->info('Larpinq: {user} signed up for event {event} again; the first registration stands.', ['user' => $uid, 'event' => $eventId]);
+			return false;
+		}
+
+		return true;
+	}//end isFirstSignup()
 
 	/**
 	 * Store the registration through the write queue when there is one, else directly.

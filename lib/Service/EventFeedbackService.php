@@ -412,6 +412,24 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	private function step(array $attendance, array $ask): int {
 		$invite = ['event' => $ask['event'], 'formId' => $ask['formId'], 'reminder' => $ask['field'] === self::REMINDED_AT];
 		$sent   = $ask['owner'] !== '' && $this->delivery->send(uid: $ask['owner'], invite: $invite);
+		$this->stamp(attendance: $attendance, ask: $ask);
+
+		if ($sent === true) {
+			return 1;
+		}
+
+		return 0;
+	}//end step()
+
+	/**
+	 * Stamp an attendance with the time its invite or reminder went out.
+	 *
+	 * @param array<string, mixed> $attendance The attendance.
+	 * @param array<string, mixed> $ask        The step, with the stamp `field` and `now`.
+	 *
+	 * @return void
+	 */
+	private function stamp(array $attendance, array $ask): void {
 		// A save replaces the stored object, so the whole record is written back with the stamp.
 		$record = $attendance;
 		unset($record['@self'], $record['id']);
@@ -421,13 +439,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			data: $record,
 			uuid: (string)($attendance['id'] ?? '')
 		);
-
-		if ($sent === true) {
-			return 1;
-		}
-
-		return 0;
-	}//end step()
+	}//end stamp()
 
 
 

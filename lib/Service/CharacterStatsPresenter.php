@@ -53,13 +53,7 @@ class CharacterStatsPresenter {
 	public function present(array $stats, ?string $xpAbilityId): array {
 		$abilities = [];
 		foreach ($stats as $abilityId => $score) {
-			$abilities[] = [
-				'id' => (string)$abilityId,
-				'name' => (string)($score['name'] ?? ''),
-				'base' => (int)($score['base'] ?? 0),
-				'final' => (int)($score['value'] ?? 0),
-				'modifiers' => $this->modifiers(audit: (array)($score['audit'] ?? [])),
-			];
+			$abilities[] = $this->abilityLine(abilityId: (string)$abilityId, score: $score);
 		}
 
 		return [
@@ -67,6 +61,24 @@ class CharacterStatsPresenter {
 			'xp' => $this->xpLine(abilities: $abilities, xpAbilityId: $xpAbilityId),
 		];
 	}//end present()
+
+	/**
+	 * One ability of the stat sheet: its name, base and final value, and the modifiers between them.
+	 *
+	 * @param string               $abilityId The ability.
+	 * @param array<string, mixed> $score     Its computed score, with `name`, `base`, `value` and `audit`.
+	 *
+	 * @return array{id: string, name: string, base: int, final: int, modifiers: list<array<string, mixed>>}
+	 */
+	private function abilityLine(string $abilityId, array $score): array {
+		return [
+			'id' => $abilityId,
+			'name' => (string)($score['name'] ?? ''),
+			'base' => (int)($score['base'] ?? 0),
+			'final' => (int)($score['value'] ?? 0),
+			'modifiers' => $this->modifiers(audit: (array)($score['audit'] ?? [])),
+		];
+	}//end abilityLine()
 
 	/**
 	 * The audit entries of one ability as modifiers with their source.
