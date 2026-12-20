@@ -288,13 +288,12 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 		}
 
 		$openRegister = $this->getOpenRegisterService();
-		[$register, $schema] = $this->resolveRegisterAndSchema(objectTypeLower: strtolower($objectType));
 
 		// @var array $objects
 		$objects = $openRegister->findAll(
 			config: [
 				'limit' => $limit,
-				'filters' => array_merge($filters, ['register' => $register, 'schema' => $schema]),
+				'filters' => $this->filtersInRegister(objectType: $objectType, filters: $filters),
 			],
 			_rbac: false,
 			_multitenancy: false
@@ -302,6 +301,20 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 
 		return $this->toArrays(objects: $objects);
 	}//end getObjectsWithAppAuthority()
+
+	/**
+	 * Add the register and schema of an object type to a set of filters.
+	 *
+	 * @param string                    $objectType The object type.
+	 * @param array<string, string|int> $filters    The equality filters.
+	 *
+	 * @return array<string, string|int> The filters, scoped to the type's register and schema.
+	 */
+	private function filtersInRegister(string $objectType, array $filters): array {
+		[$register, $schema] = $this->resolveRegisterAndSchema(objectTypeLower: strtolower($objectType));
+
+		return array_merge($filters, ['register' => $register, 'schema' => $schema]);
+	}//end filtersInRegister()
 
 	/**
 	 * Read objects with the app's authority by the value of a property that
