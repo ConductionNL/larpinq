@@ -264,7 +264,27 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 			'paymentRequestId' => (string)($created['id'] ?? ''),
 			'paymentReference' => $reference,
 			'payBy' => $payBy,
-		];
+		] + $this->settlementFields(registration: $registration, created: $created);
+
+		// A request the player's open credit covers whole is paid at once (REQ-RCT-005).
+		if ($this->credit->coversAll(request: $created) === true) {
+			$fields['paymentState'] = self::PAID;
+		}
+
+		return $this->store(id: $id, fields: $fields);
+	}//end raise()
+
+	/**
+	 * What the created request adds to the registration: its payment link, the
+	 * invoice and the part the player's credit pays.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $created      The payment request as created.
+	 *
+	 * @return array<string, mixed> The registration fields.
+	 */
+	private function settlementFields(array $registration, array $created): array {
+		$fields = [];
 		if ((string)($created['paymentLink'] ?? '') !== '') {
 			$fields['paymentLink'] = (string)$created['paymentLink'];
 		}
@@ -274,15 +294,9 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 		$fields += $this->invoice->fields(registration: $registration, request: $created);
 
 		// Shillinq pays a new request from the player's open credit first
-		// (REQ-RCT-005): the registration shows that part and what is still
-		// open, and a request the credit covers whole is paid at once.
-		$fields += $this->credit->fields(registration: $registration, request: $created);
-		if ($this->credit->coversAll(request: $created) === true) {
-			$fields['paymentState'] = self::PAID;
-		}
-
-		return $this->store(id: $id, fields: $fields);
-	}//end raise()
+		// (REQ-RCT-005): the registration shows that part and what is still open.
+		return $fields + $this->credit->fields(registration: $registration, request: $created);
+	}//end settlementFields()
 
 	/**
 	 * Whether the registration became accepted with this write.

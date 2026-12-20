@@ -80,20 +80,30 @@ class PreferencesController extends Controller {
 			return $this->invalidKey();
 		}
 
+		return new JSONResponse(data: ['value' => $this->storedValue(uid: $uid, configKey: $configKey)]);
+	}//end getPreference()
+
+	/**
+	 * The value a user stored under a preference key.
+	 *
+	 * @param string $uid       The user.
+	 * @param string $configKey The app config key of the preference.
+	 *
+	 * @return string|null The value; null when nothing is stored.
+	 */
+	private function storedValue(string $uid, string $configKey): ?string {
 		$value = $this->config->getUserValue(
 			userId: $uid,
 			appName: AppIdentity::APP_ID,
 			key: $configKey,
 			default: ''
 		);
-
-		$stored = null;
-		if ($value !== '') {
-			$stored = $value;
+		if ($value === '') {
+			return null;
 		}
 
-		return new JSONResponse(data: ['value' => $stored]);
-	}//end getPreference()
+		return $value;
+	}//end storedValue()
 
 	/**
 	 * Write a per-user preference value. An empty value clears it.

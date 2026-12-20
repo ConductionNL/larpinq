@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,20 +71,13 @@ class ParticipantContact {
 	public function forRegistration(array $registration): array {
 		$playerId = (string)($registration['player'] ?? '');
 		$player = $this->readPlayer(playerId: $playerId);
-		$uid = (string)($registration['playerUid'] ?? '');
-		if ($uid === '') {
-			$uid = (string)($player['userUid'] ?? '');
-		}
-
+		$uid = $this->uidOf(registration: $registration, player: $player);
 		$user = null;
 		if ($uid !== '') {
 			$user = $this->users->get($uid);
 		}
 
-		$email = (string)($user?->getEMailAddress() ?? '');
-		if ($email === '' && $playerId !== '') {
-			$email = $this->contactEmail(playerId: $playerId);
-		}
+		$email = $this->emailOf(user: $user, playerId: $playerId);
 
 		return [
 			'key'   => $this->personKey(ids: ['uid' => $uid, 'player' => $playerId, 'registration' => (string)($registration['id'] ?? '')]),
@@ -91,6 +85,40 @@ class ParticipantContact {
 			'email' => $email,
 		];
 	}//end forRegistration()
+
+	/**
+	 * The player's account: the one the registration names, else the player's.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $player       The player; [] when unreadable.
+	 *
+	 * @return string The user id; '' when there is none.
+	 */
+	private function uidOf(array $registration, array $player): string {
+		$uid = (string)($registration['playerUid'] ?? '');
+		if ($uid === '') {
+			$uid = (string)($player['userUid'] ?? '');
+		}
+
+		return $uid;
+	}//end uidOf()
+
+	/**
+	 * The address to write to: the account's, else the player's contact.
+	 *
+	 * @param IUser|null $user     The player's account, when there is one.
+	 * @param string     $playerId The player's object id; '' when there is none.
+	 *
+	 * @return string The address; '' when there is none.
+	 */
+	private function emailOf(?IUser $user, string $playerId): string {
+		$email = (string)($user?->getEMailAddress() ?? '');
+		if ($email === '' && $playerId !== '') {
+			$email = $this->contactEmail(playerId: $playerId);
+		}
+
+		return $email;
+	}//end emailOf()
 
 	/**
 	 * The key that counts a person once: their account, else their player,

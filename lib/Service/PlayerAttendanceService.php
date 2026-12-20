@@ -105,24 +105,38 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 			limit: self::LIMIT
 		);
 		foreach ($characters as $character) {
-			$characterId = $this->idOf(value: ($character['id'] ?? null));
-			if ($characterId === '') {
-				continue;
-			}
-
-			$records = $this->objectFetcher->getObjectsWithAppAuthority(
-				objectType: 'attendance',
-				filters: ['character' => $characterId, 'status' => 'checked-in'],
-				limit: self::LIMIT
-			);
-			foreach ($records as $record) {
-				$rows[] = $this->row(record: $record, character: $character);
-			}
+			array_push($rows, ...$this->characterRows(character: $character));
 		}
 
 		return $rows;
 
 	}//end attendanceRows()
+
+	/**
+	 * The history lines of one character: its checked-in attendance.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 *
+	 * @return list<array<string, mixed>> The lines; none for a character without an id.
+	 */
+	private function characterRows(array $character): array {
+		$characterId = $this->idOf(value: ($character['id'] ?? null));
+		if ($characterId === '') {
+			return [];
+		}
+
+		$records = $this->objectFetcher->getObjectsWithAppAuthority(
+			objectType: 'attendance',
+			filters: ['character' => $characterId, 'status' => 'checked-in'],
+			limit: self::LIMIT
+		);
+		$rows = [];
+		foreach ($records as $record) {
+			$rows[] = $this->row(record: $record, character: $character);
+		}
+
+		return $rows;
+	}//end characterRows()
 
 	/**
 	 * One line of the history.
