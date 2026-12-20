@@ -145,48 +145,44 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
 	public function award(string $eventId, array $rows, string $actingUid): array {
-		$onRoster = $this->onRosterOf(eventId: $eventId);
-		$awarded  = array_map('count', $this->awardsByCharacter(eventId: $eventId));
-		$created  = [];
-		$refused  = [];
+		$context = ['eventId' => $eventId, 'actingUid' => $actingUid, 'onRoster' => $this->onRosterOf(eventId: $eventId)];
+		$context['awarded'] = array_map('count', $this->awardsByCharacter(eventId: $eventId));
+		$created = $refused = [];
 
-		$context = ['eventId' => $eventId, 'actingUid' => $actingUid, 'onRoster' => $onRoster];
 		foreach ($rows as $row) {
-			$row     = $this->normaliseRow(row: $row);
-			$context['awarded'] = $awarded;
-			[$saved, $refusal] = $this->awardRow(row: $row, context: $context);
-			if ($saved === null) {
-				$refused[] = ['character' => $row['character'], 'reason' => ($refusal ?? 'not-saved')];
+			$result = $this->awardRow(row: $row, context: $context);
+			if ($result['saved'] === null) {
+				$refused[] = ['character' => $result['character'], 'reason' => ($result['refusal'] ?? 'not-saved')];
 				continue;
 			}
 
-			$created[] = $saved;
-			$awarded[$row['character']] = (($awarded[$row['character']] ?? 0) + 1);
+			$created[] = $result['saved'];
+			$context['awarded'][$result['character']] = (($context['awarded'][$result['character']] ?? 0) + 1);
 		}
 
 		return ['created' => $created, 'refused' => $refused];
 	}//end award()
 
 	/**
-	 * Refuse or save one normalised row.
+	 * Normalise, then refuse or save one request row.
 	 *
-	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
+	 * @param mixed $row The raw row.
 	 * @param array<string,mixed> $context The eventId, actingUid, onRoster set and awarded counts.
 	 *
-	 * @return array{0: array<string,mixed>|null, 1: string|null} The saved award (or null) and the refusal (or null).
+	 * @return array{character: string, saved: array<string,mixed>|null, refusal: string|null} The row's character, the saved award (or null) and the refusal (or null).
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
-	private function awardRow(array $row, array $context): array {
+	private function awardRow(mixed $row, array $context): array {
+		$row     = $this->normaliseRow(row: $row);
 		$state   = ['onRoster' => $context['onRoster'], 'awarded' => $context['awarded']];
 		$refusal = $this->refusalOf(row: $row, state: $state);
-		if ($refusal !== null) {
-			return [null, $refusal];
+		$saved   = null;
+		if ($refusal === null) {
+			$saved = $this->saveRow(row: array_merge($row, ['eventId' => $context['eventId']]), actingUid: $context['actingUid']);
 		}
 
-		$saved = $this->saveRow(row: array_merge($row, ['eventId' => $context['eventId']]), actingUid: $context['actingUid']);
-
-		return [$saved, null];
+		return ['character' => $row['character'], 'saved' => $saved, 'refusal' => $refusal];
 	}//end awardRow()
 
 	/**
