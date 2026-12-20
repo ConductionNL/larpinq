@@ -18,7 +18,10 @@
  * coordinator queue): the lens hides entities without a world instead of
  * sharing them (unscoped/stranded/switching/dashboard scenarios), the
  * character edit form has no World field, the pickers have no "show all
- * worlds" toggle, and deleting a populated world is not blocked.
+ * worlds" toggle. Deleting a populated world IS blocked (OpenRegister answers
+ * 409 through onDelete RESTRICT), but the dialog gives one total count, not the
+ * per-type counts and reassign/archive hint the spec asks for: that dialog is
+ * nextcloud-vue's generic delete dialog, so the scenario stays unmarked.
  *
  * @spec openspec/specs/setting-management/spec.md
  */
@@ -366,6 +369,33 @@ test.describe('worlds as campaigns', () => {
 		await updateObject(admin, 'setting', ids.summer, { status: 'active' }).catch(
 			() => {},
 		)
+	})
+
+	test('a world that still has a character and events is not deleted', async ({
+		page,
+	}) => {
+		await openWorldsIndex(page)
+		const row = page.getByRole('row', { name: new RegExp(names.summer) })
+		await row.getByRole('button', { name: 'Actions' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Delete item' })
+		await expect(dialog).toContainText(names.summer)
+		const refused = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'DELETE'
+				&& res.url().includes(ids.summer),
+		)
+		await dialog.getByRole('button', { name: 'Delete' }).click()
+		expect((await refused).status()).toBe(409)
+		// Knight A and the two Summer Realm events point at it.
+		await expect(dialog).toContainText('3 dependent object(s) block deletion')
+		await dialog.getByRole('button', { name: 'Close' }).last().click()
+		await expect(dialog).toHaveCount(0)
+		await openWorldsIndex(page)
+		await expect(
+			page.getByRole('row', { name: new RegExp(names.summer) }),
+		).toBeVisible()
+		expect(await getObject(admin, 'setting', ids.summer)).not.toBeNull()
 	})
 
 	// @e2e setting-management::empty-setting-can-be-deleted
