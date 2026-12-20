@@ -82,6 +82,8 @@ tunables) MUST stay on `IAppConfig`.
 
 #### Scenario: RegisterObjectFetcher uses resolver
 
+@e2e exclude server-side id resolution, no screen; covered by RegisterSchemaLookupTest::testTheContainersResolverAnswersTheIds (phpunit: the resolver answers and getValueString is never called) and RegisterObjectFetcherResolverTest::testLookupIdIsUsedWhenOffered (phpunit)
+
 - GIVEN `RegisterObjectFetcher::resolveRegisterAndSchema('character')`
 - WHEN the method is called
 - THEN it MUST invoke `$this->resolver->resolveForObjectType('character')`
@@ -110,6 +112,8 @@ This is a downstream consumer of
 
 #### Scenario: Lang stamping on character fetch
 
+@e2e exclude request parameter, not visible on a screen; larpinq hands the language getter to the nextcloud-vue object store, which builds the URL; larpinq's part is covered by tests/vitest/objectStoreTenant.spec.js "passes the user's base language as both language getters" (vitest: de_DE gives de)
+
 - GIVEN the user's Nextcloud locale is `de_DE`
 - WHEN `useOrClient().fetchObject({register: 5, schema: 12, uuid: 'abc'})`
   is called
@@ -119,6 +123,8 @@ This is a downstream consumer of
   behaviour) but MUST NOT be the sole signal
 
 #### Scenario: Locale region tag stripped
+
+@e2e exclude request parameter, not visible on a screen; covered by tests/vitest/objectStoreTenant.spec.js "passes the user's base language as both language getters" (vitest: en_GB gives en)
 
 - GIVEN `OC.getLocale()` returns `en_GB`
 - WHEN `orClient.js` builds the URL
