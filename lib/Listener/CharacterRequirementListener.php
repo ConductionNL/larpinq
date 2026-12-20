@@ -463,22 +463,35 @@ class CharacterRequirementListener implements IEventListener {
 			'requirements' => $this->unmetRequirements(result: $result),
 		];
 
+		return array_merge($payload, self::poolFields(result: $result));
+	}//end buildErrorPayload()
+
+	/**
+	 * The budget part of the errors payload: the XP budget when it is short and
+	 * every overspent pool, with the message that names the worst of them.
+	 *
+	 * @param array<string,mixed> $result The validation result.
+	 *
+	 * @return array<string,mixed> The fields; none when every pool holds.
+	 */
+	private static function poolFields(array $result): array {
+		$fields = [];
 		$budget = $result['budget'] ?? [];
 		if (is_array($budget) === true && ($budget['ok'] ?? true) === false) {
-			$payload['budget'] = $budget;
-			$payload['message'] = 'Insufficient XP and/or unmet skill requirements.';
+			$fields['budget'] = $budget;
+			$fields['message'] = 'Insufficient XP and/or unmet skill requirements.';
 		}
 
 		// Every overspent pool, XP or a list's own ability such as Mana, with
 		// its shortfall (rules-rulebook-and-spell-lists REQ-RRS-002).
 		$overspent = (array)($result['overspentPools'] ?? []);
 		if ($overspent !== []) {
-			$payload['budgets'] = $overspent;
-			$payload['message'] = 'Not enough points in a pool and/or unmet skill requirements.';
+			$fields['budgets'] = $overspent;
+			$fields['message'] = 'Not enough points in a pool and/or unmet skill requirements.';
 		}
 
-		return $payload;
-	}//end buildErrorPayload()
+		return $fields;
+	}//end poolFields()
 
 	/**
 	 * The requirement entries of a validation result that are unmet or unresolvable.
