@@ -118,10 +118,24 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		if (($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) === false) {
-			return;
+		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) {
+			$this->beforeCreate(event: $event);
 		}
+	}//end handle()
 
+	/**
+	 * Before a character or player is created: default a character's OC name, screen a new player.
+	 *
+	 * @param \OCA\OpenRegister\Event\ObjectCreatingEvent $event The creating event.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress UndefinedClass  OpenRegister event classes are optional dependencies.
+	 * @psalm-suppress MixedMethodCall OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedArgument   OpenRegister event/entity classes are optional dependencies.
+	 */
+	private function beforeCreate(\OCA\OpenRegister\Event\ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
 		$data = (array)$entity->getObject();
 		if ($this->isSchema(entity: $entity, key: 'character_schema') === true) {
@@ -130,7 +144,7 @@ class PortalProfileListener implements IEventListener {
 		}
 
 		$this->screenIfPlayer(event: $event, entity: $entity, data: $data);
-	}//end handle()
+	}//end beforeCreate()
 
 	/**
 	 * Screen a new player that names a portal subject.
