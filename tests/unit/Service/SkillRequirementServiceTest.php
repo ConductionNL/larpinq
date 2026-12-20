@@ -156,6 +156,30 @@ class SkillRequirementServiceTest extends TestCase {
 	}
 
 	/**
+	 * The stat threshold is checked against the candidate stats: a skill in the
+	 * same write that raises the stat counts towards the requirement.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-required-stat-threshold-met-by-candidate-stats
+	 *
+	 * @return void
+	 */
+	public function testRequiredStatThresholdUsesTheCandidateStats(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 10]];
+		$effects = [['id' => 'plus4', 'name' => '+4 Strength', 'modifier' => 4, 'modification' => 'positive', 'abilities' => ['str']]];
+		$skills = [
+			['id' => 'drill', 'name' => 'Weapon Drill', 'effects' => ['plus4']],
+			['id' => 'heavy', 'name' => 'Heavy Armor', 'requiredStats' => ['str'], 'requiredScore' => 12],
+		];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['drill', 'heavy']], ['skills' => []]);
+		$this->assertTrue(condition: $result['valid']);
+		$entry = array_values(array_filter($result['requirements'], fn ($r) => $r['type'] === 'requiredStat'))[0];
+		$this->assertSame(expected: 'passed', actual: $entry['status']);
+		$this->assertSame(expected: 14, actual: $entry['current']);
+	}
+
+	/**
 	 * XP budget rejects overspend.
 	 *
 	 * @return void

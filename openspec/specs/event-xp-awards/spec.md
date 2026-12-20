@@ -70,12 +70,16 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards and effects combine in deterministic order
 
+@e2e exclude server-side stat engine order, no screen of its own; covered by CharacterStatStagesTest::testSkillEffectEventEffectAndAwardCombineInOrder (phpunit)
+
 - GIVEN character "Veteran" with a skill effect "XP Cost -10", an event effect "+2 XP", and an xpAward of 5
 - WHEN stats are calculated
 - THEN the audit order on XP MUST be: skill effect, event effect, then the xpAward
 - AND the final XP MUST reflect base - 10 + 2 + 5
 
 #### Scenario: Dangling award references are skipped gracefully
+
+@e2e exclude server-side stat engine, no screen of its own; covered by CharacterStatStagesTest::testDanglingAwardReferencesAreHandledWithoutError (phpunit)
 
 - GIVEN an xpAward whose event no longer exists and another whose character no longer exists
 - WHEN stats are calculated
