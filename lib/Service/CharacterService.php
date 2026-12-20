@@ -572,21 +572,37 @@ class CharacterService {
 			return $this->ownXpAwards[$characterId];
 		}
 
-		$userId = (string)$this->userSession?->getUser()?->getUID();
-		if ($this->connectionGuard === null
-			|| $this->connectionGuard->owns(objectType: 'character', id: $characterId, userId: $userId) === false
-		) {
+		$own = $this->readOwnAwards(characterId: $characterId);
+		if ($own === null) {
 			return $asUser;
+		}
+
+		$this->ownXpAwards[$characterId] = $own;
+		return $own;
+	}//end awardsFor()
+
+	/**
+	 * Read the awards on a character the user owns, or null when it is not theirs or the read failed.
+	 *
+	 * @param string $characterId The character id.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function readOwnAwards(string $characterId): ?array {
+		$userId = (string)$this->userSession?->getUser()?->getUID();
+		if ($this->connectionGuard?->owns(objectType: 'character', id: $characterId, userId: $userId) !== true) {
+			return null;
 		}
 
 		try {
 			$own = $this->objectFetcher->getObjectsWithAppAuthority(objectType: 'xpAward', filters: ['character' => $characterId]);
 		} catch (\Throwable $e) {
 			$this->logger->debug('Larpinq: the awards on an own character could not be read; counting what the user may read.', ['exception' => $e]);
-			return $asUser;
+			return null;
 		}
 
-		$this->ownXpAwards[$characterId] = array_values(array_filter($own, static fn (mixed $award): bool => is_array($award) === true));
-		return $this->ownXpAwards[$characterId];
-	}//end awardsFor()
+		return array_values(array_filter($own, static fn (mixed $award): bool => is_array($award) === true));
+	}//end readOwnAwards()
 }//end class
