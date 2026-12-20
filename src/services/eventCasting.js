@@ -201,6 +201,22 @@ export function registrationLabel(registration) {
 }
 
 /**
+ * The ids of the ticket types whose role is crew or NPC.
+ *
+ * @param {Array<object>|null} ticketTypes The event's ticket types.
+ * @return {Set<string>} The ids.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function volunteerTicketIds(ticketTypes) {
+	return new Set(
+		(ticketTypes ?? [])
+			.filter((ticket) => ticket?.role === 'crew' || ticket?.role === 'npc')
+			.map(idOf),
+	)
+}
+
+/**
  * The registrations that may fill a crew or NPC role: accepted, with a ticket
  * type of role `crew` or `npc`, and not yet assigned to the role.
  *
@@ -212,11 +228,7 @@ export function registrationLabel(registration) {
  * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
  */
 export function volunteersFor(registrations, ticketTypes, assignments) {
-	const volunteerTickets = new Set(
-		(ticketTypes ?? [])
-			.filter((ticket) => ticket?.role === 'crew' || ticket?.role === 'npc')
-			.map(idOf),
-	)
+	const volunteerTickets = volunteerTicketIds(ticketTypes)
 	const assigned = new Set(
 		(assignments ?? []).map((assignment) =>
 			String(assignment?.registration ?? ''),

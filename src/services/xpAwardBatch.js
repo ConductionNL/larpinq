@@ -40,20 +40,33 @@ function eventUrl(eventId, tail) {
  * @spec openspec/specs/event-xp-awards/spec.md
  */
 export async function fetchAwardRoster(eventId) {
-	const empty = { eventName: '', rows: [], attendanceAvailable: false }
 	let response
 	try {
 		response = await fetch(eventUrl(eventId, 'xp-award-roster'), {
 			headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
 		})
 	} catch {
-		return { status: 'failed', ...empty }
+		return noRoster(0)
 	}
-	if (!response.ok) {
-		const forbidden = response.status === 401 || response.status === 403
-		return { status: forbidden ? 'forbidden' : 'failed', ...empty }
+	return response.ok ? rosterOf(await bodyOf(response)) : noRoster(response.status)
+}
+
+/**
+ * A roster that could not be read: forbidden on 401 or 403, else failed.
+ *
+ * @param {number} status The HTTP status, 0 when the request never got an answer.
+ * @return {{status: string, eventName: string, rows: Array<object>, attendanceAvailable: boolean}} The empty roster.
+ *
+ * @spec openspec/specs/event-xp-awards/spec.md
+ */
+function noRoster(status) {
+	const forbidden = status === 401 || status === 403
+	return {
+		status: forbidden ? 'forbidden' : 'failed',
+		eventName: '',
+		rows: [],
+		attendanceAvailable: false,
 	}
-	return rosterOf(await bodyOf(response))
 }
 
 /**
