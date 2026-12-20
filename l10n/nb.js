@@ -1253,7 +1253,8 @@ OC.L10N.register(
         "When the game master recorded the check-out (server-stamped; ignored from the client body)": "When the game master recorded the check-out (server-stamped; ignored from the client body)",
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
-        "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)"
+        "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valgfri verden (kampanje) som denne karakteren hører til. Tom betyr delt på tvers av alle verdener."
     },
     "nplurals=2; plural=(n != 1);"
 )

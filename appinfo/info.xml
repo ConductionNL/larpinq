@@ -46,7 +46,7 @@ Maak een [featureverzoek](https://github.com/ConductionNL/larpinq/issues)
 
 **Support:** neem voor support contact op met support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op met sales@conduction.nl.
     ]]></description>
-    <version>0.4.0-dev.0</version>
+    <version>0.4.0-dev.1</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>Larpinq</namespace>
@@ -214,6 +214,9 @@ Maak een [featureverzoek](https://github.com/ConductionNL/larpinq/issues)
 			     (x-relation-filter status = active) keeps offering them.
 			     Idempotent; logs and continues. -->
 			<step>OCA\Larpinq\Repair\BackfillCharacterStatus</step>
+			<!-- setting-management: rows whose world was deleted get an empty setting,
+			     so they are shared under every lens again. Deletes nothing; idempotent. -->
+			<step>OCA\Larpinq\Repair\RepairStrandedSettingReferences</step>
 			<!-- admin-staff-roles-and-invites: creates the four staff role groups when missing; adds nobody. -->
 			<step>OCA\Larpinq\Repair\CreateStaffRoleGroups</step>
 		</post-migration>
