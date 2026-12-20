@@ -356,17 +356,24 @@ class CharactersController extends Controller {
 	 * `#[NoCSRFRequired]` because it is a read-only GET that the header
 	 * action's visibility probe fetches, like downloadPdf's GET.
 	 *
+	 * @param string $category `charactersheet` (default) or `runsheet`; anything else lists character sheets.
+	 *
 	 * @return JSONResponse `{available: bool, templates: [{id, name}]}`.
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	#[NoCSRFRequired]
-	public function pdfTemplates(): JSONResponse {
+	public function pdfTemplates(string $category = 'charactersheet'): JSONResponse {
 		if ($this->pdfRenderer->isDocuDeskAvailable() === false) {
 			return new JSONResponse(data: ['available' => false, 'templates' => []]);
 		}
 
-		return new JSONResponse(data: ['available' => true, 'templates' => $this->pdfRenderer->listTemplates()]);
+		$wanted = 'charactersheet';
+		if ($category === 'runsheet') {
+			$wanted = 'runsheet';
+		}
+
+		return new JSONResponse(data: ['available' => true, 'templates' => $this->pdfRenderer->listTemplates(category: $wanted)]);
 	}//end pdfTemplates()
 
 	/**

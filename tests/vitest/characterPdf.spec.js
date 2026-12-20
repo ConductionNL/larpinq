@@ -34,6 +34,14 @@ describe('fetchCharacterPdfTemplates', () => {
 		)
 	})
 
+	it('asks for the run-sheet category when the run-sheet picker opens', async () => {
+		mockFetch({ json: { available: true, templates: [] } })
+		await fetchCharacterPdfTemplates('runsheet')
+		expect(globalThis.fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/larpinq/api/pdf/templates?category=runsheet',
+		)
+	})
+
 	it('returns the templates when the document app is available', async () => {
 		mockFetch({
 			json: {

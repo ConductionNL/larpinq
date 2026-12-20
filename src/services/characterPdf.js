@@ -21,14 +21,19 @@ import { generateUrl } from '@nextcloud/router'
  * A 403 means the endpoint exists but this user may not download sheets
  * (administrators only until player-character-sheet-access lands).
  *
+ * @param {string} category 'charactersheet' (default) or 'runsheet'.
  * @return {Promise<{available: boolean, forbidden: boolean, templates: Array<{id: string, name: string}>}>} The state.
  *
  * @spec openspec/specs/pdf-export/spec.md
  */
-export async function fetchCharacterPdfTemplates() {
-	const response = await fetch(generateUrl('/apps/larpinq/api/pdf/templates'), {
-		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
-	})
+export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
+	const query = category === 'runsheet' ? '?category=runsheet' : ''
+	const response = await fetch(
+		generateUrl('/apps/larpinq/api/pdf/templates') + query,
+		{
+			headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+		},
+	)
 	if (response.status === 403) {
 		return { available: true, forbidden: true, templates: [] }
 	}

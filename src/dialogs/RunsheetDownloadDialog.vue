@@ -11,6 +11,7 @@
 	<PdfTemplateDialog
 		:title="t('larpinq', 'Download run sheet')"
 		testid="runsheet"
+		category="runsheet"
 		:noTemplatesText="
 			t(
 				'larpinq',
