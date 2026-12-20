@@ -95,25 +95,34 @@ class SkillRequirementService implements SkillRequirementServiceInterface {
 		$skills = $this->idList->normalise($candidate['skills'] ?? []);
 		$oldSkills = $this->idList->normalise($oldCharacter['skills'] ?? []);
 		$context = $this->candidateContext(candidate: $candidate, skills: $skills);
-
 		$requirements = $this->evaluateAdded(added: array_values(array_diff($skills, $oldSkills)), context: $context);
-		$budget = $this->evaluateBudget(stats: $context['stats']);
-		// One block per pool: XP, then each skill list's own ability (REQ-RRS-002).
+		$pools = $this->poolBudgets(context: $context);
+
+		return [
+			'valid' => ($this->hasUnmet(requirements: $requirements, budgets: $pools['budgets']) === false),
+			'requirements' => $requirements,
+			'dependents' => $this->analyseRemovals(removed: array_values(array_diff($oldSkills, $skills)), context: $context),
+		] + $pools;
+	}//end validate()
+
+	/**
+	 * The XP budget and one budget block per pool: XP, then each skill list's own ability (REQ-RRS-002).
+	 *
+	 * @param array<string,mixed> $context The candidate context.
+	 *
+	 * @return array{budget: array<string,mixed>, budgets: list<array<string,mixed>>, overspentPools: list<array<string,mixed>>} The pools.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SkillListPools is a pure helper.
+	 */
+	private function poolBudgets(array $context): array {
+		$budget  = $this->evaluateBudget(stats: $context['stats']);
 		$budgets = SkillListPools::budgets(
 			context: ['budget' => $budget] + $context,
 			lists: fn (): array => $this->fetchIndexed(objectType: 'skillList')
 		);
-		$dependents = $this->analyseRemovals(removed: array_values(array_diff($oldSkills, $skills)), context: $context);
-
-		return [
-			'valid' => ($this->hasUnmet(requirements: $requirements, budgets: $budgets) === false),
-			'requirements' => $requirements,
-			'budget' => $budget,
-			'budgets' => $budgets,
-			'overspentPools' => SkillListPools::overspent(result: ['budget' => $budget, 'budgets' => $budgets]),
-			'dependents' => $dependents,
-		];
-	}//end validate()
+		$result = ['budget' => $budget, 'budgets' => $budgets];
+		return $result + ['overspentPools' => SkillListPools::overspent(result: $result)];
+	}//end poolBudgets()
 
 	/**
 	 * Resolve the context a candidate is checked in: its skills, every skill,
