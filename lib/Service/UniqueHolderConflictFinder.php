@@ -93,15 +93,29 @@ class UniqueHolderConflictFinder implements UniqueHolderConflictFinderInterface 
 			}
 
 			$names[$characterId] = $this->holders->nameOf(object: $character, fallback: $characterId);
-			foreach (UniqueHolderService::CHARACTER_FIELD as $kind => $field) {
-				foreach ($this->idNormaliser->normalise(value: $character[$field] ?? []) as $objectId) {
-					$held[$kind][$objectId][$characterId] = $names[$characterId];
-				}
-			}
+			$held = $this->addHoldings(held: $held, character: ['id' => $characterId, 'name' => $names[$characterId], 'data' => $character]);
 		}
 
 		return new CharacterHoldings(held: $held, names: $names);
 	}//end indexCharacterSide()
+
+	/**
+	 * Add one character's held items and conditions to the index.
+	 *
+	 * @param array<string,array<string,array<string,string>>> $held The index so far, per kind.
+	 * @param array{id: string, name: string, data: array<string,mixed>} $character The character id, name and data.
+	 *
+	 * @return array<string,array<string,array<string,string>>> The index with the character added.
+	 */
+	private function addHoldings(array $held, array $character): array {
+		foreach (UniqueHolderService::CHARACTER_FIELD as $kind => $field) {
+			foreach ($this->idNormaliser->normalise(value: $character['data'][$field] ?? []) as $objectId) {
+				$held[$kind][$objectId][$character['id']] = $character['name'];
+			}
+		}
+
+		return $held;
+	}//end addHoldings()
 
 	/**
 	 * The conflict for one item or condition, or null when it has at most one holder.
