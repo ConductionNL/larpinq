@@ -18,6 +18,8 @@ exactly the `search` and `get` tool verbs, each with `scope: "read"` and
 `readOnlyHint: true`.
 
 #### Scenario: A read-only schema exposes derived search and get tools
+
+@e2e exclude register configuration read by OpenRegister's MCP provider, no screen; covered by McpAdoptionFragmentTest::testCuratedSchemasExposeExactlyTheirVerbs (phpunit, merged register)
 - GIVEN the larpingapp register merged with `register.d/larpinq-mcp-adoption.json`
 - WHEN OpenRegister's `SchemaDerivedToolProvider` lists MCP tools for the `larpinq` app
 - THEN the tool list MUST include `larpinq.event.search` and `larpinq.event.get`
@@ -30,6 +32,8 @@ The `character` schema MUST declare `search` and `get` (as REQ-001) plus a
 accompanied by `update` or `delete`.
 
 #### Scenario: A drafted character is created in the unapproved lifecycle state
+
+@e2e exclude register configuration (lifecycle initial state), no screen; covered by McpAdoptionFragmentTest::testTheWritesKeepTheirBoundingGates (phpunit, merged register)
 - GIVEN the larpingapp register merged with `register.d/larpinq-mcp-adoption.json`
 - WHEN an agent calls `larpinq.character.create` with a valid `name`
 - THEN the created character's `approved` field MUST be `"no"` (the schema's declared initial lifecycle state)
@@ -42,6 +46,8 @@ The `xpAward` schema MUST declare `search` and `get` (as REQ-001) plus a
 be accompanied by `update` or `delete`.
 
 #### Scenario: An XP award is recorded as an additive audit record
+
+@e2e exclude register configuration (create verb, gamemasters authorization), no screen; covered by McpAdoptionFragmentTest::testCuratedSchemasExposeExactlyTheirVerbs and testTheWritesKeepTheirBoundingGates (phpunit)
 - GIVEN the larpingapp register merged with `register.d/larpinq-mcp-adoption.json`
 - WHEN an agent calls `larpinq.xpAward.create` with `event`, `character`, and `amount`
 - THEN a new `xpAward` object MUST be created
@@ -54,6 +60,8 @@ The `attendance` schema MUST declare `search` and `get` (as REQ-001) plus an
 be accompanied by `create` or `delete`.
 
 #### Scenario: A GM checks a participant in at the door
+
+@e2e exclude an MCP call, no screen; server stamping covered by AttendanceStampListenerTest::testACheckInGetsTheActingUserAndTheTime and the update verb and gamemasters gate by McpAdoptionFragmentTest::testTheWritesKeepTheirBoundingGates (phpunit)
 - GIVEN an existing `attendance` record with `status: "registered"`
 - WHEN an agent calls `larpinq.attendance.update` setting `status` to `"checked-in"`
 - THEN the record's `status` MUST become `"checked-in"`
@@ -67,6 +75,8 @@ strings that name a property declared in that same schema's `properties` map
 e.g. `attendance`'s properties from `event-checkin-roster.json`).
 
 #### Scenario: Import succeeds because every filter is a real property
+
+@e2e exclude import-time validation of register configuration, no screen; covered by McpAdoptionFragmentTest::testEverySearchFilterIsARealProperty (phpunit, merged register)
 - GIVEN `register.d/larpinq-mcp-adoption.json` declares filters such as `character.search.filters = ["name", "type", "approved", "setting", "ownerUid"]`
 - WHEN OpenRegister's `McpAnnotationValidator` validates the merged `character` schema at import time
 - THEN validation MUST report zero `mcp-unknown-filter-property` errors for the `character` schema
@@ -79,6 +89,8 @@ declare any verb beyond `search`/`get`. No schema MUST declare a `delete`
 verb.
 
 #### Scenario: Excluded schemas expose no MCP tools
+
+@e2e exclude register configuration, no screen; covered by McpAdoptionFragmentTest::testInternalPrimitivesAreExcluded and testCuratedSchemasExposeExactlyTheirVerbs (phpunit)
 - GIVEN the larpingapp register merged with `register.d/larpinq-mcp-adoption.json`
 - WHEN OpenRegister's `SchemaDerivedToolProvider` lists MCP tools for the `larpinq` app
 - THEN the tool list MUST NOT include any tool for `ability` or `effect`
@@ -92,6 +104,8 @@ The `x-openregister-mcp` blocks introduced by this change MUST live in a new
 per this repo's own `register.d/README.md` convention.
 
 #### Scenario: The monolith is untouched
+
+@e2e exclude a statement about the change's own diff, checked at review time; there is no runtime behaviour to drive
 - GIVEN a diff of this change against the base commit
 - WHEN inspecting which files changed under `lib/Settings/`
 - THEN the diff MUST include `lib/Settings/register.d/larpinq-mcp-adoption.json`
