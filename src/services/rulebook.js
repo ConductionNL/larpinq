@@ -187,6 +187,24 @@ function poolName(list, pools) {
  * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
  */
 export function buildRulebook(data, labels = {}) {
+	return {
+		chapters: chaptersOf(data.chapters),
+		abilities: namedRows(data.abilities),
+		lists: rulebookLists(data, labels),
+		items: namedRows(data.items),
+		conditions: namedRows(data.conditions),
+	}
+}
+
+/**
+ * The rulebook's skill lists; the list of skills in no list only when it holds any.
+ *
+ * @param {object} data The rows by role.
+ * @param {{xp?: string, general?: string}} labels The default pool name and the general heading.
+ * @return {Array<object>} The lists.
+ * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
+ */
+function rulebookLists(data, labels) {
 	const abilities = indexRows(data.abilities)
 	const lists = listsOf({
 		data,
@@ -195,14 +213,7 @@ export function buildRulebook(data, labels = {}) {
 		generalLabel: labels.general ?? 'General skills',
 		skillEntry: skillEntryOf({ effects: indexRows(data.effects), abilities, allSkills: indexRows(data.skills) }),
 	})
-
-	return {
-		chapters: chaptersOf(data.chapters),
-		abilities: namedRows(data.abilities),
-		lists: lists.filter((list) => list.skills.length > 0 || list.id !== ''),
-		items: namedRows(data.items),
-		conditions: namedRows(data.conditions),
-	}
+	return lists.filter((list) => list.skills.length > 0 || list.id !== '')
 }
 
 /**
@@ -327,6 +338,25 @@ function generalList({ general, xpLabel, generalLabel, skillEntry }) {
 }
 
 /**
+ * The list URL of one schema, for one world ('' for every world).
+ *
+ * @param {string} schema The schema slug.
+ * @param {string} worldId The world uuid, or ''.
+ * @param {object} extra More query parameters.
+ * @return {string} The URL.
+ * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
+ */
+function schemaUrl(schema, worldId, extra) {
+	const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
+	if (worldId) params.set('setting', worldId)
+	return (
+		generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`)
+		+ '?'
+		+ params.toString()
+	)
+}
+
+/**
  * Read every schema of the rulebook for one world ('' reads every world).
  *
  * @param {string} worldId The world uuid, or ''.
@@ -340,14 +370,9 @@ export async function fetchRulebookData(
 ) {
 	const headers = { requesttoken: getRequestToken(), Accept: 'application/json' }
 	const read = async (schema, extra = {}) => {
-		const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
-		if (worldId) params.set('setting', worldId)
-		const response = await fetchImpl(
-			generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`)
-				+ '?'
-				+ params.toString(),
-			{ headers },
-		)
+		const response = await fetchImpl(schemaUrl(schema, worldId, extra), {
+			headers,
+		})
 		if (!response.ok) {
 			throw new Error(
 				`The ${schema} objects could not be read (${response.status})`,
