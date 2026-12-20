@@ -168,22 +168,30 @@ class TransferOffers implements TransferOffersInterface {
 	public function accept(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$this->assertOpenOfferFor(registration: $registration, actingUid: $actingUid);
-		$now = $this->time->now();
 
-		return $this->save(
-			registrationId: $registrationId,
-			fields: [
-				'player' => (string)($registration['transferTo'] ?? ''),
-				'playerUid' => $actingUid,
-				'character' => '',
-				'bookedByUid' => '',
-				'transferredFrom' => (string)($registration['player'] ?? ''),
-				'transferredAt' => $now->format(DateTimeInterface::ATOM),
-				'transferStatus' => 'accepted',
-				'transferToUid' => '',
-			]
-		);
+		return $this->save(registrationId: $registrationId, fields: $this->acceptedFields(registration: $registration, actingUid: $actingUid));
 	}//end accept()
+
+	/**
+	 * The fields that move a registration to the player who accepted its offer.
+	 *
+	 * @param array<string, mixed> $registration The registration on offer.
+	 * @param string               $actingUid    The player accepting it.
+	 *
+	 * @return array<string, mixed> The fields to store.
+	 */
+	private function acceptedFields(array $registration, string $actingUid): array {
+		return [
+			'player' => (string)($registration['transferTo'] ?? ''),
+			'playerUid' => $actingUid,
+			'character' => '',
+			'bookedByUid' => '',
+			'transferredFrom' => (string)($registration['player'] ?? ''),
+			'transferredAt' => $this->time->now()->format(DateTimeInterface::ATOM),
+			'transferStatus' => 'accepted',
+			'transferToUid' => '',
+		];
+	}//end acceptedFields()
 
 	/**
 	 * Refuse unless the registration has an open, unlapsed offer made to the caller.
