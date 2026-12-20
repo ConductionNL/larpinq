@@ -154,6 +154,25 @@ describe('fetchPurchaseOptions', () => {
 		})
 	})
 
+	it('orders items of the same price by name', async () => {
+		fakeFetch([
+			{ status: 200, body: { id: 'char-3' } },
+			{
+				status: 200,
+				body: {
+					results: [
+						{ id: 'i-z', name: 'Zither', price: { silver: 1 } },
+						{ id: 'i-a', name: 'Apple', price: { silver: 1 } },
+					],
+				},
+			},
+		])
+
+		const options = await fetchPurchaseOptions('char-3')
+
+		expect(options.items.map((item) => item.name)).toEqual(['Apple', 'Zither'])
+	})
+
 	it('reads every item when the character has no world', async () => {
 		const calls = fakeFetch([
 			{ status: 200, body: { id: 'char-2' } },

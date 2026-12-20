@@ -125,22 +125,41 @@ export async function fetchPurchaseOptions(characterId) {
 	const { character, results } = read
 	const held = carried(character)
 	const items = results
-		.map((item) => ({
-			id: objectId(item),
-			name: String(item?.name ?? ''),
-			price: priceOf(item),
-		}))
+		.map(offerOf)
 		.filter(
 			(item) => item.id !== '' && item.price !== null && !held.has(item.id),
 		)
-		.sort(
-			(a, b) =>
-				COINS.reduce(
-					(order, coin) => order || a.price[coin] - b.price[coin],
-					0,
-				) || a.name.localeCompare(b.name),
-		)
+		.sort(cheapestFirst)
 	return { character, items }
+}
+
+/**
+ * An item as the purchase list offers it.
+ *
+ * @param {object} item The item object.
+ * @return {{id: string, name: string, price: object|null}} The offer.
+ *
+ * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
+ */
+function offerOf(item) {
+	return { id: objectId(item), name: String(item?.name ?? ''), price: priceOf(item) }
+}
+
+/**
+ * Cheapest first by gold, silver, copper; then by name.
+ *
+ * @param {{name: string, price: object}} a One offer.
+ * @param {{name: string, price: object}} b Another.
+ * @return {number} The sort order.
+ *
+ * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
+ */
+function cheapestFirst(a, b) {
+	const byPrice = COINS.reduce(
+		(order, coin) => order || a.price[coin] - b.price[coin],
+		0,
+	)
+	return byPrice || a.name.localeCompare(b.name)
 }
 
 /**
@@ -160,13 +179,8 @@ export async function buyItem(characterId, itemId) {
 		{ method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ itemId }) },
 	)
 	const body = await bodyOf(response)
-	if (response.ok) {
-		return { ok: true, status: response.status, message: '', character: body }
-	}
-	return {
-		ok: false,
-		status: response.status,
-		message: String(body.error ?? body.message ?? ''),
-		character: null,
-	}
+	const { ok, status } = response
+	return ok
+		? { ok, status, message: '', character: body }
+		: { ok, status, message: String(body.error ?? body.message ?? ''), character: null }
 }
