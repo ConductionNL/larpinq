@@ -279,6 +279,8 @@ Conditions represent positive or negative states applied to characters during ga
 
 #### Scenario: Unique condition enforcement
 
+@e2e exclude server-side write check; covered by UniqueHolderListenerTest::testAUniqueConditionIsRefusedOnASecondCharacter (phpunit)
+
 - GIVEN condition "The Chosen One" with unique=true
 - AND it is assigned to character "Hero"
 - THEN the characters[] array MUST contain only Hero's UUID
@@ -387,6 +389,8 @@ All RPG entities have a dual data model. Internal storage is skeletal; full func
 | RPG-014 | Internal mapper `findAll()` signatures are inconsistent and incompatible with generic calling patterns | MUST | Bug |
 
 #### Scenario: RPG system in OpenRegister mode
+
+@e2e exclude the stat engine, no screen of its own; covered by tests/unit/Service/CharacterStatStagesTest.php::testSkillItemAndConditionEffectsChainOnOneStat (phpunit) and tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
 
 - GIVEN all entity types are configured for OpenRegister
 - WHEN a game master creates skills with effects, items with unique flags, conditions with effects

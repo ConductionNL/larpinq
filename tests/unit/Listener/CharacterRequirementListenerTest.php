@@ -196,6 +196,11 @@ class CharacterRequirementListenerTest extends TestCase {
 
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: 'requirements_not_met', actual: $event->getErrors()['code']);
+		$requirement = $event->getErrors()['requirements'][0];
+		$this->assertSame(
+			expected: ['adv', 'requiredSkill', 'basic', 'Basic', 'unmet'],
+			actual: [$requirement['skill'], $requirement['type'], $requirement['target'], $requirement['targetName'], $requirement['status']]
+		);
 	}
 
 	/**
