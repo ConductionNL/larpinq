@@ -36,6 +36,8 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: Download a character PDF successfully
 
+@e2e exclude server half (DataDownloadResponse named after the character, render via the document app) covered by CharacterSheetContentTest::testTheFileIsNamedAfterTheCharacter (phpunit); the click flow is the 'Player downloads their own character sheet from the UI' scenario
+
 - GIVEN character "Sir Lancelot" exists with computed stats (Strength=15, Mana=8)
 - AND template "Standard Character Sheet" exists in DocuDesk with namespace=larpingapp
 - AND DocuDesk is installed and enabled
@@ -400,6 +402,8 @@ delegating to the same DocuDesk pipeline as character sheets.
 | RUN-007 | The download URL MUST be `/events/{id}/runsheet/{template}` (GET) | MUST | Planned |
 
 #### Scenario: Download an event run-sheet successfully
+
+@e2e exclude server half (download named after the event) covered by EventsControllerTest::testSuccessReturnsPdfNamedAfterEvent (phpunit)
 
 - GIVEN event "Summer LARP 2026" with three participating characters
 - AND a DocuDesk template "Field Run-Sheet" with namespace=larpingapp, category=runsheet

@@ -104,6 +104,8 @@ The `x-openregister-mcp` blocks introduced by this change MUST live in a new
 per this repo's own `register.d/README.md` convention.
 
 #### Scenario: The monolith is untouched
+
+@e2e exclude a statement about the change's own diff, checked at review time; there is no runtime behaviour to drive
 - GIVEN a diff of this change against the base commit
 - WHEN inspecting which files changed under `lib/Settings/`
 - THEN the diff MUST include `lib/Settings/register.d/larpinq-mcp-adoption.json`
