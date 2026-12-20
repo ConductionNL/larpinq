@@ -105,6 +105,12 @@ export default {
 			required: true,
 		},
 
+		/** Which templates to offer: 'charactersheet' or 'runsheet'. */
+		category: {
+			type: String,
+			default: 'charactersheet',
+		},
+
 		/** Whether the object to download is still unknown; Download stays off while it is. */
 		waiting: {
 			type: Boolean,

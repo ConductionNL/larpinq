@@ -151,4 +151,46 @@ class EventRosterScopedQueryTest extends TestCase {
 		$this->assertSame(expected: 'Bob the player', actual: $roster['participants'][0]['playerName']);
 		$this->assertContains(needle: ['getObjects', 'character', null, ['events' => self::EVENT]], haystack: $this->reads);
 	}//end testAnUnreadablePlayerKeepsTheStoredName()
+
+	/**
+	 * A participating character with no player reference renders with an empty player cell and the run-sheet still builds.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#requirement-run-sheet-data-context
+	 *
+	 * @return void
+	 */
+	public function testACharacterWithoutAPlayerRendersWithAnEmptyPlayerCell(): void {
+		$context = $this->service(characters: [
+			['id' => 'c5', 'name' => 'Mysterious Stranger', 'events' => [self::EVENT]],
+		])->buildRunsheetContext(event: ['name' => 'Winter Court'], eventId: self::EVENT);
+
+		$this->assertSame(expected: 1, actual: $context['castCount']);
+		$this->assertSame(expected: 'Mysterious Stranger', actual: $context['cast'][0]['name']);
+		$this->assertSame(expected: '', actual: $context['cast'][0]['playerName']);
+		$playerReads = array_filter($this->reads, static fn (array $read): bool => $read[1] === 'player');
+		$this->assertSame(expected: [], actual: $playerReads, message: 'no player is looked up for a character without one');
+	}//end testACharacterWithoutAPlayerRendersWithAnEmptyPlayerCell()
+
+	/**
+	 * Both GM note fields reach the run-sheet context; printing them is the template's choice.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#requirement-run-sheet-data-context
+	 *
+	 * @return void
+	 */
+	public function testTheGmNotesReachTheRunsheetContext(): void {
+		$context = $this->service(characters: [
+			[
+				'id'             => 'c1',
+				'name'           => 'Lancelot',
+				'events'         => [self::EVENT],
+				'ocName'         => self::ALICE,
+				'slNotesPublic'  => 'Leads the vanguard',
+				'slNotesPrivate' => 'Secretly the traitor',
+			],
+		])->buildRunsheetContext(event: ['name' => 'Winter Court'], eventId: self::EVENT);
+
+		$this->assertSame(expected: 'Leads the vanguard', actual: $context['cast'][0]['slNotesPublic']);
+		$this->assertSame(expected: 'Secretly the traitor', actual: $context['cast'][0]['slNotesPrivate']);
+	}//end testTheGmNotesReachTheRunsheetContext()
 }//end class

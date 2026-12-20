@@ -81,6 +81,7 @@
 						"type": "string",
 						"format": "uuid",
 						"$ref": "setting",
+						"onDelete": "RESTRICT",
 						"title": "World",
 						"description": "The world whose characters get this field; empty for every world"
 					}

@@ -21,12 +21,13 @@ import { generateUrl } from '@nextcloud/router'
  * A 403 means the endpoint exists but this user may not download sheets
  * (administrators only until player-character-sheet-access lands).
  *
+ * @param {string} category 'charactersheet' (default) or 'runsheet'.
  * @return {Promise<{available: boolean, forbidden: boolean, templates: Array<{id: string, name: string}>}>} The state.
  *
  * @spec openspec/specs/pdf-export/spec.md
  */
-export async function fetchCharacterPdfTemplates() {
-	const response = await fetch(generateUrl('/apps/larpinq/api/pdf/templates'), {
+export async function fetchCharacterPdfTemplates(category = 'charactersheet') {
+	const response = await fetch(templatesUrl(category), {
 		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
 	})
 	if (!response.ok) {
@@ -37,7 +38,7 @@ export async function fetchCharacterPdfTemplates() {
 	return {
 		available: body?.available === true,
 		forbidden: false,
-		templates: templatesOf(body),
+		templates: validTemplates(body),
 	}
 }
 
@@ -56,14 +57,23 @@ function refusedListOf(status) {
 }
 
 /**
- * The templates of a loaded list that carry an id.
+ * The templates endpoint, asking for run sheets when that is the category.
  *
- * @param {object} body The response body.
- * @return {Array<{id: string, name: string}>} The templates.
- *
- * @spec openspec/specs/pdf-export/spec.md
+ * @param {string} category 'charactersheet' or 'runsheet'.
+ * @return {string} The URL.
  */
-function templatesOf(body) {
+function templatesUrl(category) {
+	const query = category === 'runsheet' ? '?category=runsheet' : ''
+	return generateUrl('/apps/larpinq/api/pdf/templates') + query
+}
+
+/**
+ * The answer's templates that carry an id.
+ *
+ * @param {object|null} body The parsed answer.
+ * @return {Array<{id: string, name: string}>} The templates.
+ */
+function validTemplates(body) {
 	if (!Array.isArray(body?.templates)) {
 		return []
 	}

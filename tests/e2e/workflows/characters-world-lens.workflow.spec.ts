@@ -8,7 +8,8 @@
  * plus one unscoped character. Choosing Summer Realm in the switcher narrows
  * the Characters index in the list query itself, keeps the unscoped character
  * (shared across worlds) and hides the Winter Station one. Verified red when
- * the Characters page's manifest filter is emptied.
+ * the Characters page's manifest filter is emptied, and when it is a plain
+ * equality filter (which drops the shared character).
  *
  * @spec openspec/specs/setting-management/spec.md
  */
@@ -102,13 +103,16 @@ test.describe('characters and the active world', () => {
 		page,
 	}) => {
 		await page.goto(`${BASE_URL}/index.php${BASE}/characters`)
-		const narrowed = page.waitForRequest((req) =>
-			req.url().includes(`setting=${worlds.summer}`),
-		)
+		const narrowed = page.waitForResponse((res) => {
+			const url = decodeURIComponent(res.url())
+			return url.includes(`setting[inOrEmpty]=${worlds.summer}`)
+		})
 		await chooseWorld(page, names.summer)
 		await narrowed
+		// Robot B leaving proves the narrowed list has rendered; only then is
+		// Wanderer C's presence evidence that shared characters stay in the lens.
+		await expect(page.getByText(names.robot)).toHaveCount(0)
 		await expect(page.getByText(names.knight)).toBeVisible()
 		await expect(page.getByText(names.wanderer)).toBeVisible()
-		await expect(page.getByText(names.robot)).toHaveCount(0)
 	})
 })

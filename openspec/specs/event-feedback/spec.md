@@ -16,6 +16,8 @@ Nextcloud Forms.
 
 #### Scenario: A game master sets up the post-event letter
 
+@e2e exclude covered by tests/unit/Service/EventFeedbackServiceTest.php::testTheWindowDefaultsToTheEndAndTwentyOneDays (phpunit)
+
 - GIVEN event "Summer Siege 2025" ends on 2025-08-17 16:00
 - WHEN a game master links form "Summer Siege post-event letter" as its feedback form
 - THEN feedback for the event opens on 2025-08-17 16:00 and closes 21 days later
@@ -28,6 +30,8 @@ Participants marked no-show MUST NOT be invited.
 
 #### Scenario: Anna gets her invitation
 
+@e2e exclude covered by tests/unit/Service/EventFeedbackServiceTest.php::testCheckedInParticipantsAreInvitedOnceAndNoShowsNever and tests/unit/Service/FeedbackDeliveryTest.php::testAnInvitationIsANotificationAndAMailWithTheFormLink (phpunit)
+
 - GIVEN Anna was checked in at "Summer Siege 2025" and Karel was a no-show
 - WHEN feedback opens
 - THEN Anna receives a notification and an email with the form link
@@ -39,6 +43,8 @@ Five days before feedback closes, larpinq SHALL send one reminder to invited
 participants who have not answered.
 
 #### Scenario: Sanne forgot
+
+@e2e exclude covered by tests/unit/Service/EventFeedbackServiceTest.php::testThoseWhoHaveNotAnsweredAreRemindedOnceFiveDaysBeforeClosing (phpunit)
 
 - GIVEN Sanne was invited and has not answered
 - WHEN it is five days before feedback closes

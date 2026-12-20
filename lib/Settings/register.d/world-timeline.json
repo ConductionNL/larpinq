@@ -31,6 +31,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this moment belongs to"
           },
