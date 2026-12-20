@@ -112,8 +112,8 @@ class UniqueHolderConflictFinder implements UniqueHolderConflictFinderInterface 
 	 * @return array{kind:string,id:string,name:string,holders:array<int,string>}|null The conflict.
 	 */
 	private function conflictOf(array $object, CharacterHoldings $holdings): ?array {
-		$objectId = $this->holders->objectId(object: $object);
-		if ($objectId === '' || $this->holders->isUnique(kind: $holdings->kind(), object: $object) === false) {
+		$objectId = $this->uniqueObjectId(object: $object, kind: $holdings->kind());
+		if ($objectId === '') {
 			return null;
 		}
 
@@ -132,4 +132,21 @@ class UniqueHolderConflictFinder implements UniqueHolderConflictFinderInterface 
 			'holders' => $holders,
 		];
 	}//end conflictOf()
+
+	/**
+	 * The id of an object that is unique, or an empty string when it has no id or is not unique.
+	 *
+	 * @param array<string,mixed> $object The item or condition data.
+	 * @param string $kind 'item' or 'condition'.
+	 *
+	 * @return string The id, or an empty string.
+	 */
+	private function uniqueObjectId(array $object, string $kind): string {
+		$objectId = $this->holders->objectId(object: $object);
+		if ($objectId === '' || $this->holders->isUnique(kind: $kind, object: $object) === false) {
+			return '';
+		}
+
+		return $objectId;
+	}//end uniqueObjectId()
 }//end class

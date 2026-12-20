@@ -62,9 +62,8 @@ class RegistrationCharacterCheck {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function refusal(array $registration): ?string {
-		try {
-			$character = $this->fetcher->getObject(objectType: 'character', id: (string)($registration['character'] ?? ''));
-		} catch (Throwable $e) {
+		$character = $this->characterOf(registration: $registration);
+		if ($character === null) {
 			return 'This character does not exist or is not yours.';
 		}
 
@@ -80,6 +79,21 @@ class RegistrationCharacterCheck {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * The character of a registration, or null when it cannot be read.
+	 *
+	 * @param array<string, mixed> $registration The registration as it will be.
+	 *
+	 * @return array<string, mixed>|null The character.
+	 */
+	private function characterOf(array $registration): ?array {
+		try {
+			return $this->fetcher->getObject(objectType: 'character', id: (string)($registration['character'] ?? ''));
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end characterOf()
 
 	/**
 	 * Why this player may not bring this character for who or what it is, or null.

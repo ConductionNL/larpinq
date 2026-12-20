@@ -167,12 +167,25 @@ class ConfigFileLoaderService {
 			$signatureParts[] = basename($fragmentFile) . ':' . md5($fragment['content']);
 		}
 
-		if (empty($signatureParts) === false) {
-			$this->fragmentSignature = substr(md5(implode('|', $signatureParts)), 0, 12);
-		}
+		$this->fragmentSignature = $this->signatureOf(parts: $signatureParts);
 
 		return $data;
 	}//end mergeRegisterFragments()
+
+	/**
+	 * The short signature of the merged fragments, empty when there are none.
+	 *
+	 * @param array<int, string> $parts One `file:hash` entry per merged fragment.
+	 *
+	 * @return string The signature.
+	 */
+	private function signatureOf(array $parts): string {
+		if ($parts === []) {
+			return '';
+		}
+
+		return substr(md5(implode('|', $parts)), 0, 12);
+	}//end signatureOf()
 
 	/**
 	 * The register fragment files, in a deterministic order so the signature
