@@ -169,7 +169,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @param mixed $row The raw row.
 	 * @param array<string,mixed> $context The eventId, actingUid, onRoster set and awarded counts.
 	 *
-	 * @return array{character: string, saved: array<string,mixed>|null, refusal: string|null} The row's character, the saved award (or null) and the refusal (or null).
+	 * @return array{character: string, saved: array<string,mixed>|null, refusal: string|null} The character, the saved award, the refusal.
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
