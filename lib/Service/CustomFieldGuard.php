@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 use OCA\Larpinq\Kernel\Contracts\CustomFieldGuardInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 
 /**
  * The custom field check the character pre-write listener runs
@@ -33,6 +34,7 @@ use OCA\Larpinq\Kernel\Contracts\CustomFieldGuardInterface;
  * @spec openspec/specs/character-custom-fields/spec.md
  */
 class CustomFieldGuard implements CustomFieldGuardInterface {
+	use ReadsRowText;
 
 	/**
 	 * The most definitions one world is read with.
@@ -177,8 +179,8 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 		$byKey = [];
 		$own = [];
 		foreach ($this->objectFetcher->getObjects(objectType: 'characterfield', limit: self::MAX_DEFINITIONS, offset: 0) as $definition) {
-			$key = (string)($definition['key'] ?? '');
-			$scope = (string)($definition['setting'] ?? '');
+			$key = $this->textOf(row: $definition, key: 'key');
+			$scope = $this->textOf(row: $definition, key: 'setting');
 			if ($key === '' || $this->isShadowed(scope: $scope, world: $world, claimed: isset($own[$key])) === true) {
 				continue;
 			}

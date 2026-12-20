@@ -240,12 +240,23 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		$subject = (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
+		$subject = self::subjectRefOf(entity: $entity);
 		$uuid = $this->uuidOf(entity: $entity);
 		if ($subject !== '' && $uuid !== '') {
 			$this->dispatchClaim(subject: $subject, uuid: $uuid);
 		}
 	}//end requestClaim()
+
+	/**
+	 * The portal subject a saved player names, '' when it names none.
+	 *
+	 * @param object $entity The saved object entity (it has getObject()).
+	 *
+	 * @return string The portal subject reference.
+	 */
+	private static function subjectRefOf(object $entity): string {
+		return (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
+	}//end subjectRefOf()
 
 	/**
 	 * The uuid of an entity, or an empty string when it has none.
