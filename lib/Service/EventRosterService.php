@@ -223,18 +223,31 @@ class EventRosterService {
 	private function buildRosterEntry(array $character, CastLookup $lookup): array {
 		$record = $lookup->attendanceOf(character: $character);
 
-		return [
-			'character' => (string)($character['id'] ?? ''),
-			'name' => (string)($character['name'] ?? ''),
-			'type' => (string)($character['type'] ?? ''),
-			'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
-			'status' => (string)($record['status'] ?? 'registered'),
-			'checkedInAt' => (string)($record['checkedInAt'] ?? ''),
-			'checkedInBy' => (string)($record['checkedInBy'] ?? ''),
-			'checkedOutAt' => (string)($record['checkedOutAt'] ?? ''),
-			'checkedOutBy' => (string)($record['checkedOutBy'] ?? ''),
-		];
+		return ['character' => (string)($character['id'] ?? '')]
+			+ $this->textFields(row: $character, keys: ['name', 'type'])
+			+ [
+				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
+				'status' => (string)($record['status'] ?? 'registered'),
+			]
+			+ $this->textFields(row: $record, keys: ['checkedInAt', 'checkedInBy', 'checkedOutAt', 'checkedOutBy']);
 	}//end buildRosterEntry()
+
+	/**
+	 * Fields of a row as strings, '' for an absent one, in the order asked.
+	 *
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The fields.
+	 *
+	 * @return array<string, string> The fields by name.
+	 */
+	private function textFields(array $row, array $keys): array {
+		$fields = [];
+		foreach ($keys as $key) {
+			$fields[$key] = (string)($row[$key] ?? '');
+		}
+
+		return $fields;
+	}//end textFields()
 
 	/**
 	 * Persist an attendance record for a participant.
@@ -386,18 +399,15 @@ class EventRosterService {
 	private function buildCastEntry(array $character, CastLookup $lookup): array {
 		$record = $lookup->attendanceOf(character: $character);
 
-		return [
-			'name' => (string)($character['name'] ?? ''),
-			'type' => (string)($character['type'] ?? ''),
-			'approved' => (string)($character['approved'] ?? ''),
-			'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
-			'stats' => ($character['stats'] ?? []),
-			'conditions' => ($character['conditions'] ?? []),
-			'items' => ($character['items'] ?? []),
-			'attendanceStatus' => (string)($record['status'] ?? ''),
-			'slNotesPublic' => (string)($character['slNotesPublic'] ?? ''),
-			'slNotesPrivate' => (string)($character['slNotesPrivate'] ?? ''),
-		];
+		return $this->textFields(row: $character, keys: ['name', 'type', 'approved'])
+			+ [
+				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
+				'stats' => ($character['stats'] ?? []),
+				'conditions' => ($character['conditions'] ?? []),
+				'items' => ($character['items'] ?? []),
+				'attendanceStatus' => (string)($record['status'] ?? ''),
+			]
+			+ $this->textFields(row: $character, keys: ['slNotesPublic', 'slNotesPrivate']);
 	}//end buildCastEntry()
 
 	/**

@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Support\ReadsRowText;
+
 /**
  * How many places of an event and of a ticket type are taken.
  *
@@ -39,6 +41,7 @@ namespace OCA\Larpinq\Service;
  * @spec openspec/specs/event-registration/spec.md
  */
 class RegistrationPlaces {
+	use ReadsRowText;
 
 	/**
 	 * Upper bound of the rows one event is read with.
@@ -75,9 +78,9 @@ class RegistrationPlaces {
 		}
 
 		$taken = 0;
-		$ticketId = (string)($registration['ticketType'] ?? '');
-		foreach ($this->accepted(eventId: (string)($registration['event'] ?? '')) as $other) {
-			if ((string)($other['ticketType'] ?? '') === $ticketId && (string)($other['id'] ?? '') !== (string)($registration['id'] ?? '')) {
+		$ticketId = $this->textOf(row: $registration, key: 'ticketType');
+		foreach ($this->acceptedOthers(registration: $registration, eventId: $this->textOf(row: $registration, key: 'event')) as $other) {
+			if ($this->textOf(row: $other, key: 'ticketType') === $ticketId) {
 				$taken++;
 			}
 		}
@@ -95,15 +98,15 @@ class RegistrationPlaces {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function ticketLimit(array $registration): ?int {
-		$ticketId = (string)($registration['ticketType'] ?? '');
-		$eventId = (string)($registration['event'] ?? '');
+		$ticketId = $this->textOf(row: $registration, key: 'ticketType');
+		$eventId = $this->textOf(row: $registration, key: 'event');
 		if ($ticketId === '' || $eventId === '') {
 			return null;
 		}
 
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'tickettype', filters: ['event' => $eventId], limit: self::MAX_ROWS);
 		foreach ($rows as $ticket) {
-			if ((string)($ticket['id'] ?? '') === $ticketId) {
+			if ($this->textOf(row: $ticket, key: 'id') === $ticketId) {
 				return $this->limitOf(ticket: $ticket);
 			}
 		}
@@ -183,17 +186,36 @@ class RegistrationPlaces {
 			return false;
 		}
 
-		$optionId = (string)($option['id'] ?? '');
+		$optionId = $this->textOf(row: $option, key: 'id');
 		$taken = 0;
-		foreach ($this->accepted(eventId: (string)($option['event'] ?? '')) as $other) {
-			$chose = in_array($optionId, array_map('strval', (array)($other['options'] ?? [])), true);
-			if ($chose === true && (string)($other['id'] ?? '') !== (string)($registration['id'] ?? '')) {
+		foreach ($this->acceptedOthers(registration: $registration, eventId: $this->textOf(row: $option, key: 'event')) as $other) {
+			if (in_array($optionId, array_map('strval', (array)($other['options'] ?? [])), true) === true) {
 				$taken++;
 			}
 		}
 
 		return $taken >= (int)$option['placeLimit'];
 	}//end optionFull()
+
+	/**
+	 * The event's accepted registrations other than the given one.
+	 *
+	 * @param array<string, mixed> $registration The registration not to count.
+	 * @param string               $eventId      The event UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The other accepted registrations.
+	 */
+	private function acceptedOthers(array $registration, string $eventId): array {
+		$ownId = $this->textOf(row: $registration, key: 'id');
+		$others = [];
+		foreach ($this->accepted(eventId: $eventId) as $other) {
+			if ($this->textOf(row: $other, key: 'id') !== $ownId) {
+				$others[] = $other;
+			}
+		}
+
+		return $others;
+	}//end acceptedOthers()
 
 	/**
 	 * The event's players after one character leaves and another joins.
