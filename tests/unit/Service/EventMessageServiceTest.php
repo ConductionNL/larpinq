@@ -25,6 +25,7 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use DateTime;
 use OCA\Larpinq\BackgroundJob\SendEventMessageJob;
 use OCA\Larpinq\Service\EventAudience;
+use OCA\Larpinq\Service\EventAudienceRegistrations;
 use OCA\Larpinq\Service\EventMessageRefusedException;
 use OCA\Larpinq\Service\EventMessageService;
 use OCA\Larpinq\Service\ParticipantContact;
@@ -49,6 +50,7 @@ use RuntimeException;
 #[CoversClass(EventMessageService::class)]
 #[CoversClass(EventMessageRefusedException::class)]
 #[UsesClass(EventAudience::class)]
+#[UsesClass(EventAudienceRegistrations::class)]
 #[CoversClass(ParticipantContact::class)]
 class EventMessageServiceTest extends TestCase {
 
@@ -198,7 +200,7 @@ class EventMessageServiceTest extends TestCase {
 
 		return new EventMessageService(
 			fetcher: $this->fetcher,
-			audience: new EventAudience(),
+			registrations: new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience()),
 			contacts: new ParticipantContact(fetcher: $this->fetcher, users: $users, logger: $this->createMock(LoggerInterface::class)),
 			mailer: $mailer,
 			jobs: $jobs,
@@ -482,6 +484,28 @@ class EventMessageServiceTest extends TestCase {
 		$this->assertCount(60, $this->sent);
 		$this->assertSame(60, end($this->saved)['data']['sentCount']);
 	}//end testALargeAudienceIsSentInBatchesOfFifty()
+
+	/**
+	 * Exactly 50 recipients fit one run: it sends them all and finishes
+	 * without queuing an empty second batch.
+	 *
+	 * @return void
+	 */
+	public function testExactlyOneBatchFinishesInOneRun(): void {
+		$this->rows['registration'] = [];
+		for ($i = 1; $i <= EventMessageService::BATCH_SIZE; $i++) {
+			$this->rows['registration'][] = ['id' => 'r'.$i, 'event' => self::EVENT, 'playerUid' => 'u'.$i, 'status' => 'accepted'];
+			$this->emails['u'.$i] = 'u'.$i.'@example.org';
+		}
+
+		$this->rows['eventmessage'] = [array_merge($this->draft(), ['state' => 'queued'])];
+
+		$result = $this->service()->sendBatch(argument: $this->jobArgument());
+
+		$this->assertSame(['sent' => 50, 'failed' => 0, 'done' => true], $result);
+		$this->assertSame([], $this->jobs);
+		$this->assertSame(50, end($this->saved)['data']['sentCount']);
+	}//end testExactlyOneBatchFinishesInOneRun()
 
 	/**
 	 * A message that is gone or no longer queued sends nothing.

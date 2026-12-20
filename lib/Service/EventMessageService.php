@@ -67,7 +67,7 @@ class EventMessageService {
 	 * Constructor.
 	 *
 	 * @param RegisterObjectFetcher $fetcher The OpenRegister reader and writer.
-	 * @param EventAudience $audience The audience rules.
+	 * @param EventAudienceRegistrations $registrations The registrations a message's audience selects.
 	 * @param ParticipantContact $contacts Who a registration's person is and their address.
 	 * @param IMailer $mailer The platform mailer.
 	 * @param IJobList $jobs The background job list.
@@ -78,7 +78,7 @@ class EventMessageService {
 	 */
 	public function __construct(
 		private readonly RegisterObjectFetcher $fetcher,
-		private readonly EventAudience $audience,
+		private readonly EventAudienceRegistrations $registrations,
 		private readonly ParticipantContact $contacts,
 		private readonly IMailer $mailer,
 		private readonly IJobList $jobs,
@@ -99,7 +99,7 @@ class EventMessageService {
 	 * @spec openspec/specs/event-messages/spec.md#requirement-game-masters-write-a-message-to-an-events-participants-req-cmp-001
 	 */
 	public function normaliseAudience(array $raw): array {
-		return $this->audience->normalise(raw: $raw);
+		return $this->registrations->normalise(raw: $raw);
 	}//end normaliseAudience()
 
 	/**
@@ -118,14 +118,7 @@ class EventMessageService {
 		$audience = $this->normaliseAudience(raw: $audience);
 		$recipients = [];
 		$noAddress = [];
-		$seen = [];
-		foreach ($this->audienceRegistrations(eventId: $eventId, audience: $audience) as $registration) {
-			$person = $this->contacts->forRegistration(registration: $registration);
-			if (isset($seen[$person['key']]) === true) {
-				continue;
-			}
-
-			$seen[$person['key']] = true;
+		foreach ($this->people(registrations: $this->registrations->select(eventId: $eventId, audience: $audience)) as $person) {
 			if ($person['email'] === '') {
 				$noAddress[] = ['name' => $person['name']];
 				continue;
@@ -136,6 +129,23 @@ class EventMessageService {
 
 		return ['recipients' => $recipients, 'noAddress' => $noAddress];
 	}//end recipients()
+
+	/**
+	 * The people behind registrations, each once: a person with two registrations gets one mail.
+	 *
+	 * @param list<array<string, mixed>> $registrations The registrations.
+	 *
+	 * @return list<array{key: string, name: string, email: string}>
+	 */
+	private function people(array $registrations): array {
+		$people = [];
+		foreach ($registrations as $registration) {
+			$person = $this->contacts->forRegistration(registration: $registration);
+			$people[$person['key']] = $people[$person['key']] ?? $person;
+		}
+
+		return array_values($people);
+	}//end people()
 
 	/**
 	 * How many people a message would reach, the first ten names, and who has
@@ -199,28 +209,34 @@ class EventMessageService {
 	 * @spec openspec/specs/event-messages/spec.md#requirement-each-recipient-gets-their-own-mail-req-cmp-003
 	 */
 	public function queue(array $message, array $sending): array {
-		$event = $sending['event'];
-		$uid = $sending['uid'];
 		if (($message['state'] ?? '') !== 'draft') {
 			throw new EventMessageRefusedException('This message was already sent; send a copy instead.');
 		}
 
-		$eventId = (string)($message['event'] ?? '');
-		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
 		$id = (string)($message['id'] ?? '');
 		$saved = $this->fetcher->saveObject(
 			objectType: 'eventmessage',
-			data: $this->queuedData(
-				message: $message,
-				queuing: ['uid' => $uid, 'recipientCount' => count($resolved['recipients']), 'noAddressCount' => count($resolved['noAddress'])]
-			),
+			data: $this->queuedData(message: $message, queuing: $this->queuing(message: $message, uid: $sending['uid'])),
 			uuid: $id
 		);
 
-		$this->scheduleSending(event: $event, eventId: $eventId, messageId: $id);
+		$this->scheduleSending(event: $sending['event'], eventId: (string)($message['event'] ?? ''), messageId: $id);
 
 		return $saved;
 	}//end queue()
+
+	/**
+	 * Who queues a message and how many of its recipients have an address, counted now.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 * @param string               $uid     The game master queuing it.
+	 *
+	 * @return array{uid: string, recipientCount: int, noAddressCount: int}
+	 */
+	private function queuing(array $message, string $uid): array {
+		$resolved = $this->recipients(eventId: (string)($message['event'] ?? ''), audience: $this->arrayField(data: $message, key: 'audience'));
+		return ['uid' => $uid, 'recipientCount' => count($resolved['recipients']), 'noAddressCount' => count($resolved['noAddress'])];
+	}//end queuing()
 
 	/**
 	 * Schedule the background job that sends a queued message.
@@ -288,22 +304,43 @@ class EventMessageService {
 		$eventId = (string)($argument['eventId'] ?? '');
 		$message = $this->queuedMessage(eventId: $eventId, messageId: (string)($argument['messageId'] ?? ''));
 		if ($message === null) {
-			$this->logger->warning('Larpinq: a queued event message is gone or no longer queued; nothing sent.', ['message' => $argument['messageId'] ?? '']);
-			return ['sent' => 0, 'failed' => 0, 'done' => true];
+			return $this->nothingQueued(argument: $argument);
 		}
 
-		$offset = max(0, (int)($argument['offset'] ?? 0));
-		$resolved = $this->recipients(eventId: $eventId, audience: $this->arrayField(data: $message, key: 'audience'));
-		$batch = array_slice($resolved['recipients'], $offset, self::BATCH_SIZE);
-		$counts = $this->sendSlice(recipients: $batch, mail: $this->filledMail(message: $message, argument: $argument));
+		$batch  = $this->batchOf(message: $message, argument: $argument);
+		$counts = $this->sendSlice(recipients: $batch['recipients'], mail: $this->filledMail(message: $message, argument: $argument));
 
-		return $this->continueOrFinish(
-			message: $message,
-			argument: $argument,
-			counts: $counts,
-			more: ($offset + self::BATCH_SIZE) < count($resolved['recipients'])
-		);
+		return $this->continueOrFinish(message: $message, argument: $argument, counts: $counts, more: $batch['more']);
 	}//end sendBatch()
+
+	/**
+	 * The recipients of this run, resolved now, and whether more are left after them.
+	 *
+	 * @param array<string, mixed> $message  The queued message.
+	 * @param array<string, mixed> $argument The job argument, with `eventId` and `offset`.
+	 *
+	 * @return array{recipients: list<array{name: string, email: string}>, more: bool}
+	 */
+	private function batchOf(array $message, array $argument): array {
+		$offset   = max(0, (int)($argument['offset'] ?? 0));
+		$resolved = $this->recipients(eventId: (string)($argument['eventId'] ?? ''), audience: $this->arrayField(data: $message, key: 'audience'));
+		return [
+			'recipients' => array_slice($resolved['recipients'], $offset, self::BATCH_SIZE),
+			'more' => ($offset + self::BATCH_SIZE) < count($resolved['recipients']),
+		];
+	}//end batchOf()
+
+	/**
+	 * The answer for a batch whose message is gone or no longer queued: nothing sent, done.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 *
+	 * @return array{sent: int, failed: int, done: bool}
+	 */
+	private function nothingQueued(array $argument): array {
+		$this->logger->warning('Larpinq: a queued event message is gone or no longer queued; nothing sent.', ['message' => $argument['messageId'] ?? '']);
+		return ['sent' => 0, 'failed' => 0, 'done' => true];
+	}//end nothingQueued()
 
 	/**
 	 * The subject and the body of a message with its placeholders filled in.
@@ -410,21 +447,32 @@ class EventMessageService {
 		}
 
 		$messages = $this->fetcher->getObjectsWithAppAuthority(objectType: 'eventmessage', filters: ['event' => $eventId], limit: self::MAX_ROWS);
+		$message  = self::withId(messages: $messages, messageId: $messageId);
+		if ($message === null || ($message['state'] ?? '') !== 'queued') {
+			return null;
+		}
+
+		return $message;
+	}//end queuedMessage()
+
+	/**
+	 * The message with this id, its id set from `@self` when needed; null when none has it.
+	 *
+	 * @param array<int, array<string, mixed>> $messages  The event's messages.
+	 * @param string                           $messageId The message UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function withId(array $messages, string $messageId): ?array {
 		foreach ($messages as $message) {
 			$id = (string)($message['id'] ?? ($message['@self']['id'] ?? ''));
-			if ($id !== $messageId) {
-				continue;
+			if ($id === $messageId) {
+				return array_merge($message, ['id' => $id]);
 			}
-
-			if (($message['state'] ?? '') !== 'queued') {
-				return null;
-			}
-
-			return array_merge($message, ['id' => $id]);
 		}
 
 		return null;
-	}//end queuedMessage()
+	}//end withId()
 
 	/**
 	 * The body with the event's name and date in place of `{event}` and `{date}`.
@@ -449,75 +497,6 @@ class EventMessageService {
 
 		return strtr($text, ['{event}' => $eventName, '{date}' => $date]);
 	}//end fillPlaceholders()
-
-	/**
-	 * The event's registrations the audience selects: by status, open payment,
-	 * ticket role and check-in.
-	 *
-	 * @param string $eventId The event UUID.
-	 * @param array{statuses: list<string>, checkedIn: bool, paymentOpen: bool, ticketRoles: list<string>} $audience The audience.
-	 *
-	 * @return list<array<string, mixed>> The registrations.
-	 */
-	private function audienceRegistrations(string $eventId, array $audience): array {
-		if ($eventId === '') {
-			return [];
-		}
-
-		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['event' => $eventId], limit: self::MAX_ROWS);
-		$roles = [];
-		if ($audience['ticketRoles'] !== []) {
-			$roles = $this->ticketRoles(eventId: $eventId);
-		}
-
-		$checkedIn = [];
-		if ($audience['checkedIn'] === true) {
-			$checkedIn = $this->checkedInCharacters(eventId: $eventId);
-		}
-
-		$selected = [];
-		foreach ($rows as $registration) {
-			if ($this->audience->matches(registration: $registration, audience: $audience, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]) === true) {
-				$selected[] = $registration;
-			}
-		}
-
-		return $selected;
-	}//end audienceRegistrations()
-
-	/**
-	 * The role of each ticket type of the event, by ticket type id.
-	 *
-	 * @param string $eventId The event UUID.
-	 *
-	 * @return array<string, string>
-	 */
-	private function ticketRoles(string $eventId): array {
-		$roles = [];
-		foreach ($this->fetcher->getObjectsWithAppAuthority(objectType: 'tickettype', filters: ['event' => $eventId], limit: self::MAX_ROWS) as $ticket) {
-			$roles[(string)($ticket['id'] ?? '')] = (string)($ticket['role'] ?? '');
-		}
-
-		return $roles;
-	}//end ticketRoles()
-
-	/**
-	 * The characters checked in at the event, as a set.
-	 *
-	 * @param string $eventId The event UUID.
-	 *
-	 * @return array<string, true>
-	 */
-	private function checkedInCharacters(string $eventId): array {
-		$characters = [];
-		foreach ($this->fetcher->getObjectsWithAppAuthority(objectType: 'attendance', filters: ['event' => $eventId], limit: self::MAX_ROWS) as $row) {
-			if (($row['status'] ?? '') === 'checked-in') {
-				$characters[(string)($row['character'] ?? '')] = true;
-			}
-		}
-
-		return $characters;
-	}//end checkedInCharacters()
 
 	/**
 	 * Send one mail to one recipient, addressed to them only.
