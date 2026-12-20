@@ -331,15 +331,26 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 				continue;
 			}
 
-			$byCharacter[(string)($award['character'] ?? '')][] = [
-				'id' => (string)($award['id'] ?? ''),
-				'amount' => ($award['amount'] ?? 0),
-				'reason' => (string)($award['reason'] ?? ''),
-				'awardedBy' => (string)($award['awardedBy'] ?? ''),
-				'awardedAt' => (string)($award['awardedAt'] ?? ''),
-			];
+			$byCharacter[(string)($award['character'] ?? '')][] = $this->awardLine(award: $award);
 		}
 
 		return $byCharacter;
 	}//end awardsByCharacter()
+
+	/**
+	 * The fields of one stored award that the batch shows.
+	 *
+	 * @param array<string, mixed> $award The stored award.
+	 *
+	 * @return array{id: string, amount: mixed, reason: string, awardedBy: string, awardedAt: string} The line.
+	 */
+	private function awardLine(array $award): array {
+		return [
+			'id' => (string)($award['id'] ?? ''),
+			'amount' => ($award['amount'] ?? 0),
+			'reason' => (string)($award['reason'] ?? ''),
+			'awardedBy' => (string)($award['awardedBy'] ?? ''),
+			'awardedAt' => (string)($award['awardedAt'] ?? ''),
+		];
+	}//end awardLine()
 }//end class

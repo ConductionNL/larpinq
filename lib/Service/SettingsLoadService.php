@@ -229,6 +229,19 @@ class SettingsLoadService {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'register', (string)$registerId);
 		}
 
+		$this->pointObjectTypes(schemaMap: $schemaMap, registerId: $registerId);
+
+	}//end updateObjectTypeConfiguration()
+
+	/**
+	 * Point every object type whose schema was imported at that schema and register.
+	 *
+	 * @param array<string, mixed> $schemaMap  The imported schema ids by slug.
+	 * @param string|int|null      $registerId The imported register's id, or null.
+	 *
+	 * @return void
+	 */
+	private function pointObjectTypes(array $schemaMap, string|int|null $registerId): void {
 		foreach (self::OBJECT_TYPE_SCHEMA_SLUGS as $objectType => $schemaSlug) {
 			// `isset()` is already false for null — the `!== null` this
 			// replaces was unreachable.
@@ -241,7 +254,7 @@ class SettingsLoadService {
 			}
 		}
 
-	}//end updateObjectTypeConfiguration()
+	}//end pointObjectTypes()
 
 	/**
 	 * Get the OpenRegister ConfigurationService via the container.
