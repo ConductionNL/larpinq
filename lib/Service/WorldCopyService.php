@@ -401,26 +401,23 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 * @return array<string, mixed> The payload.
 	 */
 	private function payload(string $type, array $source): array {
-		$payload = array_filter($source, self::isCopied(...), ARRAY_FILTER_USE_BOTH);
+		$payload = [];
+		foreach ($source as $key => $value) {
+			$key = (string)$key;
+			$skip = $value === null || in_array($key, ['id', 'uuid'], true) === true || in_array(substr($key, 0, 1), ['@', '_'], true) === true;
+			if ($skip === true) {
+				continue;
+			}
+
+			$payload[$key] = $value;
+		}
+
 		foreach (self::HOLDERS[$type] ?? [] as $field) {
 			$payload[$field] = [];
 		}
 
 		return $this->remapAll(type: $type, payload: $payload);
 	}//end payload()
-
-	/**
-	 * Whether a field goes into the copy: not empty, not the identity, not metadata.
-	 *
-	 * @param mixed      $value The value.
-	 * @param int|string $key   The field.
-	 *
-	 * @return bool True when the copy carries it.
-	 */
-	private static function isCopied(mixed $value, int|string $key): bool {
-		$key = (string)$key;
-		return $value !== null && in_array($key, ['id', 'uuid'], true) === false && in_array(substr($key, 0, 1), ['@', '_'], true) === false;
-	}//end isCopied()
 
 	/**
 	 * The reference fields that point at objects not all copied yet (the same
