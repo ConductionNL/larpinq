@@ -66,7 +66,9 @@ The manifest MUST set:
 ### Requirement: Larpinq MUST consume `RegisterResolverService` for register / schema resolution
 
 `RegisterObjectFetcher::resolveRegisterAndSchema()` MUST delegate to
-`OCA\OpenRegister\Service\RegisterResolverService::resolveForObjectType()`
+`RegisterSchemaLookup::resolve()`, which reads both ids through
+`OCA\OpenRegister\Service\RegisterResolverService` (its `lookupId(ConfigLookup)`
+where OpenRegister offers it, else `resolveRegisterId()` / `resolveSchemaId()`)
 instead of calling `IAppConfig::getValueString` directly.
 
 `SettingsService` MUST migrate every `getValueString` call that
@@ -74,21 +76,27 @@ follows the `{type}_register` / `{type}_schema` naming convention
 to the resolver. Other `getValueString` calls (feature flags,
 tunables) MUST stay on `IAppConfig`.
 
+Revised 20 Dec 2026 to the shipped API: OpenRegister has no
+`resolveForObjectType()`; the per-key methods above replaced it, and
+larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
+
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php (phpunit): testTheResolverAnswersOneTypedPair, testTheContainersResolverAnswersTheIds and testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce; plus tests/unit/Service/RegisterObjectFetcherResolverTest.php for every resolver outcome. Service wiring inside one PHP request, not browser-navigable.
+
 #### Scenario: Resolver returns typed pair
 
-- GIVEN `RegisterResolverService::resolveForObjectType('character')`
-- AND `IAppConfig` has `character_register = "5"` and
-  `character_schema = "12"`
-- WHEN the method is called
-- THEN it MUST return an object with
-  `registerId === 5` and `schemaId === 12`
-- AND the returned values MUST be type-narrowed (int, not string)
+- GIVEN OpenRegister's resolver answers `5` for `character_register`
+  and `12` for `character_schema`
+- WHEN `RegisterSchemaLookup::resolve('character')` is called
+- THEN it MUST return the pair `['5', '12']`
+- AND both values MUST be strings, whatever type the resolver answered in
+- AND MUST NOT read `IAppConfig` for them
 
 #### Scenario: RegisterObjectFetcher uses resolver
 
-- GIVEN `RegisterObjectFetcher::resolveRegisterAndSchema('character')`
-- WHEN the method is called
-- THEN it MUST invoke `$this->resolver->resolveForObjectType('character')`
+- GIVEN the container serves OpenRegister's `RegisterResolverService`
+- WHEN `RegisterObjectFetcher::resolveRegisterAndSchema('character')` is called
+- THEN it MUST read `larpinq.character_register` and
+  `larpinq.character_schema` through the resolver
 - AND MUST NOT call `$this->config->getValueString(...)` for
   the `_register` / `_schema` suffixes
 
@@ -96,12 +104,14 @@ tunables) MUST stay on `IAppConfig`.
 
 - GIVEN OR is installed but the
   `RegisterResolverService` class is not yet present (during
-  upgrade window)
+  upgrade window), or the container cannot build it
 - WHEN `RegisterObjectFetcher::resolveRegisterAndSchema()` is
   called
-- THEN the code MUST detect resolver absence via DI null-check
+- THEN the code MUST detect resolver absence (class check, then a
+  container lookup that yields null)
 - AND MUST fall back to the legacy `getValueString` path
-- AND MUST log a deprecation warning to the Nextcloud log
+- AND MUST log a deprecation notice to the Nextcloud log, once per
+  request (debug level, so an install mid-upgrade does not flood the log)
 
 ### Requirement: Larpinq OR fetches MUST pass `?_lang={user locale}`
 
@@ -137,6 +147,14 @@ name from a German UI, while the register's default language is
 Dutch), the PATCH/PUT request MUST include the
 `X-Translation-Target-Language: {target}` header.
 
+Revised 20 Dec 2026 to the shipped behaviour (OpenRegister ADR-025): every
+write carries the user's language as the target, and OpenRegister files a
+target equal to the register's default language as the source itself. So a
+default-language edit sends the header too, and it still updates the source.
+Only a user whose language Nextcloud cannot tell sends no header.
+
+@e2e exclude covered by tests/vitest/translationTargetHeader.spec.js (vitest): larpinq's object store on the library's real createObjectStore with fetch mocked; the PATCH body and headers are asserted per scenario and mutation-checked (no targetLanguageGetter -> fails). How OpenRegister files the value is OpenRegister's own test scope.
+
 #### Scenario: German edit on Dutch-default register
 
 - GIVEN a character with translatable property `name` and
@@ -156,9 +174,11 @@ Dutch), the PATCH/PUT request MUST include the
 - GIVEN a character with `sourceLanguage: "nl"` and the user is in
   Dutch
 - WHEN the PATCH is issued
-- THEN the request MUST NOT include
-  `X-Translation-Target-Language` header
+- THEN the request MUST include header
+  `X-Translation-Target-Language: nl`, equal to the source language
 - AND OR MUST treat the body as the source-language update
+- AND a user whose language Nextcloud cannot tell MUST send the
+  request without the header
 
 ### Requirement: Larpinq lists MUST display "(translated from {lang})" badge when served language differs from source
 
@@ -170,6 +190,8 @@ display field.
 
 The badge MUST use the canonical nc-vue badge style (no bespoke
 CSS).
+
+@e2e exclude covered by tests/vitest/translatedBadgeScenarios.spec.js (vitest): the name cell (`translatedName` widget, pinned on the list columns by tests/vitest/translatedListColumns.spec.js) hands its row to the library's CnTranslatedBadge, whose visibility and label are evaluated against each scenario's row; a browser run would need an OpenRegister with a translated register, which the e2e stack does not seed.
 
 #### Scenario: Badge on translated row
 
