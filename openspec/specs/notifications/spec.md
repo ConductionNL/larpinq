@@ -31,6 +31,8 @@ resolve to a Nextcloud uid.
 
 #### Scenario: Character approved
 
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testApprovalNotifiesThePlayerTheManagersAndTheGameMasters (phpunit)
+
 - **WHEN** a `character` object transitions through the `approved` action
 - **THEN** the engine dispatches an `nc-notification` to the object's manage-ACL holders and the `gamemasters` group with a nl/en subject referencing `{{name}}`
 

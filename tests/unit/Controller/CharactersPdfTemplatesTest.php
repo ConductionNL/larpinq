@@ -125,6 +125,34 @@ class CharactersPdfTemplatesTest extends TestCase {
 	}//end testTemplatesAreListedByIdAndName()
 
 	/**
+	 * `category=runsheet` lists run sheets only; any other value lists
+	 * character sheets (RUN-003).
+	 *
+	 * @return void
+	 */
+	public function testTheCategoryPicksRunSheetsOrCharacterSheets(): void {
+		$service = new class {
+			/**
+			 * Same signature as the document app's TemplateService.
+			 *
+			 * @param string $namespace The app namespace.
+			 *
+			 * @return array<int,array<string,mixed>> The templates.
+			 */
+			public function getTemplatesByNamespace(string $namespace): array {
+				return [
+					['id' => 'sheet', 'name' => 'Sheet'],
+					['id' => 'run', 'name' => 'Run', 'category' => 'runsheet'],
+				];
+			}
+		};
+		$controller = $this->controller(installed: true, templateService: $service);
+
+		$this->assertSame(expected: [['id' => 'run', 'name' => 'Run']], actual: $controller->pdfTemplates(category: 'runsheet')->getData()['templates']);
+		$this->assertSame(expected: [['id' => 'sheet', 'name' => 'Sheet']], actual: $controller->pdfTemplates(category: 'other')->getData()['templates']);
+	}//end testTheCategoryPicksRunSheetsOrCharacterSheets()
+
+	/**
 	 * A document app that throws still answers available with no templates.
 	 *
 	 * @return void

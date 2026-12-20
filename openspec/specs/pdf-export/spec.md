@@ -36,6 +36,8 @@ The system MUST generate PDF character sheets by delegating to DocuDesk's render
 
 #### Scenario: Download a character PDF successfully
 
+@e2e exclude server half (DataDownloadResponse named after the character, render via the document app) covered by CharacterSheetContentTest::testTheFileIsNamedAfterTheCharacter (phpunit); the click flow is the 'Player downloads their own character sheet from the UI' scenario
+
 - GIVEN character "Sir Lancelot" exists with computed stats (Strength=15, Mana=8)
 - AND template "Standard Character Sheet" exists in DocuDesk with namespace=larpingapp
 - AND DocuDesk is installed and enabled
@@ -401,6 +403,8 @@ delegating to the same DocuDesk pipeline as character sheets.
 
 #### Scenario: Download an event run-sheet successfully
 
+@e2e exclude server half (download named after the event) covered by EventsControllerTest::testSuccessReturnsPdfNamedAfterEvent (phpunit)
+
 - GIVEN event "Summer LARP 2026" with three participating characters
 - AND a DocuDesk template "Field Run-Sheet" with namespace=larpingapp, category=runsheet
 - AND DocuDesk is installed and enabled
@@ -409,6 +413,8 @@ delegating to the same DocuDesk pipeline as character sheets.
 - AND the response MUST be a `DataDownloadResponse` with filename "Summer LARP 2026_runsheet.pdf"
 
 #### Scenario: Run-sheet templates do not pollute the character-sheet picker
+
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testListTemplatesSeparatesRunSheetsFromCharacterSheets (phpunit)
 
 - GIVEN templates "Field Run-Sheet" (category=runsheet) and "Standard Character Sheet" (category=charactersheet) exist under namespace=larpingapp
 - WHEN the user opens the character PDF download modal
@@ -501,6 +507,8 @@ modal pattern and graceful degradation as the character sheet.
 - AND a direct GET of `/events/{id}/runsheet/{template}` MUST return 424
 
 #### Scenario: No run-sheet templates available
+
+@e2e exclude covered by tests/unit/Service/DocuDeskPdfRendererTest.php::testNoRunSheetTemplatesAvailableWithoutThatCategory (phpunit)
 
 - GIVEN DocuDesk is enabled but no template with namespace=larpingapp and category=runsheet exists
 - WHEN the GM opens the run-sheet modal

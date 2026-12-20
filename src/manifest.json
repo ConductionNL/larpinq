@@ -343,7 +343,7 @@
 								"register": "larpinq",
 								"schema": "character",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -360,7 +360,7 @@
 								"register": "larpinq",
 								"schema": "larping_event",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -377,7 +377,7 @@
 								"register": "larpinq",
 								"schema": "larping_item",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -422,7 +422,7 @@
 						"content": {
 							"register": "larpinq",
 							"schema": "character",
-							"filter": { "setting": "@workspace.activeWorld?" },
+							"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 							"sort": { "field": "created", "dir": "desc" },
 							"limit": 6,
 							"rowRoute": "CharacterDetail",
@@ -446,7 +446,7 @@
 							"schema": "larping_event",
 							"filter": {
 								"startDate[gte]": "@today",
-								"setting": "@workspace.activeWorld?"
+								"setting": { "inOrEmpty": "@workspace.activeWorld?" }
 							},
 							"sort": { "field": "startDate", "dir": "asc" },
 							"limit": 6,
@@ -598,7 +598,7 @@
 			"title": "Characters",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "character",
 				"allowExport": true,
@@ -1221,7 +1221,7 @@
 			"title": "Abilities",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "ability",
 				"allowExport": true,
@@ -1376,7 +1376,7 @@
 			"title": "Skills",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "larping_skill",
 				"allowExport": true,
@@ -1512,7 +1512,7 @@
 			"title": "Items",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "larping_item",
 				"columnOverrides": { "name": { "widget": "translatedName" } },
@@ -1632,7 +1632,7 @@
 			"title": "Conditions",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "condition",
 				"allowExport": true,
@@ -1736,7 +1736,7 @@
 			"title": "Effects",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "effect",
 				"allowExport": true,
@@ -1910,7 +1910,7 @@
 			"title": "Events",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"sortKey": "startDate",
 				"sortOrder": "asc",
 				"quickFilters": [

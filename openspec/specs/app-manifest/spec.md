@@ -17,6 +17,8 @@ removed.
 
 #### Scenario: App boots through CnAppRoot
 
+@e2e exclude the boot wiring, not a screen of its own (every Playwright test loads the app this way); covered by tests/vitest/mainEntry.spec.js "boots once on #content through mountCnApp, with App.vue as the root" and "builds the manifest from the bundled manifest, the sorted fragments and the menu layout" (vitest)
+
 - WHEN the app entry point loads
 - THEN `CnAppRoot` is the root component
 - AND `src/manifest.json` is the declarative source of nav, routes,
@@ -50,6 +52,8 @@ resolved from `src/registry.js` via the ADR-036 kind-tagged lookup.
 `'header'`, `'actions'`, `'section'` matching ADR-036.
 
 #### Scenario: Slot lookup resolves a non-page entry
+
+@e2e exclude registry resolution, no screen of its own; resolveCustomComponent is the library's, larpinq's part (every manifest tab component is a registry.js entry with a kind) is covered by tests/vitest/manifestRegistry.spec.js "the check-in tab component resolves against the registry" and tests/vitest/registryKinds.spec.js "tags every entry with a known kind" (vitest)
 
 - WHEN the manifest references a `tab` component by name
 - THEN `resolveCustomComponent(name, { kind:'tab' })` returns the
