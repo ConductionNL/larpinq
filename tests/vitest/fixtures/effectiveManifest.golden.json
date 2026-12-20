@@ -301,11 +301,11 @@
 		],
 		[
 			"Dashboard",
-			"6225f2a9244a944671c02c53c3e1862f953dac86460d05972914aee6688d1ee0"
+			"c26800afe6539b8526c1842c37c644b1bfccd3c65bb2f0e67f8d71e5abb85aad"
 		],
 		[
 			"Characters",
-			"c000258460db1494d42824269b5e942f3627d23a1b232aa2eb0e94f0ed964b2c"
+			"3f54a0818b1ebef13a4fe56ddbe2c8017778f4bff29ad68379ce3302bce6bcd5"
 		],
 		[
 			"CharacterDetail",
@@ -321,7 +321,7 @@
 		],
 		[
 			"Abilities",
-			"c334049bb10334f549d07c4846cb827ea46c0d3879acf47d641bb7fd4ceec392"
+			"3b70038c0ebad4b464ab988f65803e47befdcee79a5c50ee4ead83966b7a9d2b"
 		],
 		[
 			"AbilityDetail",
@@ -329,7 +329,7 @@
 		],
 		[
 			"Skills",
-			"9b8f22361a78b56d8c6c456bc442249d956e0e13fcb608f557826642076d0856"
+			"f05233ad920ed3000e61eed13e03b38ae5cb10f98b662015125aa48100f847a6"
 		],
 		[
 			"SkillTree",
@@ -341,7 +341,7 @@
 		],
 		[
 			"Items",
-			"221da49f33af286e1565c8d10461810e9e1615536eb44b9099e599b1c391a005"
+			"7e2f63a6f37167b7154dae38886ad88d479650f4ad3551188f305afafce04cd2"
 		],
 		[
 			"ItemDetail",
@@ -349,7 +349,7 @@
 		],
 		[
 			"Conditions",
-			"cc9236318d325a73963186a64f0a69680dd044afebe9d4207569c03c99179ca1"
+			"c7f7dfd200e0069f5a5f453bd9afe8fb4ef57b7a668ac778239b8770fd23daa2"
 		],
 		[
 			"ConditionDetail",
@@ -357,7 +357,7 @@
 		],
 		[
 			"Effects",
-			"7c3d43c09cc49cbad6e20422ca54249d9502ebb0cf961f47342e4f2dd217e193"
+			"6a4d140c53b952680f1084b2a99724445689071a78909d675106344325d9af46"
 		],
 		[
 			"EffectDetail",
@@ -365,7 +365,7 @@
 		],
 		[
 			"Events",
-			"597e9701876ce0cdb1bae3fc626abfb68bd8c75922a20cd3c6f39d558a38b90c"
+			"5ca275cf4de4c446f337780b5df09f45934c27482cd2e4746b5a4b35366e6865"
 		],
 		[
 			"EventDetail",
@@ -513,7 +513,7 @@
 		],
 		[
 			"SkillLists",
-			"581add7ce3d3d097433bc1d5f0e37f6eafe87ef2e79812ab519035b4f1bf07e6"
+			"3bd4913f19b14cc40d7471c701c1953b4b4ef3c2519fb61f8f6575744b845f19"
 		],
 		[
 			"SkillListDetail",
