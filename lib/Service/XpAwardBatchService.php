@@ -145,36 +145,66 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
 	public function award(string $eventId, array $rows, string $actingUid): array {
+		$onRoster = $this->onRosterOf(eventId: $eventId);
+		$awarded  = array_map('count', $this->awardsByCharacter(eventId: $eventId));
+		$created  = [];
+		$refused  = [];
+
+		foreach ($rows as $row) {
+			$row     = $this->normaliseRow(row: $row);
+			$refusal = $this->refusalOf(row: $row, state: ['onRoster' => $onRoster, 'awarded' => $awarded]);
+			$saved   = null;
+			if ($refusal === null) {
+				$saved = $this->saveRow(row: array_merge($row, ['eventId' => $eventId]), actingUid: $actingUid);
+			}
+
+			if ($saved === null) {
+				$refused[] = ['character' => $row['character'], 'reason' => ($refusal ?? 'not-saved')];
+				continue;
+			}
+
+			$created[] = $saved;
+			$awarded[$row['character']] = (($awarded[$row['character']] ?? 0) + 1);
+		}
+
+		return ['created' => $created, 'refused' => $refused];
+	}//end award()
+
+	/**
+	 * The characters on the event's roster, as a set.
+	 *
+	 * @param string $eventId The event UUID.
+	 *
+	 * @return array<string,true> Character UUID => true.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function onRosterOf(string $eventId): array {
 		$onRoster = [];
 		foreach ($this->rosterService->buildRoster(eventId: $eventId)['participants'] as $participant) {
 			$onRoster[(string)($participant['character'] ?? '')] = true;
 		}
 
-		$awarded = array_map('count', $this->awardsByCharacter(eventId: $eventId));
-		$created = [];
-		$refused = [];
+		return $onRoster;
+	}//end onRosterOf()
 
-		foreach ($rows as $row) {
-			$row = $this->normaliseRow(row: $row);
-			$refusal = $this->refusalOf(row: $row, state: ['onRoster' => $onRoster, 'awarded' => $awarded]);
-			if ($refusal !== null) {
-				$refused[] = ['character' => $row['character'], 'reason' => $refusal];
-				continue;
-			}
-
-			try {
-				$created[] = $this->objectFetcher->saveObject(
-					objectType: self::OBJECT_TYPE,
-					data: $this->payload(row: array_merge($row, ['eventId' => $eventId]), actingUid: $actingUid)
-				);
-				$awarded[$row['character']] = (($awarded[$row['character']] ?? 0) + 1);
-			} catch (\Exception $exception) {
-				$refused[] = ['character' => $row['character'], 'reason' => 'not-saved'];
-			}
+	/**
+	 * Write one accepted row as an xpAward, or null when the register refuses it.
+	 *
+	 * @param array{eventId: string, character: string, amount: int|float|null, reason: string, extra: bool} $row The row, with the event UUID.
+	 * @param string $actingUid The acting game master.
+	 *
+	 * @return array<string,mixed>|null The saved award, or null when it was not saved.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function saveRow(array $row, string $actingUid): ?array {
+		try {
+			return $this->objectFetcher->saveObject(objectType: self::OBJECT_TYPE, data: $this->payload(row: $row, actingUid: $actingUid));
+		} catch (\Exception $exception) {
+			return null;
 		}
-
-		return ['created' => $created, 'refused' => $refused];
-	}//end award()
+	}//end saveRow()
 
 	/**
 	 * The xpAward object written for a row. Provenance is the server's: the
