@@ -161,6 +161,23 @@ export function buildNodes({ skills, activeSetting, names, stateMap }) {
 }
 
 /**
+ * The unplaced nodes whose in-scope requirements are all placed.
+ *
+ * @param {object} state The tiering state.
+ * @param {Array<object>} state.list The nodes.
+ * @param {Set<string>} state.inScope The ids of the nodes in scope.
+ * @param {Set<string>} state.placed The ids already placed.
+ * @return {Array<object>} The next tier.
+ */
+function readyNodes({ list, inScope, placed }) {
+	return list.filter(
+		(n) =>
+			!placed.has(n.id)
+			&& n.requiredSkills.every((r) => !inScope.has(r.id) || placed.has(r.id)),
+	)
+}
+
+/**
  * Arrange nodes into dependency tiers (roots first). Cycle-tolerant: the passes
  * are bounded by the node count so a self-reference / cycle can never spin
  * unbounded; any nodes still unplaced (part of a cycle) drop into a final tier.
@@ -174,12 +191,7 @@ export function computeTiers(nodes) {
 	const placed = new Set()
 	const tiers = []
 	for (let pass = 0; pass < list.length && placed.size < list.length; pass++) {
-		const tier = list.filter((n) => {
-			if (placed.has(n.id)) return false
-			return n.requiredSkills.every(
-				(r) => !inScope.has(r.id) || placed.has(r.id),
-			)
-		})
+		const tier = readyNodes({ list, inScope, placed })
 		if (tier.length === 0) break
 		tier.forEach((n) => placed.add(n.id))
 		tiers.push(tier)
