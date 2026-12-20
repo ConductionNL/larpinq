@@ -248,17 +248,26 @@ export async function fetchEventCasting(eventId) {
 		listObjects('larping_ticket_type', { event: eventId }),
 		listObjects('larping_crew_role', { event: eventId }),
 	])
-	if (registrations === null || ticketTypes === null || roles === null) {
+	if ([registrations, ticketTypes, roles].includes(null)) {
 		return { state: 'failed' }
 	}
+	const assignments = await crewAssignmentsOf(roles)
+	return { state: 'ok', proposal, registrations, ticketTypes, roles, assignments }
+}
+
+/**
+ * The crew assignments of the given roles; a role whose read failed adds none.
+ *
+ * @param {Array<object>} roles The event's crew roles.
+ * @return {Promise<Array<object>>} The assignments.
+ */
+async function crewAssignmentsOf(roles) {
 	const assignments = []
 	for (const role of roles) {
-		const own = await listObjects('larping_crew_assignment', {
-			crewRole: idOf(role),
-		})
+		const own = await listObjects('larping_crew_assignment', { crewRole: idOf(role) })
 		assignments.push(...(own ?? []))
 	}
-	return { state: 'ok', proposal, registrations, ticketTypes, roles, assignments }
+	return assignments
 }
 
 /**

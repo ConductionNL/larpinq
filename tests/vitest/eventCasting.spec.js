@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
 	confirmCasting,
 	crewPlaces,
+	fetchEventCasting,
 	fetchProposal,
 	fetchRegistrationCasting,
 	rankingChanges,
@@ -86,6 +87,44 @@ describe('fetchProposal', () => {
 		expect(await fetchProposal('ev-1')).toEqual({ state: 'refused' })
 		expect(await fetchProposal('ev-1')).toEqual({ state: 'failed' })
 		expect(await fetchProposal('')).toEqual({ state: 'failed' })
+	})
+})
+
+describe('fetchEventCasting', () => {
+	const proposal = [
+		'/index.php/apps/larpinq/api/events/ev-1/casting/proposal',
+		200,
+		{ pairs: [], unmatched: [], characters: [] },
+	]
+
+	it('collects the registrations, tickets, roles and the assignments of every role', async () => {
+		fakeFetch([
+			proposal,
+			[`${OBJECTS}/larping_registration?`, 200, { results: [{ id: 'r-1' }] }],
+			[`${OBJECTS}/larping_ticket_type?`, 200, { results: [{ id: 't-1' }] }],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [{ id: 'kitchen' }, { id: 'bandits' }] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [{ id: 'a-1' }] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 500, {}],
+		])
+
+		const view = await fetchEventCasting('ev-1')
+
+		expect(view.state).toBe('ok')
+		expect(view.roles.map((role) => role.id)).toEqual(['kitchen', 'bandits'])
+		expect(view.assignments).toEqual([{ id: 'a-1' }])
+	})
+
+	it('fails when one of the three reads fails, and passes on a refused proposal', async () => {
+		fakeFetch([
+			proposal,
+			[`${OBJECTS}/larping_registration?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_ticket_type?`, 500, {}],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [] }],
+		])
+		expect(await fetchEventCasting('ev-1')).toEqual({ state: 'failed' })
+
+		fakeFetch([['/index.php/apps/larpinq', 403, {}]])
+		expect(await fetchEventCasting('ev-1')).toEqual({ state: 'refused' })
 	})
 })
 

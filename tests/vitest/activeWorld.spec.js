@@ -126,6 +126,14 @@ describe('applyWorld', () => {
 		expect(bag.value).toEqual({})
 	})
 
+	it('writes into and removes from a plain workspace object in place', () => {
+		const bag = { other: 1 }
+		applyWorld(bag, ALDMOOR)
+		expect(bag).toEqual({ other: 1, [WORLD_KEY]: ALDMOOR })
+		applyWorld(bag, '')
+		expect(bag).toEqual({ other: 1 })
+	})
+
 	it('ignores a missing bag', () => {
 		expect(() => applyWorld(null, ALDMOOR)).not.toThrow()
 	})
