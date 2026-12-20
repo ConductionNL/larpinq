@@ -117,7 +117,7 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 		do {
 			$page = $this->objectFetcher->getObjects(objectType: 'character', limit: self::PAGE, offset: $offset);
 			foreach ($page as $character) {
-				if ((string)($character['status'] ?? '') === '' && (string)($character['id'] ?? '') !== '') {
+				if (self::lacksStatus(character: $character) === true) {
 					$missing[] = $character;
 				}
 			}
@@ -128,4 +128,15 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 
 		return $missing;
 	}//end charactersWithoutStatus()
+
+	/**
+	 * Whether a stored character has an id but no status.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 *
+	 * @return bool True when its status must be backfilled.
+	 */
+	private static function lacksStatus(array $character): bool {
+		return (string)($character['status'] ?? '') === '' && (string)($character['id'] ?? '') !== '';
+	}//end lacksStatus()
 }//end class

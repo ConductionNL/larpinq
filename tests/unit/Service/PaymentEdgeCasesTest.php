@@ -138,6 +138,8 @@ class PaymentEdgeCasesTest extends TestCase {
 		$this->world->leaf->failList = true;
 		$this->assertSame(expected: [], actual: $this->world->paymentLeaf()->requests(registrationId: self::REG));
 		$this->assertFalse(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: null));
+		$this->assertTrue(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: ['register' => '3', 'schema' => 'registration', 'id' => self::REG]));
+		$this->assertFalse(condition: $this->world->paymentLeaf()->isRegistrationSubject(subject: ['register' => '3', 'schema' => 'character', 'id' => self::REG]));
 
 		$this->world->shillinq = false;
 		try {
