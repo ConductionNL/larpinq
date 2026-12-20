@@ -310,6 +310,24 @@ describe('ranking', () => {
 		).toContain('registration=r-joris')
 	})
 
+	it.each([
+		['the event', `${OBJECTS}/larping_event/ev-1`],
+		['the characters', `${OBJECTS}/character?`],
+		['the ranking', `${OBJECTS}/larping_casting_preference?`],
+		['the crew assignments', `${OBJECTS}/larping_crew_assignment?`],
+	])('fails when %s cannot be read', async (_what, failing) => {
+		const answers = [
+			[`${OBJECTS}/larping_registration/r-joris`, 200, { id: 'r-joris', event: 'ev-1' }],
+			[`${OBJECTS}/larping_event/ev-1`, 200, { id: 'ev-1' }],
+			[`${OBJECTS}/character?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
+		].map(([url, status, body]) => (url === failing ? [url, 500, {}] : [url, status, body]))
+		fakeFetch(answers)
+
+		expect(await fetchRegistrationCasting('r-joris')).toEqual({ state: 'failed' })
+	})
+
 	it('fails when the registration cannot be read', async () => {
 		fakeFetch([[`${OBJECTS}/larping_registration/r-x`, 404, {}]])
 

@@ -371,9 +371,7 @@ export async function fetchRegistrationCasting(registrationId) {
 		return { state: 'failed' }
 	}
 	const response = await fetch(
-		generateUrl(
-			`${OBJECTS}/larping_registration/${encodeURIComponent(registrationId)}`,
-		),
+		generateUrl(`${OBJECTS}/larping_registration/${encodeURIComponent(registrationId)}`),
 		{ headers: jsonHeaders() },
 	)
 	if (!response.ok) {
@@ -381,28 +379,40 @@ export async function fetchRegistrationCasting(registrationId) {
 	}
 	const registration = await bodyOf(response)
 	const eventId = String(registration.event ?? '')
+	const rest = await castingRest({ eventId, registrationId })
+	return rest ? { state: 'ok', registration, ...rest } : { state: 'failed' }
+}
+
+/**
+ * Read one event.
+ *
+ * @param {string} eventId The event uuid.
+ * @return {Promise<Response>} The response.
+ */
+function fetchEvent(eventId) {
+	return fetch(generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`), { headers: jsonHeaders() })
+}
+
+/**
+ * What the casting tab reads next to the registration, or null when a read failed.
+ *
+ * @param {object} ids The ids.
+ * @param {string} ids.eventId The event uuid.
+ * @param {string} ids.registrationId The registration uuid.
+ * @return {Promise<{event: object, characters: Array<object>, preferences: Array<object>, crew: Array<object>}|null>} The rest of the tab.
+ */
+async function castingRest({ eventId, registrationId }) {
 	const [eventResponse, characters, preferences, assignments] = await Promise.all([
-		fetch(
-			generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`),
-			{ headers: jsonHeaders() },
-		),
+		fetchEvent(eventId),
 		listObjects('character', { castingEvent: eventId }),
 		listObjects('larping_casting_preference', { registration: registrationId }),
 		listObjects('larping_crew_assignment', { registration: registrationId }),
 	])
-	if (
-		!eventResponse.ok
-		|| characters === null
-		|| preferences === null
-		|| assignments === null
-	) {
-		return { state: 'failed' }
+	if (!eventResponse.ok || [characters, preferences, assignments].includes(null)) {
+		return null
 	}
-	const event = await bodyOf(eventResponse)
 	return {
-		state: 'ok',
-		registration,
-		event,
+		event: await bodyOf(eventResponse),
 		characters,
 		preferences,
 		crew: await crewOf(eventId, assignments),
