@@ -254,10 +254,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			$pdfString = $pdfService->renderPdf(
 				(string)($templateData['content'] ?? ''),
 				$context,
-				[
-					'format' => (string)($templateData['format'] ?? 'A4'),
-					'orientation' => (string)($templateData['orientation'] ?? 'P'),
-				]
+				self::pageOptions(templateData: $templateData)
 			);
 			return $pdfString;
 		} catch (\Exception $exception) {
@@ -267,4 +264,18 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * The page format and orientation of a template, A4 portrait when it names none.
+	 *
+	 * @param array<string, mixed> $templateData The template.
+	 *
+	 * @return array{format: string, orientation: string} The page options.
+	 */
+	private static function pageOptions(array $templateData): array {
+		return [
+			'format' => (string)($templateData['format'] ?? 'A4'),
+			'orientation' => (string)($templateData['orientation'] ?? 'P'),
+		];
+	}//end pageOptions()
 }//end class

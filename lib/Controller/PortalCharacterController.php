@@ -153,11 +153,23 @@ class PortalCharacterController extends Controller {
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		return self::created(saved: $saved, name: $name);
+	}//end create()
+
+	/**
+	 * The 201 answer for a created character: its id and name.
+	 *
+	 * @param array<string, mixed> $saved The character as stored.
+	 * @param string               $name  Its name.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private static function created(array $saved, string $name): JSONResponse {
 		return new JSONResponse(
 			['id' => (string)($saved['id'] ?? ($saved['uuid'] ?? '')), 'name' => $name],
 			Http::STATUS_CREATED
 		);
-	}//end create()
+	}//end created()
 
 	/**
 	 * The background field, or nothing when the player left it empty.
