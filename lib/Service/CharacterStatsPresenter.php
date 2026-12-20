@@ -99,13 +99,7 @@ class CharacterStatsPresenter {
 	 */
 	private function sourceOf(array $entry): array {
 		if (($entry['type'] ?? '') === 'xpAward') {
-			$award = (array)($entry['award'] ?? []);
-			return [
-				'source' => 'xpAward',
-				'sourceId' => (string)($award['id'] ?? ''),
-				'sourceName' => (string)($award['reason'] ?? ''),
-				'effectName' => '',
-			];
+			return self::awardSource(award: (array)($entry['award'] ?? []));
 		}
 
 		return [
@@ -115,6 +109,22 @@ class CharacterStatsPresenter {
 			'effectName' => (string)($entry['effectName'] ?? ''),
 		];
 	}//end sourceOf()
+
+	/**
+	 * The source of an XP award entry: the award and its reason.
+	 *
+	 * @param array<string, mixed> $award The award.
+	 *
+	 * @return array{source: string, sourceId: string, sourceName: string, effectName: string} The source fields.
+	 */
+	private static function awardSource(array $award): array {
+		return [
+			'source' => 'xpAward',
+			'sourceId' => (string)($award['id'] ?? ''),
+			'sourceName' => (string)($award['reason'] ?? ''),
+			'effectName' => '',
+		];
+	}//end awardSource()
 
 	/**
 	 * XP earned, spent and left, or null when no XP ability exists.

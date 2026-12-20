@@ -442,19 +442,31 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		usort(
-			$waiting,
-			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
-		);
 		// The oldest registration whose ticket type still has a place gets it;
 		// one write, and the decision itself still checks the event's places.
-		foreach ($waiting as $next) {
+		foreach (self::oldestFirst(registrations: $waiting) as $next) {
 			if ($this->places->ticketTypeFull(registration: $next) === false) {
 				$this->promote(eventId: $eventId, registrationId: (string)$next['id']);
 				return;
 			}
 		}
 	}//end promoteNext()
+
+	/**
+	 * Registrations in the order they were submitted, oldest first.
+	 *
+	 * @param array<int, array<string, mixed>> $registrations The registrations.
+	 *
+	 * @return array<int, array<string, mixed>> The same registrations, sorted.
+	 */
+	private static function oldestFirst(array $registrations): array {
+		usort(
+			$registrations,
+			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
+		);
+
+		return $registrations;
+	}//end oldestFirst()
 
 	/**
 	 * Accept one waitlisted registration through the same decision.
