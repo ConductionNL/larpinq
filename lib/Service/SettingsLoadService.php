@@ -188,11 +188,14 @@ class SettingsLoadService {
 
 		// @psalm-suppress MixedMethodCall ConfigurationService is from OpenRegister.
 		// @var array $result
-		$result = $configurationService->importFromApp(
-			appId: AppIdentity::APP_ID,
-			data: $data,
-			version: $currentAppVersion,
-			force: $force
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $configurationService,
+			import: [
+				'appId'   => AppIdentity::APP_ID,
+				'data'    => $data,
+				'version' => $currentAppVersion,
+				'force'   => $force,
+			]
 		);
 
 		$this->updateObjectTypeConfiguration(importResult: $result);
