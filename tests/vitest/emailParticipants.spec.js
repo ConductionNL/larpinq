@@ -274,10 +274,21 @@ describe('EmailParticipantsDialog', () => {
 	})
 
 	it('offers the registration statuses and ticket roles', () => {
-		const options = { ...eventDialog.computed, ...EmailParticipantsDialog.computed }
+		const options = {
+			...eventDialog.computed,
+			...EmailParticipantsDialog.computed,
+		}
 
-		expect(options.statusOptions.call({}).map((o) => o.value)).toEqual(['accepted', 'waitlisted', 'pending'])
-		expect(options.roleOptions.call({}).map((o) => o.value)).toEqual(['player', 'crew', 'npc'])
+		expect(options.statusOptions.call({}).map((o) => o.value)).toEqual([
+			'accepted',
+			'waitlisted',
+			'pending',
+		])
+		expect(options.roleOptions.call({}).map((o) => o.value)).toEqual([
+			'player',
+			'crew',
+			'npc',
+		])
 	})
 
 	it('takes the event from the route when the action passes a placeholder', () => {

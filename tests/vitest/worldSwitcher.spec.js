@@ -22,7 +22,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnPageHeader: {} }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: {} }))
 
-const { default: WorldSwitcher } = await import('../../src/components/WorldSwitcher.vue')
+const { default: WorldSwitcher } =
+	await import('../../src/components/WorldSwitcher.vue')
 
 /**
  * A component instance stand-in: data, computed getters and bound methods.
@@ -64,7 +65,11 @@ describe('WorldSwitcher', () => {
 	it('starts loading, shared with the active world', () => {
 		const data = WorldSwitcher.data.call({})
 
-		expect(data).toEqual({ worlds: [], loading: true, shared: world.activeWorld })
+		expect(data).toEqual({
+			worlds: [],
+			loading: true,
+			shared: world.activeWorld,
+		})
 		expect(WorldSwitcher.props.placement.default).toBe('header')
 	})
 

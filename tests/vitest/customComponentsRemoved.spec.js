@@ -29,10 +29,18 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	auditTrailsPlugin: () => ({}),
 	relationsPlugin: () => ({}),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcAppSettingsSection: { name: 'NcAppSettingsSection' } }))
-vi.mock('@nextcloud/initial-state', () => ({ loadState: (_app, _key, fallback) => fallback }))
-vi.mock('../../src/components/cells/AgeCell.vue', () => ({ default: { name: 'AgeCell' } }))
-vi.mock('../../src/components/RegistrationQrCode.vue', () => ({ default: { name: 'RegistrationQrCode' } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcAppSettingsSection: { name: 'NcAppSettingsSection' },
+}))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (_app, _key, fallback) => fallback,
+}))
+vi.mock('../../src/components/cells/AgeCell.vue', () => ({
+	default: { name: 'AgeCell' },
+}))
+vi.mock('../../src/components/RegistrationQrCode.vue', () => ({
+	default: { name: 'RegistrationQrCode' },
+}))
 vi.mock('../../src/services/activeWorld.js', () => ({ startActiveWorld: () => {} }))
 
 /**
@@ -70,7 +78,9 @@ describe('customComponents.js is removed (app-manifest)', () => {
 	it('has no src/customComponents.js and nothing imports one', () => {
 		expect(fs.existsSync(path.join(ROOT, 'src/customComponents.js'))).toBe(false)
 		for (const [file, text] of sources) {
-			expect(text, file).not.toMatch(/from\s+['"][^'"]*customComponents(\.js)?['"]/)
+			expect(text, file).not.toMatch(
+				/from\s+['"][^'"]*customComponents(\.js)?['"]/,
+			)
 		}
 	})
 
@@ -95,8 +105,9 @@ describe('customComponents.js is removed (app-manifest)', () => {
 			someHandler: { kind: 'handler', handler: () => {} },
 		}
 
-		expect(App.computed.customComponents.call({ registry })).toEqual({ somePage: Page })
+		expect(App.computed.customComponents.call({ registry })).toEqual({
+			somePage: Page,
+		})
 		expect(App.computed.customComponents.call({ registry: null })).toEqual({})
 	})
-
 })
