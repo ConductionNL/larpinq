@@ -32,10 +32,17 @@ The bespoke `customComponents.js` bridge SHALL be deleted. Every
 component it used to register via `Vue.component(...)` SHALL be
 resolved from `src/registry.js` via the ADR-036 kind-tagged lookup.
 
+@e2e exclude covered by tests/vitest/customComponentsRemoved.spec.js (vitest): a source-tree check (file absent, no import, no Vue.component, the shim derived from the registry), mutation-checked by re-adding the file; not browser-navigable.
+
 #### Scenario: customComponents.js is removed
 
 - WHEN the working tree is searched (`grep -rn customComponents src/`)
-- THEN no occurrences are returned
+- THEN there is no `src/customComponents.js` and nothing imports one
+- AND no component is registered with `Vue.component(...)`
+- AND the only use in code is App.vue's `customComponents` computed, a
+  shim derived from `registry.js` alone that CnAppRoot still injects for the
+  library's slot resolution (revised 20 Dec 2026: the shim stays until the
+  library resolves slots from the registry)
 - AND every manifest slot reference resolves through `registry.js`
 
 ### Requirement: Every registry entry SHALL carry a `kind:` field

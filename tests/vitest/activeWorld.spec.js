@@ -140,6 +140,24 @@ describe('applyWorld', () => {
 	it('ignores a missing bag', () => {
 		expect(() => applyWorld(null, ALDMOOR)).not.toThrow()
 	})
+
+	it('writes the world into a plain workspace object in place', () => {
+		const bag = { other: 1 }
+		applyWorld(bag, ALDMOOR)
+		expect(bag).toEqual({ other: 1, [WORLD_KEY]: ALDMOOR })
+	})
+
+	it('removes the world from a plain workspace object for all worlds', () => {
+		const bag = { other: 1, [WORLD_KEY]: ALDMOOR }
+		applyWorld(bag, '')
+		expect(bag).toEqual({ other: 1 })
+	})
+
+	it('starts a workspace ref holding null afresh', () => {
+		const bag = { value: null }
+		applyWorld(bag, ALDMOOR)
+		expect(bag.value).toEqual({ [WORLD_KEY]: ALDMOOR })
+	})
 })
 
 describe('the stored world', () => {

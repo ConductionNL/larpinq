@@ -165,13 +165,19 @@ Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs followin
 | SET-033 | Default source for all object types MUST be "internal" | MUST | Implemented |
 | SET-034 | Default register and schema for all object types MUST be empty string | MUST | Implemented |
 
+Revised 20 Dec 2026 to the shipped key model: SettingsService stores `register` plus
+`{slug}_source`, `{slug}_register` and `{slug}_schema` for every object type (the key list
+grew with each new type; the scenario no longer names a fixed count). An unset source is
+stored as "" and the settings page reads it as "internal" (SET-033).
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsEmptyStringsAsDefaults, testASavedConfigurationSurvivesANewServiceInstance and testGetSettingsReturnsAllConfigKeys (phpunit), and the settings form saving a type without a source as 'internal' by tests/vitest/storageSettings.spec.js::'treats a type without a source as internal' (vitest): IAppConfig storage, not browser-navigable; a restart cannot be driven from Playwright.
+
 #### Scenario: Default configuration on fresh install
 
 - GIVEN Larpinq is freshly installed
 - WHEN the settings API is queried via GET /api/settings
-- THEN all object types MUST have source "internal"
-- AND all register values MUST be ""
-- AND all schema values MUST be ""
+- THEN every `{type}_source`, `{type}_register` and `{type}_schema` value MUST be ""
+- AND the settings page MUST show an unset source as "internal"
 
 #### Scenario: Configuration persistence across restarts
 

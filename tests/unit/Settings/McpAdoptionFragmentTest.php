@@ -196,4 +196,25 @@ class McpAdoptionFragmentTest extends TestCase {
 		$this->assertContains(needle: 'gamemasters', haystack: $schemas['xpAward']['authorization']['create']);
 		$this->assertContains(needle: 'gamemasters', haystack: $schemas['attendance']['authorization']['update']);
 	}//end testTheWritesKeepTheirBoundingGates()
+	/**
+	 * The MCP dialect lives only in its own fragment: the monolith and every
+	 * other register file carry no `x-openregister-mcp` block (REQ-007).
+	 *
+	 * @spec openspec/specs/larpinq-mcp-adoption/spec.md#requirement-req-007-mcp-dialect-is-declared-via-a-register-fragment-not-the-monolith
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheAdoptionFragmentCarriesTheMcpDialect(): void {
+		$settings = dirname(__DIR__, 3) . '/lib/Settings';
+		$files = array_merge([$settings . '/larpinq_register.json'], glob($settings . '/register.d/*.json'));
+
+		$carrying = [];
+		foreach ($files as $file) {
+			if (str_contains((string)file_get_contents($file), '"x-openregister-mcp"') === true) {
+				$carrying[] = basename($file);
+			}
+		}
+
+		$this->assertSame(expected: ['larpinq-mcp-adoption.json'], actual: $carrying);
+	}//end testOnlyTheAdoptionFragmentCarriesTheMcpDialect()
 }//end class

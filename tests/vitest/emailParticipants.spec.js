@@ -273,6 +273,39 @@ describe('EmailParticipantsDialog', () => {
 		)
 	})
 
+	it('shows why the recipients could not be loaded and allows no send', async () => {
+		fakeFetch([{ status: 500, body: { error: 'Register unavailable.' } }])
+		const self = instance()
+		self.subject = 'x'
+		self.body = 'y'
+		self.preview = { count: 3 }
+
+		await self.loadPreview()
+
+		expect(self.preview).toBe(null)
+		expect(self.busy).toBe(false)
+		expect(self.error).toMatch(/^The recipients could not be loaded: /)
+		expect(self.canSend).toBe(false)
+	})
+
+	it('offers the registration statuses and ticket roles', () => {
+		const options = {
+			...eventDialog.computed,
+			...EmailParticipantsDialog.computed,
+		}
+
+		expect(options.statusOptions.call({}).map((o) => o.value)).toEqual([
+			'accepted',
+			'waitlisted',
+			'pending',
+		])
+		expect(options.roleOptions.call({}).map((o) => o.value)).toEqual([
+			'player',
+			'crew',
+			'npc',
+		])
+	})
+
 	it('takes the event from the route when the action passes a placeholder', () => {
 		const self = instance()
 		self.eventId = '@objectId'
