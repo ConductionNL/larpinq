@@ -152,6 +152,20 @@ const BOARD_ORDER = [
  * Settings component for the Larping App that allows users to configure
  * data storage options for different object types using Larp Registers.
  */
+/**
+ * POST the storage settings built from a configuration to the settings API.
+ *
+ * @param {object} configuration The settings configuration to persist.
+ * @return {Promise<Response>} The fetch response.
+ */
+function postSettings(configuration) {
+	return fetch('/index.php/apps/larpinq/api/settings', {
+		method: 'POST',
+		headers: ocsJsonHeaders(),
+		body: JSON.stringify(buildStorageSettingsPayload(configuration)),
+	})
+}
+
 export default defineComponent({
 	// `vue/multi-word-component-names` (from vue/recommended, which
 	// @nextcloud/eslint-config@9 extends) rejects a single-word name because it
@@ -423,16 +437,7 @@ export default defineComponent({
 			this.saving = true
 			this.message = ''
 			try {
-				const configToSave = buildStorageSettingsPayload(this.configuration)
-
-				const response = await fetch(
-					'/index.php/apps/larpinq/api/settings',
-					{
-						method: 'POST',
-						headers: ocsJsonHeaders(),
-						body: JSON.stringify(configToSave),
-					},
-				)
+				const response = await postSettings(this.configuration)
 
 				if (response.ok) {
 					this.message = t('larpinq', 'Settings saved successfully')
