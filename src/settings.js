@@ -6,6 +6,7 @@ import { registerTranslations } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
 import AdminSettings from './views/settings/Settings.vue'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS. This entry is a separate bundle from main.js, so the import in
 // main.js does not reach the admin page: without this line CnAdminSettingsShell
@@ -15,7 +16,7 @@ import AdminSettings from './views/settings/Settings.vue'
 
 // The library's own catalogue (version card, shell chrome). main.js registers
 // it for the app pages; this entry is a separate bundle.
-registerTranslations()
+const libraryTranslationsReady = registerTranslations({ appId: 'larpinq' })
 
 // Vue 3: `new Vue().$mount()` is `createApp().mount()`, and a global mixin is
 // installed on the app instance rather than on the Vue constructor.
@@ -24,4 +25,4 @@ const app = createApp({
 })
 
 app.mixin({ methods: { t, n } })
-app.mount('#settings')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#settings'))
