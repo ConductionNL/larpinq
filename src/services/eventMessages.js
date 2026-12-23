@@ -109,7 +109,14 @@ export async function previewAudience(eventId, audience) {
  * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
  */
 function noAudience(error) {
-	return { ok: false, count: 0, names: [], noAddressCount: 0, noAddressNames: [], error }
+	return {
+		ok: false,
+		count: 0,
+		names: [],
+		noAddressCount: 0,
+		noAddressNames: [],
+		error,
+	}
 }
 
 /**

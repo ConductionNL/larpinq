@@ -73,7 +73,8 @@ export function computeStateBySkill({ skills, ownedIds, report }) {
 	const bySkill = statusesBySkill(report)
 	for (const skill of Array.isArray(skills) ? skills : []) {
 		const id = String(skill.id)
-		state[id] = stateOfSkill({ owned: ownedIds.has(id), statuses: bySkill[id], budgetOk })
+		const owned = ownedIds.has(id)
+		state[id] = stateOfSkill({ owned, statuses: bySkill[id], budgetOk })
 	}
 	return state
 }
@@ -108,7 +109,8 @@ function stateOfSkill({ owned, statuses, budgetOk }) {
 	if (!statuses) {
 		return 'unknown'
 	}
-	const blocked = statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
+	const blocked =
+		statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
 	return blocked ? 'locked' : 'available'
 }
 
@@ -141,7 +143,9 @@ export function buildNodes({ skills, activeSetting, names, stateMap }) {
  */
 function lookupsOf(list, names, stateMap) {
 	return {
-		skill: Object.fromEntries(list.map((s) => [String(s.id), s.name || String(s.id)])),
+		skill: Object.fromEntries(
+			list.map((s) => [String(s.id), s.name || String(s.id)]),
+		),
 		ability: names?.ability ?? {},
 		condition: names?.condition ?? {},
 		effect: names?.effect ?? {},

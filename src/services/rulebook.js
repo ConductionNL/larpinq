@@ -211,7 +211,11 @@ function rulebookLists(data, labels) {
 		abilities,
 		xpLabel: labels.xp ?? 'XP',
 		generalLabel: labels.general ?? 'General skills',
-		skillEntry: skillEntryOf({ effects: indexRows(data.effects), abilities, allSkills: indexRows(data.skills) }),
+		skillEntry: skillEntryOf({
+			effects: indexRows(data.effects),
+			abilities,
+			allSkills: indexRows(data.skills),
+		}),
 	})
 	return lists.filter((list) => list.skills.length > 0 || list.id !== '')
 }

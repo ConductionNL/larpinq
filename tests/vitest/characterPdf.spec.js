@@ -61,7 +61,10 @@ describe('fetchCharacterPdfTemplates', () => {
 
 	it('drops a template with an empty id and reads a missing list as none', async () => {
 		mockFetch({
-			json: { available: true, templates: [{ id: '', name: 'blank' }, { id: 7 }] },
+			json: {
+				available: true,
+				templates: [{ id: '', name: 'blank' }, { id: 7 }],
+			},
 		})
 		expect((await fetchCharacterPdfTemplates()).templates).toEqual([])
 		mockFetch({ json: { available: true, templates: 'none' } })
