@@ -158,7 +158,8 @@ class PaymentRequestBuilder {
 	}//end highestNumber()
 
 	/**
-	 * The leaf payload for a registration.
+	 * The leaf payload for a registration: an event fee, with the transfer
+	 * reference shillinq matches a bank line to the request by.
 	 *
 	 * @param array<string, mixed> $registration The registration.
 	 * @param array<string, mixed> $event The event.
@@ -174,12 +175,13 @@ class PaymentRequestBuilder {
 
 		return [
 			'subjectType' => 'registration',
-			'requestType' => 'other',
+			'requestType' => 'event-fee',
 			'amount' => round($this->cents(registration: $registration) / 100, 2),
 			'currency' => $this->currency(registration: $registration),
 			'description' => sprintf('%s, %s, %s', (string)($event['name'] ?? ''), $debtor['name'], $reference),
 			'debtor' => $debtor,
 			'dueAt' => $payBy,
+			'paymentReference' => $reference,
 			'invoiceRequested' => (($registration['invoiceRequested'] ?? false) === true),
 		];
 	}//end payload()
