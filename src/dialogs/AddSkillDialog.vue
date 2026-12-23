@@ -115,7 +115,6 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -256,8 +255,6 @@ export default {
 	},
 
 	methods: {
-		t,
-
 		/**
 		 * Check the picked skill's requirements before it can be added.
 		 *
@@ -284,6 +281,8 @@ export default {
 		 * The pending pick, as the service takes it.
 		 *
 		 * @return {{characterId: string, character: object, skillId: string}} The pick.
+		 *
+		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
 		 */
 		pick() {
 			return {
@@ -326,11 +325,13 @@ export default {
 				return
 			}
 			this.unmet = outcome.unmet
-			const reason = outcome.message || t('larpinq', 'unknown error')
+			const reason = outcome.message || this.t('larpinq', 'unknown error')
 			this.refusal =
 				outcome.unmet.length > 0
 					? ''
-					: t('larpinq', 'The skill was not added: {reason}', { reason })
+					: this.t('larpinq', 'The skill was not added: {reason}', {
+							reason,
+						})
 		},
 
 		requirementLine,

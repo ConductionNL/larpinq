@@ -340,6 +340,7 @@ describe('AddSkillDialog', () => {
 			...self,
 		}
 		instance.pick = AddSkillDialog.methods.pick.bind(instance)
+		instance.t = AddSkillDialog.mixins[0].methods.t
 		instance.settle = AddSkillDialog.methods.settle.bind(instance)
 		return instance
 	}

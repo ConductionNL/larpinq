@@ -247,18 +247,16 @@ export async function addSkill({ characterId, character, skillId }) {
  */
 export function requirementLine(entry) {
 	const name = entry.targetName || entry.target || entry.skill
+	const { shortfall, required, current } = entry
 	if (entry.type === 'pool') {
-		return t('larpinq', '{shortfall} points short', {
-			shortfall: entry.shortfall,
-		})
+		return t('larpinq', '{shortfall} points short', { shortfall })
 	}
-	if (entry.type !== 'requiredStat') {
-		return t('larpinq', 'Needs {name}', { name })
+	if (entry.type === 'requiredStat') {
+		return t(
+			'larpinq',
+			'{name} must be {required}, the character has {current}',
+			{ name, required, current },
+		)
 	}
-	const { required, current } = entry
-	return t('larpinq', '{name} must be {required}, the character has {current}', {
-		name,
-		required,
-		current,
-	})
+	return t('larpinq', 'Needs {name}', { name })
 }
