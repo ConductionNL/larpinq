@@ -126,8 +126,6 @@ presentation only.
 
 #### Scenario: A player cannot read other awards through the objects API
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
-
 - GIVEN player-user "carol" is not in the GM group and owns no award
 - WHEN carol GETs an xpAward via the OpenRegister objects API
 - THEN OpenRegister MUST refuse the read
