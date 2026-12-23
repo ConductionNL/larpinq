@@ -678,7 +678,7 @@
 						"type": "open-modal",
 						"target": "AddSkillDialog",
 						"label": "Add a skill",
-						"icon": "PlusCircleOutline",
+						"icon": "Plus",
 						"visibleWhen": {
 							"endpoint": "/apps/larpinq/api/characters/game-master-access",
 							"field": "allowed",

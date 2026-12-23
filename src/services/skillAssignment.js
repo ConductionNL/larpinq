@@ -33,11 +33,9 @@ import { refusalOf } from './responseBody.js'
  * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
  */
 export function worldOf(skill) {
-	const setting = skill?.setting
-	if (setting && typeof setting === 'object') {
-		return String(setting.id ?? setting.uuid ?? '')
-	}
-	return String(setting ?? '')
+	const setting = skill?.setting ?? ''
+	const id = typeof setting === 'object' ? (setting.id ?? setting.uuid) : setting
+	return String(id ?? '')
 }
 
 /**
@@ -150,17 +148,29 @@ export async function fetchAssignOptions(characterId) {
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
  */
 export function unmetEntries(result) {
-	const requirements = (
-		Array.isArray(result?.requirements) ? result.requirements : []
-	).filter((entry) => ['unmet', 'unresolvable'].includes(entry?.status))
-	const pools = []
+	const requirements = Array.isArray(result?.requirements)
+		? result.requirements
+		: []
+	return [
+		...requirements.filter((entry) =>
+			['unmet', 'unresolvable'].includes(entry?.status),
+		),
+		...overspentPools(result),
+	]
+}
+
+/**
+ * The overspent pools of a result: every listed pool, or the XP budget when
+ * no pools are listed, each tagged `type: 'pool'`.
+ *
+ * @param {object} result The validation result.
+ * @return {Array<object>} The pools that are short.
+ */
+function overspentPools(result) {
 	const listed = Array.isArray(result?.budgets) ? result.budgets : []
-	for (const pool of listed.length > 0 ? listed : [result?.budget]) {
-		if (pool && typeof pool === 'object' && pool.ok === false) {
-			pools.push({ type: 'pool', ...pool })
-		}
-	}
-	return [...requirements, ...pools]
+	return (listed.length > 0 ? listed : [result?.budget])
+		.filter((pool) => pool && typeof pool === 'object' && pool.ok === false)
+		.map((pool) => ({ type: 'pool', ...pool }))
 }
 
 /**

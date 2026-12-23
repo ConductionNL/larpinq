@@ -211,6 +211,8 @@ export default {
 		 * A new pick is checked straight away.
 		 *
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
 		 */
 		selected() {
 			this.check()
@@ -220,6 +222,8 @@ export default {
 		 * Narrowing the lens again drops a pick it no longer offers.
 		 *
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
 		 */
 		options() {
 			if (
@@ -315,25 +319,24 @@ export default {
 		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
 		 */
 		requirementLine(entry) {
+			const name = entry.targetName || entry.target || entry.skill
 			if (entry.type === 'pool') {
 				return t('larpinq', '{shortfall} points short', {
 					shortfall: entry.shortfall,
 				})
 			}
-			if (entry.type === 'requiredStat') {
-				return t(
-					'larpinq',
-					'{name} must be {required}, the character has {current}',
-					{
-						name: entry.targetName || entry.target,
-						required: entry.required,
-						current: entry.current,
-					},
-				)
+			if (entry.type !== 'requiredStat') {
+				return t('larpinq', 'Needs {name}', { name })
 			}
-			return t('larpinq', 'Needs {name}', {
-				name: entry.targetName || entry.target || entry.skill,
-			})
+			return t(
+				'larpinq',
+				'{name} must be {required}, the character has {current}',
+				{
+					name,
+					required: entry.required,
+					current: entry.current,
+				},
+			)
 		},
 	},
 }
