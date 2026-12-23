@@ -276,4 +276,18 @@ class RegistrationPlacesTest extends TestCase {
 		$this->assertSame(expected: ['c1', 'c2', '3'], actual: $this->places->playersAfter(event: $event, move: ['remove' => '', 'add' => '']));
 		$this->assertSame(expected: ['c9'], actual: $this->places->playersAfter(event: [], move: ['remove' => 'c1', 'add' => 'c9']));
 	}//end testPlayersAfterAChange()
+
+	/**
+	 * A registration brings its character only while it is accepted.
+	 *
+	 * @return void
+	 */
+	public function testPlayerMoveFollowsTheAcceptedCharacter(): void {
+		$accepted = ['status' => 'accepted', 'character' => 'c1'];
+		$waiting  = ['status' => 'waitlisted', 'character' => 'c1'];
+
+		$this->assertSame(expected: ['remove' => '', 'add' => 'c1'], actual: $this->places->playerMove(new: $accepted, old: null));
+		$this->assertSame(expected: ['remove' => 'c1', 'add' => ''], actual: $this->places->playerMove(new: $waiting, old: $accepted));
+		$this->assertSame(expected: ['remove' => '', 'add' => ''], actual: $this->places->playerMove(new: $waiting, old: $waiting));
+	}//end testPlayerMoveFollowsTheAcceptedCharacter()
 }

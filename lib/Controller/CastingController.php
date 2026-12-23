@@ -113,13 +113,22 @@ class CastingController extends Controller {
 			return new JSONResponse(data: ['error' => 'No pairs to confirm'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$pairs = array_values(array_filter($pairs, 'is_array'));
+		return $this->confirmPairs(eventId: $id, pairs: array_values(array_filter($pairs, 'is_array')));
+	}//end confirm()
 
+	/**
+	 * Confirm the casting pairs of an event; a refusal answers 422 with its reason.
+	 *
+	 * @param string                           $eventId The event.
+	 * @param list<array<array-key, mixed>> $pairs   The pairs to confirm.
+	 *
+	 * @return JSONResponse The confirmed casting, or the refusal.
+	 */
+	private function confirmPairs(string $eventId, array $pairs): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->casting->confirm(eventId: $id, pairs: $pairs));
+			return new JSONResponse(data: $this->casting->confirm(eventId: $eventId, pairs: $pairs));
 		} catch (CastingRefusedException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
-
-	}//end confirm()
+	}//end confirmPairs()
 }//end class

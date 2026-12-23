@@ -137,12 +137,8 @@ class FeedbackParticipants {
 	 * @spec openspec/specs/event-feedback/spec.md
 	 */
 	private function characterField(array $attendance, string $field): string {
-		$character = $attendance['character'] ?? '';
-		if (is_array($character) === true) {
-			$character = ($character['id'] ?? ($character['@self']['id'] ?? ''));
-		}
-
-		if (is_string($character) === false || $character === '') {
+		$character = $this->characterId(attendance: $attendance);
+		if ($character === '') {
 			return '';
 		}
 
@@ -152,4 +148,24 @@ class FeedbackParticipants {
 			return '';
 		}
 	}//end characterField()
+
+	/**
+	 * The character id of an attendance, which may be a plain id or an object.
+	 *
+	 * @param array<string, mixed> $attendance The attendance.
+	 *
+	 * @return string The id, '' when there is none.
+	 */
+	private function characterId(array $attendance): string {
+		$character = $attendance['character'] ?? '';
+		if (is_array($character) === true) {
+			$character = ($character['id'] ?? ($character['@self']['id'] ?? ''));
+		}
+
+		if (is_string($character) === false) {
+			return '';
+		}
+
+		return $character;
+	}//end characterId()
 }//end class

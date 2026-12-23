@@ -26,6 +26,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 use Throwable;
 
 /**
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/event-registration/spec.md
  */
 class TicketCatalog {
+	use ReadsRowText;
 
 	/**
 	 * Upper bound of the rows one event is read with.
@@ -87,11 +89,11 @@ class TicketCatalog {
 		}
 
 		foreach ($this->rows(objectType: 'accesscode', eventId: $eventId) as $row) {
-			if (strcasecmp((string)($row['code'] ?? ''), $code) !== 0) {
+			if (strcasecmp($this->textOf(row: $row, key: 'code'), $code) !== 0) {
 				continue;
 			}
 
-			if ((string)($row['id'] ?? '') !== $holder['keptCode']) {
+			if ($this->textOf(row: $row, key: 'id') !== $holder['keptCode']) {
 				$this->checkCode(row: $row, registrationId: $holder['registrationId']);
 			}
 
@@ -120,10 +122,32 @@ class TicketCatalog {
 			throw new TicketChoiceRefusedException('This code has expired.');
 		}
 
-		if (is_numeric($row['maxUses'] ?? null) === false) {
-			return;
+		if ($this->usedUpCode(row: $row, registrationId: $registrationId) === true) {
+			throw new TicketChoiceRefusedException('This code has been used up.');
 		}
+	}//end checkCode()
 
+	/**
+	 * Whether a code with a use limit has no use left for this registration.
+	 *
+	 * @param array<string, mixed> $row            The access code.
+	 * @param string               $registrationId The registration that uses it.
+	 *
+	 * @return bool True when used up.
+	 */
+	private function usedUpCode(array $row, string $registrationId): bool {
+		return is_numeric($row['maxUses'] ?? null) === true && $this->usedUp(row: $row, registrationId: $registrationId) === true;
+	}//end usedUpCode()
+
+	/**
+	 * Whether the uses of a code (other registrations, not cancelled) reached its maximum.
+	 *
+	 * @param array<string, mixed> $row The code, with a numeric maxUses.
+	 * @param string $registrationId The registration (not counted as a use).
+	 *
+	 * @return bool True when no use is left.
+	 */
+	private function usedUp(array $row, string $registrationId): bool {
 		$uses = $this->fetcher->getObjectsWithAppAuthority(
 			objectType: 'registration',
 			filters: ['event' => (string)($row['event'] ?? ''), 'accessCode' => (string)($row['id'] ?? '')],
@@ -133,10 +157,9 @@ class TicketCatalog {
 			$uses,
 			static fn (array $use): bool => (string)($use['id'] ?? '') !== $registrationId && (string)($use['status'] ?? '') !== 'cancelled'
 		);
-		if (count($counted) >= (int)$row['maxUses']) {
-			throw new TicketChoiceRefusedException('This code has been used up.');
-		}
-	}//end checkCode()
+
+		return count($counted) >= (int)$row['maxUses'];
+	}//end usedUp()
 
 	/**
 	 * Whether a ticket type is offered: on sale, and not hidden unless the code unlocks it.
@@ -321,18 +344,13 @@ class TicketCatalog {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function summary(array $row, array $fields): array {
-		$summary = [
-			'id' => (string)($row['id'] ?? ''),
-			'name' => (string)($row['name'] ?? ''),
-			'amount' => (int)($row['amount'] ?? 0),
-			'currency' => (string)($row['currency'] ?? 'EUR'),
-			'order' => (int)($row['order'] ?? 0),
-		];
-		foreach ($fields as $field) {
-			$summary[$field] = (string)($row[$field] ?? '');
-		}
-
-		return $summary;
+		return $this->textsOf(row: $row, keys: ['id', 'name'])
+			+ [
+				'amount' => (int)($row['amount'] ?? 0),
+				'currency' => (string)($row['currency'] ?? 'EUR'),
+				'order' => (int)($row['order'] ?? 0),
+			]
+			+ $this->textsOf(row: $row, keys: $fields);
 	}//end summary()
 
 	/**
@@ -360,15 +378,7 @@ class TicketCatalog {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function counts(string $eventId): array {
-		$tickets = [];
-		$options = [];
-		foreach ($this->accepted(eventId: $eventId) as $registration) {
-			$ticket = (string)($registration['ticketType'] ?? '');
-			$tickets[$ticket] = (($tickets[$ticket] ?? 0) + 1);
-			foreach ($this->ids(value: $registration['options'] ?? []) as $option) {
-				$options[$option] = (($options[$option] ?? 0) + 1);
-			}
-		}
+		[$tickets, $options] = $this->tally(eventId: $eventId);
 
 		$result = ['ticketTypes' => [], 'options' => []];
 		foreach ($this->rows(objectType: 'tickettype', eventId: $eventId) as $row) {
@@ -381,4 +391,22 @@ class TicketCatalog {
 
 		return $result;
 	}//end counts()
+
+	/**
+	 * How many accepted registrations of an event hold each ticket type and each option.
+	 *
+	 * @param string $eventId The event.
+	 *
+	 * @return array{0: array<string, int>, 1: array<string, int>} The counts per ticket type and per option.
+	 */
+	private function tally(string $eventId): array {
+		$tickets = [];
+		$options = [];
+		foreach ($this->accepted(eventId: $eventId) as $registration) {
+			$tickets[] = $this->textOf(row: $registration, key: 'ticketType');
+			array_push($options, ...$this->ids(value: $registration['options'] ?? []));
+		}
+
+		return [array_count_values($tickets), array_count_values($options)];
+	}//end tally()
 }//end class

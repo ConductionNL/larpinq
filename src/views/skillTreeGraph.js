@@ -41,13 +41,12 @@ export function idList(value) {
  * @return {Record<string, string>} The id → name map.
  */
 export function indexNames(collection) {
-	const map = {}
-	for (const item of Array.isArray(collection) ? collection : []) {
-		if (item && item.id !== undefined) {
-			map[String(item.id)] = item.name || String(item.id)
-		}
-	}
-	return map
+	const list = Array.isArray(collection) ? collection : []
+	return Object.fromEntries(
+		list
+			.filter((item) => item?.id !== undefined)
+			.map((item) => [String(item.id), item.name || String(item.id)]),
+	)
 }
 
 /**
@@ -71,26 +70,46 @@ export function computeStateBySkill({ skills, ownedIds, report }) {
 		return state
 	}
 	const budgetOk = report?.budget?.ok !== false
+	const bySkill = statusesBySkill(report)
+	for (const skill of Array.isArray(skills) ? skills : []) {
+		const id = String(skill.id)
+		state[id] = stateOfSkill({ owned: ownedIds.has(id), statuses: bySkill[id], budgetOk })
+	}
+	return state
+}
+
+/**
+ * Group the report's requirement statuses by skill id.
+ *
+ * @param {object|null} report The requirementReport response, or null.
+ * @return {Record<string, string[]>} skillId → statuses.
+ */
+function statusesBySkill(report) {
 	const bySkill = {}
 	for (const entry of report?.requirements ?? []) {
 		;(bySkill[entry.skill] = bySkill[entry.skill] || []).push(entry.status)
 	}
-	for (const skill of Array.isArray(skills) ? skills : []) {
-		const id = String(skill.id)
-		if (ownedIds.has(id)) {
-			state[id] = 'owned'
-			continue
-		}
-		const statuses = bySkill[id]
-		if (!statuses) {
-			state[id] = 'unknown'
-			continue
-		}
-		const blocked =
-			statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
-		state[id] = blocked ? 'locked' : 'available'
+	return bySkill
+}
+
+/**
+ * One skill's state from the server's classification only.
+ *
+ * @param {object} options          The inputs.
+ * @param {boolean} options.owned   Whether the character owns the skill.
+ * @param {string[]|undefined} options.statuses The report's statuses for the skill.
+ * @param {boolean} options.budgetOk Whether the XP budget is ok.
+ * @return {string} owned, unknown, locked or available.
+ */
+function stateOfSkill({ owned, statuses, budgetOk }) {
+	if (owned) {
+		return 'owned'
 	}
-	return state
+	if (!statuses) {
+		return 'unknown'
+	}
+	const blocked = statuses.some((s) => s === 'unmet' || s === 'unresolvable') || !budgetOk
+	return blocked ? 'locked' : 'available'
 }
 
 /**
@@ -106,38 +125,97 @@ export function computeStateBySkill({ skills, ownedIds, report }) {
  */
 export function buildNodes({ skills, activeSetting, names, stateMap }) {
 	const list = Array.isArray(skills) ? skills : []
-	const skillName = {}
-	for (const s of list) {
-		skillName[String(s.id)] = s.name || String(s.id)
-	}
-	const ability = names?.ability ?? {}
-	const condition = names?.condition ?? {}
-	const effect = names?.effect ?? {}
+	const lookups = lookupsOf(list, names, stateMap)
 	return list
 		.filter((s) => !activeSetting || String(s.setting) === activeSetting)
-		.map((s) => ({
-			id: String(s.id),
-			name: s.name || String(s.id),
-			setting: s.setting,
-			requiredSkills: idList(s.requiredSkills).map((id) => ({
-				id,
-				name: skillName[id] || id,
-			})),
-			requiredStats: idList(s.requiredStats).map((id) => ({
-				id,
-				name: ability[id] || id,
-			})),
-			requiredScore: Number(s.requiredScore || 0),
-			requiredConditions: idList(s.requiredConditions).map((id) => ({
-				id,
-				name: condition[id] || id,
-			})),
-			requiredEffects: idList(s.requiredEffects).map((id) => ({
-				id,
-				name: effect[id] || id,
-			})),
-			state: (stateMap && stateMap[String(s.id)]) || 'unknown',
-		}))
+		.map((s) => nodeOf(s, lookups))
+}
+
+/**
+ * The name maps and the state map the nodes read from.
+ *
+ * @param {Array<object>} list The skill objects.
+ * @param {object|undefined} names `{ ability, condition, effect }` id → name maps.
+ * @param {Record<string,string>|undefined} stateMap skillId → availability state.
+ * @return {object} The lookups.
+ */
+function lookupsOf(list, names, stateMap) {
+	return {
+		skill: Object.fromEntries(list.map((s) => [String(s.id), s.name || String(s.id)])),
+		ability: names?.ability ?? {},
+		condition: names?.condition ?? {},
+		effect: names?.effect ?? {},
+		state: stateMap || {},
+	}
+}
+
+/**
+ * The requirement ids of a skill, each with its name (the id when unnamed).
+ *
+ * @param {unknown} ids The ids as stored.
+ * @param {Record<string,string>} names The id → name map.
+ * @return {Array<{id: string, name: string}>} The requirements.
+ */
+function namedRefs(ids, names) {
+	return idList(ids).map((id) => ({ id, name: names[id] || id }))
+}
+
+/**
+ * One node of the graph.
+ *
+ * @param {object} s The skill object.
+ * @param {object} lookups The name maps (skill, ability, condition, effect) and the state map.
+ * @return {object} The node.
+ */
+function nodeOf(s, lookups) {
+	return {
+		id: String(s.id),
+		name: s.name || String(s.id),
+		setting: s.setting,
+		requiredSkills: namedRefs(s.requiredSkills, lookups.skill),
+		requiredStats: namedRefs(s.requiredStats, lookups.ability),
+		requiredScore: Number(s.requiredScore || 0),
+		requiredConditions: namedRefs(s.requiredConditions, lookups.condition),
+		requiredEffects: namedRefs(s.requiredEffects, lookups.effect),
+		state: lookups.state[String(s.id)] || 'unknown',
+	}
+}
+
+/**
+ * The unplaced nodes whose in-scope requirements are all placed.
+ *
+ * @param {object} state The tiering state.
+ * @param {Array<object>} state.list The nodes.
+ * @param {Set<string>} state.inScope The ids of the nodes in scope.
+ * @param {Set<string>} state.placed The ids already placed.
+ * @return {Array<object>} The next tier.
+ */
+function readyNodes({ list, inScope, placed }) {
+	return list.filter(
+		(n) =>
+			!placed.has(n.id)
+			&& n.requiredSkills.every((r) => !inScope.has(r.id) || placed.has(r.id)),
+	)
+}
+
+/**
+ * The tiers that can be placed, roots first, at most one pass per node.
+ *
+ * @param {object} state The tiering state; `placed` is filled in place.
+ * @param {Array<object>} state.list The nodes.
+ * @param {Set<string>} state.inScope The ids of the nodes in scope.
+ * @param {Set<string>} state.placed The ids already placed.
+ * @return {Array<Array<object>>} The tiers.
+ */
+function readyTiers({ list, inScope, placed }) {
+	const tiers = []
+	for (let pass = 0; pass < list.length && placed.size < list.length; pass++) {
+		const tier = readyNodes({ list, inScope, placed })
+		if (tier.length === 0) break
+		tier.forEach((n) => placed.add(n.id))
+		tiers.push(tier)
+	}
+	return tiers
 }
 
 /**
@@ -152,18 +230,7 @@ export function computeTiers(nodes) {
 	const list = Array.isArray(nodes) ? nodes : []
 	const inScope = new Set(list.map((n) => n.id))
 	const placed = new Set()
-	const tiers = []
-	for (let pass = 0; pass < list.length && placed.size < list.length; pass++) {
-		const tier = list.filter((n) => {
-			if (placed.has(n.id)) return false
-			return n.requiredSkills.every(
-				(r) => !inScope.has(r.id) || placed.has(r.id),
-			)
-		})
-		if (tier.length === 0) break
-		tier.forEach((n) => placed.add(n.id))
-		tiers.push(tier)
-	}
+	const tiers = readyTiers({ list, inScope, placed })
 	const leftover = list.filter((n) => !placed.has(n.id))
 	if (leftover.length > 0) {
 		tiers.push(leftover)

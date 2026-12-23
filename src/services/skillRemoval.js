@@ -57,6 +57,20 @@ export async function fetchHeldSkills(characterId) {
 		return null
 	}
 	const { character, results } = read
+	return { character, skills: await heldSkillsOf(character, results) }
+}
+
+/**
+ * The held skills by name, sorted. A held skill missing from the world's list
+ * is read on its own; one that cannot be read keeps its id as its name.
+ *
+ * @param {object} character The character as read.
+ * @param {Array<object>} results The world's skills.
+ * @return {Promise<Array<{id: string, name: string}>>} The skills.
+ *
+ * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
+ */
+async function heldSkillsOf(character, results) {
 	const held = idsOf(character?.skills)
 	const names = new Map(
 		results.map((skill) => [objectId(skill), String(skill?.name ?? '')]),
@@ -64,10 +78,9 @@ export async function fetchHeldSkills(characterId) {
 	for (const id of held.filter((candidate) => !names.has(candidate))) {
 		names.set(id, await skillName(id))
 	}
-	const skills = held
+	return held
 		.map((id) => ({ id, name: names.get(id) || id }))
 		.sort((a, b) => a.name.localeCompare(b.name))
-	return { character, skills }
 }
 
 /**

@@ -288,13 +288,12 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 		}
 
 		$openRegister = $this->getOpenRegisterService();
-		[$register, $schema] = $this->resolveRegisterAndSchema(objectTypeLower: strtolower($objectType));
 
 		// @var array $objects
 		$objects = $openRegister->findAll(
 			config: [
 				'limit' => $limit,
-				'filters' => array_merge($filters, ['register' => $register, 'schema' => $schema]),
+				'filters' => $this->filtersInRegister(objectType: $objectType, filters: $filters),
 			],
 			_rbac: false,
 			_multitenancy: false
@@ -302,6 +301,20 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 
 		return $this->toArrays(objects: $objects);
 	}//end getObjectsWithAppAuthority()
+
+	/**
+	 * Add the register and schema of an object type to a set of filters.
+	 *
+	 * @param string                    $objectType The object type.
+	 * @param array<string, string|int> $filters    The equality filters.
+	 *
+	 * @return array<string, string|int> The filters, scoped to the type's register and schema.
+	 */
+	private function filtersInRegister(string $objectType, array $filters): array {
+		[$register, $schema] = $this->resolveRegisterAndSchema(objectTypeLower: strtolower($objectType));
+
+		return array_merge($filters, ['register' => $register, 'schema' => $schema]);
+	}//end filtersInRegister()
 
 	/**
 	 * Read objects with the app's authority by the value of a property that
@@ -398,10 +411,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 		// URL must extract the UUID before calling this method.
 		// Normalise to lower-case so mixed-case UUIDs (e.g. from Windows GUIDs)
 		// pass validation and reach the mapper without the case-insensitive /i flag.
-		$idLower = strtolower($id);
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $idLower) !== 1) {
-			throw new InvalidArgumentException('Invalid object ID: expected a UUID');
-		}
+		$idLower = self::uuidOf(id: $id);
 
 		$mapper = $this->getMapper(objectType: $objectType);
 
@@ -410,6 +420,24 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 
 		return $this->toArray(object: $object);
 	}//end getObject()
+
+	/**
+	 * An object id as a clean lower-case UUID.
+	 *
+	 * @param string $id The object id as given.
+	 *
+	 * @return string The UUID in lower case.
+	 *
+	 * @throws InvalidArgumentException When it is not a UUID (a URL-format id included).
+	 */
+	private static function uuidOf(string $id): string {
+		$idLower = strtolower($id);
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $idLower) !== 1) {
+			throw new InvalidArgumentException('Invalid object ID: expected a UUID');
+		}
+
+		return $idLower;
+	}//end uuidOf()
 
 	/**
 	 * The audit-trail rows of one object, oldest first as OpenRegister keeps them.
@@ -428,10 +456,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/changes/characters-skill-refund/specs/character-management/spec.md#requirement-the-refund-shows-in-the-xp-history-req-csp-006
 	 */
 	public function getObjectLogs(string $id): array {
-		$idLower = strtolower($id);
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $idLower) !== 1) {
-			throw new InvalidArgumentException('Invalid object ID: expected a UUID');
-		}
+		$idLower = self::uuidOf(id: $id);
 
 		return $this->toArrays(objects: (array)$this->getOpenRegisterService()->getLogs(uuid: $idLower));
 	}//end getObjectLogs()
@@ -460,10 +485,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/specs/object-service/spec.md
 	 */
 	public function getObjectWithAppAuthority(string $objectType, string $id): array {
-		$idLower = strtolower($id);
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $idLower) !== 1) {
-			throw new InvalidArgumentException('Invalid object ID: expected a UUID');
-		}
+		$idLower = self::uuidOf(id: $id);
 
 		$openRegister = $this->getOpenRegisterService();
 		[$register, $schema] = $this->resolveRegisterAndSchema(objectTypeLower: strtolower($objectType));

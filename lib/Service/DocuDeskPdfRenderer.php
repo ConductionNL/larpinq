@@ -175,10 +175,9 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	}//end listTemplates()
 
 	/**
-	 * The template rows under larpinq's namespace; [] when the document app
-	 * is missing or cannot be read.
+	 * The template rows the document app returns for the namespace.
 	 *
-	 * @return array<mixed>
+	 * @return array<mixed> The rows; [] when the app is absent, fails or answers something else.
 	 *
 	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
 	 * @psalm-suppress MixedAssignment DocuDesk is an optional cross-app dependency.
@@ -195,11 +194,11 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return [];
 		}
 
-		if (is_array($rows) === false) {
-			return [];
+		if (is_array($rows) === true) {
+			return $rows;
 		}
 
-		return $rows;
+		return [];
 	}//end templateRows()
 
 	/**
@@ -237,23 +236,64 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 
-		$self = $row['@self'] ?? [];
-		if (is_array($self) === false) {
-			$self = [];
-		}
-
-		$id = $row['id'] ?? ($row['uuid'] ?? ($self['id'] ?? ''));
-		if (is_string($id) === false || $id === '') {
+		$id = $this->templateId(row: $row);
+		if ($id === '') {
 			return null;
 		}
 
-		$name = $row['name'] ?? ($row['title'] ?? '');
-		if (is_string($name) === false || $name === '') {
-			$name = $id;
+		return ['id' => $id, 'name' => $this->nameOrId(row: $row, id: $id)];
+	}//end templateSummary()
+
+	/**
+	 * The id of a template row: its id, else its uuid, else the id in its @self block.
+	 *
+	 * @param array<string, mixed> $row The template row.
+	 *
+	 * @return string The id, '' when there is none or it is not a string.
+	 */
+	private function templateId(array $row): string {
+		$self = $row['@self'] ?? [];
+		foreach ([[$row, 'id'], [$row, 'uuid'], [$self, 'id']] as [$source, $key]) {
+			if (is_array($source) === true && isset($source[$key]) === true) {
+				return $this->stringOrEmpty(value: $source[$key]);
+			}
 		}
 
-		return ['id' => $id, 'name' => $name];
-	}//end templateSummary()
+		return '';
+	}//end templateId()
+
+	/**
+	 * A value when it is a string, '' otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The string.
+	 */
+	private function stringOrEmpty(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end stringOrEmpty()
+
+	/**
+	 * The display name of a template row, falling back to its id.
+	 *
+	 * @param array<mixed> $row The template row.
+	 * @param string       $id  Its id.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOrId(array $row, string $id): string {
+		$name = $row['name'] ?? ($row['title'] ?? '');
+		if (is_string($name) === false || $name === '') {
+			return $id;
+		}
+
+		return $name;
+
+	}//end nameOrId()
 
 	/**
 	 * Render a PDF for a template and data context via DocuDesk's PdfService.
@@ -266,28 +306,11 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @return string|null The rendered PDF bytes, or null on failure.
 	 *
-	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
-	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	public function render(array $templateData, array $context): ?string {
 		try {
-			// @var object $pdfService
-			$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
-			if ($pdfService === null) {
-				return null;
-			}
-
-			// @var string $pdfString
-			$pdfString = $pdfService->renderPdf(
-				(string)($templateData['content'] ?? ''),
-				$context,
-				[
-					'format' => (string)($templateData['format'] ?? 'A4'),
-					'orientation' => (string)($templateData['orientation'] ?? 'P'),
-				]
-			);
-			return $pdfString;
+			return $this->renderWithDocuDesk(templateData: $templateData, context: $context);
 		} catch (\Exception $exception) {
 			// Log full exception server-side; the caller returns a generic
 			// message to avoid leaking DocuDesk internals (paths/traces).
@@ -295,4 +318,46 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * Render through DocuDesk's PDF service; null when that service is not there.
+	 *
+	 * @param array<string, mixed> $templateData The template, with its `content` and page options.
+	 * @param array<string, mixed> $context      The template context.
+	 *
+	 * @return string|null The PDF bytes, or null.
+	 *
+	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId is a pure helper.
+	 */
+	private function renderWithDocuDesk(array $templateData, array $context): ?string {
+		// @var object $pdfService
+		$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
+		if ($pdfService === null) {
+			return null;
+		}
+
+		// @var string $pdfString
+		$pdfString = $pdfService->renderPdf(
+			(string)($templateData['content'] ?? ''),
+			$context,
+			self::pageOptions(templateData: $templateData)
+		);
+		return $pdfString;
+	}//end renderWithDocuDesk()
+
+	/**
+	 * The page format and orientation of a template, A4 portrait when it names none.
+	 *
+	 * @param array<string, mixed> $templateData The template.
+	 *
+	 * @return array{format: string, orientation: string} The page options.
+	 */
+	private static function pageOptions(array $templateData): array {
+		return [
+			'format' => (string)($templateData['format'] ?? 'A4'),
+			'orientation' => (string)($templateData['orientation'] ?? 'P'),
+		];
+	}//end pageOptions()
 }//end class

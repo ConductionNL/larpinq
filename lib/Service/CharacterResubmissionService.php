@@ -77,20 +77,8 @@ class CharacterResubmissionService {
 	 * @spec openspec/specs/character-management/spec.md#requirement-a-game-master-rejects-a-submitted-character-with-a-reason-req-cta-001
 	 */
 	public function resubmit(string $characterId, string $uid, bool $isGameMaster): array {
-		try {
-			$character = $this->fetcher->getObjectOfType(objectType: 'character', id: $characterId);
-		} catch (Throwable) {
-			throw new ResubmissionRefusedException(message: 'Character not found', status: 404);
-		}
-
-		$owner = (string)($character['ownerUid'] ?? '');
-		if ($isGameMaster === false && ($owner === '' || $owner !== $uid)) {
-			throw new ResubmissionRefusedException(message: 'Only the owner and game masters submit this character', status: 403);
-		}
-
-		if ((string)($character['approved'] ?? '') !== self::REJECTED) {
-			throw new ResubmissionRefusedException(message: 'Only a rejected character is submitted again', status: 409);
-		}
+		$character = $this->readCharacter(characterId: $characterId);
+		$this->assertMayResubmit(character: $character, uid: $uid, isGameMaster: $isGameMaster);
 
 		$uuid = (string)($character['id'] ?? ($character['@self']['id'] ?? $characterId));
 		unset($character['@self']);
@@ -101,4 +89,43 @@ class CharacterResubmissionService {
 		// rejection reason stays: the game master reads it with the new version.
 		return $this->fetcher->saveObjectWithAppAuthority(objectType: 'character', data: $character, uuid: $uuid);
 	}//end resubmit()
+
+	/**
+	 * Read the character.
+	 *
+	 * @param string $characterId The character UUID.
+	 *
+	 * @return array<string, mixed> The character.
+	 *
+	 * @throws ResubmissionRefusedException 404 when it cannot be read.
+	 */
+	private function readCharacter(string $characterId): array {
+		try {
+			return $this->fetcher->getObjectOfType(objectType: 'character', id: $characterId);
+		} catch (Throwable) {
+			throw new ResubmissionRefusedException(message: 'Character not found', status: 404);
+		}
+	}//end readCharacter()
+
+	/**
+	 * Refuse a caller who is not the owner or a game master, and a character that is not rejected.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 * @param string $uid The caller.
+	 * @param bool $isGameMaster Whether the caller is a game master.
+	 *
+	 * @return void
+	 *
+	 * @throws ResubmissionRefusedException 403 or 409.
+	 */
+	private function assertMayResubmit(array $character, string $uid, bool $isGameMaster): void {
+		$owner = (string)($character['ownerUid'] ?? '');
+		if ($isGameMaster === false && ($owner === '' || $owner !== $uid)) {
+			throw new ResubmissionRefusedException(message: 'Only the owner and game masters submit this character', status: 403);
+		}
+
+		if ((string)($character['approved'] ?? '') !== self::REJECTED) {
+			throw new ResubmissionRefusedException(message: 'Only a rejected character is submitted again', status: 409);
+		}
+	}//end assertMayResubmit()
 }//end class

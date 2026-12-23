@@ -178,13 +178,11 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 * @throws WorldCopyFailedException When a write fails; the copy is rolled back.
 	 *
 	 * @spec openspec/specs/setting-management/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WorldCopyNames holds pure rules.
 	 */
 	public function copy(string $worldId, string $name): array {
-		$name = trim($name);
-		if ($name === '' || mb_strlen($name) > 255) {
-			throw new InvalidArgumentException('A world needs a name of 1 to 255 characters');
-		}
-
+		$name = WorldCopyNames::valid(name: $name);
 		$world = $this->readWorld(worldId: $worldId);
 		$objects = $this->readRules(worldId: $worldId);
 
@@ -192,27 +190,52 @@ class WorldCopyService implements WorldCopyServiceInterface {
 		$this->created = [];
 		$this->current = 'the world';
 		try {
-			$payload = $this->payload(type: 'setting', source: $world);
-			$payload['name'] = $name;
-			$payload['status'] = 'archived';
-			$newWorld = $this->create(type: 'setting', payload: $payload);
-			$newId = (string)$newWorld['id'];
-
-			$this->writeDeferred(deferred: $this->copyRules(objects: $objects, newId: $newId));
-
-			$this->current = 'the world';
-			$payload['status'] = 'active';
-			$newWorld = $this->objectFetcher->saveObject(objectType: 'setting', data: $payload, uuid: $newId);
+			$newWorld = $this->copyAll(world: $world, objects: $objects, name: $name);
 		} catch (Throwable $e) {
-			throw new WorldCopyFailedException(
-				message: 'Copying ' . $this->current . ' failed: ' . $e->getMessage(),
-				leftovers: $this->rollback(),
-				previous: $e
-			);
-		}//end try
+			throw $this->failure(exception: $e);
+		}
 
 		return ['world' => $newWorld, 'counts' => $this->counts(objects: $objects)];
 	}//end copy()
+
+	/**
+	 * The failure of a copy: what was being copied, why, and what the rollback left behind.
+	 *
+	 * @param Throwable $exception Why the copy failed.
+	 *
+	 * @return WorldCopyFailedException
+	 */
+	private function failure(Throwable $exception): WorldCopyFailedException {
+		return new WorldCopyFailedException(
+			message: 'Copying ' . $this->current . ' failed: ' . $exception->getMessage(),
+			leftovers: $this->rollback(),
+			previous: $exception
+		);
+	}//end failure()
+
+	/**
+	 * Create the archived copy, its rules, and then activate it.
+	 *
+	 * @param array<string, mixed> $world The source world.
+	 * @param array<string, list<array<string, mixed>>> $objects The world's rule objects per type.
+	 * @param string $name The name of the copy.
+	 *
+	 * @return array<string, mixed> The activated copy.
+	 */
+	private function copyAll(array $world, array $objects, string $name): array {
+		$payload = $this->payload(type: 'setting', source: $world);
+		$payload['name'] = $name;
+		$payload['status'] = 'archived';
+		$newWorld = $this->create(type: 'setting', payload: $payload);
+		$newId = (string)$newWorld['id'];
+
+		$this->writeDeferred(deferred: $this->copyRules(objects: $objects, newId: $newId));
+
+		$this->current = 'the world';
+		$payload['status'] = 'active';
+
+		return $this->objectFetcher->saveObject(objectType: 'setting', data: $payload, uuid: $newId);
+	}//end copyAll()
 
 	/**
 	 * Create the copy of every rule object, without the references to objects
@@ -228,20 +251,38 @@ class WorldCopyService implements WorldCopyServiceInterface {
 		$deferred = [];
 		foreach ($objects as $type => $rows) {
 			foreach ($rows as $row) {
-				$this->current = $type . ' "' . $this->nameOf(row: $row) . '"';
-				$full = $this->payload(type: $type, source: $row);
-				$full['setting'] = $newId;
-				$later = $this->laterReferences(type: $type, payload: $full);
-				$saved = $this->create(type: $type, payload: array_diff_key($full, $later));
-				$this->idMap[$type][(string)$row['id']] = (string)$saved['id'];
-				if ($later !== []) {
-					$deferred[] = [$type, (string)$saved['id'], $row, $full];
-				}
+				$deferred = array_merge($deferred, $this->copyRow(row: $row, into: ['type' => $type, 'world' => $newId]));
 			}
 		}
 
 		return $deferred;
 	}//end copyRules()
+
+	/**
+	 * Copy one rule object into the new world, without the references to objects
+	 * not copied yet; those come back to be written once everything exists.
+	 *
+	 * @param array<string, mixed>               $row  The rule object.
+	 * @param array{type: string, world: string} $into Its type and the new world's UUID.
+	 *
+	 * @return list<array{0: string, 1: string, 2: array<string, mixed>, 3: array<string, mixed>}> The deferred copy, if any.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WorldCopyNames holds pure rules.
+	 */
+	private function copyRow(array $row, array $into): array {
+		$type = $into['type'];
+		$this->current = WorldCopyNames::describe(type: $type, row: $row);
+		$full = $this->payload(type: $type, source: $row);
+		$full['setting'] = $into['world'];
+		$later = $this->laterReferences(type: $type, payload: $full);
+		$saved = $this->create(type: $type, payload: array_diff_key($full, $later));
+		$this->idMap[$type][(string)$row['id']] = (string)$saved['id'];
+		if ($later === []) {
+			return [];
+		}
+
+		return [[$type, (string)$saved['id'], $row, $full]];
+	}//end copyRow()
 
 	/**
 	 * Complete the copies that refer to objects copied after them.
@@ -250,10 +291,12 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 *        to complete: type, new UUID, original and full payload.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WorldCopyNames holds pure rules.
 	 */
 	private function writeDeferred(array $deferred): void {
 		foreach ($deferred as [$type, $uuid, $row, $full]) {
-			$this->current = $type . ' "' . $this->nameOf(row: $row) . '"';
+			$this->current = WorldCopyNames::describe(type: $type, row: $row);
 			$this->objectFetcher->saveObject(objectType: $type, data: $this->remapAll(type: $type, payload: $full), uuid: $uuid);
 		}
 	}//end writeDeferred()
@@ -414,21 +457,32 @@ class WorldCopyService implements WorldCopyServiceInterface {
 				continue;
 			}
 
-			$map = $this->idMap[$target] ?? [];
-			$scalar = is_array($payload[$field]) === false;
-			$ids = array_map(static fn (string $id): string => $map[$id] ?? $id, $this->idList->normalise(value: $payload[$field]));
-			$payload[$field] = $ids;
-			if ($scalar === true) {
-				// A single reference (a lore page's parent) stays a single id.
-				$payload[$field] = $ids[0] ?? null;
-				if ($payload[$field] === null) {
-					unset($payload[$field]);
-				}
+			$payload[$field] = $this->remapped(value: $payload[$field], map: $this->idMap[$target] ?? []);
+			if ($payload[$field] === null) {
+				unset($payload[$field]);
 			}
 		}
 
 		return $payload;
 	}//end remapAll()
+
+	/**
+	 * A reference field with its ids pointed at the copies; a single reference
+	 * (a lore page's parent) stays a single id, null when there is none.
+	 *
+	 * @param mixed                 $value The field's value.
+	 * @param array<string, string> $map   Old id to new id.
+	 *
+	 * @return list<string>|string|null
+	 */
+	private function remapped(mixed $value, array $map): array|string|null {
+		$ids = array_map(static fn (string $id): string => $map[$id] ?? $id, $this->idList->normalise(value: $value));
+		if (is_array($value) === true) {
+			return $ids;
+		}
+
+		return $ids[0] ?? null;
+	}//end remapped()
 
 	/**
 	 * Save a new object and remember it for a rollback.
@@ -479,14 +533,4 @@ class WorldCopyService implements WorldCopyServiceInterface {
 		return $counts;
 	}//end counts()
 
-	/**
-	 * A readable name for an error message.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The name.
-	 */
-	private function nameOf(array $row): string {
-		return (string)($row['name'] ?? $row['title'] ?? $row['id'] ?? '');
-	}//end nameOf()
 }//end class

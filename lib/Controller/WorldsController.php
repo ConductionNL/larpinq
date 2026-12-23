@@ -128,18 +128,30 @@ class WorldsController extends Controller {
 		} catch (InvalidArgumentException | DoesNotExistException | LengthException $e) {
 			return $this->refusal(error: $e);
 		} catch (WorldCopyFailedException $e) {
-			$this->logger->error(
-				'Copying world {world} failed: {message}',
-				['world' => $id, 'message' => $e->getMessage(), 'leftovers' => $e->getLeftovers(), 'exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'leftovers' => $e->getLeftovers()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->copyFailed(error: $e, worldId: $id);
 		}
 
 		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
 	}//end copy()
+
+	/**
+	 * Log a failed world copy and answer with what it left behind.
+	 *
+	 * @param WorldCopyFailedException $error   The failure.
+	 * @param string                   $worldId The world being copied.
+	 *
+	 * @return JSONResponse The 500 response naming the leftovers.
+	 */
+	private function copyFailed(WorldCopyFailedException $error, string $worldId): JSONResponse {
+		$this->logger->error(
+			'Copying world {world} failed: {message}',
+			['world' => $worldId, 'message' => $error->getMessage(), 'leftovers' => $error->getLeftovers(), 'exception' => $error]
+		);
+		return new JSONResponse(
+			data: ['error' => $error->getMessage(), 'leftovers' => $error->getLeftovers()],
+			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end copyFailed()
 
 	/**
 	 * The 401 or 403 response when the user is not a game master, or null.

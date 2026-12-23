@@ -92,6 +92,44 @@ describe('fetchProposal', () => {
 	})
 })
 
+describe('fetchEventCasting', () => {
+	const proposal = [
+		'/index.php/apps/larpinq/api/events/ev-1/casting/proposal',
+		200,
+		{ pairs: [], unmatched: [], characters: [] },
+	]
+
+	it('collects the registrations, tickets, roles and the assignments of every role', async () => {
+		fakeFetch([
+			proposal,
+			[`${OBJECTS}/larping_registration?`, 200, { results: [{ id: 'r-1' }] }],
+			[`${OBJECTS}/larping_ticket_type?`, 200, { results: [{ id: 't-1' }] }],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [{ id: 'kitchen' }, { id: 'bandits' }] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [{ id: 'a-1' }] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 500, {}],
+		])
+
+		const view = await fetchEventCasting('ev-1')
+
+		expect(view.state).toBe('ok')
+		expect(view.roles.map((role) => role.id)).toEqual(['kitchen', 'bandits'])
+		expect(view.assignments).toEqual([{ id: 'a-1' }])
+	})
+
+	it('fails when one of the three reads fails, and passes on a refused proposal', async () => {
+		fakeFetch([
+			proposal,
+			[`${OBJECTS}/larping_registration?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_ticket_type?`, 500, {}],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [] }],
+		])
+		expect(await fetchEventCasting('ev-1')).toEqual({ state: 'failed' })
+
+		fakeFetch([['/index.php/apps/larpinq', 403, {}]])
+		expect(await fetchEventCasting('ev-1')).toEqual({ state: 'refused' })
+	})
+})
+
 describe('confirmCasting', () => {
 	it('posts the kept pairs only and reports the refusals', async () => {
 		const calls = fakeFetch([
@@ -313,11 +351,45 @@ describe('ranking', () => {
 		).toContain('registration=r-joris')
 	})
 
+	it.each([
+		['the event', `${OBJECTS}/larping_event/ev-1`],
+		['the characters', `${OBJECTS}/character?`],
+		['the ranking', `${OBJECTS}/larping_casting_preference?`],
+		['the crew assignments', `${OBJECTS}/larping_crew_assignment?`],
+	])('fails when %s cannot be read', async (_what, failing) => {
+		const answers = [
+			[`${OBJECTS}/larping_registration/r-joris`, 200, { id: 'r-joris', event: 'ev-1' }],
+			[`${OBJECTS}/larping_event/ev-1`, 200, { id: 'ev-1' }],
+			[`${OBJECTS}/character?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
+		].map(([url, status, body]) => (url === failing ? [url, 500, {}] : [url, status, body]))
+		fakeFetch(answers)
+
+		expect(await fetchRegistrationCasting('r-joris')).toEqual({ state: 'failed' })
+	})
+
 	it('fails when the registration cannot be read', async () => {
-		fakeFetch([[`${OBJECTS}/larping_registration/r-x`, 404, {}]])
+		const calls = fakeFetch([[`${OBJECTS}/larping_registration/r-x`, 404, {}]])
 
 		expect(await fetchRegistrationCasting('r-x')).toEqual({ state: 'failed' })
 		expect(await fetchRegistrationCasting('')).toEqual({ state: 'failed' })
+		// Nothing else is read once the registration is missing.
+		expect(calls.map((call) => call.url)).toEqual([`${OBJECTS}/larping_registration/r-x`])
+	})
+})
+
+describe('crewPlaces bounds', () => {
+	it('never counts negative places or open places below zero', () => {
+		const [overfilled, negative] = crewPlaces(
+			[
+				{ id: 'r-1', name: 'Kitchen', places: 1 },
+				{ id: 'r-2', name: 'Gate', places: -2 },
+			],
+			[{ crewRole: 'r-1' }, { crewRole: 'r-1' }],
+		)
+		expect(overfilled).toMatchObject({ places: 1, filled: 2, open: 0 })
+		expect(negative).toMatchObject({ places: 0, filled: 0, open: 0 })
 	})
 })
 

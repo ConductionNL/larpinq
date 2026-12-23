@@ -70,20 +70,30 @@ class CreateStaffRoleGroups implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		foreach (AppIdentity::STAFF_ROLES as $group) {
-			if ($this->groupManager->groupExists($group) === true) {
-				continue;
-			}
-
-			try {
-				if ($this->groupManager->createGroup($group) === null) {
-					$this->logger->warning('Larpinq: could not create staff role group ' . $group);
-					continue;
-				}
-
-				$output->info('Created staff role group ' . $group);
-			} catch (Throwable $exception) {
-				$this->logger->warning('Larpinq: could not create staff role group ' . $group . ': ' . $exception->getMessage());
+			if ($this->groupManager->groupExists($group) === false) {
+				$this->create(group: $group, output: $output);
 			}
 		}
 	}//end run()
+
+	/**
+	 * Create one staff role group; a failure is logged, not thrown.
+	 *
+	 * @param string  $group  The group id.
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function create(string $group, IOutput $output): void {
+		try {
+			if ($this->groupManager->createGroup($group) === null) {
+				$this->logger->warning('Larpinq: could not create staff role group ' . $group);
+				return;
+			}
+
+			$output->info('Created staff role group ' . $group);
+		} catch (Throwable $exception) {
+			$this->logger->warning('Larpinq: could not create staff role group ' . $group . ': ' . $exception->getMessage());
+		}
+	}//end create()
 }//end class

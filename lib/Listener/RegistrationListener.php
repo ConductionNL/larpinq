@@ -108,21 +108,49 @@ class RegistrationListener implements IEventListener {
 			return;
 		}
 
+		$this->afterWrite(event: $event);
+	}//end handle()
+
+	/**
+	 * Hand a stored registration to the service once it was created or updated.
+	 *
+	 * @param Event $event The Created or Updated event; any other event is ignored.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedMethodCall  OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment  OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedArgument    OpenRegister event/entity classes are optional dependencies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
+	 */
+	private function afterWrite(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatedEvent && $this->isRegistration(entity: $event->getObject()) === true) {
 			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getObject()), old: null);
 			return;
 		}
 
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatedEvent && $this->isRegistration(entity: $event->getNewObject()) === true) {
-			$old = $event->getOldObject();
-			$before = null;
-			if ($old !== null) {
-				$before = PreWriteEvent::dataOf(entity: $old);
-			}
-
-			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getNewObject()), old: $before);
+			$this->service->afterWrite(new: PreWriteEvent::dataOf(entity: $event->getNewObject()), old: $this->dataBefore(old: $event->getOldObject()));
 		}
-	}//end handle()
+	}//end afterWrite()
+
+	/**
+	 * The stored data of the object before an update, null on a create.
+	 *
+	 * @param object|null $old The stored entity.
+	 *
+	 * @return array<string, mixed>|null The data.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
+	 */
+	private function dataBefore(?object $old): ?array {
+		if ($old === null) {
+			return null;
+		}
+
+		return PreWriteEvent::dataOf(entity: $old);
+	}//end dataBefore()
 
 	/**
 	 * Decide the status and check the character before a registration is stored.
@@ -142,10 +170,7 @@ class RegistrationListener implements IEventListener {
 		}
 
 		$new = PreWriteEvent::dataOf(entity: $entities[0]);
-		$stored = null;
-		if ($entities[1] !== null) {
-			$stored = PreWriteEvent::dataOf(entity: $entities[1]);
-		}
+		$stored = self::storedData(entity: $entities[1]);
 
 		$checked = $this->writeCheck->check(new: $new, stored: $stored);
 		if ($checked['refusal'] !== null) {
@@ -153,12 +178,40 @@ class RegistrationListener implements IEventListener {
 			return;
 		}
 
-		$changes = array_merge($checked['changes'], $this->decided(new: $new, stored: $stored));
+		$this->modify(event: $event, changes: array_merge($checked['changes'], $this->decided(new: $new, stored: $stored)));
+	}//end beforeWrite()
+
+	/**
+	 * The data of the stored registration; null on create.
+	 *
+	 * @param object|null $entity The stored registration entity.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper.
+	 */
+	private static function storedData(?object $entity): ?array {
+		if ($entity === null) {
+			return null;
+		}
+
+		return PreWriteEvent::dataOf(entity: $entity);
+	}//end storedData()
+
+	/**
+	 * Add fields to the object the pre-write event is about to store.
+	 *
+	 * @param object               $event   The pre-write event.
+	 * @param array<string, mixed> $changes The fields to set; none leaves the write as it is.
+	 *
+	 * @return void
+	 */
+	private function modify(object $event, array $changes): void {
 		if ($changes !== []) {
 			// @phpstan-ignore-next-line
 			$event->setModifiedData(array_merge($event->getModifiedData(), $changes));
 		}
-	}//end beforeWrite()
+	}//end modify()
 
 	/**
 	 * The status a registration gets: on create from capacity and approval, on update from the change.
@@ -203,12 +256,7 @@ class RegistrationListener implements IEventListener {
 	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
 	 */
 	private function isRegistration(object $entity): bool {
-		$schema = $this->config->getValueString('larpinq', 'registration_schema', '');
-		if ($schema === '' || is_callable([$entity, 'getSchema']) === false) {
-			return false;
-		}
-
-		return (string)$entity->getSchema() === $schema;
+		return (new ConfiguredSchema(config: $this->config, key: 'registration_schema'))->matches(entity: $entity);
 	}//end isRegistration()
 
 	/**

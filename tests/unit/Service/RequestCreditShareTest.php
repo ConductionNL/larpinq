@@ -92,6 +92,19 @@ class RequestCreditShareTest extends TestCase {
 	}//end testDecimalAmountsRoundToTheNearestCent()
 
 	/**
+	 * A stored share whose open amount differs is written again.
+	 *
+	 * @return void
+	 */
+	public function testAChangedOpenAmountIsWrittenAgain(): void {
+		$request = ['amount' => 95, 'settlements' => [['method' => 'credit', 'amount' => 50]]];
+		$this->assertSame(
+			expected: ['paidFromCredit' => 5000, 'amountOpen' => 4500],
+			actual: (new RequestCreditShare())->fields(registration: ['paidFromCredit' => 5000, 'amountOpen' => 9500], request: $request)
+		);
+	}//end testAChangedOpenAmountIsWrittenAgain()
+
+	/**
 	 * No credit, unreadable settlements, or numbers already shown: nothing to write.
 	 *
 	 * @return void

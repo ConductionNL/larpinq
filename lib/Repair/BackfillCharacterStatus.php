@@ -77,19 +77,33 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 
 		$done = 0;
 		foreach ($missing as $character) {
-			$uuid = (string)($character['id'] ?? '');
-			unset($character['@self']);
-			$character['status'] = CharacterStatusGuard::DEFAULT_STATUS;
-			try {
-				$this->objectFetcher->saveObject(objectType: 'character', data: $character, uuid: $uuid);
+			if ($this->giveStatus(character: $character) === true) {
 				$done++;
-			} catch (Throwable $e) {
-				$this->logger->warning('Larpinq: could not give character {id} a status', ['id' => $uuid, 'exception' => $e->getMessage()]);
 			}
 		}
 
 		$output->info($done . ' of ' . count($missing) . ' characters without a status are now active.');
 	}//end run()
+
+	/**
+	 * Save one character with the default status.
+	 *
+	 * @param array<string, mixed> $character The stored character.
+	 *
+	 * @return bool True when the save succeeded.
+	 */
+	private function giveStatus(array $character): bool {
+		$uuid = (string)($character['id'] ?? '');
+		unset($character['@self']);
+		$character['status'] = CharacterStatusGuard::DEFAULT_STATUS;
+		try {
+			$this->objectFetcher->saveObject(objectType: 'character', data: $character, uuid: $uuid);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning('Larpinq: could not give character {id} a status', ['id' => $uuid, 'exception' => $e->getMessage()]);
+			return false;
+		}
+	}//end giveStatus()
 
 	/**
 	 * Every stored character that has no status. Read in full before any
@@ -103,7 +117,7 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 		do {
 			$page = $this->objectFetcher->getObjects(objectType: 'character', limit: self::PAGE, offset: $offset);
 			foreach ($page as $character) {
-				if ((string)($character['status'] ?? '') === '' && (string)($character['id'] ?? '') !== '') {
+				if (self::lacksStatus(character: $character) === true) {
 					$missing[] = $character;
 				}
 			}
@@ -114,4 +128,15 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 
 		return $missing;
 	}//end charactersWithoutStatus()
+
+	/**
+	 * Whether a stored character has an id but no status.
+	 *
+	 * @param array<string, mixed> $character The character.
+	 *
+	 * @return bool True when its status must be backfilled.
+	 */
+	private static function lacksStatus(array $character): bool {
+		return (string)($character['status'] ?? '') === '' && (string)($character['id'] ?? '') !== '';
+	}//end lacksStatus()
 }//end class

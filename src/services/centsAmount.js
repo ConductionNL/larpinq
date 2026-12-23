@@ -22,24 +22,36 @@
  * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
  */
 export function centsAmount(value, _row, _property, options) {
-	if (
-		value === null
-		|| value === undefined
-		|| value === ''
-		|| typeof value === 'boolean'
-	) {
+	if (isBlankAmount(value)) {
 		return ''
 	}
 	const cents = Number(value)
 	if (!Number.isFinite(cents)) {
 		return ''
 	}
-	const code =
-		typeof options?.currency === 'string' && /^[A-Z]{3}$/.test(options.currency)
-			? options.currency
-			: 'EUR'
 	return new Intl.NumberFormat(undefined, {
 		style: 'currency',
-		currency: code,
+		currency: currencyCode(options),
 	}).format(cents / 100)
+}
+
+/**
+ * Whether a stored amount is empty, or a boolean that is no amount.
+ *
+ * @param {unknown} value The stored amount.
+ * @return {boolean} True when the cell shows nothing.
+ */
+function isBlankAmount(value) {
+	return value === null || value === undefined || value === '' || typeof value === 'boolean'
+}
+
+/**
+ * The ISO-4217 code a column asks for, EUR unless it names a valid one.
+ *
+ * @param {{currency?: string}} [options] The column's `formatterOptions`.
+ * @return {string} The currency code.
+ */
+function currencyCode(options) {
+	const asked = options?.currency
+	return typeof asked === 'string' && /^[A-Z]{3}$/.test(asked) ? asked : 'EUR'
 }

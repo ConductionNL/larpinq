@@ -99,13 +99,21 @@ class CastingPreferenceListener implements IEventListener {
 			return;
 		}
 
-		$uid = '';
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$uid = $user->getUID();
-		}
-
-		$errors = $this->guard->check(candidate: PreWriteEvent::dataOf(entity: $entity), uid: $uid, now: $this->time->now());
+		$errors = $this->guard->check(candidate: PreWriteEvent::dataOf(entity: $entity), uid: $this->currentUid(), now: $this->time->now());
 		PreWriteEvent::refuseOnErrors(event: $event, errors: $errors);
 	}//end handle()
+
+	/**
+	 * The signed-in user writing the ranking.
+	 *
+	 * @return string The user id; '' when nobody is signed in.
+	 */
+	private function currentUid(): string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return '';
+		}
+
+		return $user->getUID();
+	}//end currentUid()
 }//end class

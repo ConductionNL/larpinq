@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Support\ReadsRowText;
+
 /**
  * Presents computed character stats with their sources.
  *
@@ -38,6 +40,7 @@ namespace OCA\Larpinq\Service;
  * @spec openspec/specs/character-management/spec.md
  */
 class CharacterStatsPresenter {
+	use ReadsRowText;
 
 	/**
 	 * The stat sheet for one computed character.
@@ -53,13 +56,7 @@ class CharacterStatsPresenter {
 	public function present(array $stats, ?string $xpAbilityId): array {
 		$abilities = [];
 		foreach ($stats as $abilityId => $score) {
-			$abilities[] = [
-				'id' => (string)$abilityId,
-				'name' => (string)($score['name'] ?? ''),
-				'base' => (int)($score['base'] ?? 0),
-				'final' => (int)($score['value'] ?? 0),
-				'modifiers' => $this->modifiers(audit: (array)($score['audit'] ?? [])),
-			];
+			$abilities[] = $this->abilityLine(abilityId: (string)$abilityId, score: $score);
 		}
 
 		return [
@@ -67,6 +64,24 @@ class CharacterStatsPresenter {
 			'xp' => $this->xpLine(abilities: $abilities, xpAbilityId: $xpAbilityId),
 		];
 	}//end present()
+
+	/**
+	 * One ability of the stat sheet: its name, base and final value, and the modifiers between them.
+	 *
+	 * @param string               $abilityId The ability.
+	 * @param array<string, mixed> $score     Its computed score, with `name`, `base`, `value` and `audit`.
+	 *
+	 * @return array{id: string, name: string, base: int, final: int, modifiers: list<array<string, mixed>>}
+	 */
+	private function abilityLine(string $abilityId, array $score): array {
+		return [
+			'id' => $abilityId,
+			'name' => (string)($score['name'] ?? ''),
+			'base' => (int)($score['base'] ?? 0),
+			'final' => (int)($score['value'] ?? 0),
+			'modifiers' => $this->modifiers(audit: (array)($score['audit'] ?? [])),
+		];
+	}//end abilityLine()
 
 	/**
 	 * The audit entries of one ability as modifiers with their source.
@@ -99,22 +114,27 @@ class CharacterStatsPresenter {
 	 */
 	private function sourceOf(array $entry): array {
 		if (($entry['type'] ?? '') === 'xpAward') {
-			$award = (array)($entry['award'] ?? []);
-			return [
-				'source' => 'xpAward',
-				'sourceId' => (string)($award['id'] ?? ''),
-				'sourceName' => (string)($award['reason'] ?? ''),
-				'effectName' => '',
-			];
+			return self::awardSource(award: (array)($entry['award'] ?? []));
 		}
 
-		return [
-			'source' => (string)($entry['source'] ?? ''),
-			'sourceId' => (string)($entry['sourceId'] ?? ''),
-			'sourceName' => (string)($entry['sourceName'] ?? ''),
-			'effectName' => (string)($entry['effectName'] ?? ''),
-		];
+		return $this->textsOf(row: $entry, keys: ['source', 'sourceId', 'sourceName', 'effectName']);
 	}//end sourceOf()
+
+	/**
+	 * The source of an XP award entry: the award and its reason.
+	 *
+	 * @param array<string, mixed> $award The award.
+	 *
+	 * @return array{source: string, sourceId: string, sourceName: string, effectName: string} The source fields.
+	 */
+	private static function awardSource(array $award): array {
+		return [
+			'source' => 'xpAward',
+			'sourceId' => (string)($award['id'] ?? ''),
+			'sourceName' => (string)($award['reason'] ?? ''),
+			'effectName' => '',
+		];
+	}//end awardSource()
 
 	/**
 	 * XP earned, spent and left, or null when no XP ability exists.
@@ -129,25 +149,36 @@ class CharacterStatsPresenter {
 	 */
 	private function xpLine(array $abilities, ?string $xpAbilityId): ?array {
 		foreach ($abilities as $ability) {
-			if ($xpAbilityId === null || $ability['id'] !== $xpAbilityId) {
-				continue;
+			if ($xpAbilityId !== null && $ability['id'] === $xpAbilityId) {
+				[$earned, $spent] = $this->earnedAndSpent(ability: $ability);
+				return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
 			}
-
-			$earned = (int)$ability['base'];
-			$spent = 0;
-			foreach ($ability['modifiers'] as $modifier) {
-				$change = (int)$modifier['change'];
-				if ($change > 0) {
-					$earned += $change;
-					continue;
-				}
-
-				$spent -= $change;
-			}
-
-			return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
-		}//end foreach
+		}
 
 		return null;
 	}//end xpLine()
+
+	/**
+	 * The XP earned (base plus gains) and spent (losses) of the XP ability.
+	 *
+	 * @param array<string, mixed> $ability The presented XP ability.
+	 *
+	 * @return array{0: int, 1: int} Earned and spent.
+	 */
+	private function earnedAndSpent(array $ability): array {
+		$earned = (int)$ability['base'];
+		$spent = 0;
+		foreach ($ability['modifiers'] as $modifier) {
+			$change = (int)$modifier['change'];
+			if ($change > 0) {
+				$earned += $change;
+				continue;
+			}
+
+			$spent -= $change;
+		}
+
+		return [$earned, $spent];
+
+	}//end earnedAndSpent()
 }//end class

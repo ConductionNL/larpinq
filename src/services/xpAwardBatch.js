@@ -40,22 +40,33 @@ function eventUrl(eventId, tail) {
  * @spec openspec/specs/event-xp-awards/spec.md
  */
 export async function fetchAwardRoster(eventId) {
-	const empty = { eventName: '', rows: [], attendanceAvailable: false }
 	let response
 	try {
 		response = await fetch(eventUrl(eventId, 'xp-award-roster'), {
 			headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
 		})
 	} catch {
-		return { status: 'failed', ...empty }
+		return noRoster(0)
 	}
-	if (response.status === 401 || response.status === 403) {
-		return { status: 'forbidden', ...empty }
+	return response.ok ? rosterOf(await bodyOf(response)) : noRoster(response.status)
+}
+
+/**
+ * A roster that could not be read: forbidden on 401 or 403, else failed.
+ *
+ * @param {number} status The HTTP status, 0 when the request never got an answer.
+ * @return {{status: string, eventName: string, rows: Array<object>, attendanceAvailable: boolean}} The empty roster.
+ *
+ * @spec openspec/specs/event-xp-awards/spec.md
+ */
+function noRoster(status) {
+	const forbidden = status === 401 || status === 403
+	return {
+		status: forbidden ? 'forbidden' : 'failed',
+		eventName: '',
+		rows: [],
+		attendanceAvailable: false,
 	}
-	if (!response.ok) {
-		return { status: 'failed', ...empty }
-	}
-	return rosterOf(await bodyOf(response))
 }
 
 /**
@@ -85,17 +96,62 @@ function rosterOf(body) {
  * @spec openspec/specs/event-xp-awards/spec.md
  */
 export function initialRows(rows) {
-	return rows.map((row) => ({
-		character: String(row.character || ''),
-		name: String(row.name || ''),
-		playerName: String(row.playerName || ''),
-		attendance: String(row.attendance || ''),
+	return rows.map(initialRow)
+}
+
+/**
+ * One editable row of the dialog.
+ *
+ * @param {object} row An award roster row.
+ * @return {object} The editable row.
+ *
+ * @spec openspec/specs/event-xp-awards/spec.md
+ */
+function initialRow(row) {
+	const text = (key) => String(row[key] || '')
+	return {
+		character: text('character'),
+		name: text('name'),
+		playerName: text('playerName'),
+		attendance: text('attendance'),
 		awards: Array.isArray(row.awards) ? row.awards : [],
 		ticked: row.ticked === true,
 		noCheckIn: !row.attendance,
 		amount: '',
 		reason: '',
-	}))
+	}
+}
+
+/**
+ * One row as a save sends it: its own amount and reason, else the defaults.
+ *
+ * @param {object} row A ticked dialog row.
+ * @param {{amount: string|number, reason: string}} defaults The amount and reason for rows without their own.
+ * @return {{character: string, amount: number, reason: string, extra: boolean}} The row.
+ *
+ * @spec openspec/specs/event-xp-awards/spec.md
+ */
+function savedRow(row, defaults) {
+	const own = String(row.amount ?? '').trim()
+	return {
+		character: row.character,
+		amount: Number(own !== '' ? own : defaults.amount),
+		reason: ownOr(row.reason, defaults.reason),
+		extra: row.awards.length > 0,
+	}
+}
+
+/**
+ * The row's own text, trimmed, else the default, trimmed.
+ *
+ * @param {unknown} own The row's own value.
+ * @param {unknown} fallback The default.
+ * @return {string} The text.
+ *
+ * @spec openspec/specs/event-xp-awards/spec.md
+ */
+function ownOr(own, fallback) {
+	return String(own || '').trim() || String(fallback || '').trim()
 }
 
 /**
@@ -113,18 +169,7 @@ export function initialRows(rows) {
 export function rowsToSave(rows, defaultAmount, defaultReason) {
 	return rows
 		.filter((row) => row.ticked)
-		.map((row) => {
-			const own = String(row.amount ?? '').trim()
-			const amount = Number(own !== '' ? own : defaultAmount)
-			const reason =
-				String(row.reason || '').trim() || String(defaultReason || '').trim()
-			return {
-				character: row.character,
-				amount,
-				reason,
-				extra: row.awards.length > 0,
-			}
-		})
+		.map((row) => savedRow(row, { amount: defaultAmount, reason: defaultReason }))
 		.filter((row) => Number.isFinite(row.amount) && row.amount > 0)
 }
 
@@ -140,15 +185,7 @@ export function rowsToSave(rows, defaultAmount, defaultReason) {
 export async function saveAwards(eventId, rows) {
 	let response
 	try {
-		response = await fetch(eventUrl(eventId, 'xp-awards'), {
-			method: 'POST',
-			headers: {
-				requesttoken: getRequestToken(),
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
-			},
-			body: JSON.stringify({ rows }),
-		})
+		response = await fetch(eventUrl(eventId, 'xp-awards'), awardsRequest(rows))
 	} catch (error) {
 		return awardFailure(error?.message || error)
 	}
@@ -157,6 +194,24 @@ export async function saveAwards(eventId, rows) {
 		return awardFailure(body.error || response.status)
 	}
 	return awardsSaved(body)
+}
+
+/**
+ * The POST request that saves the rows.
+ *
+ * @param {Array<object>} rows The rows from rowsToSave().
+ * @return {RequestInit} The fetch options.
+ */
+function awardsRequest(rows) {
+	return {
+		method: 'POST',
+		headers: {
+			requesttoken: getRequestToken(),
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify({ rows }),
+	}
 }
 
 /**

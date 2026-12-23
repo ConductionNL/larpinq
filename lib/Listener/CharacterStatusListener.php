@@ -82,8 +82,7 @@ class CharacterStatusListener implements IEventListener {
 			return;
 		}
 
-		$schema = $this->config->getValueString(AppIdentity::APP_ID, 'character_schema', '');
-		if ($schema === '' || is_callable([$entity, 'getSchema']) === false || (string)$entity->getSchema() !== $schema) {
+		if ($this->isCharacter(entity: $entity) === false) {
 			return;
 		}
 
@@ -95,6 +94,22 @@ class CharacterStatusListener implements IEventListener {
 		$errors = $this->guard->check(candidate: (array)$entity->getObject(), old: $previous);
 		PreWriteEvent::refuseOnErrors(event: $event, errors: $errors);
 	}//end handle()
+
+	/**
+	 * Whether the entity is stored in the character schema.
+	 *
+	 * @param object $entity The entity being written.
+	 *
+	 * @return bool True for a character.
+	 */
+	private function isCharacter(object $entity): bool {
+		$schema = $this->config->getValueString(AppIdentity::APP_ID, 'character_schema', '');
+		if ($schema === '' || is_callable([$entity, 'getSchema']) === false) {
+			return false;
+		}
+
+		return (string)$entity->getSchema() === $schema;
+	}//end isCharacter()
 
 	/**
 	 * The new entity and the stored one (null on a create) of a pre-write

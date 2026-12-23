@@ -107,17 +107,33 @@ class FormsFeedbackAnswers implements FeedbackAnswers {
 	private static function submitters(iterable $submissions): array {
 		$uids = [];
 		foreach ($submissions as $submission) {
-			// Forms' Submission serves getUserId() through Entity::__call: method_exists() is false for it.
-			if (is_object($submission) === false || is_callable([$submission, 'getUserId']) === false) {
-				continue;
-			}
-
-			$uid = (string)$submission->getUserId();
-			if ($uid !== '' && str_starts_with($uid, self::ANONYMOUS) === false) {
+			$uid = self::namedUser(submission: $submission);
+			if ($uid !== '') {
 				$uids[$uid] = true;
 			}
 		}
 
 		return array_keys($uids);
 	}//end submitters()
+
+	/**
+	 * The account that made a submission, '' for an anonymous or unreadable one.
+	 *
+	 * @param mixed $submission One of Forms' submissions.
+	 *
+	 * @return string The user id.
+	 */
+	private static function namedUser(mixed $submission): string {
+		// Forms' Submission serves getUserId() through Entity::__call: method_exists() is false for it.
+		if (is_object($submission) === false || is_callable([$submission, 'getUserId']) === false) {
+			return '';
+		}
+
+		$uid = (string)$submission->getUserId();
+		if (str_starts_with($uid, self::ANONYMOUS) === true) {
+			return '';
+		}
+
+		return $uid;
+	}//end namedUser()
 }//end class
