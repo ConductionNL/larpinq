@@ -16,6 +16,8 @@ payment and ticket role.
 
 #### Scenario: The practical letter
 
+@e2e exclude covered by tests/vitest/emailParticipants.spec.js: saves the draft and then sends it (vitest)
+
 - GIVEN event "Winter Court 2026" with three accepted registrations
 - WHEN a game master chooses "Email participants", writes "Practical letter" and picks accepted registrations
 - THEN the message is saved as a draft for the event

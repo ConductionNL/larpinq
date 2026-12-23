@@ -57,6 +57,8 @@ and who has not, and MUST link to the answers in Nextcloud Forms.
 
 #### Scenario: Half the letters are in
 
+@e2e exclude covered by tests/vitest/eventFeedback.spec.js: reads 1 of 2 answered and who has not, with the results link (vitest)
+
 - GIVEN Anna answered and Sanne did not
 - WHEN a game master opens "Summer Siege 2025"
 - THEN the page shows 1 of 2 answered and lists Sanne as not answered
