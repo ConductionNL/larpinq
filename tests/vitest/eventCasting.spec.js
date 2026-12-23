@@ -104,8 +104,16 @@ describe('fetchEventCasting', () => {
 			proposal,
 			[`${OBJECTS}/larping_registration?`, 200, { results: [{ id: 'r-1' }] }],
 			[`${OBJECTS}/larping_ticket_type?`, 200, { results: [{ id: 't-1' }] }],
-			[`${OBJECTS}/larping_crew_role?`, 200, { results: [{ id: 'kitchen' }, { id: 'bandits' }] }],
-			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [{ id: 'a-1' }] }],
+			[
+				`${OBJECTS}/larping_crew_role?`,
+				200,
+				{ results: [{ id: 'kitchen' }, { id: 'bandits' }] },
+			],
+			[
+				`${OBJECTS}/larping_crew_assignment?`,
+				200,
+				{ results: [{ id: 'a-1' }] },
+			],
 			[`${OBJECTS}/larping_crew_assignment?`, 500, {}],
 		])
 
@@ -358,15 +366,23 @@ describe('ranking', () => {
 		['the crew assignments', `${OBJECTS}/larping_crew_assignment?`],
 	])('fails when %s cannot be read', async (_what, failing) => {
 		const answers = [
-			[`${OBJECTS}/larping_registration/r-joris`, 200, { id: 'r-joris', event: 'ev-1' }],
+			[
+				`${OBJECTS}/larping_registration/r-joris`,
+				200,
+				{ id: 'r-joris', event: 'ev-1' },
+			],
 			[`${OBJECTS}/larping_event/ev-1`, 200, { id: 'ev-1' }],
 			[`${OBJECTS}/character?`, 200, { results: [] }],
 			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
 			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
-		].map(([url, status, body]) => (url === failing ? [url, 500, {}] : [url, status, body]))
+		].map(([url, status, body]) =>
+			url === failing ? [url, 500, {}] : [url, status, body],
+		)
 		fakeFetch(answers)
 
-		expect(await fetchRegistrationCasting('r-joris')).toEqual({ state: 'failed' })
+		expect(await fetchRegistrationCasting('r-joris')).toEqual({
+			state: 'failed',
+		})
 	})
 
 	it('fails when the registration cannot be read', async () => {
@@ -375,7 +391,9 @@ describe('ranking', () => {
 		expect(await fetchRegistrationCasting('r-x')).toEqual({ state: 'failed' })
 		expect(await fetchRegistrationCasting('')).toEqual({ state: 'failed' })
 		// Nothing else is read once the registration is missing.
-		expect(calls.map((call) => call.url)).toEqual([`${OBJECTS}/larping_registration/r-x`])
+		expect(calls.map((call) => call.url)).toEqual([
+			`${OBJECTS}/larping_registration/r-x`,
+		])
 	})
 })
 

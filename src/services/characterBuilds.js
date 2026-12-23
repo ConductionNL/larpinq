@@ -89,7 +89,10 @@ export function hasChanges(changes) {
  */
 function buildBody(lists) {
 	return Object.fromEntries(
-		BUILD_LISTS.map((list) => [list, Array.isArray(lists?.[list]) ? lists[list] : []]),
+		BUILD_LISTS.map((list) => [
+			list,
+			Array.isArray(lists?.[list]) ? lists[list] : [],
+		]),
 	)
 }
 
@@ -105,17 +108,29 @@ function buildBody(lists) {
  * @spec openspec/specs/character-builds/spec.md
  */
 export async function applyBuild(characterId, lists) {
-	const response = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ method: 'PATCH', headers: jsonHeaders(), body: JSON.stringify(buildBody(lists)) },
-	)
+	const response = await patchCharacter(characterId, buildBody(lists))
 	if (response.ok) {
 		return { ok: true, message: '', shortfall: 0 }
 	}
 	const { errors, message } = await refusalOf(response)
-	return {
-		ok: false,
-		message,
-		shortfall: Number(errors?.budget?.shortfall ?? 0),
-	}
+	const shortfall = Number(errors?.budget?.shortfall ?? 0)
+	return { ok: false, message, shortfall }
+}
+
+/**
+ * PATCH a character object with the given body.
+ *
+ * @param {string} characterId The character UUID.
+ * @param {object} body The fields to write.
+ * @return {Promise<Response>} The raw response.
+ *
+ * @spec openspec/specs/character-builds/spec.md
+ */
+function patchCharacter(characterId, body) {
+	const id = encodeURIComponent(characterId)
+	return fetch(generateUrl(`${OBJECTS}/character/${id}`), {
+		method: 'PATCH',
+		headers: jsonHeaders(),
+		body: JSON.stringify(body),
+	})
 }

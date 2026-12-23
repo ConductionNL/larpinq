@@ -101,7 +101,12 @@ describe('the default ticks', () => {
 
 	it('carries the names and attendance as text and defaults the rest', () => {
 		const [row] = initialRows([
-			{ character: 'c-1', name: 'Mirela', playerName: 'Anna', attendance: 'a-1' },
+			{
+				character: 'c-1',
+				name: 'Mirela',
+				playerName: 'Anna',
+				attendance: 'a-1',
+			},
 		])
 		expect(row).toEqual({
 			character: 'c-1',
@@ -184,7 +189,9 @@ describe('the server calls', () => {
 	it('sends the rows as JSON', async () => {
 		const fetch = mockFetch({ json: { created: [], refused: [] } })
 		await saveAwards(EVENT, [])
-		expect(fetch.mock.calls[0][1].headers['Content-Type']).toBe('application/json')
+		expect(fetch.mock.calls[0][1].headers['Content-Type']).toBe(
+			'application/json',
+		)
 	})
 
 	it('posts the rows and returns what was made and refused', async () => {

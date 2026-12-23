@@ -128,7 +128,12 @@ export async function copyWorld(worldId, name) {
 	if (!response.ok) {
 		return copyRefusedOf(body)
 	}
-	return { ok: true, worldId: String(body.world?.id ?? ''), error: '', leftovers: [] }
+	return {
+		ok: true,
+		worldId: String(body.world?.id ?? ''),
+		error: '',
+		leftovers: [],
+	}
 }
 
 /**
