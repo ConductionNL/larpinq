@@ -190,20 +190,30 @@ function cheapestFirst(a, b) {
  * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
  */
 export async function buyItem(characterId, itemId) {
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/purchases`,
-		),
-		{ method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ itemId }) },
-	)
+	const response = await postPurchase(characterId, itemId)
 	const body = await bodyOf(response)
 	const { ok, status } = response
-	return ok
-		? { ok, status, message: '', character: body }
-		: {
-				ok,
-				status,
-				message: String(body.error ?? body.message ?? ''),
-				character: null,
-			}
+	if (ok) {
+		return { ok, status, message: '', character: body }
+	}
+	const message = String(body.error ?? body.message ?? '')
+	return { ok, status, message, character: null }
+}
+
+/**
+ * POST a purchase of one item for a character.
+ *
+ * @param {string} characterId The character.
+ * @param {string} itemId The item.
+ * @return {Promise<Response>} The raw response.
+ *
+ * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
+ */
+function postPurchase(characterId, itemId) {
+	const id = encodeURIComponent(characterId)
+	return fetch(generateUrl(`/apps/larpinq/api/characters/${id}/purchases`), {
+		method: 'POST',
+		headers: jsonHeaders(),
+		body: JSON.stringify({ itemId }),
+	})
 }

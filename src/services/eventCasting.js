@@ -516,24 +516,38 @@ function fetchEvent(eventId) {
  * @param {string} ids.eventId The event uuid.
  * @param {string} ids.registrationId The registration uuid.
  * @return {Promise<{event: object, characters: Array<object>, preferences: Array<object>, crew: Array<object>}|null>} The rest of the tab.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 async function castingRest({ eventId, registrationId }) {
-	const [eventResponse, characters, preferences, assignments] = await Promise.all([
-		fetchEvent(eventId),
-		listObjects('character', { castingEvent: eventId }),
-		listObjects('larping_casting_preference', { registration: registrationId }),
-		listObjects('larping_crew_assignment', { registration: registrationId }),
-	])
+	const [eventResponse, characters, preferences, assignments] =
+		await readCastingSources(eventId, registrationId)
 	if (!eventResponse.ok || [characters, preferences, assignments].includes(null)) {
 		return null
 	}
 	const event = await bodyOf(eventResponse)
-	return {
-		event,
-		characters,
-		preferences,
-		crew: await crewOf(eventId, assignments),
-	}
+	const crew = await crewOf(eventId, assignments)
+	return { event, characters, preferences, crew }
+}
+
+/**
+ * Read the event, its castable characters, and the registration's casting
+ * preferences and crew assignments in parallel.
+ *
+ * @param {string} eventId The event uuid.
+ * @param {string} registrationId The registration uuid.
+ * @return {Promise<Array>} The event response, then the three lists (null when a read failed).
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function readCastingSources(eventId, registrationId) {
+	const ofRegistration = { registration: registrationId }
+	return Promise.all([
+		fetchEvent(eventId),
+		listObjects('character', { castingEvent: eventId }),
+		listObjects('larping_casting_preference', ofRegistration),
+		listObjects('larping_crew_assignment', ofRegistration),
+	])
 }
 
 /**
@@ -566,23 +580,18 @@ async function crewOf(eventId, assignments) {
  */
 function rankingWrites(registration, { create, update, remove }) {
 	const schema = 'larping_casting_preference'
-	const owner = {
-		event: String(registration?.event ?? ''),
-		registration: idOf(registration),
-	}
-	return [
-		...remove.map((id) => () => deleteObject(schema, id)),
-		...update.map(
-			({ id, rank }) =>
-				() =>
-					writeObject(schema, { rank }, id),
-		),
-		...create.map(
-			({ character, rank }) =>
-				() =>
-					writeObject(schema, { ...owner, character, rank }),
-		),
-	]
+	const event = String(registration?.event ?? '')
+	const owner = { event, registration: idOf(registration) }
+	const removal = (id) => () => deleteObject(schema, id)
+	const rerank =
+		({ id, rank }) =>
+		() =>
+			writeObject(schema, { rank }, id)
+	const addition =
+		({ character, rank }) =>
+		() =>
+			writeObject(schema, { ...owner, character, rank })
+	return [...remove.map(removal), ...update.map(rerank), ...create.map(addition)]
 }
 
 /**

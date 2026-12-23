@@ -73,11 +73,8 @@ export function computeStateBySkill({ skills, ownedIds, report }) {
 	const bySkill = statusesBySkill(report)
 	for (const skill of Array.isArray(skills) ? skills : []) {
 		const id = String(skill.id)
-		state[id] = stateOfSkill({
-			owned: ownedIds.has(id),
-			statuses: bySkill[id],
-			budgetOk,
-		})
+		const owned = ownedIds.has(id)
+		state[id] = stateOfSkill({ owned, statuses: bySkill[id], budgetOk })
 	}
 	return state
 }
