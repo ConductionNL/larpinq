@@ -50,7 +50,7 @@ use RuntimeException;
 #[CoversClass(EventMessageService::class)]
 #[CoversClass(EventMessageRefusedException::class)]
 #[UsesClass(EventAudience::class)]
-#[UsesClass(EventAudienceRegistrations::class)]
+#[CoversClass(EventAudienceRegistrations::class)]
 #[CoversClass(ParticipantContact::class)]
 class EventMessageServiceTest extends TestCase {
 
