@@ -15,7 +15,9 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ConfigurationSection from '../../src/components/ConfigurationSection.vue'
+import ConfigurationSection, {
+	reimportOutcome,
+} from '../../src/components/ConfigurationSection.vue'
 
 const store = { error: null, reimportConfiguration: vi.fn() }
 
@@ -40,8 +42,8 @@ const APP = fs.readFileSync(path.resolve(here, '../../src/App.vue'), 'utf8')
  */
 function section() {
 	const self = { ...ConfigurationSection.data() }
-	Object.defineProperty(self, 'failureText', {
-		get: () => ConfigurationSection.computed.failureText.call(self),
+	Object.defineProperty(self, 'noteText', {
+		get: () => ConfigurationSection.computed.noteText.call(self),
 	})
 	return self
 }
@@ -83,7 +85,7 @@ describe('re-import configuration from the dialog', () => {
 		await ConfigurationSection.methods.reimport.call(self)
 
 		expect(self.outcome).toBe('error')
-		expect(self.failureText).toBe('Re-import failed: Failed to reimport')
+		expect(self.noteText).toBe('Re-import failed: Failed to reimport')
 	})
 
 	it('reads an answer that says it failed as a failure, and words one without a reason plainly', async () => {
@@ -96,7 +98,7 @@ describe('re-import configuration from the dialog', () => {
 		await ConfigurationSection.methods.reimport.call(self)
 
 		expect(self.outcome).toBe('error')
-		expect(self.failureText).toBe('Re-import failed')
+		expect(self.noteText).toBe('Re-import failed')
 	})
 })
 
@@ -106,5 +108,21 @@ describe('the settings dialog', () => {
 			/<NcAppSettingsSection\s+v-if="isAdmin"\s+id="configuration"/,
 		)
 		expect(APP).toContain('<ConfigurationSection />')
+	})
+})
+
+describe('reimportOutcome', () => {
+	it('reads an answer as success, a missing or refused one as an error with its reason', () => {
+		expect(reimportOutcome({ success: true }, null)).toEqual({
+			outcome: 'success',
+			reason: '',
+		})
+		expect(reimportOutcome(null, 'Failed to reimport')).toEqual({
+			outcome: 'error',
+			reason: 'Failed to reimport',
+		})
+		expect(
+			reimportOutcome({ success: false, message: 'No file' }, null),
+		).toEqual({ outcome: 'error', reason: 'No file' })
 	})
 })

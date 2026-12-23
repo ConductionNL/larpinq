@@ -61,7 +61,7 @@ export async function fetchCharacterWithWorldList(
  *
  * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
  */
-async function readCharacter(characterId) {
+export async function readCharacter(characterId) {
 	if (!characterId) {
 		return null
 	}

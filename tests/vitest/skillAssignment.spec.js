@@ -231,7 +231,11 @@ describe('the requirement pre-check', () => {
 	it('posts the skills the character would hold and reads the answer', async () => {
 		const calls = fakeFetch([{ status: 200, body: UNMET }])
 
-		const outcome = await precheckSkill('char-1', { skills: [] }, 's-adv')
+		const outcome = await precheckSkill({
+			characterId: 'char-1',
+			character: { skills: [] },
+			skillId: 's-adv',
+		})
 
 		expect(calls).toEqual([
 			{
@@ -243,7 +247,13 @@ describe('the requirement pre-check', () => {
 		expect(outcome).toEqual({ checked: true, unmet: unmetEntries(UNMET) })
 
 		fakeFetch([{ status: 500, body: {} }])
-		expect(await precheckSkill('char-1', PAGE, 's-adv')).toEqual({
+		expect(
+			await precheckSkill({
+				characterId: 'char-1',
+				character: PAGE,
+				skillId: 's-adv',
+			}),
+		).toEqual({
 			checked: false,
 			unmet: [],
 		})
@@ -260,7 +270,13 @@ describe('the addition write', () => {
 	it('saves a cross-world pick in one PATCH: the lens is not a rule', async () => {
 		const calls = fakeFetch([{ status: 200, body: {} }])
 
-		expect(await addSkill('char-1', PAGE, 's-laser')).toEqual({
+		expect(
+			await addSkill({
+				characterId: 'char-1',
+				character: PAGE,
+				skillId: 's-laser',
+			}),
+		).toEqual({
 			ok: true,
 			message: '',
 			unmet: [],
@@ -288,7 +304,11 @@ describe('the addition write', () => {
 				},
 			},
 		])
-		const outcome = await addSkill('char-1', PAGE, 's-adv')
+		const outcome = await addSkill({
+			characterId: 'char-1',
+			character: PAGE,
+			skillId: 's-adv',
+		})
 		expect(outcome.ok).toBe(false)
 		expect(outcome.message).toBe(
 			'Insufficient XP and/or unmet skill requirements.',
@@ -296,7 +316,13 @@ describe('the addition write', () => {
 		expect(outcome.unmet).toEqual(unmetEntries(UNMET))
 
 		fakeFetch([{ status: 403, body: { message: 'Not allowed' } }])
-		expect(await addSkill('char-1', PAGE, 's-adv')).toEqual({
+		expect(
+			await addSkill({
+				characterId: 'char-1',
+				character: PAGE,
+				skillId: 's-adv',
+			}),
+		).toEqual({
 			ok: false,
 			message: 'Not allowed',
 			unmet: [],
@@ -305,13 +331,18 @@ describe('the addition write', () => {
 })
 
 describe('AddSkillDialog', () => {
-	const dialog = (self = {}) => ({
-		...AddSkillDialog.data(),
-		id: 'char-1',
-		character: PAGE,
-		status: 'ready',
-		...self,
-	})
+	const dialog = (self = {}) => {
+		const instance = {
+			...AddSkillDialog.data(),
+			id: 'char-1',
+			character: PAGE,
+			status: 'ready',
+			...self,
+		}
+		instance.pick = AddSkillDialog.methods.pick.bind(instance)
+		instance.settle = AddSkillDialog.methods.settle.bind(instance)
+		return instance
+	}
 
 	it('holds Add back while a pick is unchecked, unmet or posting', () => {
 		const addable = (self) =>

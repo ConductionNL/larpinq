@@ -10,6 +10,16 @@
 -->
 <template>
 	<div class="configuration-section" data-testid="user-settings-configuration">
+		<NcNoteCard
+			v-if="outcome"
+			:type="outcome"
+			:data-testid="
+				outcome === 'success'
+					? 'user-settings-reimport-done'
+					: 'user-settings-reimport-failed'
+			">
+			{{ noteText }}
+		</NcNoteCard>
 		<NcButton
 			data-testid="user-settings-reimport"
 			:disabled="busy"
@@ -19,18 +29,6 @@
 			</template>
 			{{ t('larpinq', 'Re-import configuration') }}
 		</NcButton>
-		<NcNoteCard
-			v-if="outcome === 'success'"
-			type="success"
-			data-testid="user-settings-reimport-done">
-			{{ t('larpinq', 'Configuration re-imported successfully') }}
-		</NcNoteCard>
-		<NcNoteCard
-			v-else-if="outcome === 'error'"
-			type="error"
-			data-testid="user-settings-reimport-failed">
-			{{ failureText }}
-		</NcNoteCard>
 	</div>
 </template>
 
@@ -40,6 +38,23 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { useSettingsStore } from '../store/modules/settings.js'
+
+/**
+ * What a re-import came to: success, or an error with the reason the store
+ * or the answer gives.
+ *
+ * @param {object|null} data The store's answer; null when the request failed.
+ * @param {string|null} error The store's error.
+ * @return {{outcome: string, reason: string}} The outcome ('success' or 'error') and the reason.
+ *
+ * @spec openspec/specs/user-settings/spec.md#requirement-re-import-configuration
+ */
+export function reimportOutcome(data, error) {
+	if (data && data.success !== false) {
+		return { outcome: 'success', reason: '' }
+	}
+	return { outcome: 'error', reason: String(error || data?.message || '') }
+}
 
 export default {
 	name: 'ConfigurationSection',
@@ -56,13 +71,16 @@ export default {
 
 	computed: {
 		/**
-		 * The failure message: the store's error after the generic line, when there is one.
+		 * The note over the button: the success line, or the failure with its reason.
 		 *
 		 * @return {string} The text.
 		 *
 		 * @spec openspec/specs/user-settings/spec.md#requirement-re-import-configuration
 		 */
-		failureText() {
+		noteText() {
+			if (this.outcome === 'success') {
+				return t('larpinq', 'Configuration re-imported successfully')
+			}
 			const failed = t('larpinq', 'Re-import failed')
 			return this.reason ? `${failed}: ${this.reason}` : failed
 		},
@@ -87,11 +105,7 @@ export default {
 			this.outcome = ''
 			const data = await store.reimportConfiguration()
 			this.busy = false
-			this.outcome = data && data.success !== false ? 'success' : 'error'
-			this.reason =
-				this.outcome === 'error'
-					? String(store.error || data?.message || '')
-					: ''
+			Object.assign(this, reimportOutcome(data, store.error))
 		},
 	},
 }

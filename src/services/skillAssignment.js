@@ -18,8 +18,9 @@
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
  */
 
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { objectId, OBJECTS } from './characterObjects.js'
+import { objectId, OBJECTS, readCharacter } from './characterObjects.js'
 import { jsonHeaders } from './requestHeaders.js'
 import { idsOf } from './requirementOverride.js'
 import { refusalOf } from './responseBody.js'
@@ -72,7 +73,7 @@ export function pickerOptions(skills, { held, activeWorld, showAll, worldNames }
 		)
 		.map((skill) => ({
 			...skill,
-			flag: flagOf(skill.world, activeWorld, worldNames),
+			flag: flagOf(skill.world, { activeWorld, worldNames }),
 		}))
 		.sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -82,11 +83,10 @@ export function pickerOptions(skills, { held, activeWorld, showAll, worldNames }
  * active world, else ''.
  *
  * @param {string} world The skill's world.
- * @param {string} activeWorld The active world, '' for all worlds.
- * @param {Map<string, string>} worldNames World uuid to name.
+ * @param {{activeWorld: string, worldNames: Map<string, string>}} lens The active world ('' for all) and the world names.
  * @return {string} The flag.
  */
-function flagOf(world, activeWorld, worldNames) {
+function flagOf(world, { activeWorld, worldNames }) {
 	if (world === '' || world === activeWorld || !activeWorld) {
 		return ''
 	}
@@ -116,17 +116,10 @@ async function listOf(schema) {
  * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
  */
 export async function fetchAssignOptions(characterId) {
-	if (!characterId) {
+	const character = await readCharacter(characterId)
+	if (character === null) {
 		return null
 	}
-	const response = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!response.ok) {
-		return null
-	}
-	const character = await response.json()
 	const [skills, worlds] = await Promise.all([
 		listOf('larping_skill'),
 		listOf('setting'),
@@ -174,28 +167,34 @@ function overspentPools(result) {
 }
 
 /**
- * Check a pending selection without writing.
+ * Send a JSON body.
  *
- * @param {string} characterId The character.
- * @param {object} character The character as read.
- * @param {string} skillId The skill to add.
+ * @param {string} path The path, as passed to generateUrl.
+ * @param {{method: string, body: object}} request The method and the body.
+ * @return {Promise<Response>} The answer.
+ */
+function sendJson(path, { method, body }) {
+	return fetch(generateUrl(path), {
+		method,
+		headers: jsonHeaders(),
+		body: JSON.stringify(body),
+	})
+}
+
+/**
+ * Check a pending pick without writing.
+ *
+ * @param {{characterId: string, character: object, skillId: string}} pick The character and the skill to add.
  * @return {Promise<{checked: boolean, unmet: Array<object>}>} `checked` false when the check could not run.
  *
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
  */
-export async function precheckSkill(characterId, character, skillId) {
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/requirement-check`,
-		),
-		{
-			method: 'POST',
-			headers: jsonHeaders(),
-			body: JSON.stringify({
-				skills: additionBody(character, skillId).skills,
-			}),
-		},
-	)
+export async function precheckSkill({ characterId, character, skillId }) {
+	const path = `/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/requirement-check`
+	const response = await sendJson(path, {
+		method: 'POST',
+		body: additionBody(character, skillId),
+	})
 	if (!response.ok) {
 		return { checked: false, unmet: [] }
 	}
@@ -220,25 +219,46 @@ export function additionBody(character, skillId) {
  * Add a skill to a character, in one write. A refusal carries the server's
  * unmet entries, so the dialog lists them instead of a bare message.
  *
- * @param {string} characterId The character.
- * @param {object} character The character as read.
- * @param {string} skillId The skill to add.
+ * @param {{characterId: string, character: object, skillId: string}} pick The character and the skill to add.
  * @return {Promise<{ok: boolean, message: string, unmet: Array<object>}>} The outcome.
  *
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
  */
-export async function addSkill(characterId, character, skillId) {
-	const response = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{
-			method: 'PATCH',
-			headers: jsonHeaders(),
-			body: JSON.stringify(additionBody(character, skillId)),
-		},
-	)
+export async function addSkill({ characterId, character, skillId }) {
+	const path = `${OBJECTS}/character/${encodeURIComponent(characterId)}`
+	const response = await sendJson(path, {
+		method: 'PATCH',
+		body: additionBody(character, skillId),
+	})
 	if (response.ok) {
 		return { ok: true, message: '', unmet: [] }
 	}
 	const { errors, message } = await refusalOf(response)
 	return { ok: false, message, unmet: unmetEntries(errors) }
+}
+
+/**
+ * One unmet entry as a line for the dialog.
+ *
+ * @param {object} entry A requirement, or a pool with `type: 'pool'`.
+ * @return {string} The text.
+ *
+ * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+ */
+export function requirementLine(entry) {
+	const name = entry.targetName || entry.target || entry.skill
+	if (entry.type === 'pool') {
+		return t('larpinq', '{shortfall} points short', {
+			shortfall: entry.shortfall,
+		})
+	}
+	if (entry.type !== 'requiredStat') {
+		return t('larpinq', 'Needs {name}', { name })
+	}
+	const { required, current } = entry
+	return t('larpinq', '{name} must be {required}, the character has {current}', {
+		name,
+		required,
+		current,
+	})
 }

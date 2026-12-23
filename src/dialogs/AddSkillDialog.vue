@@ -15,6 +15,23 @@
 		:name="t('larpinq', 'Add a skill')"
 		data-testid="add-skill-dialog"
 		@closing="$emit('close')">
+		<template #actions>
+			<NcButton data-testid="add-skill-cancel" @click="$emit('close')">
+				{{
+					status === 'added'
+						? t('larpinq', 'Close')
+						: t('larpinq', 'Cancel')
+				}}
+			</NcButton>
+			<NcButton
+				v-if="status !== 'added'"
+				data-testid="add-skill-confirm"
+				variant="primary"
+				:disabled="!addable"
+				@click="add">
+				{{ t('larpinq', 'Add a skill') }}
+			</NcButton>
+		</template>
 		<DialogLoadState
 			:status="status"
 			:loading="t('larpinq', 'Loading the skills')"
@@ -93,24 +110,6 @@
 				</NcNoteCard>
 			</template>
 		</DialogLoadState>
-
-		<template #actions>
-			<NcButton data-testid="add-skill-cancel" @click="$emit('close')">
-				{{
-					status === 'added'
-						? t('larpinq', 'Close')
-						: t('larpinq', 'Cancel')
-				}}
-			</NcButton>
-			<NcButton
-				v-if="status !== 'added'"
-				data-testid="add-skill-confirm"
-				variant="primary"
-				:disabled="!addable"
-				@click="add">
-				{{ t('larpinq', 'Add a skill') }}
-			</NcButton>
-		</template>
 	</CnDialog>
 </template>
 
@@ -130,6 +129,7 @@ import {
 	fetchAssignOptions,
 	pickerOptions,
 	precheckSkill,
+	requirementLine,
 } from '../services/skillAssignment.js'
 
 export default {
@@ -268,18 +268,29 @@ export default {
 		async check() {
 			this.refusal = ''
 			this.unmet = []
-			if (!this.selected) {
-				this.checking = false
+			this.checking = this.selected !== null
+			if (!this.checking) {
 				return
 			}
 			const picked = this.selected.id
-			this.checking = true
-			const outcome = await precheckSkill(this.id, this.character, picked)
-			if (this.selected?.id !== picked) {
-				return
+			const outcome = await precheckSkill(this.pick())
+			if (this.selected?.id === picked) {
+				this.checking = false
+				this.unmet = outcome.unmet
 			}
-			this.checking = false
-			this.unmet = outcome.unmet
+		},
+
+		/**
+		 * The pending pick, as the service takes it.
+		 *
+		 * @return {{characterId: string, character: object, skillId: string}} The pick.
+		 */
+		pick() {
+			return {
+				characterId: this.id,
+				character: this.character,
+				skillId: this.selected.id,
+			}
 		},
 
 		/**
@@ -295,49 +306,34 @@ export default {
 			}
 			this.busy = true
 			this.refusal = ''
-			const outcome = await addSkill(this.id, this.character, this.selected.id)
+			const outcome = await addSkill(this.pick())
 			this.busy = false
+			this.settle(outcome)
+		},
+
+		/**
+		 * Show the outcome of the write: done, the server's unmet list, or its message.
+		 *
+		 * @param {{ok: boolean, message: string, unmet: Array<object>}} outcome The outcome.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+		 */
+		settle(outcome) {
 			if (outcome.ok) {
 				this.addedName = this.selected.name
 				this.status = 'added'
 				return
 			}
 			this.unmet = outcome.unmet
-			if (outcome.unmet.length === 0) {
-				this.refusal = t('larpinq', 'The skill was not added: {reason}', {
-					reason: outcome.message || t('larpinq', 'unknown error'),
-				})
-			}
+			const reason = outcome.message || t('larpinq', 'unknown error')
+			this.refusal =
+				outcome.unmet.length > 0
+					? ''
+					: t('larpinq', 'The skill was not added: {reason}', { reason })
 		},
 
-		/**
-		 * One unmet requirement as a line.
-		 *
-		 * @param {object} entry The entry: a requirement, or a pool with `type: 'pool'`.
-		 * @return {string} The text.
-		 *
-		 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
-		 */
-		requirementLine(entry) {
-			const name = entry.targetName || entry.target || entry.skill
-			if (entry.type === 'pool') {
-				return t('larpinq', '{shortfall} points short', {
-					shortfall: entry.shortfall,
-				})
-			}
-			if (entry.type !== 'requiredStat') {
-				return t('larpinq', 'Needs {name}', { name })
-			}
-			return t(
-				'larpinq',
-				'{name} must be {required}, the character has {current}',
-				{
-					name,
-					required: entry.required,
-					current: entry.current,
-				},
-			)
-		},
+		requirementLine,
 	},
 }
 </script>
