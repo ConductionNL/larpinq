@@ -155,7 +155,9 @@ test.afterAll(async () => {
 	const rows = attendance.ok() ? ((await attendance.json()).results ?? []) : []
 	for (const row of rows) {
 		await api
-			.delete(`${OR_BASE}/larpinq/larping_attendance/${row.id}`, { headers: JSON_HEADERS })
+			.delete(`${OR_BASE}/larpinq/larping_attendance/${row.id}`, {
+				headers: JSON_HEADERS,
+			})
 			.catch(() => undefined)
 	}
 	if (ids.registration) {
@@ -200,7 +202,9 @@ test.describe('Event-day pages at phone width (REQ-APF-001)', () => {
 		// it to finish loading rather than for it to have a size.
 		const sheet = page.getByTestId('character-stat-sheet')
 		await sheet.waitFor({ state: 'attached', timeout: 30_000 })
-		await expect(sheet.getByText('Loading stats')).toHaveCount(0, { timeout: 30_000 })
+		await expect(sheet.getByText('Loading stats')).toHaveCount(0, {
+			timeout: 30_000,
+		})
 		await expectNoSidewaysScroll(page, 'character-stats')
 	})
 })

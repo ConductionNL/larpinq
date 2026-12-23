@@ -71,7 +71,10 @@ test.describe.configure({ mode: 'serial' })
  * @return {Promise<string>} The new uuid.
  */
 async function seed(slug: string, data: Record<string, unknown>): Promise<string> {
-	const res = await admin.post(`${OBJECTS}/${slug}`, { headers: JSON_HEADERS, data })
+	const res = await admin.post(`${OBJECTS}/${slug}`, {
+		headers: JSON_HEADERS,
+		data,
+	})
 	expect(res.ok(), `seed ${slug}: ${res.status()} ${await res.text()}`).toBe(true)
 	const json = await res.json()
 	const id = String(json?.['@self']?.id ?? json?.id ?? '')
@@ -108,14 +111,30 @@ async function asGameMaster(browser: Browser): Promise<Page> {
  * @param {string} password The password.
  * @return {Promise<Page>} The page.
  */
-async function signedIn(browser: Browser, uid: string, password: string): Promise<Page> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+async function signedIn(
+	browser: Browser,
+	uid: string,
+	password: string,
+): Promise<Page> {
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await page.goto(`${BASE_URL}/index.php/login`)
-	await page.locator('input#user, input[name="user"], input[autocomplete="username"]').first().fill(uid)
-	await page.locator('input#password, input[name="password"], input[autocomplete="current-password"]').first().fill(password)
+	await page
+		.locator('input#user, input[name="user"], input[autocomplete="username"]')
+		.first()
+		.fill(uid)
+	await page
+		.locator(
+			'input#password, input[name="password"], input[autocomplete="current-password"]',
+		)
+		.first()
+		.fill(password)
 	await Promise.all([
-		page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 }),
+		page.waitForURL((url) => !url.pathname.includes('/login'), {
+			timeout: 30_000,
+		}),
 		page.locator('button[type="submit"]').first().click(),
 	])
 	return page
@@ -152,14 +171,20 @@ async function open(page: Page, route: string): Promise<void> {
 
 test.beforeAll(async () => {
 	admin = await newApi()
-	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, { headers: OCS, form: { groupid: 'larpers' } })
+	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, {
+		headers: OCS,
+		form: { groupid: 'larpers' },
+	})
 	const created = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 		headers: OCS,
 		form: { userid: annaUid, password: annaPass, 'groups[]': 'larpers' },
 	})
 	expect(created.ok(), await created.text()).toBe(true)
 	// Only members of the game master group may author a requirement override; an admin is not one by default.
-	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, { headers: OCS, form: { groupid: 'gamemasters' } })
+	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, {
+		headers: OCS,
+		form: { groupid: 'gamemasters' },
+	})
 	const gm = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 		headers: OCS,
 		form: { userid: gmUid, password: gmPass, 'groups[]': 'gamemasters' },
@@ -168,42 +193,90 @@ test.beforeAll(async () => {
 
 	ids.world = await seed('setting', { name: names.world, description })
 	ids.founding = await seed('larping_history_entry', {
-		setting: ids.world, date: '0812-04-01', dateLabel: 'Spring of 812', title: names.founding, visibility: 'players',
+		setting: ids.world,
+		date: '0812-04-01',
+		dateLabel: 'Spring of 812',
+		title: names.founding,
+		visibility: 'players',
 	})
 	ids.secret = await seed('larping_history_entry', {
-		setting: ids.world, date: '0900-01-01', title: names.secret, visibility: 'gamemasters',
+		setting: ids.world,
+		date: '0900-01-01',
+		title: names.secret,
+		visibility: 'gamemasters',
 	})
-	ids.siege = await seed('larping_event', { name: names.siege, setting: ids.world, startDate: '2025-07-12T10:00:00Z', endDate: '2025-07-14T16:00:00Z' })
+	ids.siege = await seed('larping_event', {
+		name: names.siege,
+		setting: ids.world,
+		startDate: '2025-07-12T10:00:00Z',
+		endDate: '2025-07-14T16:00:00Z',
+	})
 
 	ids.anna = await seed('player', { name: names.anna, userUid: annaUid })
-	ids.mirela = await seed('character', { name: names.mirela, ocName: ids.anna, ownerUid: annaUid, setting: ids.world })
-	ids.harrow = await seed('character', { name: names.harrow, ocName: ids.anna, ownerUid: annaUid, setting: ids.world })
+	ids.mirela = await seed('character', {
+		name: names.mirela,
+		ocName: ids.anna,
+		ownerUid: annaUid,
+		setting: ids.world,
+	})
+	ids.harrow = await seed('character', {
+		name: names.harrow,
+		ocName: ids.anna,
+		ownerUid: annaUid,
+		setting: ids.world,
+	})
 
-	ids.lore = await seed('larping_skill', { name: names.lore, title: names.lore, setting: ids.world })
-	ids.dragon = await seed('larping_skill', { name: names.dragon, title: names.dragon, setting: ids.world, requiredSkills: [ids.lore] })
-	ids.chosen = await seed('character', { name: names.chosen, ocName: ids.anna, ownerUid: annaUid, setting: ids.world })
+	ids.lore = await seed('larping_skill', {
+		name: names.lore,
+		title: names.lore,
+		setting: ids.world,
+	})
+	ids.dragon = await seed('larping_skill', {
+		name: names.dragon,
+		title: names.dragon,
+		setting: ids.world,
+		requiredSkills: [ids.lore],
+	})
+	ids.chosen = await seed('character', {
+		name: names.chosen,
+		ocName: ids.anna,
+		ownerUid: annaUid,
+		setting: ids.world,
+	})
 })
 
 test.afterAll(async () => {
 	if (!admin) return
 	for (const [slug, id] of seeded.reverse()) {
-		await admin.delete(`${OBJECTS}/${slug}/${id}`, { headers: OCS }).catch(() => undefined)
+		await admin
+			.delete(`${OBJECTS}/${slug}/${id}`, { headers: OCS })
+			.catch(() => undefined)
 	}
-	await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${annaUid}`, { headers: OCS }).catch(() => undefined)
-	await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${gmUid}`, { headers: OCS }).catch(() => undefined)
+	await admin
+		.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${annaUid}`, { headers: OCS })
+		.catch(() => undefined)
+	await admin
+		.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${gmUid}`, { headers: OCS })
+		.catch(() => undefined)
 	await admin.dispose()
 })
 
 // @e2e openspec/specs/setting-management/spec.md#a-player-reads-what-aldmoor-is-like
-test('a player reads the world description on the world page', async ({ browser }) => {
+test('a player reads the world description on the world page', async ({
+	browser,
+}) => {
 	const page = await asAnna(browser)
 	await open(page, `/settings/${ids.world}`)
-	await expect(page.getByText(description).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(description).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	await page.context().close()
 })
 
 // @e2e openspec/specs/setting-management/spec.md#the-founding-comes-before-the-siege
-test('the world timeline lists the founding before the Summer Siege', async ({ page }) => {
+test('the world timeline lists the founding before the Summer Siege', async ({
+	page,
+}) => {
 	await open(page, `/settings/${ids.world}`)
 	// The world page's Timeline widget (manifest id setting-timeline).
 	const timeline = page.getByRole('group', { name: 'setting-timeline' })
@@ -215,7 +288,10 @@ test('the world timeline lists the founding before the Summer Siege', async ({ p
 })
 
 // @e2e openspec/specs/setting-management/spec.md#a-hidden-entry-stays-hidden
-test('a game-master history entry is in the game master\'s timeline and not in a player\'s', async ({ page, browser }) => {
+test("a game-master history entry is in the game master's timeline and not in a player's", async ({
+	page,
+	browser,
+}) => {
 	await open(page, `/settings/${ids.world}`)
 	await reveal(page, page.getByText(names.secret))
 
@@ -231,42 +307,68 @@ test('the player page shows the linked Nextcloud account', async ({ page }) => {
 	await open(page, `/players/${ids.anna}`)
 	await expect(page.getByText(names.anna).first()).toBeVisible({ timeout: 30_000 })
 	// The data card shows its first fields; the account is behind "Show all".
-	await page.getByRole('group', { name: 'player-data' }).getByRole('button', { name: /^Show all \d+ fields$/ }).click()
+	await page
+		.getByRole('group', { name: 'player-data' })
+		.getByRole('button', { name: /^Show all \d+ fields$/ })
+		.click()
 	await expect(page.getByText(annaUid).first()).toBeVisible()
 })
 
 // @e2e events-players::annas-characters
-test('the player page lists the player\'s characters and opens one', async ({ page }) => {
+test("the player page lists the player's characters and opens one", async ({
+	page,
+}) => {
 	await open(page, `/players/${ids.anna}`)
 	// The Characters played list (manifest id player-characters); Related lists them too.
 	const played = page.getByRole('group', { name: 'player-characters' })
-	await expect(played.getByText(names.mirela).first()).toBeVisible({ timeout: 30_000 })
+	await expect(played.getByText(names.mirela).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(played.getByText(names.harrow).first()).toBeVisible()
 	await played.getByText(names.mirela).first().click()
-	await expect(page).toHaveURL(new RegExp(`/characters/${ids.mirela}`), { timeout: 30_000 })
+	await expect(page).toHaveURL(new RegExp(`/characters/${ids.mirela}`), {
+		timeout: 30_000,
+	})
 })
 
 // @e2e openspec/specs/skill-requirement-enforcement/spec.md#a-game-master-grants-a-skill-as-a-plot-reward
-test('a game master grants Dragon Speech with a reason and the history shows it', async ({ browser }) => {
+test('a game master grants Dragon Speech with a reason and the history shows it', async ({
+	browser,
+}) => {
 	const page = await asGameMaster(browser)
 	await open(page, `/characters/${ids.chosen}`)
 	// A header action: it sits in the page's Actions menu.
-	await page.getByTestId('cn-detail-page-actions').getByRole('button', { name: 'Actions' }).click({ timeout: 30_000 })
+	await page
+		.getByTestId('cn-detail-page-actions')
+		.getByRole('button', { name: 'Actions' })
+		.click({ timeout: 30_000 })
 	await page.getByText('Override a requirement').click()
-	const dialog = page.getByRole('dialog').filter({ hasText: 'Override a requirement' })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ hasText: 'Override a requirement' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	await dialog.getByRole('combobox').first().click()
 	// NcSelect splits a long option label into two spans, so its accessible name gets a space: pick by text.
-	await page.locator('.vs__dropdown-option').filter({ hasText: names.dragon }).first().click()
+	await page
+		.locator('.vs__dropdown-option')
+		.filter({ hasText: names.dragon })
+		.first()
+		.click()
 	await dialog.getByLabel('Reason').fill(reason)
 	await dialog.getByTestId('override-save').click()
-	await expect(dialog).toContainText(`${names.chosen} now has ${names.dragon}`, { timeout: 30_000 })
+	await expect(dialog).toContainText(`${names.chosen} now has ${names.dragon}`, {
+		timeout: 30_000,
+	})
 	await dialog.getByTestId('override-cancel').click()
 
 	// Chosen One has Dragon Speech, with the override on the record.
-	const stored = await (await admin.get(`${OBJECTS}/character/${ids.chosen}`, { headers: OCS })).json()
+	const stored = await (
+		await admin.get(`${OBJECTS}/character/${ids.chosen}`, { headers: OCS })
+	).json()
 	expect(stored.skills).toContain(ids.dragon)
-	expect(stored.requirementOverrides).toContainEqual(expect.objectContaining({ skill: ids.dragon, reason }))
+	expect(stored.requirementOverrides).toContainEqual(
+		expect.objectContaining({ skill: ids.dragon, reason }),
+	)
 
 	await page.reload()
 	await dismissSupportDialog(page)
@@ -278,13 +380,19 @@ test('a game master grants Dragon Speech with a reason and the history shows it'
 })
 
 // @e2e openspec/specs/skill-requirement-enforcement/spec.md#a-player-has-no-override-action
-test('a player gets no override action on her own character', async ({ browser }) => {
+test('a player gets no override action on her own character', async ({
+	browser,
+}) => {
 	const page = await asAnna(browser)
 	await open(page, `/characters/${ids.mirela}`)
-	await expect(page.getByText(names.mirela).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(names.mirela).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	// The action would sit in the header's Actions menu: open it when there is one.
-	const actions = page.getByTestId('cn-detail-page-actions').getByRole('button', { name: 'Actions' })
-	if (await actions.count() > 0) {
+	const actions = page
+		.getByTestId('cn-detail-page-actions')
+		.getByRole('button', { name: 'Actions' })
+	if ((await actions.count()) > 0) {
 		await actions.click()
 	}
 	await expect(page.getByText('Override a requirement')).toHaveCount(0)

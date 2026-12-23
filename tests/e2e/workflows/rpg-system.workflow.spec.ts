@@ -194,11 +194,18 @@ test.beforeAll(async () => {
 	ids.xpCost = await effect(names.xpCost, 10, 'negative', [ids.xp])
 	ids.strPlus3 = await effect(names.strPlus3, 3, 'positive', [ids.strength])
 	ids.strPlus5 = await effect(names.strPlus5, 5, 'positive', [ids.strength])
-	ids.arcanePlus10 = await effect(fixtureName('Arcane Power +10'), 10, 'positive', [
-		ids.arcane,
+	ids.arcanePlus10 = await effect(
+		fixtureName('Arcane Power +10'),
+		10,
+		'positive',
+		[ids.arcane],
+	)
+	ids.attackPlus1 = await effect(fixtureName('Attack +1'), 1, 'positive', [
+		ids.attack,
 	])
-	ids.attackPlus1 = await effect(fixtureName('Attack +1'), 1, 'positive', [ids.attack])
-	ids.hpMinus2 = await effect(fixtureName('-2 HP (Curse)'), 2, 'negative', [ids.hp])
+	ids.hpMinus2 = await effect(fixtureName('-2 HP (Curse)'), 2, 'negative', [
+		ids.hp,
+	])
 	ids.hpPlus3 = await effect(fixtureName('+3 HP'), 3, 'positive', [ids.hp])
 	ids.hpMinus5 = await effect(fixtureName('-5 HP'), 5, 'negative', [ids.hp])
 	ids.hpPlus1 = await effect(fixtureName('+1 HP'), 1, 'positive', [ids.hp])
@@ -226,11 +233,20 @@ test.beforeAll(async () => {
 		requiredSkills: [ids.basic],
 		requiredScore: 5,
 	})
-	ids.warrior = await make('skill', { name: names.warrior, effects: [ids.strPlus3] })
-	ids.barbarian = await make('skill', { name: names.barbarian, effects: [ids.strPlus3] })
+	ids.warrior = await make('skill', {
+		name: names.warrior,
+		effects: [ids.strPlus3],
+	})
+	ids.barbarian = await make('skill', {
+		name: names.barbarian,
+		effects: [ids.strPlus3],
+	})
 
 	// Items, conditions and an event.
-	ids.gauntlets = await make('item', { name: names.gauntlets, effects: [ids.strPlus5] })
+	ids.gauntlets = await make('item', {
+		name: names.gauntlets,
+		effects: [ids.strPlus5],
+	})
 	ids.vecna = await make('item', {
 		name: names.vecna,
 		unique: true,
@@ -241,10 +257,22 @@ test.beforeAll(async () => {
 		unique: false,
 		effects: [ids.attackPlus1],
 	})
-	ids.vampiric = await make('condition', { name: names.vampiric, effects: [ids.hpMinus2] })
-	ids.blessed = await make('condition', { name: names.blessed, effects: [ids.hpPlus3] })
-	ids.cursed = await make('condition', { name: names.cursed, effects: [ids.hpMinus2] })
-	ids.poisoned = await make('condition', { name: names.poisoned, effects: [ids.hpMinus5] })
+	ids.vampiric = await make('condition', {
+		name: names.vampiric,
+		effects: [ids.hpMinus2],
+	})
+	ids.blessed = await make('condition', {
+		name: names.blessed,
+		effects: [ids.hpPlus3],
+	})
+	ids.cursed = await make('condition', {
+		name: names.cursed,
+		effects: [ids.hpMinus2],
+	})
+	ids.poisoned = await make('condition', {
+		name: names.poisoned,
+		effects: [ids.hpMinus5],
+	})
 	ids.amulet = await make('item', {
 		name: fixtureName('Amulet of health'),
 		effects: [ids.hpPlus3],
@@ -268,8 +296,14 @@ test.beforeAll(async () => {
 		name: fixtureName('Hardy one'),
 		skills: [ids.hardySkill],
 	})
-	ids.cleric = await make('character', { name: names.cleric, skills: [ids.healing] })
-	ids.paladin = await make('character', { name: names.paladin, skills: [ids.healing] })
+	ids.cleric = await make('character', {
+		name: names.cleric,
+		skills: [ids.healing],
+	})
+	ids.paladin = await make('character', {
+		name: names.paladin,
+		skills: [ids.healing],
+	})
 	ids.fighter = await make('character', {
 		name: names.fighter,
 		skills: [ids.warrior],
@@ -365,7 +399,9 @@ test.describe('rpg-system stat engine on the character page', () => {
 	})
 
 	// @e2e rpg-system::create-a-skill-with-effects
-	test('a skill with two effects applies both on the character', async ({ page }) => {
+	test('a skill with two effects applies both on the character', async ({
+		page,
+	}) => {
 		const sheet = await openStats(page, ids.cleric)
 
 		await expectStat(sheet, ids.mana, 0, 5)
@@ -489,7 +525,10 @@ test.describe('rpg-system stat engine on the character page', () => {
 	}) => {
 		const old = await make('ability', { name: fixtureName('Old Stat'), base: 4 })
 		const touch = await effect(fixtureName('Old touch'), 1, 'positive', [old])
-		const learned = await make('skill', { name: fixtureName('Old lore'), effects: [touch] })
+		const learned = await make('skill', {
+			name: fixtureName('Old lore'),
+			effects: [touch],
+		})
 		const veteran = await make('character', {
 			name: fixtureName('Veteran'),
 			skills: [learned],
@@ -501,9 +540,9 @@ test.describe('rpg-system stat engine on the character page', () => {
 
 		sheet = await openStats(page, veteran)
 		await expect(sheet.getByRole('alert')).toHaveCount(0)
-		await expect(row(sheet, old).locator('.character-stat-sheet__row')).not.toContainText(
-			'Base 4',
-		)
+		await expect(
+			row(sheet, old).locator('.character-stat-sheet__row'),
+		).not.toContainText('Base 4')
 		await expectStat(sheet, ids.strength, 10, 10)
 	})
 
@@ -530,7 +569,7 @@ test.describe('rpg-system stat engine on the character page', () => {
 
 test.describe('rpg-system relations on the rule pages', () => {
 	// @e2e rpg-system::characters-using-a-skill
-	test("the skill page lists the characters who learned it", async ({ page }) => {
+	test('the skill page lists the characters who learned it', async ({ page }) => {
 		await page.goto(`${BASE}/skills/${ids.healing}`)
 		const list = await scrollToWidget(page, 'Characters with this skill')
 		await expect(list).toContainText(names.cleric)

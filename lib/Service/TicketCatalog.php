@@ -72,8 +72,8 @@ class TicketCatalog {
 	 *
 	 * @param string $eventId The event.
 	 * @param string $code What was typed.
-	 * @param array<string, mixed> $registration The registration (not counted as a use).
-	 * @param string $keptCode The code the registration already uses (its window and uses are not checked again).
+	 * @param array{registrationId: string, keptCode: string} $holder The registration (not counted as a use) and the code it
+	 *        already uses (its window and uses are not checked again).
 	 *
 	 * @return array<string, mixed>|null The code.
 	 *
@@ -81,7 +81,7 @@ class TicketCatalog {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	public function matchCode(string $eventId, string $code, array $registration, string $keptCode): ?array {
+	public function matchCode(string $eventId, string $code, array $holder): ?array {
 		if ($code === '') {
 			return null;
 		}
@@ -91,8 +91,8 @@ class TicketCatalog {
 				continue;
 			}
 
-			if ((string)($row['id'] ?? '') !== $keptCode) {
-				$this->checkCode(row: $row, registrationId: (string)($registration['id'] ?? ''));
+			if ((string)($row['id'] ?? '') !== $holder['keptCode']) {
+				$this->checkCode(row: $row, registrationId: $holder['registrationId']);
 			}
 
 			return $row;

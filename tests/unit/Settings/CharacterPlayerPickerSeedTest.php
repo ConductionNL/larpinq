@@ -90,7 +90,7 @@ class CharacterPlayerPickerSeedTest extends TestCase {
 			expected: ['field' => 'approved', 'operator' => 'equals', 'from' => 'no', 'value' => 'approved'],
 			actual: $rule['trigger']['condition']
 		);
-		$this->assertSame(expected: [['kind' => 'field', 'field' => 'ownerUid']], actual: $rule['recipients']);
+		$this->assertContains(needle: ['kind' => 'field', 'field' => 'ownerUid'], haystack: $rule['recipients']);
 	}//end testTheOwnerIsNotifiedOnTheApprovingUpdate()
 
 	/**

@@ -32,36 +32,64 @@ afterEach(() => {
 
 describe('registration changes', () => {
 	it('reads a non-JSON success as empty data', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.reject(new SyntaxError('x')) })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			json: () => Promise.reject(new SyntaxError('x')),
+		})
 
 		expect(await fetchChanges('r1')).toEqual({ ok: true, data: {}, message: '' })
 	})
 
 	it('reads a JSON null success as empty data', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(null) })
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: () => Promise.resolve(null) })
 
 		expect(await fetchChanges('r1')).toEqual({ ok: true, data: {}, message: '' })
 	})
 
 	it('fails with no message when the refusal carries none or is not JSON', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: () => Promise.resolve({}) })
-		expect(await acceptTransfer('r1')).toEqual({ ok: false, data: {}, message: '' })
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: false, json: () => Promise.resolve({}) })
+		expect(await acceptTransfer('r1')).toEqual({
+			ok: false,
+			data: {},
+			message: '',
+		})
 
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: () => Promise.reject(new SyntaxError('x')) })
-		expect(await acceptTransfer('r1')).toEqual({ ok: false, data: {}, message: '' })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: false,
+			json: () => Promise.reject(new SyntaxError('x')),
+		})
+		expect(await acceptTransfer('r1')).toEqual({
+			ok: false,
+			data: {},
+			message: '',
+		})
 	})
 
 	it('posts nothing without a registration id', async () => {
 		const fetch = vi.fn()
 		globalThis.fetch = fetch
 
-		expect(await addParticipant('', 'Bo')).toEqual({ ok: false, data: {}, message: '' })
-		expect(await offerTransfer(undefined, 'bo')).toEqual({ ok: false, data: {}, message: '' })
+		expect(await addParticipant('', 'Bo')).toEqual({
+			ok: false,
+			data: {},
+			message: '',
+		})
+		expect(await offerTransfer(undefined, 'bo')).toEqual({
+			ok: false,
+			data: {},
+			message: '',
+		})
 		expect(fetch).not.toHaveBeenCalled()
 	})
 
 	it('sends an empty name and account for missing input', async () => {
-		const fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
+		const fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
 		globalThis.fetch = fetch
 
 		await addParticipant('r1', null)
@@ -81,11 +109,20 @@ describe('registration choices', () => {
 	})
 
 	it('asks for the offer without a code query for a blank code', async () => {
-		const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({ ticketTypes: [] }) })
+		const fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			json: () => Promise.resolve({ ticketTypes: [] }),
+		})
 		globalThis.fetch = fetch
 
-		expect(await fetchOffer('r1', '   ')).toEqual({ state: 'ok', ticketTypes: [] })
-		expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/larpinq/api/registrations/r1/offer')
+		expect(await fetchOffer('r1', '   ')).toEqual({
+			state: 'ok',
+			ticketTypes: [],
+		})
+		expect(fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/larpinq/api/registrations/r1/offer',
+		)
 	})
 
 	it('reads no counts without an event id', async () => {
@@ -98,7 +135,11 @@ describe('registration choices', () => {
 
 	it('sends no options when choices are missing', () => {
 		expect(choiceBody(undefined)).toEqual({ options: [] })
-		expect(choiceBody({ options: 'one', ticketType: 7, code: ' X ' })).toEqual({ options: [], ticketType: '7', code: 'X' })
+		expect(choiceBody({ options: 'one', ticketType: 7, code: ' X ' })).toEqual({
+			options: [],
+			ticketType: '7',
+			code: 'X',
+		})
 	})
 
 	it('prints in euros without a currency and nothing for an unknown currency', () => {
@@ -116,14 +157,30 @@ describe('player attendance', () => {
 	})
 
 	it('reads a missing count and events as none', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({ count: 'many', events: 'x' }) })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			json: () => Promise.resolve({ count: 'many', events: 'x' }),
+		})
 
-		expect(await fetchPlayerAttendance('p1')).toEqual({ state: 'ok', count: 0, events: [] })
+		expect(await fetchPlayerAttendance('p1')).toEqual({
+			state: 'ok',
+			count: 0,
+			events: [],
+		})
 	})
 
 	it('reads a null answer as no history', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve(null) })
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			json: () => Promise.resolve(null),
+		})
 
-		expect(await fetchPlayerAttendance('p1')).toEqual({ state: 'ok', count: 0, events: [] })
+		expect(await fetchPlayerAttendance('p1')).toEqual({
+			state: 'ok',
+			count: 0,
+			events: [],
+		})
 	})
 })

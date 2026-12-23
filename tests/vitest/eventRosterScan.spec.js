@@ -128,13 +128,11 @@ describe('EventRoster scan: typed codes', () => {
 	})
 
 	it('does not resend the code whose answer is still shown, and does once it is gone', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValue({
-				ok: false,
-				status: 404,
-				json: async () => ({ status: 'unknown' }),
-			})
+		globalThis.fetch = vi.fn().mockResolvedValue({
+			ok: false,
+			status: 404,
+			json: async () => ({ status: 'unknown' }),
+		})
 		const self = view()
 
 		await self.submitCode(CODE)
@@ -267,5 +265,71 @@ describe('EventRoster scan: the camera', () => {
 
 		expect(self.scanOpen).toBe(true)
 		expect(self.cameraOn).toBe(false)
+	})
+	it('stays off when the detector cannot list its formats', async () => {
+		globalThis.BarcodeDetector = class {}
+		const getUserMedia = vi.fn()
+		vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
+		const self = view()
+
+		await self.toggleScan()
+
+		expect(self.cameraOn).toBe(false)
+		expect(getUserMedia).not.toHaveBeenCalled()
+	})
+
+	it('stays off when asking the detector for its formats fails', async () => {
+		globalThis.BarcodeDetector = class {
+			static async getSupportedFormats() {
+				throw new Error('unsupported')
+			}
+		}
+		const getUserMedia = vi.fn()
+		vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
+		const self = view()
+
+		await self.toggleScan()
+
+		expect(self.cameraOn).toBe(false)
+		expect(getUserMedia).not.toHaveBeenCalled()
+	})
+
+	it('stops the camera it got when the panel closed while waiting', async () => {
+		globalThis.BarcodeDetector = class {
+			static async getSupportedFormats() {
+				return ['qr_code']
+			}
+		}
+		const camera = stream()
+		vi.stubGlobal('navigator', {
+			mediaDevices: { getUserMedia: vi.fn().mockResolvedValue(camera) },
+		})
+		const self = view({ scanOpen: false })
+
+		await self.startCamera()
+
+		expect(camera.track.stop).toHaveBeenCalled()
+		expect(self.stream).toBeNull()
+		expect(self.cameraOn).toBe(false)
+	})
+
+	it('reads no frame while a code is being sent or without a video', async () => {
+		const detector = { detect: vi.fn() }
+
+		await view({ scanBusy: true, $refs: { scanVideo: {} } }).detectFrame(
+			detector,
+		)
+		await view().detectFrame(detector)
+
+		expect(detector.detect).not.toHaveBeenCalled()
+	})
+
+	it('skips a frame the detector cannot read', async () => {
+		const detector = { detect: vi.fn().mockRejectedValue(new Error('busy')) }
+		const self = view({ $refs: { scanVideo: {} } })
+		self.submitCode = vi.fn()
+
+		await expect(self.detectFrame(detector)).resolves.toBeUndefined()
+		expect(self.submitCode).not.toHaveBeenCalled()
 	})
 })

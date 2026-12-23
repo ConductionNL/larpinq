@@ -69,15 +69,15 @@ class GoldenRegisterMapper {
 	}//end __construct()
 
 	/**
-	 * All registers.
+	 * All registers, with OpenRegister's RegisterMapper::findAll() signature.
 	 *
-	 * @param bool $_rbac         Whether RBAC applies.
-	 * @param bool $_multitenancy Whether multitenancy applies.
+	 * @param array|null $filters       The filters.
+	 * @param bool       $_multitenancy Whether multitenancy applies.
 	 *
 	 * @return array<int,GoldenSerialisable> The registers.
 	 */
-	public function findAll(bool $_rbac = true, bool $_multitenancy = true): array {
-		$this->calls[] = ['findAll', $_rbac, $_multitenancy];
+	public function findAll(?array $filters = [], bool $_multitenancy = true): array {
+		$this->calls[] = ['findAll', $filters, $_multitenancy];
 		if ($this->registers === null) {
 			throw new \RuntimeException('database gone');
 		}

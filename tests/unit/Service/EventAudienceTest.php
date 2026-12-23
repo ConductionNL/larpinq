@@ -64,13 +64,13 @@ class EventAudienceTest extends TestCase {
 		$checkedIn = ['c1' => true];
 		$registration = ['status' => 'accepted', 'paymentState' => 'open', 'ticketType' => 't1', 'character' => 'c1'];
 
-		$this->assertTrue($audience->matches(registration: $registration, audience: $all, roles: $roles, checkedIn: $checkedIn));
-		$this->assertFalse($audience->matches(registration: array_merge($registration, ['status' => 'waitlisted']), audience: $all, roles: $roles, checkedIn: $checkedIn));
-		$this->assertFalse($audience->matches(registration: array_merge($registration, ['paymentState' => 'paid']), audience: $all, roles: $roles, checkedIn: $checkedIn));
-		$this->assertFalse($audience->matches(registration: array_merge($registration, ['ticketType' => 't2']), audience: $all, roles: $roles, checkedIn: $checkedIn));
-		$this->assertFalse($audience->matches(registration: array_merge($registration, ['character' => 'c9']), audience: $all, roles: $roles, checkedIn: $checkedIn));
+		$this->assertTrue($audience->matches(registration: $registration, audience: $all, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]));
+		$this->assertFalse($audience->matches(registration: array_merge($registration, ['status' => 'waitlisted']), audience: $all, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]));
+		$this->assertFalse($audience->matches(registration: array_merge($registration, ['paymentState' => 'paid']), audience: $all, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]));
+		$this->assertFalse($audience->matches(registration: array_merge($registration, ['ticketType' => 't2']), audience: $all, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]));
+		$this->assertFalse($audience->matches(registration: array_merge($registration, ['character' => 'c9']), audience: $all, lookups: ['roles' => $roles, 'checkedIn' => $checkedIn]));
 
 		$plain = ['statuses' => ['accepted'], 'checkedIn' => false, 'paymentOpen' => false, 'ticketRoles' => []];
-		$this->assertTrue($audience->matches(registration: ['status' => 'accepted'], audience: $plain, roles: [], checkedIn: []));
+		$this->assertTrue($audience->matches(registration: ['status' => 'accepted'], audience: $plain, lookups: ['roles' => [], 'checkedIn' => []]));
 	}//end testARegistrationMatchesEveryRule()
 }//end class

@@ -33,6 +33,8 @@ When OpenRegister has organisations, larpinq SHALL send the active organisation 
 
 #### Scenario: Two organisations on one instance
 
+@e2e exclude needs two organisations behind the nc-vue tenant switcher; the list scoping is OpenRegister's multi-tenancy, larpinq's part (every object request carries the active organisation, and a switch clears the cached lists) is covered by tests/vitest/objectStoreTenant.spec.js "the constructed store resolves the UUID through the closure (header-stamp path)" and tests/vitest/tenantSwitchScenarios.spec.js "clears the caches and stamps tenant B on the next fetch" (vitest)
+
 - GIVEN organisations "De Zuiderlanden" and "Noordwacht" on one instance
 - AND game master Anna is active in "De Zuiderlanden"
 - WHEN she opens the character list
@@ -87,6 +89,8 @@ The phone pages SHALL offer a language switch with Nederlands and English, as Lr
 larpinq SHALL be published under the European Union Public Licence 1.2. `appinfo/info.xml`, `publiccode.yml` and the `LICENSE` file SHALL name the same licence, and the source SHALL be public in the repository that `appinfo/info.xml` links to. (adm-open-source)
 
 #### Scenario: Every licence statement names EUPL-1.2
+
+@e2e exclude covered by tests/unit/AppInfo/PackagingStatementsTest.php::testEveryLicenceStatementNamesEupl12 (phpunit)
 
 - GIVEN the larpinq release an organiser downloads
 - WHEN they read `appinfo/info.xml`, `publiccode.yml` and `LICENSE`

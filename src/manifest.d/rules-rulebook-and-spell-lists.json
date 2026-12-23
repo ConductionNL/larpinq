@@ -7,7 +7,8 @@
 			"title": "Skill lists",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"defaultOrder": "-@self.created",
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "larping_skill_list",
 				"rowRoute": "SkillListDetail",

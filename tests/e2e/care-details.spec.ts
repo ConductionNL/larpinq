@@ -35,7 +35,10 @@ const RUN = `care${Date.now().toString(36)}`
 const BASE = '/apps/larpinq'
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 const OBJECTS = `${OR_OBJECTS_API}/larpinq`
 const ALLERGY = `hazelnuts-${RUN}`
 const CONTACT = `Joost de Vries ${RUN}`
@@ -59,7 +62,11 @@ function apiAs(user: User): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
+		httpCredentials: {
+			username: user.username,
+			password: user.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -81,8 +88,16 @@ async function pageAs(browser: Browser, user: User): Promise<Page> {
  * @param data The object.
  * @return The new id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await postInInitialState(admin, `${OBJECTS}/${schema}`, data, JSON_HEADERS)
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await postInInitialState(
+		admin,
+		`${OBJECTS}/${schema}`,
+		data,
+		JSON_HEADERS,
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 	const json = await res.json()
 	const id = String(json?.id ?? json?.['@self']?.id)
@@ -97,7 +112,11 @@ test.beforeAll(async () => {
 	for (const user of [anna, karel]) {
 		const res = await admin.post('/ocs/v2.php/cloud/users', {
 			headers: OCS,
-			form: { userid: user.username, password: user.password, 'groups[]': 'larpers' },
+			form: {
+				userid: user.username,
+				password: user.password,
+				'groups[]': 'larpers',
+			},
 		})
 		expect(res.status(), `create ${user.username}`).toBe(200)
 	}
@@ -116,22 +135,34 @@ test.beforeAll(async () => {
 		endDate: new Date(Date.now() + 7 * day).toISOString(),
 		careRetentionDays: 30,
 	})
-	await create('larping_registration', { event: eventId, player: playerId, playerUid: anna.username, status: 'accepted' })
+	await create('larping_registration', {
+		event: eventId,
+		player: playerId,
+		playerUid: anna.username,
+		status: 'accepted',
+	})
 })
 
 test.afterAll(async () => {
 	if (!admin) return
-	const records = await admin.get(`${OBJECTS}/larping_event_care_record?event=${eventId}&_limit=100`, { headers: OCS })
+	const records = await admin.get(
+		`${OBJECTS}/larping_event_care_record?event=${eventId}&_limit=100`,
+		{ headers: OCS },
+	)
 	if (records.ok()) {
-		for (const row of ((await records.json())?.results ?? [])) {
-			created.unshift(`${OBJECTS}/larping_event_care_record/${row.id ?? row['@self']?.id}`)
+		for (const row of (await records.json())?.results ?? []) {
+			created.unshift(
+				`${OBJECTS}/larping_event_care_record/${row.id ?? row['@self']?.id}`,
+			)
 		}
 	}
 	for (const url of created) {
 		await admin.delete(url, { headers: OCS }).catch(() => undefined)
 	}
 	for (const user of [anna, karel]) {
-		await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS }).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS })
+			.catch(() => undefined)
 	}
 	await admin.dispose()
 })
@@ -143,8 +174,13 @@ test.describe('players-care-details-and-erasure pages', () => {
 	test('Anna sees her care details on her player page', async ({ browser }) => {
 		const page = await pageAs(browser, anna)
 		try {
-			await page.goto(`${BASE}/players/${playerId}`, { waitUntil: 'domcontentloaded' })
-			const care = page.locator('[data-widget-id="player-care"]').or(page.getByRole('region', { name: 'Care details' })).first()
+			await page.goto(`${BASE}/players/${playerId}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			const care = page
+				.locator('[data-widget-id="player-care"]')
+				.or(page.getByRole('region', { name: 'Care details' }))
+				.first()
 			await expect(care).toBeVisible({ timeout: 30_000 })
 			await expect(care).toContainText(ALLERGY)
 			await expect(care).toContainText(CONTACT)
@@ -157,8 +193,13 @@ test.describe('players-care-details-and-erasure pages', () => {
 	 * @e2e player-care-details::anna-records-her-allergy
 	 */
 	test('a game master sees them on her player page', async ({ page }) => {
-		await page.goto(`${BASE}/players/${playerId}`, { waitUntil: 'domcontentloaded' })
-		const care = page.locator('[data-widget-id="player-care"]').or(page.getByRole('region', { name: 'Care details' })).first()
+		await page.goto(`${BASE}/players/${playerId}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		const care = page
+			.locator('[data-widget-id="player-care"]')
+			.or(page.getByRole('region', { name: 'Care details' }))
+			.first()
 		await expect(care).toBeVisible({ timeout: 30_000 })
 		await expect(care).toContainText(ALLERGY)
 	})
@@ -169,8 +210,12 @@ test.describe('players-care-details-and-erasure pages', () => {
 	test('player Karel sees no care field on her page', async ({ browser }) => {
 		const page = await pageAs(browser, karel)
 		try {
-			await page.goto(`${BASE}/players/${playerId}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText(`${RUN} Anna de Vries`).first()).toBeVisible({ timeout: 30_000 })
+			await page.goto(`${BASE}/players/${playerId}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(page.getByText(`${RUN} Anna de Vries`).first()).toBeVisible(
+				{ timeout: 30_000 },
+			)
 			await expect(page.getByText(ALLERGY)).toHaveCount(0)
 			await expect(page.getByText(CONTACT)).toHaveCount(0)
 		} finally {
@@ -181,8 +226,12 @@ test.describe('players-care-details-and-erasure pages', () => {
 	/**
 	 * @e2e player-care-details::first-aid-checks-the-list
 	 */
-	test('a game master finds Anna in the Care details list of the event', async ({ page }) => {
-		await page.goto(`${BASE}/events/${eventId}`, { waitUntil: 'domcontentloaded' })
+	test('a game master finds Anna in the Care details list of the event', async ({
+		page,
+	}) => {
+		await page.goto(`${BASE}/events/${eventId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const list = await scrollToWidget(page, 'Care details')
 		await expect(list).toBeVisible({ timeout: 30_000 })
 		await expect(list).toContainText(ALLERGY, { timeout: 30_000 })
@@ -199,7 +248,10 @@ test.describe('players-care-details-and-erasure pages', () => {
 	test('Karel cannot read the care records of the event', async () => {
 		const asKarel = await apiAs(karel)
 		try {
-			const res = await asKarel.get(`${OBJECTS}/larping_event_care_record?event=${eventId}`, { headers: OCS })
+			const res = await asKarel.get(
+				`${OBJECTS}/larping_event_care_record?event=${eventId}`,
+				{ headers: OCS },
+			)
 			const rows = res.ok() ? ((await res.json())?.results ?? []) : []
 			expect(rows).toHaveLength(0)
 		} finally {

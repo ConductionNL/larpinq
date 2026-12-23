@@ -207,3 +207,81 @@ describe('skillTreeGraph — availability mapping from the server report', () =>
 		expect(state.h3).toBe('unknown')
 	})
 })
+
+describe('skillTreeGraph edges', () => {
+	it('reads object references by id or @self id and drops empty ones', () => {
+		expect(
+			idList([{ id: 'a' }, { '@self': { id: 'b' } }, {}, null, 7, '']),
+		).toEqual(['a', 'b', 'null', '7'])
+	})
+
+	it('indexes names, falling back to the id, and skips items without one', () => {
+		expect(
+			indexNames([
+				{ id: 1, name: 'Strength' },
+				{ id: 2 },
+				{ name: 'x' },
+				null,
+			]),
+		).toEqual({ 1: 'Strength', 2: '2' })
+		expect(indexNames(undefined)).toEqual({})
+	})
+
+	it('treats a missing skill list or report as nothing to colour', () => {
+		expect(
+			computeStateBySkill({
+				skills: undefined,
+				ownedIds: new Set(),
+				report: null,
+			}),
+		).toEqual({})
+		expect(
+			computeStateBySkill({
+				skills: [{ id: 's1' }],
+				ownedIds: new Set(),
+				report: { budget: { ok: false } },
+			}),
+		).toEqual({ s1: 'unknown' })
+	})
+
+	it('locks a skill whose requirements pass when the XP budget does not', () => {
+		expect(
+			computeStateBySkill({
+				skills: [{ id: 's1' }],
+				ownedIds: new Set(),
+				report: {
+					budget: { ok: false },
+					requirements: [{ skill: 's1', status: 'passed' }],
+				},
+			}),
+		).toEqual({ s1: 'locked' })
+	})
+
+	it('builds nodes without names or a state map, with every requirement kind', () => {
+		const [node] = buildNodes({
+			skills: [
+				{
+					id: 's1',
+					requiredStats: ['a1'],
+					requiredScore: '3',
+					requiredConditions: ['c1'],
+					requiredEffects: ['e1'],
+				},
+			],
+		})
+
+		expect(node).toEqual({
+			id: 's1',
+			name: 's1',
+			setting: undefined,
+			requiredSkills: [],
+			requiredStats: [{ id: 'a1', name: 'a1' }],
+			requiredScore: 3,
+			requiredConditions: [{ id: 'c1', name: 'c1' }],
+			requiredEffects: [{ id: 'e1', name: 'e1' }],
+			state: 'unknown',
+		})
+		expect(buildNodes({ skills: null })).toEqual([])
+		expect(computeTiers(null)).toEqual([])
+	})
+})

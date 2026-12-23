@@ -4,11 +4,11 @@
  *
  * The app entry (src/main.js): builds the effective manifest from the bundled
  * manifest, the manifest.d fragments and the menu layout, gates the imports
- * for a user who may not import, and boots on CnAppRoot in one call through
- * the library's mountCnApp, with App.vue as the root, the kind-tagged
- * registry, the library's page types, the app's icons, pinia and vue-router's
- * factories. The router, its base, the icon and translation registration and
- * the t / n mixin are mountCnApp's work and are tested in the library.
+ * for a user who may not import, registers the app's icons, and boots on
+ * CnAppRoot in one call through the library's mountCnApp, with App.vue as the
+ * root, the kind-tagged registry, the library's page types, pinia and
+ * vue-router's factories. The router, its base, the translation registration
+ * and the t / n mixin are mountCnApp's work and are tested in the library.
  *
  * @spec openspec/specs/app-manifest/spec.md#requirement-cnapproot-shall-be-the-boot-entry-point
  */
@@ -25,9 +25,11 @@ const seen = vi.hoisted(() => ({}))
 function reset(options = {}) {
 	Object.assign(seen, {
 		widgets: 0,
-		loadTranslations: options.loadTranslations ?? (() => Promise.reject(new Error('404'))),
+		loadTranslations:
+			options.loadTranslations ?? (() => Promise.reject(new Error('404'))),
 		builds: [],
 		mounts: [],
+		icons: [],
 		gameMaster: options.gameMaster ?? false,
 		warnings: [],
 	})
@@ -43,28 +45,42 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		return {
 			pages: [
 				{ id: 'dashboard', route: '/', type: 'dashboard' },
-				{ id: 'characters', route: '/characters', type: 'index', config: { showMassImport: true, headerActions: [{ id: 'import-campaign' }, { id: 'export' }] } },
+				{
+					id: 'characters',
+					route: '/characters',
+					type: 'index',
+					config: {
+						showMassImport: true,
+						headerActions: [{ id: 'import-campaign' }, { id: 'export' }],
+					},
+				},
 				{ id: 'character', route: '/characters/:id', type: 'detail' },
 			],
 		}
 	},
 	defaultPageTypes: Object.freeze({ index: 'IndexType' }),
 	mountCnApp: (target, options) => {
-		seen.mounts.push({ target, options })
+		seen.mounts.push({ target, options, iconsBefore: seen.icons.length })
 		return { app: {}, router: {} }
 	},
 	registerBuiltinDashboardWidgets: () => {
 		seen.widgets++
+	},
+	registerIcons: (icons) => {
+		seen.icons.push(icons)
 	},
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('gridstack/dist/gridstack.min.css', () => ({}))
 vi.mock('../../src/assets/app.css', () => ({}))
 vi.mock('../../src/App.vue', () => ({ default: { name: 'AppStub' } }))
-vi.mock('../../src/registry.js', () => ({ default: Object.freeze({ WorldSwitcher: { kind: 'section' } }) }))
+vi.mock('../../src/registry.js', () => ({
+	default: Object.freeze({ WorldSwitcher: { kind: 'section' } }),
+}))
 vi.mock('../../src/icons.js', () => ({ default: { Account: 'mdi-account' } }))
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (app === 'larpinq' && key === 'isGameMaster' ? seen.gameMaster : fallback),
+	loadState: (app, key, fallback) =>
+		app === 'larpinq' && key === 'isGameMaster' ? seen.gameMaster : fallback,
 }))
 vi.mock('@nextcloud/l10n', () => ({
 	loadTranslations: (app, callback) => seen.loadTranslations(app, callback),
@@ -153,7 +169,11 @@ describe('main entry', () => {
 	it('builds the manifest from the bundled manifest, the sorted fragments and the menu layout', async () => {
 		await loadEntry()
 
-		expect(seen.context).toEqual({ dir: './manifest.d', deep: false, pattern: /\.json$/ })
+		expect(seen.context).toEqual({
+			dir: './manifest.d',
+			deep: false,
+			pattern: /\.json$/,
+		})
 		expect(seen.builds).toHaveLength(1)
 		expect(seen.builds[0].fragments).toEqual([{ id: 'a' }, { id: 'b' }])
 		expect(Array.isArray(seen.builds[0].bundled.pages)).toBe(true)
@@ -163,14 +183,20 @@ describe('main entry', () => {
 	it('removes the imports for a user who may not import', async () => {
 		const { options } = await loadEntry()
 
-		expect(options.manifest.pages[1].config).toEqual({ showMassImport: false, headerActions: [{ id: 'export' }] })
+		expect(options.manifest.pages[1].config).toEqual({
+			showMassImport: false,
+			headerActions: [{ id: 'export' }],
+		})
 	})
 
 	it('keeps the imports for a game master', async () => {
 		reset({ gameMaster: true })
 		const { options } = await loadEntry()
 
-		expect(options.manifest.pages[1].config).toEqual({ showMassImport: true, headerActions: [{ id: 'import-campaign' }, { id: 'export' }] })
+		expect(options.manifest.pages[1].config).toEqual({
+			showMassImport: true,
+			headerActions: [{ id: 'import-campaign' }, { id: 'export' }],
+		})
 	})
 
 	it('boots once on #content through mountCnApp, with App.vue as the root', async () => {
@@ -183,10 +209,18 @@ describe('main entry', () => {
 		expect(options.rootComponent).toEqual({ name: 'AppStub' })
 		expect(options.registry).toEqual({ WorldSwitcher: { kind: 'section' } })
 		expect(options.pageTypes).toEqual({ index: 'IndexType' })
-		expect(options.icons).toEqual({ Account: 'mdi-account' })
+		// gate-60 (ADR-077 rule 3): the icons are registered by an explicit
+		// registerIcons() call before mount, not through mountCnApp's option.
+		expect(seen.icons).toEqual([{ Account: 'mdi-account' }])
+		expect(seen.mounts[0].iconsBefore).toBe(1)
+		expect(options.icons).toBeUndefined()
 		expect(options.plugins).toEqual([pinia])
 		expect(options.vueRouter).toEqual({ createRouter, createWebHistory })
 		expect(options.router).toBeUndefined()
-		expect(options.manifest.pages.map((page) => page.id)).toEqual(['dashboard', 'characters', 'character'])
+		expect(options.manifest.pages.map((page) => page.id)).toEqual([
+			'dashboard',
+			'characters',
+			'character',
+		])
 	})
 })

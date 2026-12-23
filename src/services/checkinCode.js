@@ -234,7 +234,10 @@ const RESULT_MESSAGES = {
 		ok: false,
 		text: t('larpinq', 'Too many attempts. Wait a moment and try again.'),
 	}),
-	failed: (t) => ({ ok: false, text: t('larpinq', 'Check-in failed. Try again.') }),
+	failed: (t) => ({
+		ok: false,
+		text: t('larpinq', 'Check-in failed. Try again.'),
+	}),
 }
 
 /**

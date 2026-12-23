@@ -20,35 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
-use RuntimeException;
-
 /**
  * A refused resubmission, with the HTTP status the controller answers.
  *
  * @spec openspec/specs/character-management/spec.md
  */
-class ResubmissionRefusedException extends RuntimeException {
-
-	/**
-	 * Constructor.
-	 *
-	 * @param string $message The reason, in English.
-	 * @param int    $status  The HTTP status to answer.
-	 *
-	 * @spec openspec/specs/character-management/spec.md
-	 */
-	public function __construct(string $message, private readonly int $status) {
-		parent::__construct(message: $message);
-	}//end __construct()
-
-	/**
-	 * The HTTP status to answer.
-	 *
-	 * @return int The status.
-	 *
-	 * @spec openspec/specs/character-management/spec.md
-	 */
-	public function getStatus(): int {
-		return $this->status;
-	}//end getStatus()
+class ResubmissionRefusedException extends StatusRefusedException {
 }//end class

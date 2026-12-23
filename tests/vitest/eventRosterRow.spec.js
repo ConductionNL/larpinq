@@ -40,9 +40,19 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
  */
 async function setStatus(answer, status) {
 	globalThis.OC = { requestToken: 'token-1' }
-	globalThis.fetch = async () => ({ ok: answer.ok, status: 200, json: async () => answer.body })
+	globalThis.fetch = async () => ({
+		ok: answer.ok,
+		status: 200,
+		json: async () => answer.body,
+	})
 	vi.spyOn(console, 'error').mockImplementation(() => {})
-	const row = { character: 'c1', status: 'registered', checkedInAt: 'before', checkedInBy: 'before', name: 'Mira' }
+	const row = {
+		character: 'c1',
+		status: 'registered',
+		checkedInAt: 'before',
+		checkedInBy: 'before',
+		name: 'Mira',
+	}
 	const self = { eventId: 'e1', saving: 'x' }
 	await EventRoster.methods.setStatus.call(self, row, status)
 	return { row, saving: self.saving }
@@ -56,21 +66,50 @@ describe('EventRoster setStatus row update', () => {
 	it.each([
 		[
 			'saved with stamps',
-			{ ok: true, body: { status: 'checked-in', checkedInAt: '2026-12-01T10:00:00+00:00', checkedInBy: 'gm' } },
+			{
+				ok: true,
+				body: {
+					status: 'checked-in',
+					checkedInAt: '2026-12-01T10:00:00+00:00',
+					checkedInBy: 'gm',
+				},
+			},
 			'checked-in',
-			{ character: 'c1', status: 'checked-in', checkedInAt: '2026-12-01T10:00:00+00:00', checkedInBy: 'gm', checkedOutAt: '', checkedOutBy: '', name: 'Mira' },
+			{
+				character: 'c1',
+				status: 'checked-in',
+				checkedInAt: '2026-12-01T10:00:00+00:00',
+				checkedInBy: 'gm',
+				checkedOutAt: '',
+				checkedOutBy: '',
+				name: 'Mira',
+			},
 		],
 		[
 			'saved without fields',
 			{ ok: true, body: {} },
 			'no-show',
-			{ character: 'c1', status: 'no-show', checkedInAt: '', checkedInBy: '', checkedOutAt: '', checkedOutBy: '', name: 'Mira' },
+			{
+				character: 'c1',
+				status: 'no-show',
+				checkedInAt: '',
+				checkedInBy: '',
+				checkedOutAt: '',
+				checkedOutBy: '',
+				name: 'Mira',
+			},
 		],
 		[
 			'refused',
 			{ ok: false, body: { status: 'checked-in' } },
 			'checked-in',
-			{ character: 'c1', status: 'registered', checkedInAt: 'before', checkedInBy: 'before', name: 'Mira' },
+			{
+				character: 'c1',
+				status: 'registered',
+				checkedInAt: 'before',
+				checkedInBy: 'before',
+				name: 'Mira',
+			},
 		],
 	])('%s', async (name, answer, status, row) => {
 		expect(await setStatus(answer, status)).toEqual({ row, saving: null })

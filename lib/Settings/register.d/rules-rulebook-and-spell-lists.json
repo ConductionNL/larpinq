@@ -46,6 +46,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this list belongs to. Empty means shared across all worlds.",
             "visible": false
@@ -99,6 +100,7 @@
         }
       },
       "skill": {
+        "slug": "larping_skill",
         "version": "1.3.1",
         "properties": {
           "list": {
@@ -118,6 +120,7 @@
         }
       },
       "item": {
+        "slug": "larping_item",
         "version": "2.2.0",
         "properties": {
           "hiddenFromRulebook": {

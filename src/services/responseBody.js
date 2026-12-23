@@ -59,6 +59,23 @@ export async function refusalOf(response) {
 }
 
 /**
+ * The outcome of a write: ok, or the server's refusal message.
+ *
+ * @param {Response} response The fetch response.
+ * @return {Promise<{ok: boolean, message: string}>} The outcome.
+ *
+ * @spec openspec/specs/character-builds/spec.md
+ * @spec openspec/specs/event-registration/spec.md
+ */
+export async function outcomeOf(response) {
+	if (response.ok) {
+		return { ok: true, message: '' }
+	}
+	const { message } = await refusalOf(response)
+	return { ok: false, message }
+}
+
+/**
  * The `errors` object of a refusal body, or the body itself.
  *
  * @param {unknown} refusal The parsed refusal body.
@@ -71,4 +88,21 @@ function errorsOf(refusal) {
 	return refusal?.errors && typeof refusal.errors === 'object'
 		? refusal.errors
 		: refusal
+}
+
+/**
+ * The state of a read that did not succeed: refused (403) or failed (any other
+ * non-ok answer), or null when the response is ok.
+ *
+ * @param {Response} response The fetch response.
+ * @return {{state: 'refused'|'failed'}|null} The failure state, or null.
+ *
+ * @spec openspec/specs/events-players/spec.md
+ * @spec openspec/specs/event-registration/spec.md
+ */
+export function failureOf(response) {
+	if (response.status === 403) {
+		return { state: 'refused' }
+	}
+	return response.ok ? null : { state: 'failed' }
 }

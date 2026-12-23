@@ -167,7 +167,7 @@ class EventMessagesController extends Controller {
 		}
 
 		try {
-			$queued = $this->messages->queue(message: $message, event: $event, uid: $uid);
+			$queued = $this->messages->queue(message: $message, sending: ['event' => $event, 'uid' => $uid]);
 		} catch (EventMessageRefusedException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		}

@@ -26,10 +26,7 @@ namespace OCA\Larpinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use OCP\IUser;
-use OCP\IUserSession;
 
 /**
  * When a game master marks a new player reviewed (`awaitingReview` goes from
@@ -44,13 +41,11 @@ use OCP\IUserSession;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
  *
- * @template-implements IEventListener<Event>
- *
  * @psalm-suppress UndefinedClass OpenRegister event classes are an optional dependency.
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
-class PlayerReviewListener implements IEventListener {
+class PlayerReviewListener extends StampingListener {
 
 	/**
 	 * The review stamp.
@@ -58,20 +53,6 @@ class PlayerReviewListener implements IEventListener {
 	 * @var string[]
 	 */
 	private const FIELDS = ['reviewedBy', 'reviewedAt'];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IUserSession $userSession The user session.
-	 * @param IAppConfig $config Config (player schema id).
-	 *
-	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
-	 */
-	public function __construct(
-		private readonly IUserSession $userSession,
-		private readonly IAppConfig $config,
-	) {
-	}//end __construct()
 
 	/**
 	 * Handle an OpenRegister pre-update event.

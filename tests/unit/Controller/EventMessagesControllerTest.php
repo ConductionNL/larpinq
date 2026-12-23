@@ -200,8 +200,7 @@ class EventMessagesControllerTest extends TestCase {
 	public function testSendingQueuesTheMessage(): void {
 		$this->messages->expects($this->once())->method('queue')->with(
 			array_merge($this->objects['eventmessage:'.self::MESSAGE], ['id' => self::MESSAGE]),
-			$this->objects['event:'.self::EVENT],
-			'gm'
+			['event' => $this->objects['event:'.self::EVENT], 'uid' => 'gm']
 		)->willReturn(['state' => 'queued']);
 
 		$response = $this->controller()->send(id: self::EVENT, messageId: self::MESSAGE);

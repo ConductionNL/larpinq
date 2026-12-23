@@ -40,7 +40,10 @@ afterEach(() => {
 describe('LoreArticle load', () => {
 	it('loads the article and the tree of its world', async () => {
 		const calls = fakeFetch({
-			[`${LORE}/p-1`]: { ok: true, body: { id: 'p-1', title: 'The Crown', setting: 'w-1' } },
+			[`${LORE}/p-1`]: {
+				ok: true,
+				body: { id: 'p-1', title: 'The Crown', setting: 'w-1' },
+			},
 			[`${LORE}?_limit=500&setting=w-1`]: {
 				ok: true,
 				body: {
@@ -56,9 +59,17 @@ describe('LoreArticle load', () => {
 		await LoreArticle.methods.load.call(self)
 
 		expect(calls).toEqual([`${LORE}/p-1`, `${LORE}?_limit=500&setting=w-1`])
-		expect(self.article).toEqual({ id: 'p-1', title: 'The Crown', setting: 'w-1' })
+		expect(self.article).toEqual({
+			id: 'p-1',
+			title: 'The Crown',
+			setting: 'w-1',
+		})
 		expect(self.tree).toEqual([
-			{ id: 'p-1', title: 'The Crown', children: [{ id: 'p-2', title: 'Kings', children: [] }] },
+			{
+				id: 'p-1',
+				title: 'The Crown',
+				children: [{ id: 'p-2', title: 'Kings', children: [] }],
+			},
 		])
 		expect(self.loading).toBe(false)
 	})
@@ -112,14 +123,21 @@ describe('LoreArticle load', () => {
 
 describe('LoreArticle openPage', () => {
 	it.each([
-		['another page', { id: 'p-2' }, [{ name: 'LoreArticle', params: { id: 'p-2' } }]],
+		[
+			'another page',
+			{ id: 'p-2' },
+			[{ name: 'LoreArticle', params: { id: 'p-2' } }],
+		],
 		['the current page', { id: 'p-1' }, []],
 		['a node without id', {}, []],
 		['no node', null, []],
 	])('%s', (name, node, pushed) => {
 		const push = vi.fn()
 
-		LoreArticle.methods.openPage.call({ $route: { params: { id: 'p-1' } }, $router: { push } }, node)
+		LoreArticle.methods.openPage.call(
+			{ $route: { params: { id: 'p-1' } }, $router: { push } },
+			node,
+		)
 
 		expect(push.mock.calls.map((call) => call[0])).toEqual(pushed)
 	})

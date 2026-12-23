@@ -69,9 +69,12 @@ test.describe('event-runsheet-export', () => {
 		page,
 	}) => {
 		const admin = await newApi()
-		const templates = await admin.get(`${BASE_URL}/index.php${BASE}/api/pdf/templates`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		const templates = await admin.get(
+			`${BASE_URL}/index.php${BASE}/api/pdf/templates`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		const offered = templates.ok() ? await templates.json() : null
 		test.skip(
 			offered?.available !== true || (offered?.templates ?? []).length === 0,
@@ -80,15 +83,24 @@ test.describe('event-runsheet-export', () => {
 
 		const created = await admin.post(OBJECTS, {
 			headers: JSON_HEADERS,
-			data: { name: fixtureName('Winter Court 2026'), startDate: '2026-12-11', endDate: '2026-12-13' },
+			data: {
+				name: fixtureName('Winter Court 2026'),
+				startDate: '2026-12-11',
+				endDate: '2026-12-13',
+			},
 		})
 		expect(created.ok(), await created.text()).toBe(true)
 		const eventId = String((await created.json())?.['@self']?.id ?? '')
 		try {
 			await page.goto(`${BASE_URL}/index.php${BASE}/events/${eventId}`)
 			await dismissSupportDialog(page)
-			await page.getByRole('button', { name: 'Download run sheet' }).first().click()
-			const dialog = page.getByRole('dialog').filter({ hasText: 'Download run sheet' })
+			await page
+				.getByRole('button', { name: 'Download run sheet' })
+				.first()
+				.click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ hasText: 'Download run sheet' })
 			await expect(dialog).toBeVisible({ timeout: 30_000 })
 			await dialog.getByRole('combobox').first().click()
 			await page.getByRole('option').first().click()
@@ -97,37 +109,72 @@ test.describe('event-runsheet-export', () => {
 				page.context().waitForEvent('page'),
 				dialog.getByTestId('runsheet-download').click(),
 			])
-			const answer = await opened.waitForResponse((res) => res.url().includes(`/events/${eventId}/runsheet/`))
+			const answer = await opened.waitForResponse((res) =>
+				res.url().includes(`/events/${eventId}/runsheet/`),
+			)
 			expect(answer.status()).toBe(200)
-			expect(answer.headers()['content-type'] ?? '').toContain('application/pdf')
+			expect(answer.headers()['content-type'] ?? '').toContain(
+				'application/pdf',
+			)
 			await opened.close()
 		} finally {
-			await admin.delete(`${OBJECTS}/${eventId}`, { headers: { 'OCS-APIRequest': 'true' } }).catch(() => undefined)
+			await admin
+				.delete(`${OBJECTS}/${eventId}`, {
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
 			await admin.dispose()
 		}
 	})
 
-	test('the cast holds this event\'s characters and no other event\'s', async () => {
+	test("the cast holds this event's characters and no other event's", async () => {
 		const api: APIRequestContext = await newApi()
 		const ledger = new FixtureLedger()
 		try {
 			await resolveSchemaIds(api)
-			const eventId = ledger.track('event', await createObject(api, 'event', { name: fixtureName('runsheet event') }))
-			const otherId = ledger.track('event', await createObject(api, 'event', { name: fixtureName('another event') }))
-			const cast = ledger.track('character', await createObject(api, 'character', {
-				name: fixtureName('cast member'), ocName: 'Speler Een', events: [eventId],
-			}))
-			const outsider = ledger.track('character', await createObject(api, 'character', {
-				name: fixtureName('other cast'), ocName: 'Speler Twee', events: [otherId],
-			}))
+			const eventId = ledger.track(
+				'event',
+				await createObject(api, 'event', {
+					name: fixtureName('runsheet event'),
+				}),
+			)
+			const otherId = ledger.track(
+				'event',
+				await createObject(api, 'event', {
+					name: fixtureName('another event'),
+				}),
+			)
+			const cast = ledger.track(
+				'character',
+				await createObject(api, 'character', {
+					name: fixtureName('cast member'),
+					ocName: 'Speler Een',
+					events: [eventId],
+				}),
+			)
+			const outsider = ledger.track(
+				'character',
+				await createObject(api, 'character', {
+					name: fixtureName('other cast'),
+					ocName: 'Speler Twee',
+					events: [otherId],
+				}),
+			)
 
-			const res = await api.get(`${BASE_URL}/index.php/apps/larpinq/api/events/${eventId}/roster`, {
-				headers: { 'OCS-APIRequest': 'true' },
-			})
+			const res = await api.get(
+				`${BASE_URL}/index.php/apps/larpinq/api/events/${eventId}/roster`,
+				{
+					headers: { 'OCS-APIRequest': 'true' },
+				},
+			)
 			expect(res.status(), await res.text()).toBe(200)
-			const ids = ((await res.json()).participants ?? []).map((row: { character?: string }) => String(row.character ?? ''))
-			expect(ids, 'the event\'s own character is in the cast').toContain(cast)
-			expect(ids, 'a character of another event stays out').not.toContain(outsider)
+			const ids = ((await res.json()).participants ?? []).map(
+				(row: { character?: string }) => String(row.character ?? ''),
+			)
+			expect(ids, "the event's own character is in the cast").toContain(cast)
+			expect(ids, 'a character of another event stays out').not.toContain(
+				outsider,
+			)
 		} finally {
 			await cleanupLedger(api, ledger)
 			await api.dispose()

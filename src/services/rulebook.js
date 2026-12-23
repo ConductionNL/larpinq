@@ -109,7 +109,9 @@ function sortName(row) {
 export function skillCosts(skill, lookup) {
 	const costs = []
 	for (const effectId of asList(skill?.effects)) {
-		costs.push(...abilityCosts(lookup.effects.get(String(effectId)), lookup.abilities))
+		costs.push(
+			...abilityCosts(lookup.effects.get(String(effectId)), lookup.abilities),
+		)
 	}
 	return costs
 }
@@ -158,7 +160,11 @@ function effectCost(effect) {
  * @return {{name: string, kind: string, description: string}}
  */
 function listText(list) {
-	return { name: list.name || '', kind: list.kind || 'skills', description: list.description || '' }
+	return {
+		name: list.name || '',
+		kind: list.kind || 'skills',
+		description: list.description || '',
+	}
 }
 
 /**
@@ -191,7 +197,11 @@ export function buildRulebook(data, labels = {}) {
 	const chapters = (data.chapters || [])
 		.filter((page) => page.category === 'rules')
 		.sort(byOrderThenName)
-		.map((page) => ({ id: rowId(page), title: page.title || '', body: page.body || '' }))
+		.map((page) => ({
+			id: rowId(page),
+			title: page.title || '',
+			body: page.body || '',
+		}))
 
 	const skillEntry = (skill) => ({
 		id: rowId(skill),
@@ -215,19 +225,37 @@ export function buildRulebook(data, labels = {}) {
 				id,
 				...listText(list),
 				pool: poolName(list, { abilities, xp: xpLabel }),
-				skills: visibleSkills.filter((skill) => String(skill.list || '') === id).sort(byOrderThenName).map(skillEntry),
+				skills: visibleSkills
+					.filter((skill) => String(skill.list || '') === id)
+					.sort(byOrderThenName)
+					.map(skillEntry),
 			}
 		})
 
-	const general = visibleSkills.filter((skill) => !skill.list || !listIds.has(String(skill.list)))
+	const general = visibleSkills.filter(
+		(skill) => !skill.list || !listIds.has(String(skill.list)),
+	)
 	if (general.length > 0) {
-		lists.push({ id: '', name: generalLabel, kind: 'skills', description: '', pool: xpLabel, skills: general.sort(byOrderThenName).map(skillEntry) })
+		lists.push({
+			id: '',
+			name: generalLabel,
+			kind: 'skills',
+			description: '',
+			pool: xpLabel,
+			skills: general.sort(byOrderThenName).map(skillEntry),
+		})
 	}
 
-	const named = (rows) => (rows || [])
-		.filter((row) => !isHidden(row))
-		.sort(byOrderThenName)
-		.map((row) => ({ id: rowId(row), name: row.name || '', description: row.description || '', effect: row.effect || '' }))
+	const named = (rows) =>
+		(rows || [])
+			.filter((row) => !isHidden(row))
+			.sort(byOrderThenName)
+			.map((row) => ({
+				id: rowId(row),
+				name: row.name || '',
+				description: row.description || '',
+				effect: row.effect || '',
+			}))
 
 	return {
 		chapters,
@@ -246,21 +274,33 @@ export function buildRulebook(data, labels = {}) {
  * @return {Promise<object>} The rows by role.
  * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
  */
-export async function fetchRulebookData(worldId, fetchImpl = (url, options) => fetch(url, options)) {
+export async function fetchRulebookData(
+	worldId,
+	fetchImpl = (url, options) => fetch(url, options),
+) {
 	const headers = { requesttoken: getRequestToken(), Accept: 'application/json' }
 	const read = async (schema, extra = {}) => {
 		const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
 		if (worldId) params.set('setting', worldId)
-		const response = await fetchImpl(generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`) + '?' + params.toString(), { headers })
+		const response = await fetchImpl(
+			generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`)
+				+ '?'
+				+ params.toString(),
+			{ headers },
+		)
 		if (!response.ok) {
-			throw new Error(`The ${schema} objects could not be read (${response.status})`)
+			throw new Error(
+				`The ${schema} objects could not be read (${response.status})`,
+			)
 		}
 		return rowsOf(await response.json())
 	}
 
-	const entries = await Promise.all(Object.entries(RULEBOOK_SCHEMAS).map(async ([role, schema]) => [
-		role,
-		await read(schema, role === 'chapters' ? { category: 'rules' } : {}),
-	]))
+	const entries = await Promise.all(
+		Object.entries(RULEBOOK_SCHEMAS).map(async ([role, schema]) => [
+			role,
+			await read(schema, role === 'chapters' ? { category: 'rules' } : {}),
+		]),
+	)
 	return Object.fromEntries(entries)
 }

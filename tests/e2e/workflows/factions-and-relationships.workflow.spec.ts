@@ -99,7 +99,11 @@ test.beforeAll(async () => {
 		expect(made.ok(), await made.text()).toBe(true)
 		as[p] = await request.newContext({
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: uid(p), password: `${uid(p)}-pw!9`, send: 'always' },
+			httpCredentials: {
+				username: uid(p),
+				password: `${uid(p)}-pw!9`,
+				send: 'always',
+			},
 		})
 	}
 
@@ -113,7 +117,10 @@ test.beforeAll(async () => {
 	const character = async (name: string, owner: string): Promise<string> => {
 		playerOf[owner] ??= ledger.track(
 			'player',
-			await createObject(admin, 'player', { name: fixtureName(owner), userUid: owner }),
+			await createObject(admin, 'player', {
+				name: fixtureName(owner),
+				userUid: owner,
+			}),
 		)
 		return ledger.track(
 			'character',

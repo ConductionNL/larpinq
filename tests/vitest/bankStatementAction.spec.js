@@ -15,14 +15,22 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/index.php${url}` }))
 
-const { bankStatementImportUrl, openBankStatementImportAction, SHILLINQ_BANK_IMPORT_PATH } = await import('../../src/services/bankStatementAction.js')
+const {
+	bankStatementImportUrl,
+	openBankStatementImportAction,
+	SHILLINQ_BANK_IMPORT_PATH,
+} = await import('../../src/services/bankStatementAction.js')
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
 describe('the bank statement action', () => {
-	it('points at shillinq\'s bank statement import page', () => {
-		expect(SHILLINQ_BANK_IMPORT_PATH).toBe('/apps/shillinq/configuratie/bank-import')
-		expect(bankStatementImportUrl()).toBe('/index.php/apps/shillinq/configuratie/bank-import')
+	it("points at shillinq's bank statement import page", () => {
+		expect(SHILLINQ_BANK_IMPORT_PATH).toBe(
+			'/apps/shillinq/configuratie/bank-import',
+		)
+		expect(bankStatementImportUrl()).toBe(
+			'/index.php/apps/shillinq/configuratie/bank-import',
+		)
 	})
 
 	it('opens that page', () => {
@@ -30,21 +38,43 @@ describe('the bank statement action', () => {
 
 		openBankStatementImportAction(location)
 
-		expect(location.assign).toHaveBeenCalledWith('/index.php/apps/shillinq/configuratie/bank-import')
+		expect(location.assign).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/configuratie/bank-import',
+		)
 	})
 
 	it('is a header action of the Registrations page, for game masters only', () => {
-		const fragment = JSON.parse(fs.readFileSync(path.join(here, '../../src/manifest.d/registration-intake-and-capacity.json'), 'utf8'))
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(
+					here,
+					'../../src/manifest.d/registration-intake-and-capacity.json',
+				),
+				'utf8',
+			),
+		)
 		const page = fragment.pages.find((p) => p.id === 'Registrations')
-		const action = page.config.headerActions.find((a) => a.id === 'bank-statement')
+		const action = page.config.headerActions.find(
+			(a) => a.id === 'bank-statement',
+		)
 
 		expect(action.handler).toBe('larpinqOpenBankStatementImport')
-		expect(action.visibleWhen).toEqual({ endpoint: '/apps/larpinq/api/payments/access', field: 'allowed', op: 'eq', value: true })
+		expect(action.visibleWhen).toEqual({
+			endpoint: '/apps/larpinq/api/payments/access',
+			field: 'allowed',
+			op: 'eq',
+			value: true,
+		})
 	})
 
 	it('is registered under the name the manifest uses', () => {
-		const registry = fs.readFileSync(path.join(here, '../../src/registry.js'), 'utf8')
+		const registry = fs.readFileSync(
+			path.join(here, '../../src/registry.js'),
+			'utf8',
+		)
 
-		expect(registry).toMatch(/larpinqOpenBankStatementImport: \{\s*kind: 'handler',\s*handler: openBankStatementImportAction,/)
+		expect(registry).toMatch(
+			/larpinqOpenBankStatementImport: \{\s*kind: 'handler',\s*handler: openBankStatementImportAction,/,
+		)
 	})
 })

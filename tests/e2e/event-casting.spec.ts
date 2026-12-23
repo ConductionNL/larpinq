@@ -55,7 +55,12 @@ const RANKS: Record<Player, Record<string, number>> = {
 	sanne: { spy: 1 },
 }
 
-const CHARACTER_NAMES = { chancellor: 'The Chancellor', spy: 'The Spy', heir: 'The Heir', bard: 'The Bard' } as const
+const CHARACTER_NAMES = {
+	chancellor: 'The Chancellor',
+	spy: 'The Spy',
+	heir: 'The Heir',
+	bard: 'The Bard',
+} as const
 
 let admin: APIRequestContext
 const ledger = new FixtureLedger()
@@ -71,7 +76,9 @@ let eventId = ''
  * @param res The response.
  * @return The id.
  */
-async function idOf(res: Awaited<ReturnType<APIRequestContext['post']>>): Promise<string> {
+async function idOf(
+	res: Awaited<ReturnType<APIRequestContext['post']>>,
+): Promise<string> {
 	expect(res.ok(), await res.text()).toBe(true)
 	const json = await res.json()
 	return String(json?.id ?? json?.['@self']?.id)
@@ -93,32 +100,63 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
 	admin = await newApi()
 	await resolveSchemaIds(admin)
-	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, { headers: OCS, form: { groupid: 'larpers' } })
+	await admin.post(`${BASE_URL}/ocs/v2.php/cloud/groups`, {
+		headers: OCS,
+		form: { groupid: 'larpers' },
+	})
 	for (const p of Object.keys(players) as Player[]) {
 		const made = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 			headers: OCS,
-			form: { userid: uid(p), password: password(p), displayName: players[p], 'groups[]': 'larpers' },
+			form: {
+				userid: uid(p),
+				password: password(p),
+				displayName: players[p],
+				'groups[]': 'larpers',
+			},
 		})
 		expect(made.ok(), await made.text()).toBe(true)
-		playerRecords[p] = ledger.track('player', await createObject(admin, 'player', { name: fixtureName(players[p]), userUid: uid(p) }))
+		playerRecords[p] = ledger.track(
+			'player',
+			await createObject(admin, 'player', {
+				name: fixtureName(players[p]),
+				userUid: uid(p),
+			}),
+		)
 	}
 
 	const deadline = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
-	eventId = ledger.track('event', await createObject(admin, 'event', { name: fixtureName('Winter Court'), castingDeadline: deadline }))
+	eventId = ledger.track(
+		'event',
+		await createObject(admin, 'event', {
+			name: fixtureName('Winter Court'),
+			castingDeadline: deadline,
+		}),
+	)
 	for (const [key, name] of Object.entries(CHARACTER_NAMES)) {
 		characters[key] = ledger.track(
 			'character',
-			await createObject(admin, 'character', { name: fixtureName(name), castingEvent: eventId, approved: 'approved' }),
+			await createObject(admin, 'character', {
+				name: fixtureName(name),
+				castingEvent: eventId,
+				approved: 'approved',
+			}),
 		)
 	}
 
 	for (const p of Object.keys(players) as Player[]) {
-		const id = await idOf(await postInInitialState(
-			admin,
-			REGISTRATIONS,
-			{ event: eventId, player: playerRecords[p], playerUid: uid(p), status: 'accepted' },
-			{ ...OCS, 'Content-Type': 'application/json' },
-		))
+		const id = await idOf(
+			await postInInitialState(
+				admin,
+				REGISTRATIONS,
+				{
+					event: eventId,
+					player: playerRecords[p],
+					playerUid: uid(p),
+					status: 'accepted',
+				},
+				{ ...OCS, 'Content-Type': 'application/json' },
+			),
+		)
 		registrations[p] = id
 		extra.push(`${REGISTRATIONS}/${id}`)
 	}
@@ -126,10 +164,15 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (!admin) return
-	const preferences = await admin.get(`${OBJECTS}/larping_casting_preference?event=${eventId}&_limit=100`, { headers: OCS })
+	const preferences = await admin.get(
+		`${OBJECTS}/larping_casting_preference?event=${eventId}&_limit=100`,
+		{ headers: OCS },
+	)
 	if (preferences.ok()) {
-		for (const row of ((await preferences.json())?.results ?? [])) {
-			extra.push(`${OBJECTS}/larping_casting_preference/${row.id ?? row['@self']?.id}`)
+		for (const row of (await preferences.json())?.results ?? []) {
+			extra.push(
+				`${OBJECTS}/larping_casting_preference/${row.id ?? row['@self']?.id}`,
+			)
 		}
 	}
 
@@ -139,7 +182,9 @@ test.afterAll(async () => {
 
 	await cleanupLedger(admin, ledger)
 	for (const p of Object.keys(players) as Player[]) {
-		await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(p)}`, { headers: OCS }).catch(() => undefined)
+		await admin
+			.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(p)}`, { headers: OCS })
+			.catch(() => undefined)
 	}
 
 	await admin.dispose()
@@ -149,23 +194,35 @@ test.describe('events-casting-and-crew-roles', () => {
 	/**
 	 * @e2e event-casting::anna-wants-to-be-the-heir
 	 */
-	test('three players rank the characters on their registration', async ({ browser }) => {
+	test('three players rank the characters on their registration', async ({
+		browser,
+	}) => {
 		for (const p of Object.keys(players) as Player[]) {
 			const page = await pageAs(browser, p)
 			try {
-				await page.goto(`${BASE}/registrations/${registrations[p]}`, { waitUntil: 'domcontentloaded' })
+				await page.goto(`${BASE}/registrations/${registrations[p]}`, {
+					waitUntil: 'domcontentloaded',
+				})
 				await openSidebarTab(page, 'Casting')
 				const casting = page.getByTestId('registration-casting')
 				await expect(casting).toBeVisible({ timeout: 30_000 })
-				await expect(page.getByTestId('registration-casting-closed')).toHaveCount(0)
+				await expect(
+					page.getByTestId('registration-casting-closed'),
+				).toHaveCount(0)
 
 				for (const [key, rank] of Object.entries(RANKS[p])) {
-					await page.getByTestId(`registration-casting-rank-${characters[key]}`).click()
-					await page.getByRole('option', { name: `Rank ${rank}`, exact: true }).click()
+					await page
+						.getByTestId(`registration-casting-rank-${characters[key]}`)
+						.click()
+					await page
+						.getByRole('option', { name: `Rank ${rank}`, exact: true })
+						.click()
 				}
 
 				await page.getByTestId('registration-casting-save').click()
-				await expect(page.getByTestId('registration-casting-saved')).toBeVisible({ timeout: 15_000 })
+				await expect(
+					page.getByTestId('registration-casting-saved'),
+				).toBeVisible({ timeout: 15_000 })
 			} finally {
 				await page.context().close()
 			}
@@ -180,23 +237,31 @@ test.describe('events-casting-and-crew-roles', () => {
 	 */
 	test("Anna's ranking is saved and Pieter cannot read it", async () => {
 		const prefs = `${OBJECTS}/larping_casting_preference?registration=${registrations.anna}&_limit=50`
-		const stored = ((await (await admin.get(prefs, { headers: OCS })).json()).results ?? []) as Array<Record<string, any>>
-		const rankOf = (key: string) => stored.find((row) => row.character === characters[key])?.rank
+		const stored = ((await (await admin.get(prefs, { headers: OCS })).json())
+			.results ?? []) as Array<Record<string, any>>
+		const rankOf = (key: string) =>
+			stored.find((row) => row.character === characters[key])?.rank
 		expect(rankOf('heir'), 'The Heir ranked first').toBe(1)
 		expect(rankOf('spy'), 'The Spy ranked second').toBe(2)
 
 		const pieter = await request.newContext({
 			baseURL: BASE_URL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: uid('pieter'), password: password('pieter'), send: 'always' },
+			httpCredentials: {
+				username: uid('pieter'),
+				password: password('pieter'),
+				send: 'always',
+			},
 			extraHTTPHeaders: OCS,
 		})
 		try {
 			const listed = await pieter.get(prefs)
 			const rows = listed.ok() ? ((await listed.json()).results ?? []) : []
-			expect(rows, 'Pieter lists none of Anna\'s ranks').toEqual([])
-			const one = await pieter.get(`${OBJECTS}/larping_casting_preference/${stored[0].id ?? stored[0]['@self']?.id}`)
-			expect(one.ok(), 'Pieter cannot open one of Anna\'s ranks').toBe(false)
+			expect(rows, "Pieter lists none of Anna's ranks").toEqual([])
+			const one = await pieter.get(
+				`${OBJECTS}/larping_casting_preference/${stored[0].id ?? stored[0]['@self']?.id}`,
+			)
+			expect(one.ok(), "Pieter cannot open one of Anna's ranks").toBe(false)
 		} finally {
 			await pieter.dispose()
 		}
@@ -209,13 +274,25 @@ test.describe('events-casting-and-crew-roles', () => {
 		const anna = await request.newContext({
 			baseURL: BASE_URL,
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: uid('anna'), password: password('anna'), send: 'always' },
+			httpCredentials: {
+				username: uid('anna'),
+				password: password('anna'),
+				send: 'always',
+			},
 			extraHTTPHeaders: OCS,
 		})
 		try {
 			const whoami = await anna.get('/ocs/v2.php/cloud/user?format=json')
-			expect((await whoami.json()).ocs.data.id, 'the context is Anna').toBe(uid('anna'))
-			expect((await anna.get(`/index.php/apps/larpinq/api/events/${eventId}/casting/proposal`)).status()).toBe(403)
+			expect((await whoami.json()).ocs.data.id, 'the context is Anna').toBe(
+				uid('anna'),
+			)
+			expect(
+				(
+					await anna.get(
+						`/index.php/apps/larpinq/api/events/${eventId}/casting/proposal`,
+					)
+				).status(),
+			).toBe(403)
 		} finally {
 			await anna.dispose()
 		}
@@ -225,13 +302,21 @@ test.describe('events-casting-and-crew-roles', () => {
 	 * @e2e event-casting::three-players-one-popular-heir
 	 * @e2e event-casting::the-heir-is-cast
 	 */
-	test('the game master confirms the proposal and Anna owns The Heir', async ({ page }) => {
-		await page.goto(`${BASE}/events/${eventId}`, { waitUntil: 'domcontentloaded' })
+	test('the game master confirms the proposal and Anna owns The Heir', async ({
+		page,
+	}) => {
+		await page.goto(`${BASE}/events/${eventId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		await openSidebarTab(page, 'Casting')
 
 		const proposal = page.getByTestId('event-casting-proposal')
 		await expect(proposal).toBeVisible({ timeout: 30_000 })
-		const expected: Array<[Player, keyof typeof CHARACTER_NAMES]> = [['anna', 'heir'], ['pieter', 'bard'], ['sanne', 'spy']]
+		const expected: Array<[Player, keyof typeof CHARACTER_NAMES]> = [
+			['anna', 'heir'],
+			['pieter', 'bard'],
+			['sanne', 'spy'],
+		]
 		for (const [p, key] of expected) {
 			const row = proposal.locator('tr', { hasText: players[p] }).first()
 			await expect(row).toContainText(fixtureName(CHARACTER_NAMES[key]))
@@ -239,12 +324,22 @@ test.describe('events-casting-and-crew-roles', () => {
 
 		await expect(page.getByTestId('event-casting-unmatched')).toHaveCount(0)
 		await page.getByTestId('event-casting-confirm').click()
-		await expect(page.getByTestId('event-casting-confirmed')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('event-casting-confirmed')).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(page.getByTestId('event-casting-refused')).toHaveCount(0)
 
-		const heir = await (await admin.get(`${CHARACTERS}/${characters.heir}`, { headers: OCS })).json()
+		const heir = await (
+			await admin.get(`${CHARACTERS}/${characters.heir}`, { headers: OCS })
+		).json()
 		expect(heir.ocName, 'The Heir is cast to Anna').toBe(playerRecords.anna)
-		const registration = await (await admin.get(`${REGISTRATIONS}/${registrations.anna}`, { headers: OCS })).json()
-		expect(registration.character, "Anna's registration names The Heir").toBe(characters.heir)
+		const registration = await (
+			await admin.get(`${REGISTRATIONS}/${registrations.anna}`, {
+				headers: OCS,
+			})
+		).json()
+		expect(registration.character, "Anna's registration names The Heir").toBe(
+			characters.heir,
+		)
 	})
 })

@@ -33,7 +33,9 @@ describe('bodyOf', () => {
 	})
 
 	it('reads an unreadable body as empty', async () => {
-		expect(await bodyOf(response(new SyntaxError('Unexpected token <')))).toEqual({})
+		expect(
+			await bodyOf(response(new SyntaxError('Unexpected token <'))),
+		).toEqual({})
 	})
 
 	it('reads a body that is not an object as empty', async () => {
@@ -50,12 +52,17 @@ describe('bodyOf', () => {
 describe('refusalOf', () => {
 	it('takes the errors envelope and its message', async () => {
 		const errors = { message: 'Name is taken', name: ['taken'] }
-		expect(await refusalOf(response({ errors, message: 'outer' }))).toEqual({ errors, message: 'Name is taken' })
+		expect(await refusalOf(response({ errors, message: 'outer' }))).toEqual({
+			errors,
+			message: 'Name is taken',
+		})
 	})
 
 	it('falls back to the body message when the envelope has none', async () => {
 		const errors = { name: ['taken'] }
-		expect(await refusalOf(response({ errors, message: 'Validation failed' }))).toEqual({
+		expect(
+			await refusalOf(response({ errors, message: 'Validation failed' })),
+		).toEqual({
 			errors,
 			message: 'Validation failed',
 		})
@@ -63,16 +70,25 @@ describe('refusalOf', () => {
 
 	it('treats the body as the errors when there is no envelope', async () => {
 		const body = { message: 'Forbidden' }
-		expect(await refusalOf(response(body))).toEqual({ errors: body, message: 'Forbidden' })
+		expect(await refusalOf(response(body))).toEqual({
+			errors: body,
+			message: 'Forbidden',
+		})
 	})
 
 	it('ignores an errors value that is not an object', async () => {
 		const body = { errors: 'bad', message: 'Nope' }
-		expect(await refusalOf(response(body))).toEqual({ errors: body, message: 'Nope' })
+		expect(await refusalOf(response(body))).toEqual({
+			errors: body,
+			message: 'Nope',
+		})
 	})
 
 	it('has an empty message for an unreadable body', async () => {
-		expect(await refusalOf(response(new Error('network')))).toEqual({ errors: {}, message: '' })
+		expect(await refusalOf(response(new Error('network')))).toEqual({
+			errors: {},
+			message: '',
+		})
 	})
 
 	it('stringifies a non-string message', async () => {

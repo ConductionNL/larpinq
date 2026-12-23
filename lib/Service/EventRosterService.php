@@ -129,14 +129,15 @@ class EventRosterService {
 	public function buildRunsheetContext(array $event, string $eventId): array {
 		$characters = $this->castCharacters(eventId: $eventId, event: $event);
 		$lookup = $this->runsheetLookup(eventId: $eventId, characters: $characters);
-		$cast = array_map(fn (array $character): array => $this->buildCastEntry(character: $character, lookup: $lookup), $characters);
+		$names = new RunsheetUniqueItems(fetcher: $this->objectFetcher, characters: $characters);
+		$cast = array_map(fn (array $row) => $this->buildCastEntry(character: $row, lookup: $lookup) + $names->namesOf(character: $row), $characters);
 		$this->sortByName(rows: $cast);
 
 		return [
 			'event' => $this->runsheetEvent(event: $event, castCount: count($cast)),
 			'cast' => $cast,
 			'castCount' => count($cast),
-			'uniqueItemsInPlay' => $this->uniqueItemIds(characters: $characters),
+			'uniqueItemsInPlay' => $names->collect(),
 			'template' => [],
 		];
 	}//end buildRunsheetContext()
@@ -270,8 +271,7 @@ class EventRosterService {
 			return $this->objectFetcher->saveObject(
 				objectType: 'attendance',
 				data: (new AttendanceTransition())->payload(
-					ids: ['event' => $eventId, 'character' => $characterId],
-					status: $status,
+					ids: ['event' => $eventId, 'character' => $characterId, 'status' => $status],
 					stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
 					prior: $prior
 				),
@@ -399,29 +399,6 @@ class EventRosterService {
 			'slNotesPrivate' => (string)($character['slNotesPrivate'] ?? ''),
 		];
 	}//end buildCastEntry()
-
-	/**
-	 * The ids of every item the cast carries, first seen first.
-	 *
-	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
-	 *
-	 * @return list<int|string> The item ids.
-	 */
-	private function uniqueItemIds(array $characters): array {
-		$uniqueItems = [];
-		foreach ($characters as $character) {
-			$items = $character['items'] ?? [];
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $itemId) {
-				$uniqueItems[(string)$itemId] = true;
-			}
-		}
-
-		return array_keys($uniqueItems);
-	}//end uniqueItemIds()
 
 	/**
 	 * Whether a character's `events[]` references the given event.

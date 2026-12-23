@@ -13,16 +13,22 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@conduction/nextcloud-vue', () => ({ cnRenderMarkdown: (md) => `<p>${md}</p>` }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	cnRenderMarkdown: (md) => `<p>${md}</p>`,
+}))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m)),
+	translate: (app, text, vars) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			vars && k in vars ? String(vars[k]) : m,
+		),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
 
-const { buildRulebook, fetchRulebookData, isHidden, rowId, skillCosts } = await import('../../src/services/rulebook.js')
+const { buildRulebook, fetchRulebookData, isHidden, rowId, skillCosts } =
+	await import('../../src/services/rulebook.js')
 const { activeWorld } = await import('../../src/services/activeWorld.js')
 const { default: Rulebook } = await import('../../src/views/Rulebook.vue')
 
@@ -58,15 +64,31 @@ describe('isHidden', () => {
 })
 
 describe('skillCosts', () => {
-	const abilities = byId([{ id: 'mana', name: 'Mana' }, { id: 'faith', name: 'Faith' }, { id: 'nameless' }])
+	const abilities = byId([
+		{ id: 'mana', name: 'Mana' },
+		{ id: 'faith', name: 'Faith' },
+		{ id: 'nameless' },
+	])
 
 	it('charges each ability a lowering effect names, in effect order', () => {
 		const effects = byId([
-			{ id: 'twin', modifier: 2, modification: 'negative', abilities: ['mana', 'faith'] },
-			{ id: 'one', modifier: '4', modification: 'negative', abilities: ['faith'] },
+			{
+				id: 'twin',
+				modifier: 2,
+				modification: 'negative',
+				abilities: ['mana', 'faith'],
+			},
+			{
+				id: 'one',
+				modifier: '4',
+				modification: 'negative',
+				abilities: ['faith'],
+			},
 		])
 
-		expect(skillCosts({ effects: ['twin', 'one'] }, { effects, abilities })).toEqual([
+		expect(
+			skillCosts({ effects: ['twin', 'one'] }, { effects, abilities }),
+		).toEqual([
 			{ amount: 2, ability: 'Mana' },
 			{ amount: 2, ability: 'Faith' },
 			{ amount: 4, ability: 'Faith' },
@@ -74,30 +96,70 @@ describe('skillCosts', () => {
 	})
 
 	it('reads a negative modifier as its size and skips unknown abilities', () => {
-		const effects = byId([{ id: 'drain', modifier: -5, modification: 'negative', abilities: ['mana', 'gone'] }])
+		const effects = byId([
+			{
+				id: 'drain',
+				modifier: -5,
+				modification: 'negative',
+				abilities: ['mana', 'gone'],
+			},
+		])
 
-		expect(skillCosts({ effects: ['drain'] }, { effects, abilities })).toEqual([{ amount: 5, ability: 'Mana' }])
+		expect(skillCosts({ effects: ['drain'] }, { effects, abilities })).toEqual([
+			{ amount: 5, ability: 'Mana' },
+		])
 	})
 
 	it('names an ability without a name as an empty string', () => {
-		const effects = byId([{ id: 'odd', modifier: 1, modification: 'negative', abilities: ['nameless'] }])
+		const effects = byId([
+			{
+				id: 'odd',
+				modifier: 1,
+				modification: 'negative',
+				abilities: ['nameless'],
+			},
+		])
 
-		expect(skillCosts({ effects: ['odd'] }, { effects, abilities })).toEqual([{ amount: 1, ability: '' }])
+		expect(skillCosts({ effects: ['odd'] }, { effects, abilities })).toEqual([
+			{ amount: 1, ability: '' },
+		])
 	})
 
 	it('charges nothing for a zero, unreadable or abilityless effect', () => {
 		const effects = byId([
-			{ id: 'zero', modifier: 0, modification: 'negative', abilities: ['mana'] },
-			{ id: 'text', modifier: 'lots', modification: 'negative', abilities: ['mana'] },
+			{
+				id: 'zero',
+				modifier: 0,
+				modification: 'negative',
+				abilities: ['mana'],
+			},
+			{
+				id: 'text',
+				modifier: 'lots',
+				modification: 'negative',
+				abilities: ['mana'],
+			},
 			{ id: 'bare', modifier: 3, modification: 'negative' },
-			{ id: 'raise', modifier: 3, modification: 'positive', abilities: ['mana'] },
+			{
+				id: 'raise',
+				modifier: 3,
+				modification: 'positive',
+				abilities: ['mana'],
+			},
 		])
 
-		expect(skillCosts({ effects: ['zero', 'text', 'bare', 'raise'] }, { effects, abilities })).toEqual([])
+		expect(
+			skillCosts(
+				{ effects: ['zero', 'text', 'bare', 'raise'] },
+				{ effects, abilities },
+			),
+		).toEqual([])
 	})
 
 	it('charges nothing when the effects are not a list or there is no skill', () => {
-		const effects = byId([{ id: 'x', modifier: 1, modification: 'negative', abilities: ['mana'] }])
+		const effects = byId([
+			{ id: 'x', modifier: 1, modification: 'negative', abilities: ['mana'] },
+		])
 
 		expect(skillCosts({ effects: 'x' }, { effects, abilities })).toEqual([])
 		expect(skillCosts(undefined, { effects, abilities })).toEqual([])
@@ -124,41 +186,67 @@ describe('buildRulebook ordering and defaults', () => {
 	})
 
 	it('fills a list in with its defaults and pays an unknown ability from XP', () => {
-		const book = buildRulebook({
-			lists: [{ id: 'l-1', costAbility: 'gone' }],
-			skills: [{ id: 's-1', name: 'Sneak', list: 'l-1' }],
-		}, { xp: 'Experience' })
+		const book = buildRulebook(
+			{
+				lists: [{ id: 'l-1', costAbility: 'gone' }],
+				skills: [{ id: 's-1', name: 'Sneak', list: 'l-1' }],
+			},
+			{ xp: 'Experience' },
+		)
 
-		expect(book.lists).toEqual([{
-			id: 'l-1',
-			name: '',
-			kind: 'skills',
-			description: '',
-			pool: 'Experience',
-			skills: [{ id: 's-1', name: 'Sneak', effect: '', costs: [], requires: [] }],
-		}])
+		expect(book.lists).toEqual([
+			{
+				id: 'l-1',
+				name: '',
+				kind: 'skills',
+				description: '',
+				pool: 'Experience',
+				skills: [
+					{
+						id: 's-1',
+						name: 'Sneak',
+						effect: '',
+						costs: [],
+						requires: [],
+					},
+				],
+			},
+		])
 	})
 
 	it('keeps an empty named list but drops an empty general list', () => {
-		const book = buildRulebook({ lists: [{ id: 'l-empty', name: 'Rituals', kind: 'powers' }] })
+		const book = buildRulebook({
+			lists: [{ id: 'l-empty', name: 'Rituals', kind: 'powers' }],
+		})
 
-		expect(book.lists.map((list) => [list.name, list.kind, list.skills.length])).toEqual([['Rituals', 'powers', 0]])
+		expect(
+			book.lists.map((list) => [list.name, list.kind, list.skills.length]),
+		).toEqual([['Rituals', 'powers', 0]])
 	})
 
 	it('puts a skill of an unknown or hidden list under the general heading', () => {
-		const book = buildRulebook({
-			lists: [{ id: 'l-secret', name: 'Secret', hiddenFromRulebook: true }],
-			skills: [
-				{ id: 's-b', name: 'Bribe', list: 'l-secret' },
-				{ id: 's-a', name: 'Appraise', list: 'l-gone' },
-				{ id: 's-c', name: 'Climb', order: -1 },
-			],
-		}, { general: 'Algemeen' })
+		const book = buildRulebook(
+			{
+				lists: [
+					{ id: 'l-secret', name: 'Secret', hiddenFromRulebook: true },
+				],
+				skills: [
+					{ id: 's-b', name: 'Bribe', list: 'l-secret' },
+					{ id: 's-a', name: 'Appraise', list: 'l-gone' },
+					{ id: 's-c', name: 'Climb', order: -1 },
+				],
+			},
+			{ general: 'Algemeen' },
+		)
 
 		expect(book.lists).toHaveLength(1)
 		expect(book.lists[0].name).toBe('Algemeen')
 		expect(book.lists[0].pool).toBe('XP')
-		expect(book.lists[0].skills.map((skill) => skill.name)).toEqual(['Climb', 'Appraise', 'Bribe'])
+		expect(book.lists[0].skills.map((skill) => skill.name)).toEqual([
+			'Climb',
+			'Appraise',
+			'Bribe',
+		])
 	})
 
 	it('names only known prerequisites, also those hidden from the rulebook', () => {
@@ -172,14 +260,31 @@ describe('buildRulebook ordering and defaults', () => {
 		})
 
 		const skills = book.lists[0].skills
-		expect(skills.map((skill) => [skill.name, skill.requires])).toEqual([['', []], ['Loose', []], ['Top', ['Base']]])
+		expect(skills.map((skill) => [skill.name, skill.requires])).toEqual([
+			['', []],
+			['Loose', []],
+			['Top', ['Base']],
+		])
 	})
 
 	it('describes items and conditions by name, description and effect, ordered', () => {
 		const book = buildRulebook({
-			abilities: [{ id: 'a-2', name: 'Strength', order: 2 }, { id: 'a-1', name: 'Agility', order: 1, description: 'Quick.' }],
-			items: [{ id: 'i-2', name: 'Shield', effect: 'Block.' }, { id: 'i-1', name: 'Axe', description: 'Heavy.' }],
-			conditions: [{ id: 'k-1', name: 'Poisoned', effect: 'Lose 1.', description: 'Green.' }],
+			abilities: [
+				{ id: 'a-2', name: 'Strength', order: 2 },
+				{ id: 'a-1', name: 'Agility', order: 1, description: 'Quick.' },
+			],
+			items: [
+				{ id: 'i-2', name: 'Shield', effect: 'Block.' },
+				{ id: 'i-1', name: 'Axe', description: 'Heavy.' },
+			],
+			conditions: [
+				{
+					id: 'k-1',
+					name: 'Poisoned',
+					effect: 'Lose 1.',
+					description: 'Green.',
+				},
+			],
 		})
 
 		expect(book.abilities).toEqual([
@@ -190,11 +295,23 @@ describe('buildRulebook ordering and defaults', () => {
 			{ id: 'i-1', name: 'Axe', description: 'Heavy.', effect: '' },
 			{ id: 'i-2', name: 'Shield', description: '', effect: 'Block.' },
 		])
-		expect(book.conditions).toEqual([{ id: 'k-1', name: 'Poisoned', description: 'Green.', effect: 'Lose 1.' }])
+		expect(book.conditions).toEqual([
+			{
+				id: 'k-1',
+				name: 'Poisoned',
+				description: 'Green.',
+				effect: 'Lose 1.',
+			},
+		])
 	})
 
 	it('does not reorder the rows it was given', () => {
-		const data = { items: [{ id: 'i-2', name: 'B' }, { id: 'i-1', name: 'A' }] }
+		const data = {
+			items: [
+				{ id: 'i-2', name: 'B' },
+				{ id: 'i-1', name: 'A' },
+			],
+		}
 		const before = data.items.map((row) => row.id)
 
 		buildRulebook(data)
@@ -204,22 +321,27 @@ describe('buildRulebook ordering and defaults', () => {
 })
 
 describe('fetchRulebookData answers', () => {
-	const fakeFetch = (bodies, seen = []) => async (url, options) => {
-		seen.push({ url, options })
-		const schema = url.split('/larpinq/')[1].split('?')[0]
-		return { ok: true, status: 200, json: async () => bodies[schema] }
-	}
+	const fakeFetch =
+		(bodies, seen = []) =>
+		async (url, options) => {
+			seen.push({ url, options })
+			const schema = url.split('/larpinq/')[1].split('?')[0]
+			return { ok: true, status: 200, json: async () => bodies[schema] }
+		}
 
 	it('reads a plain array, a results envelope and anything else as no rows', async () => {
-		const data = await fetchRulebookData('w', fakeFetch({
-			larping_lore_page: [{ id: 'c-1' }],
-			ability: { results: [{ id: 'a-1' }] },
-			larping_skill_list: { total: 0 },
-			larping_skill: null,
-			effect: 'oops',
-			larping_item: { results: 'not a list' },
-			condition: [],
-		}))
+		const data = await fetchRulebookData(
+			'w',
+			fakeFetch({
+				larping_lore_page: [{ id: 'c-1' }],
+				ability: { results: [{ id: 'a-1' }] },
+				larping_skill_list: { total: 0 },
+				larping_skill: null,
+				effect: 'oops',
+				larping_item: { results: 'not a list' },
+				condition: [],
+			}),
+		)
 
 		expect(data).toEqual({
 			chapters: [{ id: 'c-1' }],
@@ -244,21 +366,37 @@ describe('fetchRulebookData answers', () => {
 	})
 
 	it('names the first schema whose read is refused', async () => {
-		const refuse = async (url) => ({ ok: !url.includes('/ability?'), status: 500, json: async () => [] })
+		const refuse = async (url) => ({
+			ok: !url.includes('/ability?'),
+			status: 500,
+			json: async () => [],
+		})
 
-		await expect(fetchRulebookData('w', refuse)).rejects.toThrow('The ability objects could not be read (500)')
+		await expect(fetchRulebookData('w', refuse)).rejects.toThrow(
+			'The ability objects could not be read (500)',
+		)
 	})
 })
 
 describe('Rulebook page helpers', () => {
-	const page = (overrides = {}) => ({ ...Rulebook.data(), ...Rulebook.methods, ...overrides })
+	const page = (overrides = {}) => ({
+		...Rulebook.data(),
+		...Rulebook.methods,
+		...overrides,
+	})
 
 	it('reads the world from the route, else the active world, else every world', () => {
 		const before = activeWorld.id
 		try {
 			activeWorld.id = 'w-active'
-			expect(Rulebook.computed.world.call({ $route: { params: { world: 'w-route' } } })).toBe('w-route')
-			expect(Rulebook.computed.world.call({ $route: { params: {} } })).toBe('w-active')
+			expect(
+				Rulebook.computed.world.call({
+					$route: { params: { world: 'w-route' } },
+				}),
+			).toBe('w-route')
+			expect(Rulebook.computed.world.call({ $route: { params: {} } })).toBe(
+				'w-active',
+			)
 			expect(Rulebook.computed.world.call({})).toBe('w-active')
 			activeWorld.id = ''
 			expect(Rulebook.computed.world.call({})).toBe('')
@@ -268,18 +406,35 @@ describe('Rulebook page helpers', () => {
 	})
 
 	it('is not empty with only abilities or only lists, and empty with only items', () => {
-		const book = (parts) => ({ book: { chapters: [], abilities: [], lists: [], items: [], conditions: [], ...parts } })
+		const book = (parts) => ({
+			book: {
+				chapters: [],
+				abilities: [],
+				lists: [],
+				items: [],
+				conditions: [],
+				...parts,
+			},
+		})
 
 		expect(Rulebook.computed.empty.call(book({ abilities: [{}] }))).toBe(false)
 		expect(Rulebook.computed.empty.call(book({ lists: [{}] }))).toBe(false)
-		expect(Rulebook.computed.empty.call(book({ items: [{}], conditions: [{}] }))).toBe(true)
+		expect(
+			Rulebook.computed.empty.call(book({ items: [{}], conditions: [{}] })),
+		).toBe(true)
 	})
 
 	it('starts loading, without an error, with an empty book', () => {
 		expect(Rulebook.data()).toEqual({
 			loading: true,
 			error: false,
-			book: { chapters: [], abilities: [], lists: [], items: [], conditions: [] },
+			book: {
+				chapters: [],
+				abilities: [],
+				lists: [],
+				items: [],
+				conditions: [],
+			},
 		})
 		expect(Rulebook.props.load.type).toBe(Function)
 	})
@@ -295,19 +450,35 @@ describe('Rulebook page helpers', () => {
 
 		expect(self.error).toBe(false)
 		expect(self.loading).toBe(false)
-		expect(self.book.lists).toEqual([{
-			id: '',
-			name: 'General skills',
-			kind: 'skills',
-			description: '',
-			pool: 'XP',
-			skills: [{ id: 's', name: 'Swim', effect: '', costs: [], requires: [] }],
-		}])
+		expect(self.book.lists).toEqual([
+			{
+				id: '',
+				name: 'General skills',
+				kind: 'skills',
+				description: '',
+				pool: 'XP',
+				skills: [
+					{ id: 's', name: 'Swim', effect: '', costs: [], requires: [] },
+				],
+			},
+		])
 	})
 
 	it('keeps the earlier book when a read fails', async () => {
-		const earlier = { chapters: [{ id: 'c' }], abilities: [], lists: [], items: [], conditions: [] }
-		const self = page({ world: '', book: earlier, load: async () => { throw new Error('offline') } })
+		const earlier = {
+			chapters: [{ id: 'c' }],
+			abilities: [],
+			lists: [],
+			items: [],
+			conditions: [],
+		}
+		const self = page({
+			world: '',
+			book: earlier,
+			load: async () => {
+				throw new Error('offline')
+			},
+		})
 
 		await Rulebook.methods.read.call(self)
 
@@ -326,10 +497,15 @@ describe('Rulebook page helpers', () => {
 	})
 
 	it('writes every cost of a skill, lower case, after its name', () => {
-		expect(Rulebook.methods.skillLine({
-			name: 'Storm',
-			costs: [{ amount: 2, ability: 'Mana' }, { amount: 1, ability: 'FAITH' }],
-		})).toBe('Storm, 2 mana, 1 faith')
+		expect(
+			Rulebook.methods.skillLine({
+				name: 'Storm',
+				costs: [
+					{ amount: 2, ability: 'Mana' },
+					{ amount: 1, ability: 'FAITH' },
+				],
+			}),
+		).toBe('Storm, 2 mana, 1 faith')
 	})
 
 	it('labels each list kind and passes an unknown kind through', () => {

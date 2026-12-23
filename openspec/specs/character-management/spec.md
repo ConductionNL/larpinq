@@ -576,6 +576,8 @@ player downloads of their own character MUST NOT contain `slNotesPrivate`.
 
 #### Scenario: The run sheet still has the secrets
 
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheGmNotesReachTheRunsheetContext (phpunit)
+
 - GIVEN a game master downloads the run sheet of event "Summer Siege 2026"
 - WHEN the cast list is built
 - THEN each cast entry carries its private notes
@@ -739,6 +741,8 @@ resolves the `player` object referenced by `ocName` and exposes its fields as
 (currently consumed by the `ownerUid` calculation, REQ per CHAR-011 above).
 
 #### Scenario: Character resolves its linked player via @ref
+
+@e2e exclude OpenRegister evaluates the expression, no larpinq screen; larpinq's part (the declared player reference and the ownerUid expression over @ref.player.userUid) is covered by CharacterPlayerPickerSeedTest::testTheSchemasDeclareTheChain (phpunit)
 
 - GIVEN a character with `ocName` set to player "Bob"'s UUID
 - AND player "Bob" has `userUid` set to `"bob"`

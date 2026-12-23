@@ -14,8 +14,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
 	confirmCasting,
 	crewPlaces,
+	fetchEventCasting,
 	fetchProposal,
 	fetchRegistrationCasting,
+	idOf,
+	listObjects,
 	rankingChanges,
 	rankingClosed,
 	rankingIsValid,
@@ -315,5 +318,126 @@ describe('ranking', () => {
 
 		expect(await fetchRegistrationCasting('r-x')).toEqual({ state: 'failed' })
 		expect(await fetchRegistrationCasting('')).toEqual({ state: 'failed' })
+	})
+})
+
+describe('casting edges', () => {
+	it('reads an id from id, then @self, then uuid, else empty', () => {
+		expect(idOf({ id: 'a', uuid: 'c' })).toBe('a')
+		expect(idOf({ '@self': { id: 'b' }, uuid: 'c' })).toBe('b')
+		expect(idOf({ uuid: 'c' })).toBe('c')
+		expect(idOf(null)).toBe('')
+	})
+
+	it('lists nothing for a body without results, and null when refused', async () => {
+		fakeFetch([
+			[`${OBJECTS}/character?`, 200, {}],
+			[`${OBJECTS}/character?`, 403, {}],
+		])
+
+		expect(await listObjects('character', {})).toEqual([])
+		expect(await listObjects('character', {})).toBeNull()
+	})
+
+	it('confirms no pairs, and reads a body without lists as all written', async () => {
+		const calls = fakeFetch([
+			['/index.php/apps/larpinq/api/events/ev-1/casting/confirm', 200, {}],
+		])
+
+		expect(await confirmCasting('ev-1', null)).toEqual({
+			ok: true,
+			written: [],
+			refused: [],
+		})
+		expect(calls[0].body).toEqual({ pairs: [] })
+	})
+
+	it('reads empty volunteer, crew and ranking inputs as none', () => {
+		expect(volunteersFor(null, null, null)).toEqual([])
+		expect(crewPlaces(null, null)).toEqual([])
+		expect(crewPlaces([{ id: 'r', places: 'x' }], null)).toEqual([
+			expect.objectContaining({ name: '', kind: '', filled: 0, open: 0 }),
+		])
+		expect(rankingIsValid(null)).toBe(true)
+		expect(rankingChanges(null, null)).toEqual({
+			create: [],
+			update: [],
+			remove: [],
+		})
+	})
+
+	it('drops a cleared rank without a stored preference, and keeps an unchanged one', () => {
+		expect(
+			rankingChanges([{ id: 'p1', character: 'heir', rank: 2 }], {
+				heir: '2',
+				bard: '',
+			}),
+		).toEqual({ create: [], update: [], remove: [] })
+	})
+
+	it('fails the event casting when one of its lists cannot be read', async () => {
+		fakeFetch([
+			['/index.php/apps/larpinq/api/events/ev-1/casting/proposal', 200, {}],
+			[`${OBJECTS}/larping_registration?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_ticket_type?`, 500, {}],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [] }],
+		])
+
+		expect(await fetchEventCasting('ev-1')).toEqual({ state: 'failed' })
+	})
+
+	it('keeps a crew role whose assignments cannot be read as unfilled', async () => {
+		fakeFetch([
+			['/index.php/apps/larpinq/api/events/ev-1/casting/proposal', 200, {}],
+			[`${OBJECTS}/larping_registration?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_ticket_type?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_role?`, 200, { results: [{ id: 'kitchen' }] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 500, {}],
+		])
+
+		const view = await fetchEventCasting('ev-1')
+
+		expect(view.state).toBe('ok')
+		expect(view.assignments).toEqual([])
+	})
+
+	it('fails the ranking view when its event cannot be read', async () => {
+		fakeFetch([
+			[
+				`${OBJECTS}/larping_registration/r-1`,
+				200,
+				{ id: 'r-1', event: 'ev-1' },
+			],
+			[`${OBJECTS}/larping_event/ev-1`, 404, {}],
+			[`${OBJECTS}/character?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_crew_assignment?`, 200, { results: [] }],
+		])
+
+		expect(await fetchRegistrationCasting('r-1')).toEqual({ state: 'failed' })
+	})
+
+	it('reads no crew for a registration without an event', async () => {
+		const calls = fakeFetch([
+			[`${OBJECTS}/larping_registration/r-2`, 200, { id: 'r-2' }],
+			[`${OBJECTS}/larping_event/`, 200, {}],
+			[`${OBJECTS}/character?`, 200, { results: [] }],
+			[`${OBJECTS}/larping_casting_preference?`, 200, { results: [] }],
+			[
+				`${OBJECTS}/larping_crew_assignment?`,
+				200,
+				{ results: [{ registration: 'r-2' }] },
+			],
+		])
+
+		const view = await fetchRegistrationCasting('r-2')
+
+		expect(view.state).toBe('ok')
+		expect(view.crew).toEqual([])
+		expect(
+			calls.some((call) =>
+				call.url.startsWith(`${OBJECTS}/larping_crew_role`),
+			),
+		).toBe(false)
 	})
 })

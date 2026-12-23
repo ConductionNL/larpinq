@@ -282,6 +282,7 @@ class CharactersControllerTest extends TestCase {
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $result);
 		self::assertSame(expected: 404, actual: $result->getStatus());
+		self::assertSame(expected: 'Template not found', actual: $result->getData()['error']);
 	}
 
 	/**
@@ -612,7 +613,11 @@ class CharactersControllerTest extends TestCase {
 			->willReturn(['id' => 'char-1', 'name' => 'Fighter', 'skills' => []]);
 
 		$report = ['valid' => true, 'requirements' => [], 'budget' => ['ok' => true], 'dependents' => []];
-		$this->requirementService->method('validate')->willReturn($report);
+		// The stored character is checked with no old state, so every skill it holds is evaluated.
+		$this->requirementService->expects(self::once())
+			->method('validate')
+			->with(['id' => 'char-1', 'name' => 'Fighter', 'skills' => []], [])
+			->willReturn($report);
 
 		$result = $this->controller->requirementReport('00000000-0000-0000-0000-000000000007');
 

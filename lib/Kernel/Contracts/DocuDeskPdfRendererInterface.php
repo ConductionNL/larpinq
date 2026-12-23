@@ -68,6 +68,8 @@ interface DocuDeskPdfRendererInterface {
 	 * which moved from docudesk to filinq. Templates live under the frozen
 	 * namespace `larpingapp` (pdf-export spec).
 	 *
+	 * @param string $category `charactersheet` (default; also uncategorised legacy templates) or `runsheet`.
+	 *
 	 * @return array<int,array{id:string,name:string}> The templates; [] when none can be read.
 	 *
 	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
@@ -75,7 +77,7 @@ interface DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
-	public function listTemplates(): array;
+	public function listTemplates(string $category = 'charactersheet'): array;
 
 	/**
 	 * Validate that a template id is a UUID (prevents path traversal/injection).

@@ -390,7 +390,7 @@ class EventMessageServiceTest extends TestCase {
 		$message = $this->draft();
 		$service = $this->service();
 
-		$service->queue(message: $message, event: ['name' => 'Winter Court 2026', 'startDate' => '2026-12-05T18:00:00+01:00'], uid: 'gm');
+		$service->queue(message: $message, sending: ['event' => ['name' => 'Winter Court 2026', 'startDate' => '2026-12-05T18:00:00+01:00'], 'uid' => 'gm']);
 
 		$this->assertSame('queued', $this->saved[0]['data']['state']);
 		$this->assertSame(2, $this->saved[0]['data']['recipientCount']);
@@ -402,7 +402,7 @@ class EventMessageServiceTest extends TestCase {
 		);
 
 		$this->expectException(EventMessageRefusedException::class);
-		$service->queue(message: array_merge($message, ['state' => 'sent']), event: [], uid: 'gm');
+		$service->queue(message: array_merge($message, ['state' => 'sent']), sending: ['event' => [], 'uid' => 'gm']);
 	}//end testSendingQueuesTheMessageOnceWithIdsOnly()
 
 	/**

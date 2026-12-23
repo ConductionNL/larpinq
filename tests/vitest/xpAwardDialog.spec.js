@@ -9,14 +9,18 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import XpAwardDialog from '../../src/dialogs/XpAwardDialog.vue'
+import { eventDialog } from '../../src/mixins/eventDialog.js'
 
 vi.mock('@nextcloud/l10n', () => {
-	const translate = (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match))
+	const translate = (app, key, vars = {}) =>
+		key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match))
 	return { translate, translatePlural: (app, one) => one }
 })
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({ default: {} }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default,
+}))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: {} }))
@@ -33,9 +37,17 @@ const AWARDS = '/index.php/apps/larpinq/api/events/ev-1/xp-awards'
 function fakeFetch(answers) {
 	const calls = []
 	globalThis.fetch = async (url, options = {}) => {
-		calls.push({ url, method: options.method ?? 'GET', body: options.body ? JSON.parse(options.body) : undefined })
+		calls.push({
+			url,
+			method: options.method ?? 'GET',
+			body: options.body ? JSON.parse(options.body) : undefined,
+		})
 		const answer = answers.shift()
-		return { ok: answer.status < 400, status: answer.status, json: async () => answer.body }
+		return {
+			ok: answer.status < 400,
+			status: answer.status,
+			json: async () => answer.body,
+		}
 	}
 	return calls
 }
@@ -50,7 +62,9 @@ function instance() {
 	for (const [name, method] of Object.entries(XpAwardDialog.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'toSave', { get: () => XpAwardDialog.computed.toSave.call(self) })
+	Object.defineProperty(self, 'toSave', {
+		get: () => XpAwardDialog.computed.toSave.call(self),
+	})
 	return self
 }
 
@@ -61,7 +75,20 @@ afterEach(() => {
 describe('XpAwardDialog load', () => {
 	it('loads the roster and proposes the reason from the event', async () => {
 		const calls = fakeFetch([
-			{ status: 200, body: { eventName: 'Winter Court', rows: [{ character: 'c-1', name: 'Aldric', attendance: 'checked-in', ticked: true }] } },
+			{
+				status: 200,
+				body: {
+					eventName: 'Winter Court',
+					rows: [
+						{
+							character: 'c-1',
+							name: 'Aldric',
+							attendance: 'checked-in',
+							ticked: true,
+						},
+					],
+				},
+			},
 		])
 		const self = instance()
 
@@ -69,7 +96,9 @@ describe('XpAwardDialog load', () => {
 
 		expect(calls.map((call) => call.url)).toEqual([ROSTER])
 		expect(self.status).toBe('ready')
-		expect(self.rows.map((row) => [row.character, row.ticked, row.noCheckIn])).toEqual([['c-1', true, false]])
+		expect(
+			self.rows.map((row) => [row.character, row.ticked, row.noCheckIn]),
+		).toEqual([['c-1', true, false]])
 		expect(self.defaultReason).toBe('Attended Winter Court')
 	})
 
@@ -123,15 +152,28 @@ describe('XpAwardDialog labels', () => {
 		const push = vi.fn()
 		const emitted = []
 
-		XpAwardDialog.methods.openAward.call({ $router: { push }, $emit: (...args) => emitted.push(args) }, 'a/1')
+		XpAwardDialog.methods.openAward.call(
+			{ $router: { push }, $emit: (...args) => emitted.push(args) },
+			'a/1',
+		)
 
 		expect(push).toHaveBeenCalledWith('/xp-awards/a%2F1')
 		expect(emitted).toEqual([['close']])
 	})
 
 	it('reads the event id from the prop, else the route', () => {
-		expect(XpAwardDialog.computed.id.call({ eventId: 'ev-1', $route: { params: { id: 'ev-2' } } })).toBe('ev-1')
-		expect(XpAwardDialog.computed.id.call({ eventId: '@x', $route: { params: { id: 'ev-2' } } })).toBe('ev-2')
+		expect(
+			eventDialog.computed.id.call({
+				eventId: 'ev-1',
+				$route: { params: { id: 'ev-2' } },
+			}),
+		).toBe('ev-1')
+		expect(
+			eventDialog.computed.id.call({
+				eventId: '@x',
+				$route: { params: { id: 'ev-2' } },
+			}),
+		).toBe('ev-2')
 	})
 })
 
@@ -170,19 +212,38 @@ describe('XpAwardDialog save', () => {
 
 		await self.save()
 
-		expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([`POST ${AWARDS}`, `GET ${ROSTER}`])
-		expect(calls[0].body).toEqual({ rows: [{ character: 'c-1', amount: 3, reason: 'Attended Winter Court', extra: false }] })
+		expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+			`POST ${AWARDS}`,
+			`GET ${ROSTER}`,
+		])
+		expect(calls[0].body).toEqual({
+			rows: [
+				{
+					character: 'c-1',
+					amount: 3,
+					reason: 'Attended Winter Court',
+					extra: false,
+				},
+			],
+		})
 		expect(self.result).toEqual({ ok: true, created: 1, refused: [], error: '' })
 		expect(self.busy).toBe(false)
 	})
 
 	it('keeps the roster when the save fails', async () => {
-		const { self, calls } = await loaded([{ status: 500, body: { error: 'Database busy' } }])
+		const { self, calls } = await loaded([
+			{ status: 500, body: { error: 'Database busy' } },
+		])
 
 		await self.save()
 
 		expect(calls.map((call) => call.method)).toEqual(['POST'])
-		expect(self.result).toEqual({ ok: false, created: 0, refused: [], error: 'Database busy' })
+		expect(self.result).toEqual({
+			ok: false,
+			created: 0,
+			refused: [],
+			error: 'Database busy',
+		})
 		expect(self.busy).toBe(false)
 	})
 
@@ -200,7 +261,17 @@ describe('XpAwardDialog save', () => {
 	})
 
 	it('explains each refusal code', () => {
-		expect(XpAwardDialog.methods.refusalText('duplicate')).toBe('already has an award for this event')
-		expect(XpAwardDialog.methods.refusalText('something-new')).toBe('something-new')
+		expect(XpAwardDialog.methods.refusalText('duplicate')).toBe(
+			'already has an award for this event',
+		)
+		expect(XpAwardDialog.methods.refusalText('something-new')).toBe(
+			'something-new',
+		)
+	})
+})
+
+describe('XpAwardDialog id', () => {
+	it('takes the id from the shared eventDialog options', () => {
+		expect(XpAwardDialog.mixins).toContain(eventDialog)
 	})
 })

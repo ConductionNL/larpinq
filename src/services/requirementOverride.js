@@ -12,11 +12,12 @@
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-a-game-master-records-an-override-on-the-character-page-req-sre-001
  */
 
-import { generateUrl } from '@nextcloud/router'
-import { jsonHeaders } from './requestHeaders.js'
-import { refusalOf } from './responseBody.js'
-
-const OBJECTS = '/apps/openregister/api/objects/larpinq'
+import {
+	fetchCharacterWithWorldList,
+	objectId,
+	OBJECTS,
+	patchObject,
+} from './characterObjects.js'
 
 /**
  * The ids in a relation list, whether stored as ids or as objects.
@@ -27,7 +28,13 @@ const OBJECTS = '/apps/openregister/api/objects/larpinq'
  */
 export function idsOf(value) {
 	return (Array.isArray(value) ? value : [])
-		.map((entry) => String(entry && typeof entry === 'object' ? (entry.id ?? '') : (entry ?? '')))
+		.map((entry) =>
+			String(
+				entry && typeof entry === 'object'
+					? (entry.id ?? '')
+					: (entry ?? ''),
+			),
+		)
 		.filter((id) => id !== '')
 }
 
@@ -40,28 +47,14 @@ export function idsOf(value) {
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-a-game-master-records-an-override-on-the-character-page-req-sre-001
  */
 export async function fetchOverrideOptions(characterId) {
-	if (!characterId) {
+	const read = await fetchCharacterWithWorldList(characterId, 'larping_skill')
+	if (read === null) {
 		return null
 	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!characterResponse.ok) {
-		return null
-	}
-	const character = await characterResponse.json()
-	const query = new URLSearchParams({ _limit: '500' })
-	if (character?.setting) {
-		query.set('setting', String(character.setting))
-	}
-	const skillsResponse = await fetch(generateUrl(`${OBJECTS}/larping_skill?${query.toString()}`), {
-		headers: jsonHeaders(),
-	})
-	const body = skillsResponse.ok ? await skillsResponse.json() : {}
+	const { character, results } = read
 	const held = new Set(idsOf(character?.skills))
-	const skills = (Array.isArray(body?.results) ? body.results : [])
-		.map((skill) => ({ id: String(skill?.id ?? skill?.['@self']?.id ?? ''), name: String(skill?.name ?? '') }))
+	const skills = results
+		.map((skill) => ({ id: objectId(skill), name: String(skill?.name ?? '') }))
 		.filter((skill) => skill.id !== '' && !held.has(skill.id))
 		.sort((a, b) => a.name.localeCompare(b.name))
 	return { character, skills }
@@ -80,10 +73,15 @@ export async function fetchOverrideOptions(characterId) {
  */
 export function overrideBody(character, skillId, reason) {
 	const skills = idsOf(character?.skills)
-	const overrides = Array.isArray(character?.requirementOverrides) ? character.requirementOverrides : []
+	const overrides = Array.isArray(character?.requirementOverrides)
+		? character.requirementOverrides
+		: []
 	return {
 		skills: skills.includes(skillId) ? skills : [...skills, skillId],
-		requirementOverrides: [...overrides, { skill: skillId, reason: reason.trim() }],
+		requirementOverrides: [
+			...overrides,
+			{ skill: skillId, reason: reason.trim() },
+		],
 	}
 }
 
@@ -98,15 +96,8 @@ export function overrideBody(character, skillId, reason) {
  * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-a-game-master-records-an-override-on-the-character-page-req-sre-001
  */
 export async function grantWithOverride(character, skillId, reason) {
-	const id = String(character?.id ?? character?.['@self']?.id ?? '')
-	const response = await fetch(generateUrl(`${OBJECTS}/character/${encodeURIComponent(id)}`), {
-		method: 'PATCH',
-		headers: jsonHeaders(),
-		body: JSON.stringify(overrideBody(character, skillId, reason)),
-	})
-	if (response.ok) {
-		return { ok: true, message: '' }
-	}
-	const { message } = await refusalOf(response)
-	return { ok: false, message }
+	return patchObject(
+		`${OBJECTS}/character/${encodeURIComponent(objectId(character))}`,
+		overrideBody(character, skillId, reason),
+	)
 }

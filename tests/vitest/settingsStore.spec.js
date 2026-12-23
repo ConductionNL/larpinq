@@ -137,4 +137,29 @@ describe('larpinq settings store', () => {
 		expect(result).toEqual({ config: { reimported: true }, status: 'done' })
 		expect(store.config).toEqual({ reimported: true })
 	})
+	it('exposes the loading, error and config state through its getters', () => {
+		const store = useSettingsStore()
+		store.loading = true
+		store.error = 'boom'
+		store.config = { register: '36' }
+		expect(store.isLoading).toBe(true)
+		expect(store.getError).toBe('boom')
+		expect(store.getConfig).toEqual({ register: '36' })
+	})
+
+	it('saveSettings keeps an unwrapped response as the config', async () => {
+		mockFetchOnce({ json: { register: '36' } })
+		const store = useSettingsStore()
+		const result = await store.saveSettings({ register: '36' })
+		expect(result).toEqual({ register: '36' })
+		expect(store.config).toEqual({ register: '36' })
+	})
+
+	it('reimportConfiguration keeps an unwrapped response as the config', async () => {
+		mockFetchOnce({ json: { status: 'done' } })
+		const store = useSettingsStore()
+		const result = await store.reimportConfiguration()
+		expect(result).toEqual({ status: 'done' })
+		expect(store.config).toEqual({ status: 'done' })
+	})
 })

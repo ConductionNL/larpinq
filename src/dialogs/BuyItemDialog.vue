@@ -13,24 +13,26 @@
 		:name="t('larpinq', 'Buy item')"
 		data-testid="buy-item-dialog"
 		@closing="$emit('close')">
-		<p v-if="status === 'loading'">
-			{{ t('larpinq', 'Loading the items for sale') }}
-		</p>
-		<NcNoteCard
-			v-else-if="status === 'failed'"
-			type="error"
-			data-testid="buy-item-load-failed">
-			{{ t('larpinq', 'Could not read the character.') }}
-		</NcNoteCard>
-		<template v-else>
+		<DialogLoadState
+			:status="status"
+			:loading="t('larpinq', 'Loading the items for sale')"
+			:failed="t('larpinq', 'Could not read the character.')"
+			failedTestid="buy-item-load-failed">
 			<p data-testid="buy-item-purse">
-				{{ t('larpinq', '{character} has {money}.', { character: characterName, money: moneyText(purse) }) }}
+				{{
+					t('larpinq', '{character} has {money}.', {
+						character: characterName,
+						money: moneyText(purse),
+					})
+				}}
 			</p>
-			<NcNoteCard
-				v-if="bought"
-				type="success"
-				data-testid="buy-item-done">
-				{{ t('larpinq', '{character} now carries {item}.', { character: characterName, item: bought }) }}
+			<NcNoteCard v-if="bought" type="success" data-testid="buy-item-done">
+				{{
+					t('larpinq', '{character} now carries {item}.', {
+						character: characterName,
+						item: bought,
+					})
+				}}
 			</NcNoteCard>
 			<p v-if="items.length === 0" data-testid="buy-item-none">
 				{{ t('larpinq', 'No item of this world is for sale.') }}
@@ -43,17 +45,22 @@
 					:options="options"
 					label="label"
 					:clearable="false" />
-				<p v-if="selected && !affordable" data-testid="buy-item-short" role="alert">
-					{{ t('larpinq', '{character} cannot pay {price}.', { character: characterName, price: moneyText(selected.price) }) }}
+				<p
+					v-if="selected && !affordable"
+					data-testid="buy-item-short"
+					role="alert">
+					{{
+						t('larpinq', '{character} cannot pay {price}.', {
+							character: characterName,
+							price: moneyText(selected.price),
+						})
+					}}
 				</p>
 			</template>
-			<NcNoteCard
-				v-if="refusal"
-				type="error"
-				data-testid="buy-item-refused">
+			<NcNoteCard v-if="refusal" type="error" data-testid="buy-item-refused">
 				{{ refusal }}
 			</NcNoteCard>
-		</template>
+		</DialogLoadState>
 
 		<template #actions>
 			<NcButton data-testid="buy-item-cancel" @click="$emit('close')">
@@ -76,61 +83,34 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { firstId } from '../services/characterBuilds.js'
-import { buyItem, canPay, COINS, fetchPurchaseOptions, purseOf } from '../services/itemPurchase.js'
+import DialogLoadState from '../components/DialogLoadState.vue'
+import { characterDialog, characterDialogState } from '../mixins/characterDialog.js'
+import {
+	buyItem,
+	canPay,
+	COINS,
+	fetchPurchaseOptions,
+	purseOf,
+} from '../services/itemPurchase.js'
 
 export default {
 	name: 'BuyItemDialog',
 
-	components: { NcButton, CnDialog, NcNoteCard, NcSelect },
+	components: { DialogLoadState, NcButton, CnDialog, NcNoteCard, NcSelect },
 
-	props: {
-		/**
-		 * The character to buy for. Falls back to the route: an `open-modal`
-		 * header action forwards its props verbatim.
-		 */
-		characterId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [characterDialog],
 
 	emits: ['close'],
 
 	data() {
 		return {
-			status: 'loading',
-			character: null,
+			...characterDialogState(),
 			items: [],
-			selected: null,
-			busy: false,
-			refusal: '',
 			bought: '',
 		}
 	},
 
 	computed: {
-		/**
-		 * The character this dialog buys for.
-		 *
-		 * @return {string} The id.
-		 *
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		id() {
-			return firstId(this.characterId, this.$route?.params?.id)
-		},
-
-		/**
-		 * The character's name.
-		 *
-		 * @return {string} The name.
-		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
-		 */
-		characterName() {
-			return String(this.character?.name ?? '')
-		},
-
 		/**
 		 * The money the character holds now.
 		 *
@@ -152,7 +132,10 @@ export default {
 		options() {
 			return this.items.map((item) => ({
 				...item,
-				label: t('larpinq', '{item} ({price})', { item: item.name, price: this.moneyText(item.price) }),
+				label: t('larpinq', '{item} ({price})', {
+					item: item.name,
+					price: this.moneyText(item.price),
+				}),
 			}))
 		},
 
@@ -213,7 +196,9 @@ export default {
 				silver: (count) => t('larpinq', '{count} silver', { count }),
 				copper: (count) => t('larpinq', '{count} copper', { count }),
 			}
-			const parts = COINS.filter((coin) => (money?.[coin] ?? 0) > 0).map((coin) => words[coin](money[coin]))
+			const parts = COINS.filter((coin) => (money?.[coin] ?? 0) > 0).map(
+				(coin) => words[coin](money[coin]),
+			)
 			return parts.length > 0 ? parts.join(', ') : t('larpinq', 'no money')
 		},
 
@@ -227,13 +212,33 @@ export default {
 		 */
 		refusalText(message) {
 			const known = {
-				'The character cannot pay this item': t('larpinq', 'The character cannot pay this item.'),
-				'The character already carries this item': t('larpinq', 'The character already carries this item.'),
-				'This item belongs to another world': t('larpinq', 'This item belongs to another world.'),
+				'The character cannot pay this item': t(
+					'larpinq',
+					'The character cannot pay this item.',
+				),
+
+				'The character already carries this item': t(
+					'larpinq',
+					'The character already carries this item.',
+				),
+
+				'This item belongs to another world': t(
+					'larpinq',
+					'This item belongs to another world.',
+				),
+
 				'This item has no price': t('larpinq', 'This item is not for sale.'),
-				'Only the owner and game masters buy for this character': t('larpinq', 'Only the owner and game masters buy for this character.'),
+				'Only the owner and game masters buy for this character': t(
+					'larpinq',
+					'Only the owner and game masters buy for this character.',
+				),
 			}
-			return known[message] ?? t('larpinq', 'Nothing was bought: {reason}', { reason: message || t('larpinq', 'unknown error') })
+			return (
+				known[message]
+				?? t('larpinq', 'Nothing was bought: {reason}', {
+					reason: message || t('larpinq', 'unknown error'),
+				})
+			)
 		},
 
 		/**
@@ -257,7 +262,10 @@ export default {
 				this.refusal = this.refusalText(outcome.message)
 				return
 			}
-			this.character = outcome.character && typeof outcome.character === 'object' ? { ...this.character, ...outcome.character } : this.character
+			this.character =
+				outcome.character && typeof outcome.character === 'object'
+					? { ...this.character, ...outcome.character }
+					: this.character
 			this.items = this.items.filter((candidate) => candidate.id !== item.id)
 			this.selected = null
 			this.bought = item.name

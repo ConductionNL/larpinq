@@ -52,6 +52,17 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 * old app id: it is a literal already written into stored templates.
 	 */
 	public const TEMPLATE_NAMESPACE = 'larpingapp';
+
+	/**
+	 * The category of character-sheet templates; uncategorised templates count as these.
+	 */
+	public const CATEGORY_CHARACTER_SHEET = 'charactersheet';
+
+	/**
+	 * The category of event run-sheet templates.
+	 */
+	public const CATEGORY_RUN_SHEET = 'runsheet';
+
 	/**
 	 * Constructor for DocuDeskPdfRenderer.
 	 *
@@ -137,6 +148,8 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 * which moved from docudesk to filinq. Templates live under the frozen
 	 * namespace `larpingapp` (pdf-export spec).
 	 *
+	 * @param string $category `charactersheet` (default; also uncategorised legacy templates) or `runsheet`.
+	 *
 	 * @return array<int,array{id:string,name:string}> The templates; [] when none can be read.
 	 *
 	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
@@ -144,7 +157,33 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
-	public function listTemplates(): array {
+	#[\Override]
+	public function listTemplates(string $category = self::CATEGORY_CHARACTER_SHEET): array {
+		$templates = [];
+		foreach ($this->templateRows() as $row) {
+			if ($this->inCategory(row: $row, category: $category) === false) {
+				continue;
+			}
+
+			$template = $this->templateSummary(row: $row);
+			if ($template !== null) {
+				$templates[] = $template;
+			}
+		}
+
+		return $templates;
+	}//end listTemplates()
+
+	/**
+	 * The template rows under larpinq's namespace; [] when the document app
+	 * is missing or cannot be read.
+	 *
+	 * @return array<mixed>
+	 *
+	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
+	 * @psalm-suppress MixedAssignment DocuDesk is an optional cross-app dependency.
+	 */
+	private function templateRows(): array {
 		try {
 			$templateService = FleetAppId::getService($this->container, 'filinq', 'Service\TemplateService');
 			if ($templateService === null) {
@@ -160,16 +199,31 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return [];
 		}
 
-		$templates = [];
-		foreach ($rows as $row) {
-			$template = $this->templateSummary(row: $row);
-			if ($template !== null) {
-				$templates[] = $template;
-			}
+		return $rows;
+	}//end templateRows()
+
+	/**
+	 * Whether a template row belongs to a category.
+	 *
+	 * A row without a category counts as a character sheet (legacy templates).
+	 *
+	 * @param mixed  $row      A template as the document app returns it.
+	 * @param string $category The wanted category.
+	 *
+	 * @return bool True when the row is in the category.
+	 */
+	private function inCategory(mixed $row, string $category): bool {
+		$own = '';
+		if (is_array($row) === true) {
+			$own = ($row['category'] ?? '');
 		}
 
-		return $templates;
-	}//end listTemplates()
+		if (is_string($own) === false || $own === '') {
+			$own = self::CATEGORY_CHARACTER_SHEET;
+		}
+
+		return $own === $category;
+	}//end inCategory()
 
 	/**
 	 * One template row reduced to id and name, or null without an id.

@@ -135,11 +135,7 @@ class PaymentSettlementCommand {
 	 * @psalm-suppress MixedAssignment The payments app's event class is an optional dependency.
 	 */
 	private function answer(object $command, RegistrationSettlementRequested $event): ?string {
-		$result = null;
-		if (method_exists($command, 'isHandled') === true && $command->isHandled() === true && method_exists($command, 'getResult') === true) {
-			$result = $command->getResult();
-		}
-
+		$result = $this->handledResult(command: $command);
 		if (is_array($result) === true && is_string($result['state'] ?? null) === true && $result['state'] !== '') {
 			return $result['state'];
 		}
@@ -155,4 +151,21 @@ class PaymentSettlementCommand {
 		);
 		return null;
 	}//end answer()
+
+	/**
+	 * The result of a command the payments app handled, or null when it did not take it.
+	 *
+	 * @param object $command The dispatched command.
+	 *
+	 * @return mixed The result.
+	 *
+	 * @psalm-suppress MixedMethodCall The payments app's event class is an optional dependency.
+	 */
+	private function handledResult(object $command): mixed {
+		if (method_exists($command, 'isHandled') === true && $command->isHandled() === true && method_exists($command, 'getResult') === true) {
+			return $command->getResult();
+		}
+
+		return null;
+	}//end handledResult()
 }//end class

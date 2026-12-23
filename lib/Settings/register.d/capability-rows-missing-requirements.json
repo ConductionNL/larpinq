@@ -2,6 +2,7 @@
 	"components": {
 		"schemas": {
 			"item": {
+				"slug": "larping_item",
 				"properties": {
 					"price": {
 						"type": "object",

@@ -15,7 +15,12 @@
 			{{ t('larpinq', 'Loading feedback') }}
 		</p>
 		<p v-else-if="feedback.state === 'refused'">
-			{{ t('larpinq', 'Only game masters can see who answered the feedback form.') }}
+			{{
+				t(
+					'larpinq',
+					'Only game masters can see who answered the feedback form.',
+				)
+			}}
 		</p>
 		<p v-else-if="feedback.state === 'failed'" role="alert">
 			{{ t('larpinq', 'Could not load the feedback.') }}
@@ -25,18 +30,41 @@
 		</p>
 		<template v-else>
 			<p data-testid="event-feedback-window">
-				{{ t('larpinq', 'Feedback opens {opens} and closes {closes}.', { opens: day(feedback.summary.opensAt), closes: day(feedback.summary.closesAt) }) }}
+				{{
+					t('larpinq', 'Feedback opens {opens} and closes {closes}.', {
+						opens: day(feedback.summary.opensAt),
+						closes: day(feedback.summary.closesAt),
+					})
+				}}
 			</p>
-			<p v-if="feedback.summary.answered === null" data-testid="event-feedback-count">
-				{{ t('larpinq', 'Invited: {count}', { count: feedback.summary.invited }) }}
+			<p
+				v-if="feedback.summary.answered === null"
+				data-testid="event-feedback-count">
+				{{
+					t('larpinq', 'Invited: {count}', {
+						count: feedback.summary.invited,
+					})
+				}}
 			</p>
 			<p v-else data-testid="event-feedback-count">
-				{{ t('larpinq', '{answered} of {invited} answered', { answered: feedback.summary.answered, invited: feedback.summary.invited }) }}
+				{{
+					t('larpinq', '{answered} of {invited} answered', {
+						answered: feedback.summary.answered,
+						invited: feedback.summary.invited,
+					})
+				}}
 			</p>
-			<template v-if="feedback.summary.notAnswered && feedback.summary.notAnswered.length > 0">
+			<template
+				v-if="
+					feedback.summary.notAnswered
+					&& feedback.summary.notAnswered.length > 0
+				">
 				<h4>{{ t('larpinq', 'Not answered yet') }}</h4>
 				<ul class="event-feedback__list">
-					<li v-for="row in feedback.summary.notAnswered" :key="row.uid" data-testid="event-feedback-missing">
+					<li
+						v-for="row in feedback.summary.notAnswered"
+						:key="row.uid"
+						data-testid="event-feedback-missing">
 						{{ row.character || row.uid }}
 						<span class="event-feedback__meta">{{ row.uid }}</span>
 					</li>

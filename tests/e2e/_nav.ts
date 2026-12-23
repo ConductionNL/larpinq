@@ -220,7 +220,9 @@ export async function openSidebar(page: Page): Promise<void> {
 	const sidebar = page.getByTestId('cn-object-sidebar')
 	const opener = page.getByRole('button', { name: 'Open sidebar' })
 	// A closed sidebar stays in the DOM, hidden, so wait for either to be visible.
-	await expect(sidebar.or(opener).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(sidebar.or(opener).filter({ visible: true }).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	if (await opener.isVisible()) {
 		await opener.click()
 	}
@@ -236,7 +238,10 @@ export async function openSidebar(page: Page): Promise<void> {
  */
 export async function openSidebarTab(page: Page, tab: string): Promise<void> {
 	await openSidebar(page)
-	await page.getByTestId('cn-object-sidebar').getByRole('tab', { name: tab }).click()
+	await page
+		.getByTestId('cn-object-sidebar')
+		.getByRole('tab', { name: tab })
+		.click()
 }
 
 /**
@@ -253,7 +258,9 @@ export async function openSidebarTab(page: Page, tab: string): Promise<void> {
  */
 export async function scrollToWidget(page: Page, title: string): Promise<Locator> {
 	const region = page.getByRole('region', { name: title, exact: true })
-	await expect(page.locator('[id^="cn-widget-wrapper-title-"]').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator('[id^="cn-widget-wrapper-title-"]').first(),
+	).toBeVisible({ timeout: 30_000 })
 	for (let step = 0; step < 30 && (await region.count()) === 0; step++) {
 		await page.evaluate(() => {
 			document.querySelectorAll<HTMLElement>('*').forEach((element) => {

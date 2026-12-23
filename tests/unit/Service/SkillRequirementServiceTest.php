@@ -52,6 +52,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @param array $effects The effects.
 	 * @param array $skills The skills.
 	 * @param array $conditions The conditions.
+	 * @param array $xpAwards The XP awards.
 	 *
 	 * @return SkillRequirementService The make service.
 	 */
@@ -60,15 +61,17 @@ class SkillRequirementServiceTest extends TestCase {
 		array $effects = [],
 		array $skills = [],
 		array $conditions = [],
+		array $xpAwards = [],
 	): SkillRequirementService {
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
-			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions): array {
+			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions, $xpAwards): array {
 				return match ($type) {
 					'ability' => $abilities,
 					'effect' => $effects,
 					'skill' => $skills,
 					'condition' => $conditions,
+					'xpAward' => $xpAwards,
 					default => [],
 				};
 			});
@@ -156,6 +159,67 @@ class SkillRequirementServiceTest extends TestCase {
 	}
 
 	/**
+	 * The stat threshold is checked against the candidate stats: a skill in the
+	 * same write that raises the stat counts towards the requirement.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-required-stat-threshold-met-by-candidate-stats
+	 *
+	 * @return void
+	 */
+	public function testRequiredStatThresholdUsesTheCandidateStats(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 10]];
+		$effects = [['id' => 'plus4', 'name' => '+4 Strength', 'modifier' => 4, 'modification' => 'positive', 'abilities' => ['str']]];
+		$skills = [
+			['id' => 'drill', 'name' => 'Weapon Drill', 'effects' => ['plus4']],
+			['id' => 'heavy', 'name' => 'Heavy Armor', 'requiredStats' => ['str'], 'requiredScore' => 12],
+		];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['drill', 'heavy']], ['skills' => []]);
+		$this->assertTrue(condition: $result['valid']);
+		$entry = array_values(array_filter($result['requirements'], fn ($r) => $r['type'] === 'requiredStat'))[0];
+		$this->assertSame(expected: 'passed', actual: $entry['status']);
+		$this->assertSame(expected: 14, actual: $entry['current']);
+	}
+
+	/**
+	 * Awards count towards the budget: a character whose XP comes only from
+	 * awards can pay for a skill out of them.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-feed-the-skill-purchase-budget
+	 *
+	 * @return void
+	 */
+	public function testAwardedXpPaysForASkill(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturnCallback(
+			static fn (string $type): array => match ($type) {
+				'ability' => [['id' => 'xpid', 'name' => 'XP', 'base' => 0]],
+				'effect' => [['id' => 'cost5', 'name' => 'XP Cost -5', 'modifier' => 5, 'modification' => 'negative', 'abilities' => ['xpid']]],
+				'skill' => [['id' => 'herbs', 'name' => 'Herb Lore', 'effects' => ['cost5']]],
+				'xpAward' => [
+					['id' => 'a1', 'character' => 'novice', 'event' => 'ev-1', 'amount' => 3],
+					['id' => 'a2', 'character' => 'novice', 'event' => 'ev-2', 'amount' => 2],
+				],
+				default => [],
+			}
+		);
+		$idList = new IdListNormaliser();
+		$service = new SkillRequirementService(
+			characterService: new CharacterService(objectFetcher: $fetcher, logger: $this->logger, effectApplier: new EffectApplier()),
+			objectFetcher: $fetcher,
+			logger: $this->logger,
+			checker: new SkillRequirementChecker(idList: $idList),
+			idList: $idList
+		);
+
+		$result = $service->validate(['id' => 'novice', 'skills' => ['herbs']], ['id' => 'novice', 'skills' => []]);
+		$this->assertTrue(condition: $result['valid']);
+		$this->assertTrue(condition: $result['budget']['ok']);
+		$this->assertSame(expected: 0, actual: $result['budget']['value'], message: '3 + 2 awarded - 5 cost');
+	}
+
+	/**
 	 * XP budget rejects overspend.
 	 *
 	 * @return void
@@ -176,6 +240,33 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['budget']['ok']);
 		$this->assertSame(expected: -3, actual: $result['budget']['value']);
 		$this->assertSame(expected: 3, actual: $result['budget']['shortfall']);
+	}
+
+	/**
+	 * XP the character earned from awards pays for a skill: the budget check
+	 * uses the engine's XP, awards included.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAwardsFeedTheSkillPurchaseBudget(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 0]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 5, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'lore', 'name' => 'Lore', 'effects' => ['cost']]];
+		$awards = [['id' => 'a1', 'character' => 'novice', 'event' => 'ev-1', 'amount' => 5]];
+
+		$withAwards = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills, xpAwards: $awards)
+			->validate(['id' => 'novice', 'skills' => ['lore']], ['id' => 'novice', 'skills' => []]);
+		$this->assertTrue(condition: $withAwards['valid']);
+		$this->assertTrue(condition: $withAwards['budget']['ok']);
+		$this->assertSame(expected: 0, actual: $withAwards['budget']['value']);
+
+		$withoutAwards = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills)
+			->validate(['id' => 'novice', 'skills' => ['lore']], ['id' => 'novice', 'skills' => []]);
+		$this->assertFalse(condition: $withoutAwards['budget']['ok'], message: 'control: without the award the skill is unaffordable');
 	}
 
 	/**
