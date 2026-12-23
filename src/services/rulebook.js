@@ -342,7 +342,8 @@ function generalList({ general, xpLabel, generalLabel, skillEntry }) {
 }
 
 /**
- * The list URL of one schema, for one world ('' for every world).
+ * The list URL of one schema, for one world and the shared rows without a
+ * world (`inOrEmpty`, setting-management), or '' for every world.
  *
  * @param {string} schema The schema slug.
  * @param {string} worldId The world uuid, or ''.
@@ -352,7 +353,7 @@ function generalList({ general, xpLabel, generalLabel, skillEntry }) {
  */
 function schemaUrl(schema, worldId, extra) {
 	const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
-	if (worldId) params.set('setting', worldId)
+	if (worldId) params.set('setting[inOrEmpty][]', worldId)
 	return (
 		generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`)
 		+ '?'
