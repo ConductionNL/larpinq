@@ -102,27 +102,54 @@ class CharacterBuildsController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function report(string $id): JSONResponse {
+		$read = $this->buildAndCharacter(id: $id);
+		if ($read === null) {
+			return new JSONResponse(data: ['error' => 'Build not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(data: $this->reportBody(id: $id, read: $read));
+	}//end report()
+
+	/**
+	 * The report of one build against its character.
+	 *
+	 * @param string                                           $id   The build id.
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $read The build and its character.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function reportBody(string $id, array $read): array {
+		[$build, $character] = $read;
+		$candidate = $this->candidate(character: $character, build: $build);
+		$stats = $this->statSheet->stats(character: $candidate);
+
+		return [
+			'build' => ['id' => $id, 'name' => (string)($build['name'] ?? '')],
+			'character' => ['id' => (string)($character['id'] ?? ''), 'name' => (string)($character['name'] ?? '')],
+			'report' => $this->statSheet->report(candidate: $candidate, character: $character),
+			'lists' => array_intersect_key($candidate, self::LISTS),
+			'changes' => $this->changes(character: $character, candidate: $candidate),
+			'stats' => $this->statSheet->present(stats: $stats),
+		];
+	}//end reportBody()
+
+	/**
+	 * A build and the character it is for.
+	 *
+	 * @param string $id The build id.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}|null The build and its character; null when either cannot be read.
+	 */
+	private function buildAndCharacter(string $id): ?array {
 		try {
 			$build = $this->objectFetcher->getObject(objectType: 'characterbuild', id: $id);
 			$character = $this->objectFetcher->getObject(objectType: 'character', id: $this->idOf(value: ($build['character'] ?? null)));
 		} catch (\Exception $exception) {
-			return new JSONResponse(data: ['error' => 'Build not found'], statusCode: Http::STATUS_NOT_FOUND);
+			return null;
 		}
 
-		$candidate = $this->candidate(character: $character, build: $build);
-		$stats = $this->statSheet->stats(character: $candidate);
-
-		return new JSONResponse(
-			data: [
-				'build' => ['id' => $id, 'name' => (string)($build['name'] ?? '')],
-				'character' => ['id' => (string)($character['id'] ?? ''), 'name' => (string)($character['name'] ?? '')],
-				'report' => $this->statSheet->report(candidate: $candidate, character: $character),
-				'lists' => array_intersect_key($candidate, self::LISTS),
-				'changes' => $this->changes(character: $character, candidate: $candidate),
-				'stats' => $this->statSheet->present(stats: $stats),
-			]
-		);
-	}//end report()
+		return [$build, $character];
+	}//end buildAndCharacter()
 
 	/**
 	 * Whether the caller may apply builds to character sheets: game masters
@@ -160,11 +187,7 @@ class CharacterBuildsController extends Controller {
 		$changes = [];
 		foreach (self::LISTS as $list => $objectType) {
 			$now = array_map(fn (mixed $value): string => $this->idOf(value: $value), (array)($character[$list] ?? []));
-			$names = [];
-			foreach ($this->objectFetcher->getObjects(objectType: $objectType) as $object) {
-				$names[(string)($object['id'] ?? '')] = (string)($object['name'] ?? '');
-			}
-
+			$names = $this->namesOf(objectType: $objectType);
 			$named = static fn (string $uuid): array => ['id' => $uuid, 'name' => ($names[$uuid] ?? $uuid)];
 			$changes[$list] = [
 				'added' => array_map($named, array_values(array_diff($candidate[$list], $now))),
@@ -174,6 +197,22 @@ class CharacterBuildsController extends Controller {
 
 		return $changes;
 	}//end changes()
+
+	/**
+	 * The names of every object of a type, by id.
+	 *
+	 * @param string $objectType The object type.
+	 *
+	 * @return array<string, string>
+	 */
+	private function namesOf(string $objectType): array {
+		$names = [];
+		foreach ($this->objectFetcher->getObjects(objectType: $objectType) as $object) {
+			$names[(string)($object['id'] ?? '')] = (string)($object['name'] ?? '');
+		}
+
+		return $names;
+	}//end namesOf()
 
 	/**
 	 * The character with the build's skills, items and conditions in place of

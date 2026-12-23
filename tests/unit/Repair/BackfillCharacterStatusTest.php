@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 class BackfillCharacterStatusTest extends TestCase {
 
 	/**
-	 * Only characters without a status are written, each once, with status
+	 * Only characters with an id and without a status are written, each once, with status
 	 * active and the rest of the character unchanged; pages are read to the end.
 	 *
 	 * @return void
@@ -42,6 +42,7 @@ class BackfillCharacterStatusTest extends TestCase {
 
 		$stored[5]['status'] = 'dead';
 		$stored[200]['status'] = 'retired';
+		$stored[3] = ['name' => 'A character without an id'];
 
 		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
@@ -59,7 +60,7 @@ class BackfillCharacterStatusTest extends TestCase {
 			$this->createMock(originalClassName: IOutput::class)
 		);
 
-		$this->assertCount(expectedCount: 199, haystack: $saved);
+		$this->assertCount(expectedCount: 198, haystack: $saved, message: 'a character without an id is left alone');
 		$this->assertArrayNotHasKey(key: 'c5', array: $saved);
 		$this->assertArrayNotHasKey(key: 'c200', array: $saved);
 		$this->assertSame(expected: ['id' => 'c7', 'name' => 'Character 7', 'status' => 'active'], actual: $saved['c7']);

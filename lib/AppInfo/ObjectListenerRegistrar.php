@@ -81,6 +81,24 @@ class ObjectListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$this->registerOpenRegisterHooks(context: $context);
 
+		$this->registerCreatingListeners(context: $context);
+		$this->registerCreatedListeners(context: $context);
+
+		// A player's changed care details follow into the event copies (players-care-details-and-erasure).
+		$this->registerCareListeners(context: $context);
+
+		$this->registerUpdatingListeners(context: $context);
+		$this->registerRegistrationListeners(context: $context);
+	}//end register()
+
+	/**
+	 * Listeners on the write that is about to create an object.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerCreatingListeners(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\Event\ObjectCreatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', UniqueHolderListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', FactionMembershipListener::class);
@@ -95,16 +113,31 @@ class ObjectListenerRegistrar {
 			// The help desk thread (communication-help-desk, REQ-CHD-002, REQ-CHD-003).
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', HelpMessageListener::class);
 		}
+	}//end registerCreatingListeners()
 
+	/**
+	 * Listeners on the object that was just created.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerCreatedListeners(IRegistrationContext $context): void {
 		// A portal profile asks portaliq for its claim once it exists (players-self-signup).
 		if (class_exists('OCA\OpenRegister\Event\ObjectCreatedEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatedEvent', PortalProfileListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatedEvent', HelpMessageListener::class);
 		}
+	}//end registerCreatedListeners()
 
-		// A player's changed care details follow into the event copies (players-care-details-and-erasure).
-		$this->registerCareListeners(context: $context);
-
+	/**
+	 * Listeners on the write that is about to update an object.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerUpdatingListeners(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\Event\ObjectUpdatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', UniqueHolderListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', FactionMembershipListener::class);
@@ -115,9 +148,7 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', PlayerReviewListener::class);
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', SignupFormBindingListener::class);
 		}
-
-		$this->registerRegistrationListeners(context: $context);
-	}//end register()
+	}//end registerUpdatingListeners()
 
 	/**
 	 * Register the hooks registered before the object listeners: the curated
@@ -150,6 +181,17 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener('OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class);
 		}
 
+		$this->registerRequirementListener(context: $context);
+	}//end registerOpenRegisterHooks()
+
+	/**
+	 * Register the skill requirement check on OpenRegister's pre-write events, when it has them.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerRequirementListener(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\Event\ObjectCreatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', CharacterRequirementListener::class);
 		}
@@ -157,7 +199,7 @@ class ObjectListenerRegistrar {
 		if (class_exists('OCA\OpenRegister\Event\ObjectUpdatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', CharacterRequirementListener::class);
 		}
-	}//end registerOpenRegisterHooks()
+	}//end registerRequirementListener()
 
 	/**
 	 * Register the listener that carries a player's changed care details into

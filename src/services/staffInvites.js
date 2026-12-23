@@ -98,17 +98,39 @@ async function call(path, method = 'GET', body = undefined) {
  */
 export async function fetchTeam() {
 	const answer = await call('/staff')
-	if (answer.status === 403 || answer.status === 401) {
-		return { state: 'refused' }
-	}
 	if (!answer.ok) {
-		return { state: 'failed' }
+		return failureOf(answer, { 401: 'refused', 403: 'refused' })
 	}
 	return {
 		state: 'ok',
-		roles: Array.isArray(answer.body?.roles) ? answer.body.roles : [],
-		invites: Array.isArray(answer.body?.invites) ? answer.body.invites : [],
+		roles: listOf(answer.body?.roles),
+		invites: listOf(answer.body?.invites),
 	}
+}
+
+/**
+ * The state of a failed read: the one its status names, else `failed`.
+ *
+ * @param {{status: number}} answer The answer of call().
+ * @param {object} named The state per HTTP status.
+ * @return {{state: string}} The state.
+ *
+ * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-game-masters-see-and-manage-the-team-req-asr-005
+ */
+function failureOf(answer, named) {
+	return { state: named[answer.status] ?? 'failed' }
+}
+
+/**
+ * The value when it is a list, else an empty one.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ *
+ * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-game-masters-see-and-manage-the-team-req-asr-005
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
 }
 
 /**
@@ -194,11 +216,8 @@ export async function inspectInvite(token) {
 		return { state: 'unknown' }
 	}
 	const answer = await call('/staff-invites/inspect', 'POST', { token })
-	if (answer.status === 404) {
-		return { state: 'unknown' }
-	}
 	if (!answer.ok) {
-		return { state: 'failed' }
+		return failureOf(answer, { 404: 'unknown' })
 	}
 	return {
 		state: String(answer.body?.state || ''),
@@ -216,17 +235,26 @@ export async function inspectInvite(token) {
  */
 export async function redeemInvite(token) {
 	const answer = await call('/staff-invites/redeem', 'POST', { token })
-	if (answer.status === 404) {
-		return { state: 'unknown' }
-	}
 	if (answer.status === 410) {
 		return { state: String(answer.body?.state || 'expired') }
 	}
 	if (!answer.ok) {
-		return { state: 'failed' }
+		return failureOf(answer, { 404: 'unknown' })
 	}
+	return joinedOf(answer.body)
+}
+
+/**
+ * The outcome of a redeemed invite: joined now, or already a member.
+ *
+ * @param {object|undefined} body The answer's body.
+ * @return {{state: 'joined'|'member', role: string}} The outcome.
+ *
+ * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-a-game-master-invites-with-a-link-req-asr-004
+ */
+function joinedOf(body) {
 	return {
-		state: answer.body?.joined ? 'joined' : 'member',
-		role: String(answer.body?.role || ''),
+		state: body?.joined ? 'joined' : 'member',
+		role: String(body?.role || ''),
 	}
 }

@@ -71,7 +71,18 @@ class CharacterResubmissionController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		return $this->resubmitAs(id: $id, uid: $user->getUID());
+	}//end resubmit()
+
+	/**
+	 * Resubmit a character for a signed-in user.
+	 *
+	 * @param string $id  The character id.
+	 * @param string $uid The user.
+	 *
+	 * @return JSONResponse The resubmitted character, or why it was refused.
+	 */
+	private function resubmitAs(string $id, string $uid): JSONResponse {
 		try {
 			return new JSONResponse(
 				data: $this->resubmission->resubmit(
@@ -83,5 +94,5 @@ class CharacterResubmissionController extends Controller {
 		} catch (ResubmissionRefusedException $refused) {
 			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: $refused->getStatus());
 		}
-	}//end resubmit()
+	}//end resubmitAs()
 }//end class

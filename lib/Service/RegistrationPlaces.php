@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Support\ReadsRowText;
+
 /**
  * How many places of an event and of a ticket type are taken.
  *
@@ -39,6 +41,7 @@ namespace OCA\Larpinq\Service;
  * @spec openspec/specs/event-registration/spec.md
  */
 class RegistrationPlaces {
+	use ReadsRowText;
 
 	/**
 	 * Upper bound of the rows one event is read with.
@@ -75,9 +78,9 @@ class RegistrationPlaces {
 		}
 
 		$taken = 0;
-		$ticketId = (string)($registration['ticketType'] ?? '');
-		foreach ($this->accepted(eventId: (string)($registration['event'] ?? '')) as $other) {
-			if ((string)($other['ticketType'] ?? '') === $ticketId && (string)($other['id'] ?? '') !== (string)($registration['id'] ?? '')) {
+		$ticketId = $this->textOf(row: $registration, key: 'ticketType');
+		foreach ($this->acceptedOthers(registration: $registration, eventId: $this->textOf(row: $registration, key: 'event')) as $other) {
+			if ($this->textOf(row: $other, key: 'ticketType') === $ticketId) {
 				$taken++;
 			}
 		}
@@ -95,21 +98,36 @@ class RegistrationPlaces {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function ticketLimit(array $registration): ?int {
-		$ticketId = (string)($registration['ticketType'] ?? '');
-		$eventId = (string)($registration['event'] ?? '');
+		$ticketId = $this->textOf(row: $registration, key: 'ticketType');
+		$eventId = $this->textOf(row: $registration, key: 'event');
 		if ($ticketId === '' || $eventId === '') {
 			return null;
 		}
 
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'tickettype', filters: ['event' => $eventId], limit: self::MAX_ROWS);
 		foreach ($rows as $ticket) {
-			if ((string)($ticket['id'] ?? '') === $ticketId && is_numeric($ticket['placeLimit'] ?? null) === true) {
-				return (int)$ticket['placeLimit'];
+			if ($this->textOf(row: $ticket, key: 'id') === $ticketId) {
+				return $this->limitOf(ticket: $ticket);
 			}
 		}
 
 		return null;
 	}//end ticketLimit()
+
+	/**
+	 * The place limit of a ticket type.
+	 *
+	 * @param array<string, mixed> $ticket The ticket type.
+	 *
+	 * @return int|null The limit, null when the ticket has none or a non-numeric one.
+	 */
+	private function limitOf(array $ticket): ?int {
+		if (is_numeric($ticket['placeLimit'] ?? null) === true) {
+			return (int)$ticket['placeLimit'];
+		}
+
+		return null;
+	}//end limitOf()
 
 	/**
 	 * Accepted registrations plus characters in the event that no accepted registration brings.
@@ -122,18 +140,9 @@ class RegistrationPlaces {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function placesTaken(array $event, string $excludeId): int {
-		$accepted = $this->accepted(eventId: (string)($event['id'] ?? ''));
-		$brought = [];
-		$count = 0;
-		foreach ($accepted as $registration) {
-			if ((string)($registration['id'] ?? '') === $excludeId) {
-				continue;
-			}
-
-			$count++;
-			$brought[(string)($registration['character'] ?? '')] = true;
-		}
-
+		$characters = $this->acceptedCharacters(eventId: (string)($event['id'] ?? ''), excludeId: $excludeId);
+		$brought = array_flip($characters);
+		$count = count($characters);
 		foreach ((array)($event['players'] ?? []) as $character) {
 			if (isset($brought[(string)$character]) === false) {
 				$count++;
@@ -142,6 +151,25 @@ class RegistrationPlaces {
 
 		return $count;
 	}//end placesTaken()
+
+	/**
+	 * The characters of an event's accepted registrations, one entry per registration.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param string $excludeId A registration not to count.
+	 *
+	 * @return array<int, string> The character ids.
+	 */
+	private function acceptedCharacters(string $eventId, string $excludeId): array {
+		$characters = [];
+		foreach ($this->accepted(eventId: $eventId) as $registration) {
+			if ((string)($registration['id'] ?? '') !== $excludeId) {
+				$characters[] = (string)($registration['character'] ?? '');
+			}
+		}
+
+		return $characters;
+	}//end acceptedCharacters()
 
 	/**
 	 * Whether an option with a place limit has no place left for this registration.
@@ -158,17 +186,36 @@ class RegistrationPlaces {
 			return false;
 		}
 
-		$optionId = (string)($option['id'] ?? '');
+		$optionId = $this->textOf(row: $option, key: 'id');
 		$taken = 0;
-		foreach ($this->accepted(eventId: (string)($option['event'] ?? '')) as $other) {
-			$chose = in_array($optionId, array_map('strval', (array)($other['options'] ?? [])), true);
-			if ($chose === true && (string)($other['id'] ?? '') !== (string)($registration['id'] ?? '')) {
+		foreach ($this->acceptedOthers(registration: $registration, eventId: $this->textOf(row: $option, key: 'event')) as $other) {
+			if (in_array($optionId, array_map('strval', (array)($other['options'] ?? [])), true) === true) {
 				$taken++;
 			}
 		}
 
 		return $taken >= (int)$option['placeLimit'];
 	}//end optionFull()
+
+	/**
+	 * The event's accepted registrations other than the given one.
+	 *
+	 * @param array<string, mixed> $registration The registration not to count.
+	 * @param string               $eventId      The event UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The other accepted registrations.
+	 */
+	private function acceptedOthers(array $registration, string $eventId): array {
+		$ownId = $this->textOf(row: $registration, key: 'id');
+		$others = [];
+		foreach ($this->accepted(eventId: $eventId) as $other) {
+			if ($this->textOf(row: $other, key: 'id') !== $ownId) {
+				$others[] = $other;
+			}
+		}
+
+		return $others;
+	}//end acceptedOthers()
 
 	/**
 	 * The event's players after one character leaves and another joins.
@@ -192,6 +239,40 @@ class RegistrationPlaces {
 
 		return $next;
 	}//end playersAfter()
+
+	/**
+	 * The character that leaves the event and the one that joins it when a registration changes.
+	 *
+	 * A registration brings its character only while it is accepted.
+	 *
+	 * @param array<string, mixed>      $new The stored registration.
+	 * @param array<string, mixed>|null $old The registration before.
+	 *
+	 * @return array{remove: string, add: string} Each '' for none.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	public function playerMove(array $new, ?array $old): array {
+		return [
+			'remove' => $this->acceptedCharacter(registration: $old),
+			'add'    => $this->acceptedCharacter(registration: $new),
+		];
+	}//end playerMove()
+
+	/**
+	 * The character of an accepted registration, or '' when it is not accepted (or absent).
+	 *
+	 * @param array<string, mixed>|null $registration The registration.
+	 *
+	 * @return string The character id, or ''.
+	 */
+	private function acceptedCharacter(?array $registration): string {
+		if ((string)($registration['status'] ?? '') !== RegistrationService::ACCEPTED) {
+			return '';
+		}
+
+		return (string)($registration['character'] ?? '');
+	}//end acceptedCharacter()
 
 	/**
 	 * The event's accepted registrations.

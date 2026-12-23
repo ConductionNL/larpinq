@@ -35,14 +35,21 @@ vi.mock('@nextcloud/l10n', () => ({
 // The library's index pulls in every component and its CSS; give the app's
 // store module the real store factory from its own file.
 vi.mock('@conduction/nextcloud-vue', async () => {
-	const { createObjectStore } = await import(
-		'@conduction/nextcloud-vue/src/store/useObjectStore.js'
-	)
+	const { createObjectStore } =
+		await import('@conduction/nextcloud-vue/src/store/useObjectStore.js')
 	return {
 		createObjectStore,
 		filesPlugin: () => ({ name: 'files', state: () => ({}), actions: {} }),
-		auditTrailsPlugin: () => ({ name: 'auditTrails', state: () => ({}), actions: {} }),
-		relationsPlugin: () => ({ name: 'relations', state: () => ({}), actions: {} }),
+		auditTrailsPlugin: () => ({
+			name: 'auditTrails',
+			state: () => ({}),
+			actions: {},
+		}),
+		relationsPlugin: () => ({
+			name: 'relations',
+			state: () => ({}),
+			actions: {},
+		}),
 	}
 })
 

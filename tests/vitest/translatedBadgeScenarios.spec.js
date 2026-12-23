@@ -30,9 +30,8 @@ vi.mock('@conduction/nextcloud-vue', async () => ({
 }))
 
 const { default: CnTranslatedBadge } = await import(BADGE)
-const { default: TranslatedNameCell } = await import(
-	'../../src/components/cells/TranslatedNameCell.vue'
-)
+const { default: TranslatedNameCell } =
+	await import('../../src/components/cells/TranslatedNameCell.vue')
 
 /**
  * Evaluate the badge's computed properties for one row, like Vue would.
@@ -94,7 +93,9 @@ describe('the translated-from badge on a list row', () => {
 		const row = { name: 'Drakenlus', _translationMeta: { language: 'nl' } }
 
 		expect(badgeFor(row).visible).toBe(false)
-		expect(badgeFor({ ...row, _translationMeta: { translatedFrom: '' } }).visible).toBe(false)
+		expect(
+			badgeFor({ ...row, _translationMeta: { translatedFrom: '' } }).visible,
+		).toBe(false)
 	})
 
 	it('a row from the internal mapper has no metadata: no badge and no warning', () => {

@@ -242,6 +242,28 @@ class CustomFieldGuardTest extends TestCase {
 	}//end testAValuesPropertyThatIsNoMapIsReadAsEmpty()
 
 	/**
+	 * A world's own definition wins over a global one with the same key, whichever is listed first.
+	 *
+	 * @covers \OCA\Larpinq\Service\CustomFieldGuard
+	 *
+	 * @return void
+	 */
+	public function testAWorldDefinitionWinsOverALaterGlobalOne(): void {
+		$this->store->seed(
+			'characterfield',
+			['id' => 'w1', 'label' => 'Rank', 'key' => 'rank', 'fieldType' => 'number', 'visibility' => 'owner', 'setting' => self::ALDMOOR]
+		);
+		$this->store->seed(
+			'characterfield',
+			['id' => 'g1', 'label' => 'Rank', 'key' => 'rank', 'fieldType' => 'text', 'visibility' => 'owner']
+		);
+
+		$errors = $this->guard()->check(candidate: $this->mirela(public: ['rank' => 'captain']), old: []);
+
+		$this->assertSame(expected: ['rank'], actual: $this->sortedKeys(errors: $errors));
+	}//end testAWorldDefinitionWinsOverALaterGlobalOne()
+
+	/**
 	 * The keys of an error payload, sorted.
 	 *
 	 * @param array<string, mixed>|null $errors The payload.

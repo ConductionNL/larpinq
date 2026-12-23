@@ -125,13 +125,54 @@ final class AttendanceTransition {
 	 * @spec openspec/specs/larpinq-mcp-adoption/spec.md#requirement-req-004-attendance-exposes-search-get-and-a-bounded-update
 	 */
 	public function stamps(array $prior, array $data, array $stamp): array {
-		$status = (string)($data['status'] ?? 'registered');
 		$wanted = $prior;
-		if ($prior === [] || (string)($prior['status'] ?? 'registered') !== $status) {
-			$ids = ['event' => (string)($data['event'] ?? ''), 'character' => (string)($data['character'] ?? ''), 'status' => $status];
-			$wanted = $this->payload(ids: $ids, stamp: $stamp, prior: $prior);
+		if ($this->statusChanges(prior: $prior, data: $data) === true) {
+			$wanted = $this->payload(ids: $this->idsOf(data: $data), stamp: $stamp, prior: $prior);
 		}
 
+		return $this->changedStamps(wanted: $wanted, data: $data);
+	}//end stamps()
+
+	/**
+	 * Whether a write creates the record or changes its status.
+	 *
+	 * @param array<string,mixed> $prior The stored record, or an empty array on create.
+	 * @param array<string,mixed> $data  The record as written.
+	 *
+	 * @return bool True when the stamps must follow the new status.
+	 */
+	private function statusChanges(array $prior, array $data): bool {
+		if ($prior === []) {
+			return true;
+		}
+
+		return (string)($prior['status'] ?? 'registered') !== (string)($data['status'] ?? 'registered');
+	}//end statusChanges()
+
+	/**
+	 * The event, character and status of a written attendance.
+	 *
+	 * @param array<string,mixed> $data The record as written.
+	 *
+	 * @return array{event: string, character: string, status: string} The ids.
+	 */
+	private function idsOf(array $data): array {
+		return [
+			'event'     => (string)($data['event'] ?? ''),
+			'character' => (string)($data['character'] ?? ''),
+			'status'    => (string)($data['status'] ?? 'registered'),
+		];
+	}//end idsOf()
+
+	/**
+	 * The stamp fields whose written value differs from the wanted one.
+	 *
+	 * @param array<string,mixed> $wanted The stamps the record must carry.
+	 * @param array<string,mixed> $data   The record as written.
+	 *
+	 * @return array<string,mixed> The stamp fields to write over the record.
+	 */
+	private function changedStamps(array $wanted, array $data): array {
 		$fields = [];
 		foreach (self::STAMP_FIELDS as $field) {
 			$value = $wanted[$field] ?? null;
@@ -141,5 +182,5 @@ final class AttendanceTransition {
 		}
 
 		return $fields;
-	}//end stamps()
+	}//end changedStamps()
 }//end class

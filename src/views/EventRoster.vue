@@ -526,12 +526,7 @@ export default {
 			if (detector === null || typeof media?.getUserMedia !== 'function') {
 				return
 			}
-			try {
-				this.stream = await media.getUserMedia({
-					video: { facingMode: 'environment' },
-					audio: false,
-				})
-			} catch {
+			if ((await this.openStream(media)) === false) {
 				return
 			}
 			if (this.scanOpen === false) {
@@ -539,16 +534,43 @@ export default {
 				return
 			}
 			this.cameraOn = true
+			await this.showPreview()
+			this.detectTimer = setInterval(
+				() => this.detectFrame(detector),
+				DETECT_MS,
+			)
+		},
+
+		/**
+		 * Ask the browser for the rear camera.
+		 *
+		 * @param {object} media The `navigator.mediaDevices` object.
+		 * @return {Promise<boolean>} Whether the stream was granted.
+		 */
+		async openStream(media) {
+			try {
+				this.stream = await media.getUserMedia({
+					video: { facingMode: 'environment' },
+					audio: false,
+				})
+			} catch {
+				return false
+			}
+			return true
+		},
+
+		/**
+		 * Show the stream in the scan video element.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async showPreview() {
 			await this.$nextTick()
 			const video = this.$refs.scanVideo
 			if (video) {
 				video.srcObject = this.stream
 				await video.play?.()
 			}
-			this.detectTimer = setInterval(
-				() => this.detectFrame(detector),
-				DETECT_MS,
-			)
 		},
 
 		/**

@@ -56,7 +56,10 @@ function widgetIcons(types) {
 		for (const page of json.pages || []) {
 			for (const widget of (page.config && page.config.widgets) || []) {
 				if (!types.includes(widget.type)) continue
-				for (const name of [widget.icon, widget.content && widget.content.icon]) {
+				for (const name of [
+					widget.icon,
+					widget.content && widget.content.icon,
+				]) {
 					if (name) found.push([`${file} ${page.id}/${widget.id}`, name])
 				}
 			}

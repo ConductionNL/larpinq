@@ -43,19 +43,39 @@ export async function markPlayersReviewedAction(scope) {
  */
 function reportReview({ reviewed, refused }) {
 	if (reviewed.length > 0) {
-		showSuccess(
-			t('larpinq', 'Players marked reviewed: {count}', {
-				count: reviewed.length,
-			}),
-		)
+		reportReviewed(reviewed.length)
 	}
 	if (refused.length > 0) {
-		showError(
-			t(
-				'larpinq',
-				'Players not marked reviewed: {count}. Only game masters can review players.',
-				{ count: refused.length },
-			),
-		)
+		reportRefused(refused.length)
 	}
+}
+
+/**
+ * Say how many players were marked reviewed.
+ *
+ * @param {number} count How many.
+ * @return {void}
+ *
+ * @spec openspec/specs/portal-contribution/spec.md
+ */
+function reportReviewed(count) {
+	showSuccess(t('larpinq', 'Players marked reviewed: {count}', { count }))
+}
+
+/**
+ * Say how many players were refused.
+ *
+ * @param {number} count How many.
+ * @return {void}
+ *
+ * @spec openspec/specs/portal-contribution/spec.md
+ */
+function reportRefused(count) {
+	showError(
+		t(
+			'larpinq',
+			'Players not marked reviewed: {count}. Only game masters can review players.',
+			{ count },
+		),
+	)
 }

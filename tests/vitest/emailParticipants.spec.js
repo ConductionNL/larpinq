@@ -102,6 +102,25 @@ describe('eventMessages service', () => {
 		expect(audienceQuery({ statuses: [], ticketRoles: [] })).toBe('')
 	})
 
+	it('adds an open payment to the query', () => {
+		expect(audienceQuery({ paymentOpen: true })).toBe('paymentOpen=true')
+	})
+
+	it('reports a preview or a send that never reached the server', async () => {
+		globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline'))
+
+		expect((await previewAudience('ev-1', { statuses: [] })).error).toBe(
+			'offline',
+		)
+		expect(
+			await sendMessage('ev-1', { subject: 's', body: 'b', audience: {} }),
+		).toEqual({
+			ok: false,
+			message: null,
+			error: 'offline',
+		})
+	})
+
 	it('previews the recipients of an audience', async () => {
 		const calls = fakeFetch([
 			{
@@ -274,10 +293,21 @@ describe('EmailParticipantsDialog', () => {
 	})
 
 	it('offers the registration statuses and ticket roles', () => {
-		const options = { ...eventDialog.computed, ...EmailParticipantsDialog.computed }
+		const options = {
+			...eventDialog.computed,
+			...EmailParticipantsDialog.computed,
+		}
 
-		expect(options.statusOptions.call({}).map((o) => o.value)).toEqual(['accepted', 'waitlisted', 'pending'])
-		expect(options.roleOptions.call({}).map((o) => o.value)).toEqual(['player', 'crew', 'npc'])
+		expect(options.statusOptions.call({}).map((o) => o.value)).toEqual([
+			'accepted',
+			'waitlisted',
+			'pending',
+		])
+		expect(options.roleOptions.call({}).map((o) => o.value)).toEqual([
+			'player',
+			'crew',
+			'npc',
+		])
 	})
 
 	it('takes the event from the route when the action passes a placeholder', () => {

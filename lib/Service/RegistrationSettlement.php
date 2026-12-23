@@ -92,36 +92,87 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-paid-cancellation-is-refunded-or-credited-through-shillinq-req-rct-003
 	 */
 	public function afterWrite(array $new, ?array $old): void {
-		if ((string)($new['status'] ?? '') !== self::CANCELLED || (string)($old['status'] ?? '') === self::CANCELLED) {
-			return;
-		}
-
-		if ((string)($new['paymentState'] ?? '') !== RegistrationPaymentService::PAID || (string)($new['settlement'] ?? '') !== '') {
+		if ($this->needsSettlement(new: $new, old: $old) === false) {
 			return;
 		}
 
 		$id = (string)($new['id'] ?? '');
-		try {
-			$event = $this->fetcher->getObject(objectType: 'event', id: (string)($new['event'] ?? ''));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Larpinq: the cancelled, paid registration {id} was not settled: its event could not be read.',
-				['id' => $id, 'exception' => $e]
-			);
+		$event = $this->eventOf(registration: $new);
+		if ($event === null) {
 			return;
 		}
 
-		$outcome = $this->policy->paidOutcome(event: $event, choice: (string)($new['settlementChoice'] ?? ''));
-		$fields = ['settlement' => CancellationPolicy::NONE];
-		if ($outcome !== CancellationPolicy::NONE) {
-			$fields = [
-				'settlement' => $this->handOff(registration: $new, outcome: $outcome),
-				'settlementRequestedAt' => $this->builder->now()->format(DateTimeInterface::ATOM),
-			];
+		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $this->settlementFields(registration: $new, event: $event), uuid: $id);
+	}//end afterWrite()
+
+	/**
+	 * The event of a registration, or null (and an error log) when it cannot be read.
+	 *
+	 * @param array<string, mixed> $registration The stored registration.
+	 *
+	 * @return array<string, mixed>|null The event.
+	 */
+	private function eventOf(array $registration): ?array {
+		try {
+			return $this->fetcher->getObject(objectType: 'event', id: (string)($registration['event'] ?? ''));
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Larpinq: the cancelled, paid registration {id} was not settled: its event could not be read.',
+				['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
+			);
+			return null;
+		}
+	}//end eventOf()
+
+	/**
+	 * Whether a write just cancelled a paid registration that is not settled yet.
+	 *
+	 * @param array<string, mixed>      $new The stored registration.
+	 * @param array<string, mixed>|null $old The registration before, or null on create.
+	 *
+	 * @return bool True when it needs a settlement.
+	 */
+	private function needsSettlement(array $new, ?array $old): bool {
+		if ((string)($new['status'] ?? '') !== self::CANCELLED || (string)($old['status'] ?? '') === self::CANCELLED) {
+			return false;
 		}
 
-		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $fields, uuid: $id);
-	}//end afterWrite()
+		return $this->paidAndUnsettled(registration: $new);
+
+	}//end needsSettlement()
+
+	/**
+	 * Whether a registration is paid and has no settlement yet.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return bool True when paid and unsettled.
+	 */
+	private function paidAndUnsettled(array $registration): bool {
+		return (string)($registration['paymentState'] ?? '') === RegistrationPaymentService::PAID
+			&& (string)($registration['settlement'] ?? '') === '';
+	}//end paidAndUnsettled()
+
+	/**
+	 * The fields to store for the settlement of a cancelled, paid registration.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $event        Its event.
+	 *
+	 * @return array<string, string> The fields.
+	 */
+	private function settlementFields(array $registration, array $event): array {
+		$outcome = $this->policy->paidOutcome(event: $event, choice: (string)($registration['settlementChoice'] ?? ''));
+		if ($outcome === CancellationPolicy::NONE) {
+			return ['settlement' => CancellationPolicy::NONE];
+		}
+
+		return [
+			'settlement' => $this->handOff(registration: $registration, outcome: $outcome),
+			'settlementRequestedAt' => $this->builder->now()->format(DateTimeInterface::ATOM),
+		];
+
+	}//end settlementFields()
 
 	/**
 	 * Send the refund or credit and say what the registration shows.
@@ -162,9 +213,25 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 * @return RegistrationRefundRequested|RegistrationCreditRequested The command.
 	 */
 	private function request(array $registration, string $outcome): RegistrationRefundRequested|RegistrationCreditRequested {
+		$args = $this->requestArguments(registration: $registration);
+		if ($outcome === CancellationPolicy::CREDIT) {
+			return new RegistrationCreditRequested(...$args);
+		}
+
+		return new RegistrationRefundRequested(...$args);
+	}//end request()
+
+	/**
+	 * The constructor arguments shared by the refund and credit requests.
+	 *
+	 * @param array<string, mixed> $registration The cancelled, paid registration.
+	 *
+	 * @return array<string, mixed> The arguments, by name.
+	 */
+	private function requestArguments(array $registration): array {
 		$id = (string)($registration['id'] ?? '');
 		$requestId = (string)($registration['paymentRequestId'] ?? '');
-		$args = [
+		return [
 			'registrationId' => $id,
 			'paymentRequestId' => $requestId,
 			'eventId' => (string)($registration['event'] ?? ''),
@@ -174,12 +241,7 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 			'currency' => $this->builder->currency(registration: $registration),
 			'subject' => $this->leaf->subject(registrationId: $id),
 		];
-		if ($outcome === CancellationPolicy::CREDIT) {
-			return new RegistrationCreditRequested(...$args);
-		}
-
-		return new RegistrationRefundRequested(...$args);
-	}//end request()
+	}//end requestArguments()
 
 	/**
 	 * The amount of the paid request as shillinq holds it, else the registration's price lines.
@@ -191,11 +253,28 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 */
 	private function paidAmount(array $registration, string $requestId): float {
 		foreach ($this->leaf->requests(registrationId: (string)($registration['id'] ?? '')) as $request) {
-			if ((string)($request['id'] ?? '') === $requestId && is_numeric($request['amount'] ?? null) === true) {
-				return round((float)$request['amount'], 2);
+			$amount = self::amountOf(request: $request, requestId: $requestId);
+			if ($amount !== null) {
+				return $amount;
 			}
 		}
 
 		return round($this->builder->cents(registration: $registration) / 100, 2);
 	}//end paidAmount()
+
+	/**
+	 * The amount of one payment request when it is the paid one, null otherwise.
+	 *
+	 * @param array<string, mixed> $request   The payment request.
+	 * @param string               $requestId The paid request's id.
+	 *
+	 * @return float|null The amount, rounded to cents.
+	 */
+	private static function amountOf(array $request, string $requestId): ?float {
+		if ((string)($request['id'] ?? '') !== $requestId || is_numeric($request['amount'] ?? null) === false) {
+			return null;
+		}
+
+		return round((float)$request['amount'], 2);
+	}//end amountOf()
 }//end class

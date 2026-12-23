@@ -75,15 +75,9 @@ class CharacterPurchasesController extends Controller {
 
 		try {
 			$character = $this->purchases->character(characterId: $id);
-			if ($this->mayBuyFor(character: $character, uid: $user->getUID()) === false) {
-				return new JSONResponse(
-					data: ['error' => 'Only the owner and game masters buy for this character'],
-					statusCode: Http::STATUS_FORBIDDEN
-				);
-			}
-
-			if ($itemId === '') {
-				return new JSONResponse(data: ['error' => 'Name the item to buy'], statusCode: Http::STATUS_BAD_REQUEST);
+			$refusal   = $this->orderRefusal(character: $character, order: ['uid' => $user->getUID(), 'item' => $itemId]);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			return new JSONResponse(data: $this->purchases->buy(character: $character, itemId: $itemId));
@@ -91,6 +85,31 @@ class CharacterPurchasesController extends Controller {
 			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: $refused->getStatus());
 		}
 	}//end buy()
+
+	/**
+	 * Why an order may not go ahead: the caller may not buy for the character, or names no item.
+	 *
+	 * @param array<string,mixed>              $character The character.
+	 * @param array{uid: string, item: string} $order     Who buys and which item.
+	 *
+	 * @return JSONResponse|null The 403 or 400, or null when the order may go ahead.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md
+	 */
+	private function orderRefusal(array $character, array $order): ?JSONResponse {
+		if ($this->mayBuyFor(character: $character, uid: $order['uid']) === false) {
+			return new JSONResponse(
+				data: ['error' => 'Only the owner and game masters buy for this character'],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
+		}
+
+		if ($order['item'] === '') {
+			return new JSONResponse(data: ['error' => 'Name the item to buy'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end orderRefusal()
 
 	/**
 	 * Whether a user may buy for a character: its owner, or a game master or admin.

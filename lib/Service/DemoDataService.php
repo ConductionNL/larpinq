@@ -197,11 +197,10 @@ class DemoDataService implements DemoDataServiceInterface {
 		// number reported is the number ASKED FOR. A discrepancy between this
 		// and what lands is a real condition an operator should be able to see.
 		$objects = $this->objectCountOf(data: $data);
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$importVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $importVersion, 'force' => true]
 		);
 		$imported = $this->importedCounts(objects: $objects, result: $result);
 		$this->logImported(imported: $imported);

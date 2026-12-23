@@ -82,12 +82,33 @@ class EventAudience {
 			return false;
 		}
 
-		$role = $lookups['roles'][(string)($registration['ticketType'] ?? '')] ?? '';
-		$isCheckedIn = isset($lookups['checkedIn'][(string)($registration['character'] ?? '')]);
-
-		return $this->roleMatches(wanted: $audience['ticketRoles'], role: $role)
-			&& $this->checkInMatches(asked: $audience['checkedIn'], isCheckedIn: $isCheckedIn);
+		return $this->roleMatches(wanted: $audience['ticketRoles'], role: $this->roleOf(registration: $registration, lookups: $lookups))
+			&& $this->checkInMatches(asked: $audience['checkedIn'], isCheckedIn: $this->isCheckedIn(registration: $registration, lookups: $lookups));
 	}//end matches()
+
+	/**
+	 * The role of a registration's ticket type, '' when unknown.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $lookups      The ticket roles and checked-in characters of the event.
+	 *
+	 * @return string The role.
+	 */
+	private function roleOf(array $registration, array $lookups): string {
+		return (string)($lookups['roles'][(string)($registration['ticketType'] ?? '')] ?? '');
+	}//end roleOf()
+
+	/**
+	 * Whether a registration's character is checked in.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $lookups      The ticket roles and checked-in characters of the event.
+	 *
+	 * @return bool True when checked in.
+	 */
+	private function isCheckedIn(array $registration, array $lookups): bool {
+		return isset($lookups['checkedIn'][(string)($registration['character'] ?? '')]);
+	}//end isCheckedIn()
 
 	/**
 	 * Whether the registration's ticket role is one the audience asks for.

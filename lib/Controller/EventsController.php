@@ -343,6 +343,20 @@ class EventsController extends Controller {
 			return $invalid;
 		}
 
+		return $this->rosterRefusal(id: $id, request: $request);
+	}//end attendanceRefusal()
+
+	/**
+	 * Why the roster refuses an attendance change: no such event, not a
+	 * confirmed participant, or a status the participant cannot move to.
+	 *
+	 * @param string                      $id      The event UUID.
+	 * @param array{0: string, 1: string} $request The character and the status asked for.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the roster allows it.
+	 */
+	private function rosterRefusal(string $id, array $request): ?JSONResponse {
+		[$characterId, $status] = $request;
 		$event = $this->rosterService->getEvent(eventId: $id);
 		if ($event === null) {
 			return new JSONResponse(data: ['error' => 'Event not found'], statusCode: 404);
@@ -357,7 +371,7 @@ class EventsController extends Controller {
 		}
 
 		return null;
-	}//end attendanceRefusal()
+	}//end rosterRefusal()
 
 	/**
 	 * The response for a recorded attendance, or the 424 when attendance storage is missing.

@@ -109,16 +109,10 @@ class FormSubmitWriter {
 			throw new RuntimeException('OpenRegister has no form submit with an app\'s authority.');
 		}
 
-		$subject = $this->users->get((string)($origin['uid'] ?? ''));
-		if ($subject === null) {
-			throw new RuntimeException('The submitting account does not exist.');
-		}
-
+		$submitter = $this->submitter(origin: $origin);
 		[$register, $schema] = $this->schemas->resolve(objectTypeLower: $objectType);
 
-		$submitterClass = self::SUBMITTER;
 		$submissionClass = self::SUBMISSION;
-		$submitter = new $submitterClass(subject: $subject, scope: (string)($origin['scope'] ?? ''), appAuthority: true);
 		$submission = new $submissionClass(
 			writes: [['register' => $register, 'schema' => $schema, 'mapping' => null]],
 			payload: $data,
@@ -128,4 +122,25 @@ class FormSubmitWriter {
 		// OpenRegister is an optional dependency, resolved dynamically.
 		return (array)$this->container->get(self::SUBMIT)->submit(submission: $submission, idempotencyKey: (string)($origin['key'] ?? ''));
 	}//end submit()
+
+	/**
+	 * The submitter: the submitting account, acting with the app's authority within the origin's scope.
+	 *
+	 * @param array<string, string> $origin The submit's origin (`uid`, `scope`).
+	 *
+	 * @return object OpenRegister's Submitter.
+	 *
+	 * @throws RuntimeException When the account is unknown.
+	 *
+	 * @psalm-suppress UndefinedClass OpenRegister is an optional dependency; available() checked the classes.
+	 */
+	private function submitter(array $origin): object {
+		$subject = $this->users->get((string)($origin['uid'] ?? ''));
+		if ($subject === null) {
+			throw new RuntimeException('The submitting account does not exist.');
+		}
+
+		$submitterClass = self::SUBMITTER;
+		return new $submitterClass(subject: $subject, scope: (string)($origin['scope'] ?? ''), appAuthority: true);
+	}//end submitter()
 }//end class

@@ -95,7 +95,7 @@ export function applyImportGate(manifest, allowed) {
 export function resolveRegisterId(config) {
 	const id =
 		config?.setting_register || config?.character_register || config?.register
-	return id === undefined || id === null || id === '' ? null : String(id)
+	return [undefined, null, ''].includes(id) ? null : String(id)
 }
 
 /**
@@ -138,6 +138,22 @@ export function summariseImport(summary) {
 }
 
 /**
+ * The import URL of the register, for an Excel workbook.
+ *
+ * @param {string} registerId The register id.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/data-portability/spec.md
+ */
+function campaignImportUrl(registerId) {
+	return (
+		generateUrl(
+			`/apps/openregister/api/registers/${encodeURIComponent(registerId)}/import`,
+		) + '?type=excel'
+	)
+}
+
+/**
  * Import a campaign workbook into the register. Sheets are matched to schemas
  * by OpenRegister and objects are upserted by id.
  *
@@ -151,16 +167,11 @@ export function summariseImport(summary) {
 export async function importCampaign(file, registerId) {
 	const body = new FormData()
 	body.append('file', file)
-	const response = await fetch(
-		generateUrl(
-			`/apps/openregister/api/registers/${encodeURIComponent(registerId)}/import`,
-		) + '?type=excel',
-		{
-			method: 'POST',
-			headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
-			body,
-		},
-	)
+	const response = await fetch(campaignImportUrl(registerId), {
+		method: 'POST',
+		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+		body,
+	})
 	const payload = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(payload?.error || `Import failed (${response.status})`)

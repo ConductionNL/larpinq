@@ -208,6 +208,34 @@ describe('skillTreeGraph — availability mapping from the server report', () =>
 	})
 })
 
+describe('skillTreeGraph — names and states on the nodes', () => {
+	it('skips objects without an id when indexing names', () => {
+		expect(indexNames([{ name: 'No id' }, { id: 'a', name: 'Alpha' }])).toEqual({
+			a: 'Alpha',
+		})
+	})
+
+	it('names condition and effect requirements and reads the state per skill', () => {
+		const [node] = buildNodes({
+			skills: [
+				{
+					id: 's1',
+					name: 'Healing',
+					requiredConditions: ['c1'],
+					requiredEffects: ['e1'],
+				},
+			],
+			activeSetting: null,
+			names: { condition: { c1: 'Wounded' }, effect: { e1: 'Blessed' } },
+			stateMap: { s1: 'available' },
+		})
+
+		expect(node.requiredConditions).toEqual([{ id: 'c1', name: 'Wounded' }])
+		expect(node.requiredEffects).toEqual([{ id: 'e1', name: 'Blessed' }])
+		expect(node.state).toBe('available')
+	})
+})
+
 describe('skillTreeGraph edges', () => {
 	it('reads object references by id or @self id and drops empty ones', () => {
 		expect(
