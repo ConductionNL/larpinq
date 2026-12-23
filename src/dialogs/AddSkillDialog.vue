@@ -49,7 +49,7 @@
 				}}
 			</NcNoteCard>
 			<template v-else>
-				<p>
+				<p class="add-skill__intro">
 					{{
 						t('larpinq', 'Pick a skill to add to {character}.', {
 							character: characterName,
@@ -147,17 +147,15 @@ export default {
 
 	emits: ['close'],
 
-	data() {
-		return {
-			...characterDialogState(),
-			skills: [],
-			worldNames: new Map(),
-			showAll: false,
-			unmet: [],
-			checking: false,
-			addedName: '',
-		}
-	},
+	data: () => ({
+		...characterDialogState(),
+		skills: [],
+		worldNames: new Map(),
+		showAll: false,
+		unmet: [],
+		checking: false,
+		addedName: '',
+	}),
 
 	computed: {
 		/**

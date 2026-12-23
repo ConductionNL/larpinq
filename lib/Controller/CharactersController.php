@@ -418,14 +418,9 @@ class CharactersController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function requirementReport(string $id): JSONResponse {
-		$user = $this->callerAccess->user();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		$character = $this->readableCharacter(id: $id);
-		if ($character === null) {
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
 		}
 
 		// Validate every assigned skill as if newly added (no old state): with the
@@ -463,14 +458,9 @@ class CharactersController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function requirementCheck(string $id, array $skills = []): JSONResponse {
-		$user = $this->callerAccess->user();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		$character = $this->readableCharacter(id: $id);
-		if ($character === null) {
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
 		}
 
 		$candidate = ['skills' => array_values(array_filter(array_map('strval', $skills), static fn (string $skill): bool => $skill !== ''))] + $character;
@@ -478,6 +468,22 @@ class CharactersController extends Controller {
 
 		return new JSONResponse(data: $result);
 	}//end requirementCheck()
+
+	/**
+	 * The character a signed-in caller may read, or the refusal to answer: 401
+	 * without a caller, 404 when the character is absent or unreadable.
+	 *
+	 * @param string $id The character UUID.
+	 *
+	 * @return array<string, mixed>|JSONResponse The character, or the refusal.
+	 */
+	private function callerCharacter(string $id): array|JSONResponse {
+		if ($this->callerAccess->user() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->readableCharacter(id: $id) ?? new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+	}//end callerCharacter()
 
 	/**
 	 * The character when the caller may read it, else null (absent and unreadable look the same).
