@@ -114,10 +114,6 @@ const LoreArticle = lazyComponent(
 	() => import('./views/LoreArticle.vue'),
 	'LoreArticle',
 )
-const ObjectDetail = lazyComponent(
-	() => import('./views/ObjectDetail.vue'),
-	'ObjectDetail',
-)
 const PlayerAttendanceHistory = lazyComponent(
 	() => import('./views/PlayerAttendanceHistory.vue'),
 	'PlayerAttendanceHistory',
@@ -249,7 +245,6 @@ export default {
 	//     the canvas to keep full width. ---
 	FlowDetailSidebar: { kind: 'page', component: FlowDetailSidebar },
 
-	ObjectDetail: { kind: 'section', component: ObjectDetail },
 	// Event check-in roster — a sidebar-tab section on the event detail page
 	// (event-checkin-roster). Not a kind:"widget" (no custom-widget-ratchet
 	// entry); it renders inside the CnObjectSidebar tab strip.
