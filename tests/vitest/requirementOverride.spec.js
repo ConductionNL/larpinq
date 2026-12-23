@@ -111,7 +111,7 @@ describe('fetchOverrideOptions', () => {
 
 		expect(calls.map((call) => call.url)).toEqual([
 			'/index.php/apps/openregister/api/objects/larpinq/character/char-1',
-			'/index.php/apps/openregister/api/objects/larpinq/larping_skill?_limit=500&setting=w-1',
+			'/index.php/apps/openregister/api/objects/larpinq/larping_skill?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1',
 		])
 		expect(options.skills).toEqual([
 			{ id: 's-alchemy', name: 'Alchemy' },

@@ -73,7 +73,10 @@ async function readCharacter(characterId) {
 }
 
 /**
- * The objects of a schema that belong to a world, read up to 500 at a time.
+ * The objects of a schema that belong to a world, read up to 500 at a time:
+ * the world's own and the shared ones without a world, through OpenRegister's
+ * `inOrEmpty` operator, the same lens the world-scoped lists apply
+ * (setting-management: shared rows belong to every world).
  *
  * @param {string} schema The schema slug.
  * @param {string|undefined} setting The world's uuid.
@@ -82,7 +85,7 @@ async function readCharacter(characterId) {
 async function listOfWorld(schema, setting) {
 	const query = new URLSearchParams({ _limit: '500' })
 	if (setting) {
-		query.set('setting', String(setting))
+		query.set('setting[inOrEmpty][]', String(setting))
 	}
 	const listResponse = await fetch(
 		generateUrl(`${OBJECTS}/${schema}?${query.toString()}`),
