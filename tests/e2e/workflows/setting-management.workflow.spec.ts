@@ -19,10 +19,10 @@
  * coordinator queue): the lens hides entities without a world instead of
  * sharing them (unscoped/stranded/switching/dashboard scenarios), the
  * pickers have no "show all
- * worlds" toggle. Deleting a populated world IS blocked (OpenRegister answers
- * 409 through onDelete RESTRICT), but the dialog gives one total count, not the
- * per-type counts and reassign/archive hint the spec asks for: that dialog is
- * nextcloud-vue's generic delete dialog, so the scenario stays unmarked.
+ * worlds" toggle. Deleting a populated world is blocked in the Worlds row
+ * action's own dialog (DeleteWorldDialog), which counts the scoped records per
+ * type before anything is sent; OpenRegister's 409 (onDelete RESTRICT) stays
+ * the server-side guard.
  *
  * @spec openspec/specs/setting-management/spec.md
  */
@@ -382,26 +382,38 @@ test.describe('worlds as campaigns', () => {
 		)
 	})
 
+	// @e2e setting-management::delete-blocked-while-populated
 	test('a world that still has a character and events is not deleted', async ({
 		page,
 	}) => {
+		const deletes: string[] = []
+		page.on('request', (req) => {
+			if (req.method() === 'DELETE' && req.url().includes(ids.summer)) {
+				deletes.push(req.url())
+			}
+		})
 		await openWorldsIndex(page)
 		const row = page.getByRole('row', { name: new RegExp(names.summer) })
 		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
-		const dialog = page.getByRole('dialog', { name: 'Delete item' })
-		await expect(dialog).toContainText(names.summer)
-		const refused = page.waitForResponse(
-			(res) =>
-				res.request().method() === 'DELETE'
-				&& res.url().includes(ids.summer),
+		const dialog = page.getByRole('dialog', { name: 'Delete world' })
+		await expect(dialog.getByTestId('delete-world-blocked')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(dialog.getByTestId('delete-world-blocked')).toContainText(
+			'archive the world',
 		)
-		await dialog.getByRole('button', { name: 'Delete' }).click()
-		expect((await refused).status()).toBe(409)
 		// Knight A and the two Summer Realm events point at it.
-		await expect(dialog).toContainText('3 dependent object(s) block deletion')
-		await dialog.getByRole('button', { name: 'Close' }).last().click()
+		await expect(dialog.getByTestId('delete-world-count-character')).toHaveText(
+			'Characters: 1',
+		)
+		await expect(
+			dialog.getByTestId('delete-world-count-larping_event'),
+		).toHaveText('Events: 2')
+		await expect(dialog.getByTestId('delete-world-confirm')).toHaveCount(0)
+		await dialog.getByTestId('delete-world-cancel').click()
 		await expect(dialog).toHaveCount(0)
+		expect(deletes).toEqual([])
 		await openWorldsIndex(page)
 		await expect(
 			page.getByRole('row', { name: new RegExp(names.summer) }),
@@ -450,9 +462,12 @@ test.describe('worlds as campaigns', () => {
 		const row = page.getByRole('row', { name: new RegExp(names.empty) })
 		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
-		const dialog = page.getByRole('dialog', { name: 'Delete item' })
-		await expect(dialog).toContainText(names.empty)
-		await dialog.getByRole('button', { name: 'Delete' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Delete world' })
+		await expect(dialog.getByTestId('delete-world-question')).toContainText(
+			names.empty,
+			{ timeout: 15_000 },
+		)
+		await dialog.getByTestId('delete-world-confirm').click()
 		await expect(
 			page.getByRole('row', { name: new RegExp(names.empty) }),
 		).toHaveCount(0)
