@@ -138,7 +138,10 @@ function reloadPage() {
  *
  * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
-async function saveAndReload(language, { save = saveLanguage, reload = reloadPage }) {
+async function saveAndReload(
+	language,
+	{ save = saveLanguage, reload = reloadPage },
+) {
 	if (!(await save(language))) {
 		return 'failed'
 	}

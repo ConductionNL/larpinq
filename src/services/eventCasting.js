@@ -340,7 +340,9 @@ function eventLists(eventId) {
 async function crewAssignmentsOf(roles) {
 	const assignments = []
 	for (const role of roles) {
-		const own = await listObjects('larping_crew_assignment', { crewRole: idOf(role) })
+		const own = await listObjects('larping_crew_assignment', {
+			crewRole: idOf(role),
+		})
 		assignments.push(...(own ?? []))
 	}
 	return assignments
@@ -486,7 +488,9 @@ async function readRegistration(registrationId) {
 		return null
 	}
 	const response = await fetch(
-		generateUrl(`${OBJECTS}/larping_registration/${encodeURIComponent(registrationId)}`),
+		generateUrl(
+			`${OBJECTS}/larping_registration/${encodeURIComponent(registrationId)}`,
+		),
 		{ headers: jsonHeaders() },
 	)
 	return response.ok ? await bodyOf(response) : null
@@ -499,7 +503,10 @@ async function readRegistration(registrationId) {
  * @return {Promise<Response>} The response.
  */
 function fetchEvent(eventId) {
-	return fetch(generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`), { headers: jsonHeaders() })
+	return fetch(
+		generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`),
+		{ headers: jsonHeaders() },
+	)
 }
 
 /**
@@ -521,7 +528,12 @@ async function castingRest({ eventId, registrationId }) {
 		return null
 	}
 	const event = await bodyOf(eventResponse)
-	return { event, characters, preferences, crew: await crewOf(eventId, assignments) }
+	return {
+		event,
+		characters,
+		preferences,
+		crew: await crewOf(eventId, assignments),
+	}
 }
 
 /**
@@ -554,11 +566,22 @@ async function crewOf(eventId, assignments) {
  */
 function rankingWrites(registration, { create, update, remove }) {
 	const schema = 'larping_casting_preference'
-	const owner = { event: String(registration?.event ?? ''), registration: idOf(registration) }
+	const owner = {
+		event: String(registration?.event ?? ''),
+		registration: idOf(registration),
+	}
 	return [
 		...remove.map((id) => () => deleteObject(schema, id)),
-		...update.map(({ id, rank }) => () => writeObject(schema, { rank }, id)),
-		...create.map(({ character, rank }) => () => writeObject(schema, { ...owner, character, rank })),
+		...update.map(
+			({ id, rank }) =>
+				() =>
+					writeObject(schema, { rank }, id),
+		),
+		...create.map(
+			({ character, rank }) =>
+				() =>
+					writeObject(schema, { ...owner, character, rank }),
+		),
 	]
 }
 

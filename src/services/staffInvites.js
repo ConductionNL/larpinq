@@ -253,5 +253,8 @@ export async function redeemInvite(token) {
  * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-a-game-master-invites-with-a-link-req-asr-004
  */
 function joinedOf(body) {
-	return { state: body?.joined ? 'joined' : 'member', role: String(body?.role || '') }
+	return {
+		state: body?.joined ? 'joined' : 'member',
+		role: String(body?.role || ''),
+	}
 }

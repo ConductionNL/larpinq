@@ -169,7 +169,9 @@ function ownOr(own, fallback) {
 export function rowsToSave(rows, defaultAmount, defaultReason) {
 	return rows
 		.filter((row) => row.ticked)
-		.map((row) => savedRow(row, { amount: defaultAmount, reason: defaultReason }))
+		.map((row) =>
+			savedRow(row, { amount: defaultAmount, reason: defaultReason }),
+		)
 		.filter((row) => Number.isFinite(row.amount) && row.amount > 0)
 }
 

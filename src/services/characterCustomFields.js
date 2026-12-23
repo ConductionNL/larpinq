@@ -254,8 +254,12 @@ export function valuesFrom(sheet, edits) {
  * @spec openspec/specs/character-custom-fields/spec.md
  */
 function placeEdits(rows, edits, targets) {
-	for (const row of rows.filter((candidate) => Object.hasOwn(edits, candidate.key))) {
-		const target = row.private ? targets.customFieldsPrivate : targets.customFields
+	for (const row of rows.filter((candidate) =>
+		Object.hasOwn(edits, candidate.key),
+	)) {
+		const target = row.private
+			? targets.customFieldsPrivate
+			: targets.customFields
 		target[row.key] = edits[row.key]
 	}
 }

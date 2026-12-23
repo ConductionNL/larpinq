@@ -89,7 +89,10 @@ export function hasChanges(changes) {
  */
 function buildBody(lists) {
 	return Object.fromEntries(
-		BUILD_LISTS.map((list) => [list, Array.isArray(lists?.[list]) ? lists[list] : []]),
+		BUILD_LISTS.map((list) => [
+			list,
+			Array.isArray(lists?.[list]) ? lists[list] : [],
+		]),
 	)
 }
 
@@ -107,7 +110,11 @@ function buildBody(lists) {
 export async function applyBuild(characterId, lists) {
 	const response = await fetch(
 		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ method: 'PATCH', headers: jsonHeaders(), body: JSON.stringify(buildBody(lists)) },
+		{
+			method: 'PATCH',
+			headers: jsonHeaders(),
+			body: JSON.stringify(buildBody(lists)),
+		},
 	)
 	if (response.ok) {
 		return { ok: true, message: '', shortfall: 0 }

@@ -109,8 +109,12 @@ describe('eventMessages service', () => {
 	it('reports a preview or a send that never reached the server', async () => {
 		globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline'))
 
-		expect((await previewAudience('ev-1', { statuses: [] })).error).toBe('offline')
-		expect(await sendMessage('ev-1', { subject: 's', body: 'b', audience: {} })).toEqual({
+		expect((await previewAudience('ev-1', { statuses: [] })).error).toBe(
+			'offline',
+		)
+		expect(
+			await sendMessage('ev-1', { subject: 's', body: 'b', audience: {} }),
+		).toEqual({
 			ok: false,
 			message: null,
 			error: 'offline',

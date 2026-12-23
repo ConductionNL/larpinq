@@ -42,7 +42,12 @@ export function centsAmount(value, _row, _property, options) {
  * @return {boolean} True when the cell shows nothing.
  */
 function isBlankAmount(value) {
-	return value === null || value === undefined || value === '' || typeof value === 'boolean'
+	return (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| typeof value === 'boolean'
+	)
 }
 
 /**

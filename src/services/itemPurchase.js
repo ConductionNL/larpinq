@@ -52,7 +52,9 @@ export function priceOf(item) {
 	if (!coins.every(isWholeCoin)) {
 		return null
 	}
-	return coins.some((value) => value > 0) ? Object.fromEntries(COINS.map((coin, i) => [coin, coins[i]])) : null
+	return coins.some((value) => value > 0)
+		? Object.fromEntries(COINS.map((coin, i) => [coin, coins[i]]))
+		: null
 }
 
 /**
@@ -154,7 +156,11 @@ export async function fetchPurchaseOptions(characterId) {
  * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
  */
 function offerOf(item) {
-	return { id: objectId(item), name: String(item?.name ?? ''), price: priceOf(item) }
+	return {
+		id: objectId(item),
+		name: String(item?.name ?? ''),
+		price: priceOf(item),
+	}
 }
 
 /**
@@ -194,5 +200,10 @@ export async function buyItem(characterId, itemId) {
 	const { ok, status } = response
 	return ok
 		? { ok, status, message: '', character: body }
-		: { ok, status, message: String(body.error ?? body.message ?? ''), character: null }
+		: {
+				ok,
+				status,
+				message: String(body.error ?? body.message ?? ''),
+				character: null,
+			}
 }
