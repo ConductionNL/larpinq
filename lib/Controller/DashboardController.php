@@ -157,13 +157,30 @@ class DashboardController extends Controller {
 			return null;
 		}
 
-		$data = $response?->getData();
-		if ($response === null || $response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+		return $this->okPayload(response: $response);
+	}//end setupStatusPayload()
+
+	/**
+	 * The array body of a 200 response, or null for anything else.
+	 *
+	 * @param mixed $response The controller response, or null.
+	 *
+	 * @return array<string, mixed>|null The body, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function okPayload(mixed $response): ?array {
+		if ($response === null || $response->getStatus() !== Http::STATUS_OK) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if (is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end setupStatusPayload()
+	}//end okPayload()
 
 	/**
 	 * The signed-in user's active world, stored by the preferences API under
