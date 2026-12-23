@@ -32,6 +32,7 @@ import {
 	importCampaignAction,
 } from './services/campaignActions.js'
 import { bulkEditCharactersAction } from './services/characterBulkEditAction.js'
+import { deleteWorldAction } from './services/deleteWorldAction.js'
 import { markPlayersReviewedAction } from './services/playerReviewAction.js'
 
 // Every view and dialog loads when it is first shown, not with the entry
@@ -295,6 +296,11 @@ export default {
 	// @spec openspec/specs/data-portability/spec.md
 	larpinqExportCampaign: { kind: 'handler', handler: exportCampaignAction },
 	larpinqImportCampaign: { kind: 'handler', handler: importCampaignAction },
+
+	// Worlds row action "Delete", in place of the built-in delete: counts what
+	// is still scoped to the world and blocks the delete while anything is.
+	// @spec openspec/specs/setting-management/spec.md#requirement-setting-deletion-must-be-guarded-archiving-is-the-end-of-campaign-path
+	larpinqDeleteWorld: { kind: 'handler', handler: deleteWorldAction },
 
 	// Characters index bulk action "Edit selected" (characters-status-and-bulk-edit).
 	// A handler, not open-modal: CnIndexPage only emits a bulk open-modal to

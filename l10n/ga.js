@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Domhan roghnach (feachtas) lena mbaineann an carachtar seo. Ciallaíonn folamh go bhfuil sé roinnte idir gach domhan."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Domhan roghnach (feachtas) lena mbaineann an carachtar seo. Ciallaíonn folamh go bhfuil sé roinnte idir gach domhan.",
+        "Delete world": "Scrios an saol cluiche",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Tá na taifid thíos fós sa saol cluiche seo. Bog iad chuig saol eile, nó cartlannaigh an saol ina ionad.",
+        "Delete the world \"{name}\"? This cannot be undone.": "An scriosfar an saol cluiche \"{name}\"? Ní féidir é seo a chealú.",
+        "The world was not deleted: {reason}": "Níor scriosadh an saol cluiche: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

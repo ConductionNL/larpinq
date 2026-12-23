@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Választható világ (kampány), amelyhez ez a karakter tartozik. Az üres azt jelenti, hogy minden világban közös."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Választható világ (kampány), amelyhez ez a karakter tartozik. Az üres azt jelenti, hogy minden világban közös.",
+        "Delete world": "Játékvilág törlése",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Ebben a játékvilágban még megvannak az alábbi rekordok. Helyezd át őket egy másik világba, vagy archiváld a világot.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Törlöd a(z) „{name}” játékvilágot? Ez nem vonható vissza.",
+        "The world was not deleted: {reason}": "A játékvilág nem lett törölve: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

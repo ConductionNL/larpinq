@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campanha) ao qual esta personagem pertence. Vazio significa partilhado por todos os mundos."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campanha) ao qual esta personagem pertence. Vazio significa partilhado por todos os mundos.",
+        "Delete world": "Eliminar cenário",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Este cenário ainda contém os registos abaixo. Mova-os para outro cenário ou arquive o cenário.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Eliminar o cenário «{name}»? Esta ação não pode ser anulada.",
+        "The world was not deleted: {reason}": "O cenário não foi eliminado: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

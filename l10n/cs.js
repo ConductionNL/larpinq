@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Volitelný svět (kampaň), do kterého tato postava patří. Prázdné znamená sdílené všemi světy."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Volitelný svět (kampaň), do kterého tato postava patří. Prázdné znamená sdílené všemi světy.",
+        "Delete world": "Smazat herní svět",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Tento herní svět stále obsahuje níže uvedené záznamy. Přesuňte je do jiného světa, nebo svět archivujte.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Smazat herní svět „{name}“? Tuto akci nelze vrátit.",
+        "The world was not deleted: {reason}": "Herní svět nebyl smazán: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1258,7 +1258,11 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Dinja fakultattiva (kampanja) li għaliha jappartjeni dan il-karattru. Vojt ifisser maqsum bejn id-dinjiet kollha."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Dinja fakultattiva (kampanja) li għaliha jappartjeni dan il-karattru. Vojt ifisser maqsum bejn id-dinjiet kollha.",
+        "Delete world": "Ħassar id-dinja tal-logħba",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Din id-dinja tal-logħba għad fiha r-rekords hawn taħt. Mexxihom għal dinja oħra, jew arkivja d-dinja minflok.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Tħassar id-dinja tal-logħba \"{name}\"? Dan ma jistax jitreġġa' lura.",
+        "The world was not deleted: {reason}": "Id-dinja tal-logħba ma tħassritx: {reason}"
     },
     "plurals": {}
 }

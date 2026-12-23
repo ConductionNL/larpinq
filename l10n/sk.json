@@ -1257,7 +1257,11 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Voliteľný svet (kampaň), do ktorého táto postava patrí. Prázdne znamená zdieľané všetkými svetmi."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Voliteľný svet (kampaň), do ktorého táto postava patrí. Prázdne znamená zdieľané všetkými svetmi.",
+        "Delete world": "Odstrániť herný svet",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Tento herný svet ešte obsahuje záznamy nižšie. Presuňte ich do iného sveta alebo svet archivujte.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Odstrániť herný svet „{name}“? Túto akciu nemožno vrátiť.",
+        "The world was not deleted: {reason}": "Herný svet nebol odstránený: {reason}"
     },
     "plurals": {}
 }

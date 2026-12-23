@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Botë opsionale (fushatë) së cilës i përket ky personazh. Bosh do të thotë i përbashkët për të gjitha botët."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Botë opsionale (fushatë) së cilës i përket ky personazh. Bosh do të thotë i përbashkët për të gjitha botët.",
+        "Delete world": "Fshi botën e lojës",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Kjo botë e lojës ende përmban regjistrimet më poshtë. Zhvendosini në një botë tjetër ose arkivoni botën.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Të fshihet bota e lojës \"{name}\"? Ky veprim nuk mund të zhbëhet.",
+        "The world was not deleted: {reason}": "Bota e lojës nuk u fshi: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

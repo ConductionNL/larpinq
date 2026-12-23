@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Monde facultatif (campagne) auquel appartient ce personnage. Vide signifie partagé entre tous les mondes."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Monde facultatif (campagne) auquel appartient ce personnage. Vide signifie partagé entre tous les mondes.",
+        "Delete world": "Supprimer l’univers",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Cet univers contient encore les éléments ci-dessous. Déplacez-les vers un autre univers, ou archivez l’univers.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Supprimer l’univers « {name} » ? Cette action est définitive.",
+        "The world was not deleted: {reason}": "L’univers n’a pas été supprimé : {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

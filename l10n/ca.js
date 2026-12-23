@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Món opcional (campanya) al qual pertany aquest personatge. Buit vol dir compartit entre tots els mons."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Món opcional (campanya) al qual pertany aquest personatge. Buit vol dir compartit entre tots els mons.",
+        "Delete world": "Suprimeix l'ambientació",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Aquesta ambientació encara conté els registres següents. Moveu-los a una altra ambientació o arxiveu l'ambientació.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Voleu suprimir l'ambientació «{name}»? No es pot desfer.",
+        "The world was not deleted: {reason}": "L'ambientació no s'ha suprimit: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

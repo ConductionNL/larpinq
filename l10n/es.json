@@ -1256,7 +1256,11 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campaña) al que pertenece este personaje. Vacío significa compartido entre todos los mundos."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campaña) al que pertenece este personaje. Vacío significa compartido entre todos los mundos.",
+        "Delete world": "Eliminar ambientación",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Esta ambientación aún contiene los registros siguientes. Muévelos a otra ambientación o archiva la ambientación.",
+        "Delete the world \"{name}\"? This cannot be undone.": "¿Eliminar la ambientación «{name}»? No se puede deshacer.",
+        "The world was not deleted: {reason}": "La ambientación no se ha eliminado: {reason}"
     },
     "plurals": {}
 }

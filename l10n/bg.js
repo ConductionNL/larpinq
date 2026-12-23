@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Незадължителен свят (кампания), към който принадлежи този персонаж. Празно означава общ за всички светове."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Незадължителен свят (кампания), към който принадлежи този персонаж. Празно означава общ за всички светове.",
+        "Delete world": "Изтриване на света на играта",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Този свят на играта още съдържа записите по-долу. Преместете ги в друг свят или архивирайте света.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Да се изтрие ли светът на играта „{name}“? Това не може да бъде отменено.",
+        "The world was not deleted: {reason}": "Светът на играта не е изтрит: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

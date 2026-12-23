@@ -1256,7 +1256,11 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valgfri verden (kampanje) som denne karakteren hører til. Tom betyr delt på tvers av alle verdener."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valgfri verden (kampanje) som denne karakteren hører til. Tom betyr delt på tvers av alle verdener.",
+        "Delete world": "Slett spillverden",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Denne spillverdenen inneholder fortsatt oppføringene nedenfor. Flytt dem til en annen verden, eller arkiver verdenen i stedet.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Slette spillverdenen «{name}»? Dette kan ikke angres.",
+        "The world was not deleted: {reason}": "Spillverdenen ble ikke slettet: {reason}"
     },
     "plurals": {}
 }

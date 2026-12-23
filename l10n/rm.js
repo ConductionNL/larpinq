@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mund opziunal (campagna) al qual quest persunagi appartegna. Vid signifitga cumpartì tranter tut ils munds."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mund opziunal (campagna) al qual quest persunagi appartegna. Vid signifitga cumpartì tranter tut ils munds.",
+        "Delete world": "Stizzar il mund da gieu",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Quest mund da gieu cuntegna anc las endataziuns sutvart. Spustai ellas en in auter mund u archivai il mund.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Stizzar il mund da gieu «{name}»? Quai na po betg vegnir revocà.",
+        "The world was not deleted: {reason}": "Il mund da gieu n'è betg vegnì stizzà: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1345,7 +1345,11 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud-uid van de spelleider die het uitchecken heeft vastgelegd (door de server ingevuld; genegeerd als de client het meestuurt)",
         "When the post-event feedback invitation was sent (server-stamped)": "Wanneer de uitnodiging voor feedback na het evenement is verstuurd (door de server ingevuld)",
         "When the post-event feedback reminder was sent (server-stamped)": "Wanneer de herinnering voor feedback na het evenement is verstuurd (door de server ingevuld)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optionele wereld (campagne) waar dit personage bij hoort. Leeg betekent gedeeld met alle werelden."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optionele wereld (campagne) waar dit personage bij hoort. Leeg betekent gedeeld met alle werelden.",
+        "Delete world": "Wereld verwijderen",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Deze wereld bevat nog de gegevens hieronder. Verplaats ze naar een andere wereld, of archiveer de wereld.",
+        "Delete the world \"{name}\"? This cannot be undone.": "De wereld \"{name}\" verwijderen? Dit kan niet ongedaan worden gemaakt.",
+        "The world was not deleted: {reason}": "De wereld is niet verwijderd: {reason}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

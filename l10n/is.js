@@ -1254,7 +1254,11 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfrjáls heimur (herferð) sem þessi persóna tilheyrir. Autt þýðir sameiginlegt öllum heimum."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfrjáls heimur (herferð) sem þessi persóna tilheyrir. Autt þýðir sameiginlegt öllum heimum.",
+        "Delete world": "Eyða söguheimi",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Þessi söguheimur inniheldur enn færslurnar hér að neðan. Færðu þær í annan heim eða settu heiminn í safn.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Eyða söguheiminum „{name}“? Ekki er hægt að afturkalla þetta.",
+        "The world was not deleted: {reason}": "Söguheiminum var ekki eytt: {reason}"
     },
     "nplurals=2; plural=(n != 1);"
 )
