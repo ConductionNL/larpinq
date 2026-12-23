@@ -24,10 +24,13 @@ namespace OCA\Larpinq\Controller;
 
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Dashboard controller for Larpinq main page
@@ -58,12 +61,14 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState The initial state handed to the frontend
 	 * @param CallerAccess $callerAccess The signed-in caller and the game master check
 	 * @param IConfig       $config       The per-user preferences store
+	 * @param ContainerInterface|null $container Resolves the setup controller only when the page renders
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IInitialState $initialState,
 		private readonly CallerAccess $callerAccess,
 		private readonly IConfig $config,
+		private readonly ?ContainerInterface $container = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -93,6 +98,11 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState('activeWorld', $this->activeWorld());
 		// The two walkthrough preferences the shell reads on every page travel
 		// with it, so that boot burst loses two requests (filinq#2644).
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		if ($this->container !== null) {
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatusPayload());
+		}
+
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
 		// Every stored preference travels too (`user_preferences`): nextcloud-vue
 		// answers the saved-view menu and each list's columns from it.
@@ -124,6 +134,36 @@ class DashboardController extends Controller {
 	public function catchAll(): TemplateResponse {
 		return $this->page();
 	}//end catchAll()
+
+	/**
+	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
+	 *
+	 * Only a full administrator gets it; anyone else, a delegated admin included, is left to ask the endpoint,
+	 * which decides. Null also means the shell asks, so a page never fails on it.
+	 *
+	 * @return array<string, mixed>|null The status document, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function setupStatusPayload(): ?array {
+		try {
+			$user = $this->callerAccess->user();
+			if ($user === null || $this->callerAccess->isAdmin(uid: $user->getUID()) !== true) {
+				return null;
+			}
+
+			$response = $this->container?->get(SetupController::class)->status();
+		} catch (Throwable) {
+			return null;
+		}
+
+		$data = $response?->getData();
+		if ($response === null || $response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end setupStatusPayload()
 
 	/**
 	 * The signed-in user's active world, stored by the preferences API under
