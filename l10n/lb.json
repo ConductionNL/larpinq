@@ -1256,7 +1256,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optional Welt (Kampagne), zu där dëse Charakter gehéiert. Eidel heescht: fir all Welte gemeinsam."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optional Welt (Kampagne), zu där dëse Charakter gehéiert. Eidel heescht: fir all Welte gemeinsam.",
+        "Add a skill": "Eng Kompetenz derbäisetzen",
+        "Pick a skill to add to {character}.": "Wiel eng Kompetenz fir {character}.",
+        "There is no skill left to add.": "Et gëtt keng Kompetenz méi fir derbäizesetzen.",
+        "From another world: {world}": "Aus enger anerer Welt: {world}",
+        "{skill} is added to {character}.": "{skill} gouf bei {character} derbäigesat.",
+        "The skill was not added: {reason}": "D'Kompetenz gouf net derbäigesat: {reason}",
+        "{shortfall} points short": "Et feelen {shortfall} Punkten",
+        "{name} must be {required}, the character has {current}": "{name} muss {required} sinn, de Charakter huet {current}"
     },
     "plurals": {}
 }

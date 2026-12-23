@@ -1,0 +1,234 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * A game master adds a skill to a character from the character page. The
+ * picker follows the active world: it offers the world's skills plus the
+ * shared ones (no world), and "show all worlds" lifts that lens so a skill of
+ * another world can be picked, flagged with that world's name. The lens is
+ * organisational, not a rule, so the write never refers to it.
+ *
+ * Before the write, the pending selection is checked by
+ * `POST /api/characters/{id}/requirement-check` and every unmet requirement
+ * (missing skill, stat below its score, XP or pool shortfall) is listed; a
+ * refusal of the write itself comes back with the same entries and is listed
+ * the same way, never as a bare "save failed".
+ *
+ * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+ * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+ */
+
+import { generateUrl } from '@nextcloud/router'
+import { objectId, OBJECTS } from './characterObjects.js'
+import { jsonHeaders } from './requestHeaders.js'
+import { idsOf } from './requirementOverride.js'
+import { refusalOf } from './responseBody.js'
+
+/**
+ * The world a skill belongs to, '' when it is shared.
+ *
+ * @param {object} skill The skill.
+ * @return {string} The world's uuid.
+ *
+ * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+ */
+export function worldOf(skill) {
+	const setting = skill?.setting
+	if (setting && typeof setting === 'object') {
+		return String(setting.id ?? setting.uuid ?? '')
+	}
+	return String(setting ?? '')
+}
+
+/**
+ * The picker's options: the skills the character does not hold, sorted by
+ * name, narrowed to the active world and the shared skills unless every
+ * world is shown. Each carries `flag`, the name of its world when that is not
+ * the active one, so a cross-world pick reads as one.
+ *
+ * @param {Array<object>} skills Every skill the user may read.
+ * @param {object} options The lens.
+ * @param {Array<string>} options.held The skill ids the character holds.
+ * @param {string} options.activeWorld The active world's uuid, '' for all worlds.
+ * @param {boolean} options.showAll Whether skills of other worlds are offered.
+ * @param {Map<string, string>} options.worldNames World uuid to name.
+ * @return {Array<{id: string, name: string, world: string, flag: string}>} The options.
+ *
+ * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+ */
+export function pickerOptions(skills, { held, activeWorld, showAll, worldNames }) {
+	const holds = new Set(held)
+	return (Array.isArray(skills) ? skills : [])
+		.map((skill) => ({
+			id: objectId(skill),
+			name: String(skill?.name ?? ''),
+			world: worldOf(skill),
+		}))
+		.filter((skill) => skill.id !== '' && !holds.has(skill.id))
+		.filter(
+			(skill) =>
+				showAll
+				|| !activeWorld
+				|| skill.world === ''
+				|| skill.world === activeWorld,
+		)
+		.map((skill) => ({
+			...skill,
+			flag: flagOf(skill.world, activeWorld, worldNames),
+		}))
+		.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/**
+ * The flag of a skill's world: its name when it is neither shared nor the
+ * active world, else ''.
+ *
+ * @param {string} world The skill's world.
+ * @param {string} activeWorld The active world, '' for all worlds.
+ * @param {Map<string, string>} worldNames World uuid to name.
+ * @return {string} The flag.
+ */
+function flagOf(world, activeWorld, worldNames) {
+	if (world === '' || world === activeWorld || !activeWorld) {
+		return ''
+	}
+	return worldNames.get(world) || world
+}
+
+/**
+ * A list of a larpinq schema, up to 500, or [] when it cannot be read.
+ *
+ * @param {string} schema The schema slug.
+ * @return {Promise<Array<object>>} The objects.
+ */
+async function listOf(schema) {
+	const response = await fetch(generateUrl(`${OBJECTS}/${schema}?_limit=500`), {
+		headers: jsonHeaders(),
+	})
+	const body = response.ok ? await response.json() : {}
+	return Array.isArray(body?.results) ? body.results : []
+}
+
+/**
+ * The character, every skill the user may read, and the world names.
+ *
+ * @param {string} characterId The character.
+ * @return {Promise<{character: object, skills: Array<object>, worldNames: Map<string, string>}|null>} Null when the character cannot be read.
+ *
+ * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+ */
+export async function fetchAssignOptions(characterId) {
+	if (!characterId) {
+		return null
+	}
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
+		{ headers: jsonHeaders() },
+	)
+	if (!response.ok) {
+		return null
+	}
+	const character = await response.json()
+	const [skills, worlds] = await Promise.all([
+		listOf('larping_skill'),
+		listOf('setting'),
+	])
+	const worldNames = new Map(
+		worlds.map((world) => [objectId(world), String(world?.name ?? '')]),
+	)
+	return { character, skills, worldNames }
+}
+
+/**
+ * The unmet entries of a validation result or a refusal, as display lines'
+ * input: each requirement whose status is unmet or unresolvable, then every
+ * overspent pool (the XP budget included).
+ *
+ * @param {object} result The validation result, or a refusal's errors block.
+ * @return {Array<object>} The entries; requirements keep their shape, pools carry `type: 'pool'`.
+ *
+ * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+ */
+export function unmetEntries(result) {
+	const requirements = (
+		Array.isArray(result?.requirements) ? result.requirements : []
+	).filter((entry) => ['unmet', 'unresolvable'].includes(entry?.status))
+	const pools = []
+	const listed = Array.isArray(result?.budgets) ? result.budgets : []
+	for (const pool of listed.length > 0 ? listed : [result?.budget]) {
+		if (pool && typeof pool === 'object' && pool.ok === false) {
+			pools.push({ type: 'pool', ...pool })
+		}
+	}
+	return [...requirements, ...pools]
+}
+
+/**
+ * Check a pending selection without writing.
+ *
+ * @param {string} characterId The character.
+ * @param {object} character The character as read.
+ * @param {string} skillId The skill to add.
+ * @return {Promise<{checked: boolean, unmet: Array<object>}>} `checked` false when the check could not run.
+ *
+ * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+ */
+export async function precheckSkill(characterId, character, skillId) {
+	const response = await fetch(
+		generateUrl(
+			`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/requirement-check`,
+		),
+		{
+			method: 'POST',
+			headers: jsonHeaders(),
+			body: JSON.stringify({
+				skills: additionBody(character, skillId).skills,
+			}),
+		},
+	)
+	if (!response.ok) {
+		return { checked: false, unmet: [] }
+	}
+	return { checked: true, unmet: unmetEntries(await response.json()) }
+}
+
+/**
+ * The write that adds a skill: the character's skills with it.
+ *
+ * @param {object} character The character as read.
+ * @param {string} skillId The skill to add.
+ * @return {{skills: Array<string>}} The PATCH body.
+ *
+ * @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+ */
+export function additionBody(character, skillId) {
+	const held = idsOf(character?.skills)
+	return { skills: held.includes(skillId) ? held : [...held, skillId] }
+}
+
+/**
+ * Add a skill to a character, in one write. A refusal carries the server's
+ * unmet entries, so the dialog lists them instead of a bare message.
+ *
+ * @param {string} characterId The character.
+ * @param {object} character The character as read.
+ * @param {string} skillId The skill to add.
+ * @return {Promise<{ok: boolean, message: string, unmet: Array<object>}>} The outcome.
+ *
+ * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+ */
+export async function addSkill(characterId, character, skillId) {
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
+		{
+			method: 'PATCH',
+			headers: jsonHeaders(),
+			body: JSON.stringify(additionBody(character, skillId)),
+		},
+	)
+	if (response.ok) {
+		return { ok: true, message: '', unmet: [] }
+	}
+	const { errors, message } = await refusalOf(response)
+	return { ok: false, message, unmet: unmetEntries(errors) }
+}
