@@ -1349,7 +1349,15 @@
         "Delete world": "Wereld verwijderen",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Deze wereld bevat nog de gegevens hieronder. Verplaats ze naar een andere wereld, of archiveer de wereld.",
         "Delete the world \"{name}\"? This cannot be undone.": "De wereld \"{name}\" verwijderen? Dit kan niet ongedaan worden gemaakt.",
-        "The world was not deleted: {reason}": "De wereld is niet verwijderd: {reason}"
+        "The world was not deleted: {reason}": "De wereld is niet verwijderd: {reason}",
+        "Add a skill": "Een skill toevoegen",
+        "Pick a skill to add to {character}.": "Kies een skill om aan {character} toe te voegen.",
+        "There is no skill left to add.": "Er is geen skill meer om toe te voegen.",
+        "From another world: {world}": "Uit een andere wereld: {world}",
+        "{skill} is added to {character}.": "{skill} is aan {character} toegevoegd.",
+        "The skill was not added: {reason}": "De skill is niet toegevoegd: {reason}",
+        "{shortfall} points short": "{shortfall} punten tekort",
+        "{name} must be {required}, the character has {current}": "{name} moet {required} zijn, het personage heeft {current}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

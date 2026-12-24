@@ -1227,7 +1227,15 @@
         "Delete world": "Delete world",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "This world still holds the records below. Move them to another world, or archive the world instead.",
         "Delete the world \"{name}\"? This cannot be undone.": "Delete the world \"{name}\"? This cannot be undone.",
-        "The world was not deleted: {reason}": "The world was not deleted: {reason}"
+        "The world was not deleted: {reason}": "The world was not deleted: {reason}",
+        "Add a skill": "Add a skill",
+        "Pick a skill to add to {character}.": "Pick a skill to add to {character}.",
+        "There is no skill left to add.": "There is no skill left to add.",
+        "From another world: {world}": "From another world: {world}",
+        "{skill} is added to {character}.": "{skill} is added to {character}.",
+        "The skill was not added: {reason}": "The skill was not added: {reason}",
+        "{shortfall} points short": "{shortfall} points short",
+        "{name} must be {required}, the character has {current}": "{name} must be {required}, the character has {current}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Odstrániť herný svet",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Tento herný svet ešte obsahuje záznamy nižšie. Presuňte ich do iného sveta alebo svet archivujte.",
         "Delete the world \"{name}\"? This cannot be undone.": "Odstrániť herný svet „{name}“? Túto akciu nemožno vrátiť.",
-        "The world was not deleted: {reason}": "Herný svet nebol odstránený: {reason}"
+        "The world was not deleted: {reason}": "Herný svet nebol odstránený: {reason}",
+        "Add a skill": "Pridať zručnosť",
+        "Pick a skill to add to {character}.": "Vyberte zručnosť, ktorú chcete pridať postave {character}.",
+        "There is no skill left to add.": "Už nie je žiadna zručnosť na pridanie.",
+        "From another world: {world}": "Z iného sveta: {world}",
+        "{skill} is added to {character}.": "{skill} bola pridaná postave {character}.",
+        "The skill was not added: {reason}": "Zručnosť nebola pridaná: {reason}",
+        "{shortfall} points short": "Chýba bodov: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} musí byť {required}, postava má {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

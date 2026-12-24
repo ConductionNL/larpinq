@@ -1260,7 +1260,15 @@
         "Delete world": "Eyða söguheimi",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Þessi söguheimur inniheldur enn færslurnar hér að neðan. Færðu þær í annan heim eða settu heiminn í safn.",
         "Delete the world \"{name}\"? This cannot be undone.": "Eyða söguheiminum „{name}“? Ekki er hægt að afturkalla þetta.",
-        "The world was not deleted: {reason}": "Söguheiminum var ekki eytt: {reason}"
+        "The world was not deleted: {reason}": "Söguheiminum var ekki eytt: {reason}",
+        "Add a skill": "Bæta við færni",
+        "Pick a skill to add to {character}.": "Veldu færni til að bæta við {character}.",
+        "There is no skill left to add.": "Það er engin færni eftir til að bæta við.",
+        "From another world: {world}": "Úr öðrum heimi: {world}",
+        "{skill} is added to {character}.": "{skill} hefur verið bætt við {character}.",
+        "The skill was not added: {reason}": "Færninni var ekki bætt við: {reason}",
+        "{shortfall} points short": "Vantar {shortfall} stig",
+        "{name} must be {required}, the character has {current}": "{name} verður að vera {required}, persónan hefur {current}"
     },
     "plurals": {}
 }

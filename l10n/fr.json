@@ -1260,7 +1260,15 @@
         "Delete world": "Supprimer l’univers",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Cet univers contient encore les éléments ci-dessous. Déplacez-les vers un autre univers, ou archivez l’univers.",
         "Delete the world \"{name}\"? This cannot be undone.": "Supprimer l’univers « {name} » ? Cette action est définitive.",
-        "The world was not deleted: {reason}": "L’univers n’a pas été supprimé : {reason}"
+        "The world was not deleted: {reason}": "L’univers n’a pas été supprimé : {reason}",
+        "Add a skill": "Ajouter une compétence",
+        "Pick a skill to add to {character}.": "Choisissez une compétence à ajouter à {character}.",
+        "There is no skill left to add.": "Il n'y a plus de compétence à ajouter.",
+        "From another world: {world}": "D'un autre monde : {world}",
+        "{skill} is added to {character}.": "{skill} a été ajoutée à {character}.",
+        "The skill was not added: {reason}": "La compétence n'a pas été ajoutée : {reason}",
+        "{shortfall} points short": "Il manque {shortfall} points",
+        "{name} must be {required}, the character has {current}": "{name} doit être de {required}, le personnage a {current}"
     },
     "plurals": {}
 }

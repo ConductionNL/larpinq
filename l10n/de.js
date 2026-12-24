@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Spielwelt löschen",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Diese Spielwelt enthält noch die Einträge unten. Verschiebe sie in eine andere Spielwelt oder archiviere die Spielwelt stattdessen.",
         "Delete the world \"{name}\"? This cannot be undone.": "Spielwelt „{name}“ löschen? Das lässt sich nicht rückgängig machen.",
-        "The world was not deleted: {reason}": "Die Spielwelt wurde nicht gelöscht: {reason}"
+        "The world was not deleted: {reason}": "Die Spielwelt wurde nicht gelöscht: {reason}",
+        "Add a skill": "Eine Fähigkeit hinzufügen",
+        "Pick a skill to add to {character}.": "Wähle eine Fähigkeit, die {character} erhalten soll.",
+        "There is no skill left to add.": "Es gibt keine Fähigkeit mehr zum Hinzufügen.",
+        "From another world: {world}": "Aus einer anderen Welt: {world}",
+        "{skill} is added to {character}.": "{skill} wurde {character} hinzugefügt.",
+        "The skill was not added: {reason}": "Die Fähigkeit wurde nicht hinzugefügt: {reason}",
+        "{shortfall} points short": "Es fehlen {shortfall} Punkte",
+        "{name} must be {required}, the character has {current}": "{name} muss {required} sein, der Charakter hat {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

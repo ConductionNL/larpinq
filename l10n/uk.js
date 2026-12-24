@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Видалити світ гри",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "У цьому світі гри ще є записи нижче. Перенесіть їх до іншого світу або архівуйте світ.",
         "Delete the world \"{name}\"? This cannot be undone.": "Видалити світ гри «{name}»? Цю дію не можна скасувати.",
-        "The world was not deleted: {reason}": "Світ гри не видалено: {reason}"
+        "The world was not deleted: {reason}": "Світ гри не видалено: {reason}",
+        "Add a skill": "Додати навичку",
+        "Pick a skill to add to {character}.": "Виберіть навичку, яку потрібно додати персонажу {character}.",
+        "There is no skill left to add.": "Більше немає навичок для додавання.",
+        "From another world: {world}": "З іншого світу: {world}",
+        "{skill} is added to {character}.": "Навичку {skill} додано персонажу {character}.",
+        "The skill was not added: {reason}": "Навичку не додано: {reason}",
+        "{shortfall} points short": "Бракує балів: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} має бути {required}, у персонажа {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

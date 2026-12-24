@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Scrios an saol cluiche",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Tá na taifid thíos fós sa saol cluiche seo. Bog iad chuig saol eile, nó cartlannaigh an saol ina ionad.",
         "Delete the world \"{name}\"? This cannot be undone.": "An scriosfar an saol cluiche \"{name}\"? Ní féidir é seo a chealú.",
-        "The world was not deleted: {reason}": "Níor scriosadh an saol cluiche: {reason}"
+        "The world was not deleted: {reason}": "Níor scriosadh an saol cluiche: {reason}",
+        "Add a skill": "Cuir scil leis",
+        "Pick a skill to add to {character}.": "Roghnaigh scil le cur le {character}.",
+        "There is no skill left to add.": "Níl aon scil fágtha le cur leis.",
+        "From another world: {world}": "Ó dhomhan eile: {world}",
+        "{skill} is added to {character}.": "Cuireadh {skill} le {character}.",
+        "The skill was not added: {reason}": "Níor cuireadh an scil leis: {reason}",
+        "{shortfall} points short": "Tá {shortfall} pointe in easnamh",
+        "{name} must be {required}, the character has {current}": "Caithfidh {name} a bheith {required}, tá {current} ag an gcarachtar"
     },
     "nplurals=2; plural=(n != 1);"
 )

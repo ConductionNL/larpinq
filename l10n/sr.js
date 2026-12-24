@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Обриши свет игре",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Овај свет игре још садржи записе испод. Преместите их у други свет или архивирајте свет.",
         "Delete the world \"{name}\"? This cannot be undone.": "Обрисати свет игре „{name}”? Ово не може да се поништи.",
-        "The world was not deleted: {reason}": "Свет игре није обрисан: {reason}"
+        "The world was not deleted: {reason}": "Свет игре није обрисан: {reason}",
+        "Add a skill": "Додај вештину",
+        "Pick a skill to add to {character}.": "Изаберите вештину коју желите да додате лику {character}.",
+        "There is no skill left to add.": "Нема више вештина за додавање.",
+        "From another world: {world}": "Из другог света: {world}",
+        "{skill} is added to {character}.": "{skill} је додата лику {character}.",
+        "The skill was not added: {reason}": "Вештина није додата: {reason}",
+        "{shortfall} points short": "Недостаје поена: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} мора бити {required}, лик има {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Fshi botën e lojës",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Kjo botë e lojës ende përmban regjistrimet më poshtë. Zhvendosini në një botë tjetër ose arkivoni botën.",
         "Delete the world \"{name}\"? This cannot be undone.": "Të fshihet bota e lojës \"{name}\"? Ky veprim nuk mund të zhbëhet.",
-        "The world was not deleted: {reason}": "Bota e lojës nuk u fshi: {reason}"
+        "The world was not deleted: {reason}": "Bota e lojës nuk u fshi: {reason}",
+        "Add a skill": "Shto një shkathtësi",
+        "Pick a skill to add to {character}.": "Zgjidh një shkathtësi për t'ia shtuar {character}.",
+        "There is no skill left to add.": "Nuk ka më shkathtësi për të shtuar.",
+        "From another world: {world}": "Nga një botë tjetër: {world}",
+        "{skill} is added to {character}.": "{skill} iu shtua {character}.",
+        "The skill was not added: {reason}": "Shkathtësia nuk u shtua: {reason}",
+        "{shortfall} points short": "Mungojnë {shortfall} pikë",
+        "{name} must be {required}, the character has {current}": "{name} duhet të jetë {required}, personazhi ka {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

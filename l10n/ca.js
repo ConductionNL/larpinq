@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Suprimeix l'ambientació",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Aquesta ambientació encara conté els registres següents. Moveu-los a una altra ambientació o arxiveu l'ambientació.",
         "Delete the world \"{name}\"? This cannot be undone.": "Voleu suprimir l'ambientació «{name}»? No es pot desfer.",
-        "The world was not deleted: {reason}": "L'ambientació no s'ha suprimit: {reason}"
+        "The world was not deleted: {reason}": "L'ambientació no s'ha suprimit: {reason}",
+        "Add a skill": "Afegeix una aptitud",
+        "Pick a skill to add to {character}.": "Tria una aptitud per afegir a {character}.",
+        "There is no skill left to add.": "No queda cap aptitud per afegir.",
+        "From another world: {world}": "D'un altre món: {world}",
+        "{skill} is added to {character}.": "{skill} s'ha afegit a {character}.",
+        "The skill was not added: {reason}": "L'aptitud no s'ha afegit: {reason}",
+        "{shortfall} points short": "Falten {shortfall} punts",
+        "{name} must be {required}, the character has {current}": "{name} ha de ser {required}, el personatge té {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

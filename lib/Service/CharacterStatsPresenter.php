@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Support\ReadsRowText;
 
 /**
@@ -41,6 +42,78 @@ use OCA\Larpinq\Support\ReadsRowText;
  */
 class CharacterStatsPresenter {
 	use ReadsRowText;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param RegisterObjectFetcherInterface|null $objectFetcher Reads the abilities' worlds; without it the sheet keeps every ability.
+	 */
+	public function __construct(
+		private readonly ?RegisterObjectFetcherInterface $objectFetcher = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The scores that belong on the character's sheet (REQ-CSP-007): an ability of its own world,
+	 * a shared one, or one a modifier changed. A character without a world keeps every ability.
+	 *
+	 * @param array<array-key, mixed> $stats The engine's stats map, abilityId => score.
+	 * @param string                  $world The character's world, or '' for none.
+	 *
+	 * @return array<array-key, mixed> The stats map without the untouched abilities of other worlds.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#requirement-the-stats-tab-lists-the-abilities-of-the-characters-world-req-csp-007
+	 */
+	public function onSheet(array $stats, string $world): array {
+		if ($world === '' || $this->objectFetcher === null) {
+			return $stats;
+		}
+
+		$worlds = $this->abilityWorlds(fetcher: $this->objectFetcher);
+
+		return array_filter(
+			$stats,
+			static fn (mixed $score, int|string $abilityId): bool => self::keeps(
+				score: $score,
+				inWorld: in_array($worlds[(string)$abilityId] ?? '', ['', $world], true)
+			),
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end onSheet()
+
+	/**
+	 * Whether one score stays on the sheet: an ability of the character's world (or shared), or one a modifier changed.
+	 *
+	 * @param mixed $score   The ability's computed score.
+	 * @param bool  $inWorld Whether the ability is shared, unknown or of the character's world.
+	 *
+	 * @return bool True when the ability belongs on the sheet.
+	 */
+	private static function keeps(mixed $score, bool $inWorld): bool {
+		if ($inWorld === true) {
+			return true;
+		}
+
+		return is_array($score) === true && empty($score['audit']) === false;
+	}//end keeps()
+
+	/**
+	 * The world of every ability.
+	 *
+	 * @param RegisterObjectFetcherInterface $fetcher Reads the abilities.
+	 *
+	 * @return array<string, string> Ability id => world id; an empty world means shared by every world.
+	 */
+	private function abilityWorlds(RegisterObjectFetcherInterface $fetcher): array {
+		$worlds = [];
+		foreach ($fetcher->getObjects(objectType: 'ability') as $ability) {
+			if (is_array($ability) === true && isset($ability['id']) === true) {
+				$worlds[(string)$ability['id']] = (string)($ability['setting'] ?? '');
+			}
+		}
+
+		return $worlds;
+	}//end abilityWorlds()
 
 	/**
 	 * The stat sheet for one computed character.

@@ -74,7 +74,7 @@ class TransferOfferRulesTest extends TestCase {
 	public function testThePlayerOffersTheirRegistrationToAnotherPlayer(): void {
 		$this->players(uid: 'bram', rows: [['id' => 'p-bram', 'userUid' => 'bram']]);
 
-		$saved = $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'anna', 'recipientUid' => ' bram ']);
+		$saved = $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => ' bram '], actingUid: 'anna');
 
 		self::assertSame(
 			[['registration', ['transferTo' => 'p-bram', 'transferToUid' => 'bram', 'transferStatus' => 'offered', 'transferOfferedAt' => self::NOW], 'r-1']],
@@ -85,7 +85,7 @@ class TransferOfferRulesTest extends TestCase {
 
 	public function testSomeoneElseCannotOfferTheRegistration(): void {
 		$this->assertRefused(
-			fn () => $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'mallory', 'recipientUid' => 'bram']),
+			fn () => $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => 'bram'], actingUid: 'mallory'),
 			403,
 			'Only the player can offer this registration to someone else.'
 		);
@@ -94,7 +94,7 @@ class TransferOfferRulesTest extends TestCase {
 	public function testOnlyAnAcceptedRegistrationBeforeTheCancelByDateIsOffered(): void {
 		$this->registration['status'] = 'waitlisted';
 		$this->assertRefused(
-			fn () => $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'anna', 'recipientUid' => 'bram']),
+			fn () => $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => 'bram'], actingUid: 'anna'),
 			409,
 			'Only an accepted registration can be handed over, before the cancel-by date.'
 		);
@@ -102,7 +102,7 @@ class TransferOfferRulesTest extends TestCase {
 		$this->registration['status'] = 'accepted';
 		$this->open = false;
 		$this->assertRefused(
-			fn () => $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'anna', 'recipientUid' => 'bram']),
+			fn () => $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => 'bram'], actingUid: 'anna'),
 			409,
 			'Only an accepted registration can be handed over, before the cancel-by date.'
 		);
@@ -112,7 +112,7 @@ class TransferOfferRulesTest extends TestCase {
 		$this->fetcher->expects(self::never())->method('getObjectsWithAppAuthority');
 		foreach (['anna', '  '] as $recipient) {
 			$this->assertRefused(
-				fn () => $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'anna', 'recipientUid' => $recipient]),
+				fn () => $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => $recipient], actingUid: 'anna'),
 				404,
 				'There is no other player with that account.'
 			);
@@ -123,7 +123,7 @@ class TransferOfferRulesTest extends TestCase {
 		$this->players(uid: 'ghost', rows: []);
 
 		$this->assertRefused(
-			fn () => $this->offers()->offer(registrationId: 'r-1', parties: ['actingUid' => 'anna', 'recipientUid' => 'ghost']),
+			fn () => $this->offers()->offer(offer: ['registrationId' => 'r-1', 'recipientUid' => 'ghost'], actingUid: 'anna'),
 			404,
 			'There is no other player with that account.'
 		);
@@ -131,7 +131,7 @@ class TransferOfferRulesTest extends TestCase {
 
 	public function testAnUnknownRegistrationIsNotFound(): void {
 		$this->assertRefused(
-			fn () => $this->offers()->offer(registrationId: 'r-9', parties: ['actingUid' => 'anna', 'recipientUid' => 'bram']),
+			fn () => $this->offers()->offer(offer: ['registrationId' => 'r-9', 'recipientUid' => 'bram'], actingUid: 'anna'),
 			404,
 			'Registration not found.'
 		);

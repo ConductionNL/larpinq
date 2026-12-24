@@ -1258,7 +1258,15 @@ OC.L10N.register(
         "Delete world": "Eliminar ambientación",
         "This world still holds the records below. Move them to another world, or archive the world instead.": "Esta ambientación aún contiene los registros siguientes. Muévelos a otra ambientación o archiva la ambientación.",
         "Delete the world \"{name}\"? This cannot be undone.": "¿Eliminar la ambientación «{name}»? No se puede deshacer.",
-        "The world was not deleted: {reason}": "La ambientación no se ha eliminado: {reason}"
+        "The world was not deleted: {reason}": "La ambientación no se ha eliminado: {reason}",
+        "Add a skill": "Añadir una habilidad",
+        "Pick a skill to add to {character}.": "Elige una habilidad para añadir a {character}.",
+        "There is no skill left to add.": "No queda ninguna habilidad por añadir.",
+        "From another world: {world}": "De otro mundo: {world}",
+        "{skill} is added to {character}.": "{skill} se ha añadido a {character}.",
+        "The skill was not added: {reason}": "La habilidad no se ha añadido: {reason}",
+        "{shortfall} points short": "Faltan {shortfall} puntos",
+        "{name} must be {required}, the character has {current}": "{name} debe ser {required}, el personaje tiene {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

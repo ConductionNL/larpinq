@@ -418,14 +418,9 @@ class CharactersController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function requirementReport(string $id): JSONResponse {
-		$user = $this->callerAccess->user();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		$character = $this->readableCharacter(id: $id);
-		if ($character === null) {
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
 		}
 
 		// Validate every assigned skill as if newly added (no old state): with the
@@ -435,6 +430,60 @@ class CharactersController extends Controller {
 
 		return new JSONResponse(data: $report);
 	}//end requirementReport()
+
+	/**
+	 * Check a pending skill selection before it is saved (skill-requirement-enforcement).
+	 *
+	 * The candidate is the stored character with `skills` replaced by the
+	 * posted list; the stored character is the old state, so only the skills
+	 * the selection adds are checked for prerequisites, the same diff the
+	 * write-time listener applies. Read-only: it never writes. Access is
+	 * OR-delegated through the same fetch as requirementReport.
+	 *
+	 * @param string            $id     The character UUID.
+	 * @param array<int, mixed> $skills The skill ids the character would hold.
+	 *
+	 * @return JSONResponse The validation result, or an error response.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable)
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+	 *
+	 * @no-admin-idor-exempt OR-delegated read via
+	 * RegisterObjectFetcher::getObject (ADR-022), as requirementReport: an id
+	 * the caller may not read answers 404, and the result describes only that
+	 * character and the skills the caller posted.
+	 */
+	#[NoAdminRequired]
+	public function requirementCheck(string $id, array $skills = []): JSONResponse {
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
+		}
+
+		$candidate = ['skills' => array_values(array_filter(array_map('strval', $skills), static fn (string $skill): bool => $skill !== ''))] + $character;
+		$result    = $this->requirementService->validate(candidate: $candidate, oldCharacter: $character);
+
+		return new JSONResponse(data: $result);
+	}//end requirementCheck()
+
+	/**
+	 * The character a signed-in caller may read, or the refusal to answer: 401
+	 * without a caller, 404 when the character is absent or unreadable.
+	 *
+	 * @param string $id The character UUID.
+	 *
+	 * @return array<string, mixed>|JSONResponse The character, or the refusal.
+	 */
+	private function callerCharacter(string $id): array|JSONResponse {
+		if ($this->callerAccess->user() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->readableCharacter(id: $id) ?? new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+	}//end callerCharacter()
 
 	/**
 	 * The character when the caller may read it, else null (absent and unreadable look the same).

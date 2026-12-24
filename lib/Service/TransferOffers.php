@@ -80,8 +80,8 @@ class TransferOffers implements TransferOffersInterface {
 	/**
 	 * Offer a registration to another player's account.
 	 *
-	 * @param string $registrationId The registration.
-	 * @param array{actingUid: string, recipientUid: string} $parties The participant and the account of the player it goes to.
+	 * @param array{registrationId: string, recipientUid: string} $offer The registration and the account of the player it goes to.
+	 * @param string $actingUid The participant making the offer: the signed-in caller.
 	 *
 	 * @return array<string, mixed> The stored registration.
 	 *
@@ -91,16 +91,17 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
-	public function offer(string $registrationId, array $parties): array {
+	public function offer(array $offer, string $actingUid): array {
+		$registrationId = $offer['registrationId'];
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		$this->assertCanOffer(registration: $registration, actingUid: $parties['actingUid']);
+		$this->assertCanOffer(registration: $registration, actingUid: $actingUid);
 
-		$recipientUid = trim($parties['recipientUid']);
+		$recipientUid = trim($offer['recipientUid']);
 
 		return $this->save(
 			registrationId: $registrationId,
 			fields: [
-				'transferTo' => $this->recipientPlayerId(recipientUid: $recipientUid, actingUid: $parties['actingUid']),
+				'transferTo' => $this->recipientPlayerId(recipientUid: $recipientUid, actingUid: $actingUid),
 				'transferToUid' => $recipientUid,
 				'transferStatus' => self::OFFERED,
 				'transferOfferedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
