@@ -73,15 +73,29 @@ class CharacterStatsPresenter {
 
 		return array_filter(
 			$stats,
-			static function (mixed $score, int|string $abilityId) use ($worlds, $world): bool {
-				$abilityWorld = ($worlds[(string)$abilityId] ?? '');
-				$touched = (is_array($score) === true && empty($score['audit']) === false);
-
-				return $abilityWorld === '' || $abilityWorld === $world || $touched === true;
-			},
+			static fn (mixed $score, int|string $abilityId): bool => self::keeps(
+				score: $score,
+				inWorld: in_array($worlds[(string)$abilityId] ?? '', ['', $world], true)
+			),
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end onSheet()
+
+	/**
+	 * Whether one score stays on the sheet: an ability of the character's world (or shared), or one a modifier changed.
+	 *
+	 * @param mixed $score   The ability's computed score.
+	 * @param bool  $inWorld Whether the ability is shared, unknown or of the character's world.
+	 *
+	 * @return bool True when the ability belongs on the sheet.
+	 */
+	private static function keeps(mixed $score, bool $inWorld): bool {
+		if ($inWorld === true) {
+			return true;
+		}
+
+		return is_array($score) === true && empty($score['audit']) === false;
+	}//end keeps()
 
 	/**
 	 * The world of every ability.
