@@ -124,11 +124,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function beforeCreate(array $registration): array {
-		$changes = [];
-		if ((string)($registration['submittedAt'] ?? '') === '') {
-			$changes['submittedAt'] = date(DATE_ATOM);
-		}
-
+		$changes = self::submittedAtChange(registration: $registration);
 		$event = $this->event(eventId: (string)($registration['event'] ?? ''));
 		if ($event === null || ($event['approvalRequired'] ?? false) === true) {
 			return array_merge($changes, ['status' => self::PENDING]);
@@ -142,6 +138,23 @@ class RegistrationService implements RegistrationServiceInterface {
 			$placement
 		);
 	}//end beforeCreate()
+
+	/**
+	 * The submission time to set: now, when the registration carries none.
+	 *
+	 * @param array<string, mixed> $registration The registration as submitted.
+	 *
+	 * @return array<string, string> The submittedAt change, or none.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private static function submittedAtChange(array $registration): array {
+		if ((string)($registration['submittedAt'] ?? '') === '') {
+			return ['submittedAt' => date(DATE_ATOM)];
+		}
+
+		return [];
+	}//end submittedAtChange()
 
 	/**
 	 * What a changed registration gets before it is stored.

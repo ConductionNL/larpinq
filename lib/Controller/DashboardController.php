@@ -282,14 +282,27 @@ class DashboardController extends Controller {
 			return null;
 		}
 
+		return ['values' => (object)$this->storedPreferences(uid: $user->getUID())];
+	}//end userPreferences()
+
+	/**
+	 * The user's set preferences, by key with `pref_` stripped; empty values left out.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return array<string, string> The preferences.
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md
+	 */
+	private function storedPreferences(string $uid): array {
 		$values = [];
-		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
-			$value = (string)$this->config->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: $stored, default: '');
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $stored) {
+			$value = (string)$this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $stored, default: '');
 			if (str_starts_with($stored, 'pref_') === true && strlen($stored) > 5 && $value !== '') {
 				$values[substr($stored, offset: 5)] = $value;
 			}
 		}
 
-		return ['values' => (object)$values];
-	}//end userPreferences()
+		return $values;
+	}//end storedPreferences()
 }//end class
