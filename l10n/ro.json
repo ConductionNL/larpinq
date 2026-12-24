@@ -1257,7 +1257,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Lume opțională (campanie) căreia îi aparține acest personaj. Gol înseamnă partajat între toate lumile."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Lume opțională (campanie) căreia îi aparține acest personaj. Gol înseamnă partajat între toate lumile.",
+        "Add a skill": "Adaugă o abilitate",
+        "Pick a skill to add to {character}.": "Alege o abilitate de adăugat la {character}.",
+        "There is no skill left to add.": "Nu mai există nicio abilitate de adăugat.",
+        "From another world: {world}": "Din altă lume: {world}",
+        "{skill} is added to {character}.": "{skill} a fost adăugată la {character}.",
+        "The skill was not added: {reason}": "Abilitatea nu a fost adăugată: {reason}",
+        "{shortfall} points short": "Lipsesc {shortfall} puncte",
+        "{name} must be {required}, the character has {current}": "{name} trebuie să fie {required}, personajul are {current}"
     },
     "plurals": {}
 }

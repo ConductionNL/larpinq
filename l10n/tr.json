@@ -1256,7 +1256,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Bu karakterin ait olduğu isteğe bağlı dünya (kampanya). Boş, tüm dünyalarda ortak demektir."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Bu karakterin ait olduğu isteğe bağlı dünya (kampanya). Boş, tüm dünyalarda ortak demektir.",
+        "Add a skill": "Beceri ekle",
+        "Pick a skill to add to {character}.": "{character} karakterine eklenecek bir beceri seçin.",
+        "There is no skill left to add.": "Eklenecek başka beceri kalmadı.",
+        "From another world: {world}": "Başka bir dünyadan: {world}",
+        "{skill} is added to {character}.": "{skill}, {character} karakterine eklendi.",
+        "The skill was not added: {reason}": "Beceri eklenmedi: {reason}",
+        "{shortfall} points short": "{shortfall} puan eksik",
+        "{name} must be {required}, the character has {current}": "{name} {required} olmalı, karakterde {current} var"
     },
     "plurals": {}
 }

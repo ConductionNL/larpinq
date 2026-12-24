@@ -57,6 +57,12 @@
 					{{ t('larpinq', 'Configure your Larpinq settings here.') }}
 				</p>
 			</NcAppSettingsSection>
+			<NcAppSettingsSection
+				v-if="isAdmin"
+				id="configuration"
+				:name="t('larpinq', 'Configuration')">
+				<ConfigurationSection />
+			</NcAppSettingsSection>
 		</template>
 	</CnAppRoot>
 </template>
@@ -92,6 +98,11 @@ import { startActiveWorld } from './services/activeWorld.js'
 import { centsAmount } from './services/centsAmount.js'
 import { invoiceDownloadLabel } from './services/invoiceDownload.js'
 import { setObjectStoreTenantUuid, useObjectStore } from './store/modules/object.js'
+
+// The Configuration section of the settings dialog, loaded when an admin opens it.
+const ConfigurationSection = defineAsyncComponent(
+	() => import('./components/ConfigurationSection.vue'),
+)
 
 /**
  * The object sidebar, loaded the first time a detail page opens it.
@@ -173,6 +184,7 @@ export default {
 	components: {
 		CnAppRoot,
 		CnObjectSidebar,
+		ConfigurationSection,
 		NcAppSettingsSection,
 	},
 
@@ -315,6 +327,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the user is an administrator: re-import is an admin action,
+		 * so only they see the Configuration section.
+		 *
+		 * @return {boolean} True for an administrator.
+		 *
+		 * @spec openspec/specs/user-settings/spec.md#requirement-settings-dialog
+		 */
+		isAdmin() {
+			return window.OC?.isUserAdmin?.() === true
+		},
+
 		/**
 		 * @spec exclude Trivial passthrough of window.OC.currentUser.permissions
 		 * to CnAppRoot — reads framework global, no business logic.

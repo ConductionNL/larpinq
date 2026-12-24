@@ -1254,7 +1254,15 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optionale Welt (Kampagne), zu der dieser Charakter gehört. Leer bedeutet: von allen Welten gemeinsam genutzt."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optionale Welt (Kampagne), zu der dieser Charakter gehört. Leer bedeutet: von allen Welten gemeinsam genutzt.",
+        "Add a skill": "Eine Fähigkeit hinzufügen",
+        "Pick a skill to add to {character}.": "Wähle eine Fähigkeit, die {character} erhalten soll.",
+        "There is no skill left to add.": "Es gibt keine Fähigkeit mehr zum Hinzufügen.",
+        "From another world: {world}": "Aus einer anderen Welt: {world}",
+        "{skill} is added to {character}.": "{skill} wurde {character} hinzugefügt.",
+        "The skill was not added: {reason}": "Die Fähigkeit wurde nicht hinzugefügt: {reason}",
+        "{shortfall} points short": "Es fehlen {shortfall} Punkte",
+        "{name} must be {required}, the character has {current}": "{name} muss {required} sein, der Charakter hat {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

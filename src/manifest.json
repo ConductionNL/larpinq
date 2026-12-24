@@ -674,6 +674,19 @@
 						}
 					},
 					{
+						"id": "add-skill",
+						"type": "open-modal",
+						"target": "AddSkillDialog",
+						"label": "Add a skill",
+						"icon": "Plus",
+						"visibleWhen": {
+							"endpoint": "/apps/larpinq/api/characters/game-master-access",
+							"field": "allowed",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
 						"id": "remove-skill",
 						"type": "open-modal",
 						"target": "RemoveSkillDialog",

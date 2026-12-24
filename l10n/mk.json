@@ -1256,7 +1256,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Изборен свет (кампања) на кој му припаѓа овој лик. Празно значи заеднички за сите светови."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Изборен свет (кампања) на кој му припаѓа овој лик. Празно значи заеднички за сите светови.",
+        "Add a skill": "Додај вештина",
+        "Pick a skill to add to {character}.": "Изберете вештина што сакате да ја додадете на {character}.",
+        "There is no skill left to add.": "Нема повеќе вештини за додавање.",
+        "From another world: {world}": "Од друг свет: {world}",
+        "{skill} is added to {character}.": "{skill} е додадена на {character}.",
+        "The skill was not added: {reason}": "Вештината не е додадена: {reason}",
+        "{shortfall} points short": "Недостигаат поени: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} мора да биде {required}, ликот има {current}"
     },
     "plurals": {}
 }

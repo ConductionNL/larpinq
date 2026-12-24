@@ -1254,7 +1254,15 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfrjáls heimur (herferð) sem þessi persóna tilheyrir. Autt þýðir sameiginlegt öllum heimum."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfrjáls heimur (herferð) sem þessi persóna tilheyrir. Autt þýðir sameiginlegt öllum heimum.",
+        "Add a skill": "Bæta við færni",
+        "Pick a skill to add to {character}.": "Veldu færni til að bæta við {character}.",
+        "There is no skill left to add.": "Það er engin færni eftir til að bæta við.",
+        "From another world: {world}": "Úr öðrum heimi: {world}",
+        "{skill} is added to {character}.": "{skill} hefur verið bætt við {character}.",
+        "The skill was not added: {reason}": "Færninni var ekki bætt við: {reason}",
+        "{shortfall} points short": "Vantar {shortfall} stig",
+        "{name} must be {required}, the character has {current}": "{name} verður að vera {required}, persónan hefur {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -89,7 +89,7 @@ describe('fetchHeldSkills', () => {
 
 		expect(calls.map((call) => call.url)).toEqual([
 			`${OBJECTS}/character/char-1`,
-			`${OBJECTS}/larping_skill?_limit=500&setting=w-1`,
+			`${OBJECTS}/larping_skill?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
 			`${OBJECTS}/larping_skill/s-elsewhere`,
 		])
 		expect(held.skills).toEqual([

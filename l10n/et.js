@@ -1254,7 +1254,15 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valikuline maailm (kampaania), kuhu see tegelane kuulub. Tühi tähendab, et see on kõigi maailmade vahel jagatud."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valikuline maailm (kampaania), kuhu see tegelane kuulub. Tühi tähendab, et see on kõigi maailmade vahel jagatud.",
+        "Add a skill": "Lisa oskus",
+        "Pick a skill to add to {character}.": "Vali oskus, mis lisada tegelasele {character}.",
+        "There is no skill left to add.": "Lisamiseks pole enam ühtegi oskust.",
+        "From another world: {world}": "Teisest maailmast: {world}",
+        "{skill} is added to {character}.": "{skill} lisati tegelasele {character}.",
+        "The skill was not added: {reason}": "Oskust ei lisatud: {reason}",
+        "{shortfall} points short": "Puudu {shortfall} punkti",
+        "{name} must be {required}, the character has {current}": "{name} peab olema {required}, tegelasel on {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

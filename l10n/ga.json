@@ -1257,7 +1257,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Domhan roghnach (feachtas) lena mbaineann an carachtar seo. Ciallaíonn folamh go bhfuil sé roinnte idir gach domhan."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Domhan roghnach (feachtas) lena mbaineann an carachtar seo. Ciallaíonn folamh go bhfuil sé roinnte idir gach domhan.",
+        "Add a skill": "Cuir scil leis",
+        "Pick a skill to add to {character}.": "Roghnaigh scil le cur le {character}.",
+        "There is no skill left to add.": "Níl aon scil fágtha le cur leis.",
+        "From another world: {world}": "Ó dhomhan eile: {world}",
+        "{skill} is added to {character}.": "Cuireadh {skill} le {character}.",
+        "The skill was not added: {reason}": "Níor cuireadh an scil leis: {reason}",
+        "{shortfall} points short": "Tá {shortfall} pointe in easnamh",
+        "{name} must be {required}, the character has {current}": "Caithfidh {name} a bheith {required}, tá {current} ag an gcarachtar"
     },
     "plurals": {}
 }
