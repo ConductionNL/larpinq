@@ -442,7 +442,7 @@ class EventMessageService {
 	 * @return array<string, mixed>|null
 	 */
 	private function queuedMessage(string $eventId, string $messageId): ?array {
-		if ($eventId === '' || $messageId === '') {
+		if (in_array('', [$eventId, $messageId], true) === true) {
 			return null;
 		}
 
