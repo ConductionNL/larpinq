@@ -744,8 +744,6 @@ abilities on the sheet.
 
 #### Scenario: Another world's abilities stay off the sheet
 
-@e2e exclude covered by tests/unit/Service/CharacterStatSheetTest.php::testAnotherWorldsUntouchedAbilitiesStayOffTheSheet (phpunit)
-
 - GIVEN world "Aldoria" has ability "Mana" and world "Kethra" has ability "Faith points"
 - AND ability "HP" has no world
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer" of "Aldoria"
@@ -761,8 +759,6 @@ abilities on the sheet.
 - THEN "Faith points" is listed with that modifier
 
 #### Scenario: A character without a world sees every ability
-
-@e2e exclude covered by tests/unit/Service/CharacterStatSheetTest.php::testACharacterWithoutAWorldKeepsEveryAbility (phpunit)
 
 - GIVEN a character with no world
 - WHEN the Stats tab renders

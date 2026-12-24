@@ -45,8 +45,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Assignment rejected when XP budget is exceeded
 
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testXpBudgetRejectsOverspend (phpunit: candidate XP via calculateCharacter, negative value, shortfall)
-
 - GIVEN ability "XP" with base 0 and character "Novice" with earned XP totalling 10
 - AND skill "Master Smithing" carries effect "XP Cost -15" (negative, targeting XP)
 - WHEN "Master Smithing" is assigned to "Novice" without an override
@@ -55,8 +53,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 - AND the error MUST state the shortfall (cost 15, available 10)
 
 #### Scenario: Affordable assignment passes
-
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testXpBudgetAcceptsAffordable and testValidatorXpAgreesWithEngine (phpunit)
 
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
@@ -85,8 +81,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 - AND the write MUST be accepted (XP budget permitting)
 
 #### Scenario: Required stat threshold met by candidate stats
-
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testRequiredStatThresholdUsesTheCandidateStats (phpunit)
 
 - GIVEN skill "Heavy Armor" with requiredStats=["strength-uuid"] and requiredScore=12
 - AND character "Knight" whose candidate computed Strength is 14 (base 10 + skill effects in the same write)
