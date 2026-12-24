@@ -394,12 +394,24 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function syncParticipants(array $new, ?array $old): void {
-		$eventId = (string)($new['event'] ?? '');
-		$move    = $this->places->playerMove(new: $new, old: $old);
+		$move = $this->places->playerMove(new: $new, old: $old);
 		if ($move['remove'] === $move['add']) {
 			return;
 		}
 
+		$this->savePlayers(eventId: (string)($new['event'] ?? ''), move: $move);
+	}//end syncParticipants()
+
+	/**
+	 * Write the event's player list after a move, when the move changes it.
+	 *
+	 * @param string                             $eventId The event.
+	 * @param array{remove: string, add: string} $move    The players to remove and add.
+	 *
+	 * @return void
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function savePlayers(string $eventId, array $move): void {
 		$event = $this->event(eventId: $eventId);
 		if ($event === null) {
 			return;
@@ -411,7 +423,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'event', data: ['players' => $next], uuid: $eventId);
-	}//end syncParticipants()
+	}//end savePlayers()
 
 	/**
 	 * Accept the oldest waitlisted registration of the event, through the same decision.
