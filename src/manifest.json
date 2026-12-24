@@ -2587,6 +2587,14 @@
 				"schema": "setting",
 				"allowExport": true,
 				"showMassImport": false,
+				"showDeleteAction": false,
+				"showMassDelete": false,
+				"actions": [
+					"builtin:view",
+					"builtin:edit",
+					"builtin:copy",
+					{ "id": "delete-world", "label": "Delete", "icon": "TrashCanOutline", "handler": "larpinqDeleteWorld" }
+				],
 				"headerActions": [
 					{ "id": "export-campaign", "label": "Export campaign", "icon": "DatabaseExport", "handler": "larpinqExportCampaign" },
 					{ "id": "import-campaign", "label": "Import campaign", "icon": "DatabaseImport", "handler": "larpinqImportCampaign" }
