@@ -308,20 +308,54 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return string What happened.
 	 */
 	private function overdueOutcome(array $registration, ?array $request, DateTimeImmutable $payBy, DateTimeImmutable $now): string {
-		if ($request !== null && $now >= $payBy->add(new DateInterval(self::EXPIRE_AFTER))) {
-			$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
-			$this->save(registration: $registration, fields: $expired);
+		if ($this->expireWhenDue(registration: $registration, request: $request, payBy: $payBy, now: $now) === true) {
 			return 'expired';
 		}
 
-		if ($this->textOf(row: $registration, key: 'paymentReminderAt') === '' && $now >= $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
-			$this->save(registration: $registration, fields: ['paymentReminderAt' => $now->format(DateTimeInterface::ATOM)]);
+		if ($this->remindWhenDue(registration: $registration, payBy: $payBy, now: $now) === true) {
 			return 'reminded';
 		}
 
 		return 'none';
-
 	}//end overdueOutcome()
+
+	/**
+	 * Cancel the registration when its request exists and the grace period after the pay-by moment is over.
+	 *
+	 * @param array<string, mixed>      $registration The registration.
+	 * @param array<string, mixed>|null $request      Its payment request, when it has one.
+	 * @param DateTimeImmutable         $payBy        The pay-by moment.
+	 * @param DateTimeImmutable         $now          The moment of the run.
+	 *
+	 * @return bool True when the registration was cancelled.
+	 */
+	private function expireWhenDue(array $registration, ?array $request, DateTimeImmutable $payBy, DateTimeImmutable $now): bool {
+		if ($request === null || $now < $payBy->add(new DateInterval(self::EXPIRE_AFTER))) {
+			return false;
+		}
+
+		$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
+		$this->save(registration: $registration, fields: $expired);
+		return true;
+	}//end expireWhenDue()
+
+	/**
+	 * Record a reminder when none was sent and the reminder moment before the pay-by moment has come.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param DateTimeImmutable    $payBy        The pay-by moment.
+	 * @param DateTimeImmutable    $now          The moment of the run.
+	 *
+	 * @return bool True when the reminder was recorded.
+	 */
+	private function remindWhenDue(array $registration, DateTimeImmutable $payBy, DateTimeImmutable $now): bool {
+		if ($this->textOf(row: $registration, key: 'paymentReminderAt') !== '' || $now < $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
+			return false;
+		}
+
+		$this->save(registration: $registration, fields: ['paymentReminderAt' => $now->format(DateTimeInterface::ATOM)]);
+		return true;
+	}//end remindWhenDue()
 
 	/**
 	 * The registration's request as shillinq holds it, or null when it cannot be read.
