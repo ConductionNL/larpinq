@@ -147,11 +147,44 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
 	public function checkMembership(array $membership, ?array $old, string $userId): ?array {
+		$moved = $this->movedRefusal(membership: $membership, old: $old);
+		if ($moved !== null) {
+			return $moved;
+		}
+
+		$pair    = $this->membershipPair(membership: $membership);
+		$unsound = $this->pairRefusal(pair: $pair);
+		if ($unsound !== null) {
+			return $unsound;
+		}
+
+		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $this->callerOf(pair: $pair, userId: $userId));
+	}//end checkMembership()
+
+	/**
+	 * The refusal for a membership that moved to another faction or character.
+	 *
+	 * @param array<string, mixed>      $membership The membership.
+	 * @param array<string, mixed>|null $old        The stored membership, or null on create.
+	 *
+	 * @return array<string, string>|null The refusal, or null to go on.
+	 */
+	private function movedRefusal(array $membership, ?array $old): ?array {
 		if ($old !== null && $this->isMoved(membership: $membership, old: $old) === true) {
 			return $this->refuse(code: 'membership_moved');
 		}
 
-		$pair = $this->membershipPair(membership: $membership);
+		return null;
+	}//end movedRefusal()
+
+	/**
+	 * The refusal for a membership whose faction and character cannot be read, or whose faction is no group.
+	 *
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>}|null $pair The faction and the character, or null when unreadable.
+	 *
+	 * @return array<string, string>|null The refusal, or null to go on.
+	 */
+	private function pairRefusal(?array $pair): ?array {
 		if ($pair === null) {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
@@ -160,8 +193,8 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
 
-		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $this->callerOf(pair: $pair, userId: $userId));
-	}//end checkMembership()
+		return null;
+	}//end pairRefusal()
 
 	/**
 	 * How the caller stands to a membership's faction and character.
