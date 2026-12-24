@@ -192,7 +192,8 @@ test.describe('a game master adds a skill on the character page', () => {
 		page,
 	}) => {
 		await openAddSkill(page)
-		await page.getByTestId('add-skill-show-all').click()
+		// The switch's label span sits over its input, so check the input itself.
+		await page.getByTestId('add-skill-show-all').check({ force: true })
 		await page.getByTestId('add-skill-skill').click()
 		await page
 			.locator('.vs__dropdown-option')
