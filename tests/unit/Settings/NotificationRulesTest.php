@@ -121,4 +121,23 @@ class NotificationRulesTest extends TestCase {
 			self::assertStringContainsString(needle: '{{startDate}}', haystack: $rule['subject'][$language]);
 		}
 	}
+
+	/**
+	 * A character whose ocName is a legacy free-text value has no player to read, so
+	 * ownerUid stays empty and approval still reaches the manage-ACL holders and the game masters.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedCharacterHasNoPlayerRecipient(): void {
+		$character = $this->schema(name: 'character');
+		$ownerUid = $character['properties']['ownerUid'];
+
+		self::assertArrayNotHasKey(key: 'default', array: $ownerUid);
+		self::assertNotContains(needle: 'ownerUid', haystack: $character['required'] ?? []);
+		self::assertSame(expected: ['prop' => '@ref.player.userUid'], actual: $character['x-openregister-calculations']['ownerUid']['expression']);
+
+		$kinds = array_column($character['x-openregister-notifications']['character-approved']['recipients'], 'kind');
+		self::assertContains(needle: 'object-acl', haystack: $kinds);
+		self::assertContains(needle: 'groups', haystack: $kinds);
+	}
 }
