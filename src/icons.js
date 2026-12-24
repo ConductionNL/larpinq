@@ -88,6 +88,7 @@ import SwordCross from 'vue-material-design-icons/SwordCross.vue'
 import TicketOutline from 'vue-material-design-icons/TicketOutline.vue'
 import TimelineClockOutline from 'vue-material-design-icons/TimelineClockOutline.vue'
 import ToolboxOutline from 'vue-material-design-icons/ToolboxOutline.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import TrendingUp from 'vue-material-design-icons/TrendingUp.vue'
 import Trophy from 'vue-material-design-icons/Trophy.vue'
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
@@ -170,6 +171,7 @@ export default {
 	TicketOutline,
 	TimelineClockOutline,
 	ToolboxOutline,
+	TrashCanOutline,
 	TrendingUp,
 	Trophy,
 	ViewDashboard,

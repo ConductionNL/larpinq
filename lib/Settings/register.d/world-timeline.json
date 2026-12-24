@@ -12,7 +12,7 @@
         "slug": "larping_history_entry",
         "title": "History entry",
         "icon": "TimelineClockOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "summary": "A dated moment in a world's history",
         "description": "Something that happened in a world, with its date. Players read only the entries meant for players.",
         "type": "object",
@@ -31,6 +31,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
             "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this moment belongs to"

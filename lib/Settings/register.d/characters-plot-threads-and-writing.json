@@ -13,7 +13,7 @@
         "slug": "larping_plot",
         "title": "Plot",
         "icon": "BookOpenVariantOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "summary": "A story thread that touches several characters",
         "description": "A plot written by the story team for one world. Its parts link it to characters, each with a private text for game masters and a text for the player.",
         "type": "object",
@@ -72,6 +72,7 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
             "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this plot belongs to"
