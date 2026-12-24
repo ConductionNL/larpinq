@@ -1254,7 +1254,15 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Voliteľný svet (kampaň), do ktorého táto postava patrí. Prázdne znamená zdieľané všetkými svetmi."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Voliteľný svet (kampaň), do ktorého táto postava patrí. Prázdne znamená zdieľané všetkými svetmi.",
+        "Add a skill": "Pridať zručnosť",
+        "Pick a skill to add to {character}.": "Vyberte zručnosť, ktorú chcete pridať postave {character}.",
+        "There is no skill left to add.": "Už nie je žiadna zručnosť na pridanie.",
+        "From another world: {world}": "Z iného sveta: {world}",
+        "{skill} is added to {character}.": "{skill} bola pridaná postave {character}.",
+        "The skill was not added: {reason}": "Zručnosť nebola pridaná: {reason}",
+        "{shortfall} points short": "Chýba bodov: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} musí byť {required}, postava má {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

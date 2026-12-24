@@ -214,7 +214,7 @@ describe('skillCosts', () => {
 })
 
 describe('fetchRulebookData', () => {
-	it('reads every schema of the world, the chapters narrowed to the rules category', async () => {
+	it('reads every schema of the world and the shared rows, the chapters narrowed to the rules category', async () => {
 		const urls = []
 		const data = await fetchRulebookData('w-1', async (url) => {
 			urls.push(url)
@@ -223,13 +223,13 @@ describe('fetchRulebookData', () => {
 
 		const base = '/index.php/apps/openregister/api/objects/larpinq/'
 		expect(urls).toEqual([
-			`${base}larping_lore_page?_limit=500&category=rules&setting=w-1`,
-			`${base}ability?_limit=500&setting=w-1`,
-			`${base}larping_skill_list?_limit=500&setting=w-1`,
-			`${base}larping_skill?_limit=500&setting=w-1`,
-			`${base}effect?_limit=500&setting=w-1`,
-			`${base}larping_item?_limit=500&setting=w-1`,
-			`${base}condition?_limit=500&setting=w-1`,
+			`${base}larping_lore_page?_limit=500&category=rules&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}ability?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}larping_skill_list?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}larping_skill?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}effect?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}larping_item?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
+			`${base}condition?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1`,
 		])
 		expect(Object.keys(data)).toEqual(Object.keys(RULEBOOK_SCHEMAS))
 	})

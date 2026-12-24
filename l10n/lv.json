@@ -1257,7 +1257,15 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neobligāta pasaule (kampaņa), kurai pieder šis tēls. Tukšs nozīmē kopīgs visām pasaulēm."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neobligāta pasaule (kampaņa), kurai pieder šis tēls. Tukšs nozīmē kopīgs visām pasaulēm.",
+        "Add a skill": "Pievienot prasmi",
+        "Pick a skill to add to {character}.": "Izvēlies prasmi, ko pievienot tēlam {character}.",
+        "There is no skill left to add.": "Vairs nav prasmju, ko pievienot.",
+        "From another world: {world}": "No citas pasaules: {world}",
+        "{skill} is added to {character}.": "{skill} pievienota tēlam {character}.",
+        "The skill was not added: {reason}": "Prasme netika pievienota: {reason}",
+        "{shortfall} points short": "Trūkst {shortfall} punktu",
+        "{name} must be {required}, the character has {current}": "{name} jābūt {required}, tēlam ir {current}"
     },
     "plurals": {}
 }

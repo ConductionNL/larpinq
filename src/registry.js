@@ -65,6 +65,10 @@ const RejectCharacterDialog = lazyComponent(
 	() => import('./dialogs/RejectCharacterDialog.vue'),
 	'RejectCharacterDialog',
 )
+const AddSkillDialog = lazyComponent(
+	() => import('./dialogs/AddSkillDialog.vue'),
+	'AddSkillDialog',
+)
 const RemoveSkillDialog = lazyComponent(
 	() => import('./dialogs/RemoveSkillDialog.vue'),
 	'RemoveSkillDialog',
@@ -225,6 +229,13 @@ export default {
 	EmailParticipantsDialog: {
 		kind: 'modal',
 		component: EmailParticipantsDialog,
+		propsSchema: {},
+	},
+	// CharacterDetail "Add a skill" header action, game masters only.
+	// @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+	AddSkillDialog: {
+		kind: 'modal',
+		component: AddSkillDialog,
 		propsSchema: {},
 	},
 	// CharacterDetail "Remove a skill" header action, game masters only.

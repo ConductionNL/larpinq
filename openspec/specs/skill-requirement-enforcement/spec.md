@@ -96,7 +96,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 ### Requirement: Unmet requirements MUST be clearly surfaced in the UI
 
-The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations.
+The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations. The pre-check is `POST /api/characters/{id}/requirement-check` with the `skills` the character would hold: read-only, it answers the same validation result as the write-time listener (the stored character is the old state, so only the added skills are checked for prerequisites), and a character the caller cannot read answers 404.
 
 #### Scenario: Modal lists unmet requirements before save
 

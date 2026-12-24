@@ -1254,7 +1254,15 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Választható világ (kampány), amelyhez ez a karakter tartozik. Az üres azt jelenti, hogy minden világban közös."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Választható világ (kampány), amelyhez ez a karakter tartozik. Az üres azt jelenti, hogy minden világban közös.",
+        "Add a skill": "Készség hozzáadása",
+        "Pick a skill to add to {character}.": "Válassz egy készséget, amelyet {character} kap.",
+        "There is no skill left to add.": "Nincs több hozzáadható készség.",
+        "From another world: {world}": "Másik világból: {world}",
+        "{skill} is added to {character}.": "{skill} hozzáadva ehhez: {character}.",
+        "The skill was not added: {reason}": "A készség nem lett hozzáadva: {reason}",
+        "{shortfall} points short": "{shortfall} pont hiányzik",
+        "{name} must be {required}, the character has {current}": "{name} értéke {required} kell legyen, a karakteré {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )
