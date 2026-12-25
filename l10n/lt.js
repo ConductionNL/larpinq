@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neprivalomas pasaulis (kampanija), kuriam priklauso šis veikėjas. Tuščia reiškia bendra visiems pasauliams."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neprivalomas pasaulis (kampanija), kuriam priklauso šis veikėjas. Tuščia reiškia bendra visiems pasauliams.",
+        "Delete world": "Ištrinti žaidimo pasaulį",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Šiame žaidimo pasaulyje dar yra toliau nurodyti įrašai. Perkelkite juos į kitą pasaulį arba suarchyvuokite pasaulį.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Ištrinti žaidimo pasaulį „{name}“? To negalima atšaukti.",
+        "The world was not deleted: {reason}": "Žaidimo pasaulis neištrintas: {reason}",
+        "Add a skill": "Pridėti įgūdį",
+        "Pick a skill to add to {character}.": "Pasirinkite įgūdį, kurį pridėti veikėjui {character}.",
+        "There is no skill left to add.": "Nebeliko įgūdžių, kuriuos būtų galima pridėti.",
+        "From another world: {world}": "Iš kito pasaulio: {world}",
+        "{skill} is added to {character}.": "{skill} pridėtas veikėjui {character}.",
+        "The skill was not added: {reason}": "Įgūdis nepridėtas: {reason}",
+        "{shortfall} points short": "Trūksta {shortfall} taškų",
+        "{name} must be {required}, the character has {current}": "{name} turi būti {required}, veikėjas turi {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -162,12 +162,13 @@ class PaymentRequestBuilderTest extends TestCase {
 		self::assertSame(
 			[
 				'subjectType'      => 'registration',
-				'requestType'      => 'other',
+				'requestType'      => 'event-fee',
 				'amount'           => 55.5,
 				'currency'         => 'EUR',
 				'description'      => 'Winter feast, Anna de Vries, WINT-0001',
 				'debtor'           => ['name' => 'Anna de Vries', 'email' => 'anna@example.org'],
 				'dueAt'            => '2026-12-01T00:00:00+00:00',
+				'paymentReference' => 'WINT-0001',
 				'invoiceRequested' => true,
 			],
 			$payload

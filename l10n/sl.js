@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Izbirni svet (kampanja), ki mu ta lik pripada. Prazno pomeni skupno vsem svetovom."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Izbirni svet (kampanja), ki mu ta lik pripada. Prazno pomeni skupno vsem svetovom.",
+        "Delete world": "Izbriši igralni svet",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Ta igralni svet še vsebuje spodnje zapise. Premaknite jih v drug svet ali arhivirajte svet.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Ali želite izbrisati igralni svet »{name}«? Tega ni mogoče razveljaviti.",
+        "The world was not deleted: {reason}": "Igralni svet ni bil izbrisan: {reason}",
+        "Add a skill": "Dodaj veščino",
+        "Pick a skill to add to {character}.": "Izberite veščino, ki jo želite dodati liku {character}.",
+        "There is no skill left to add.": "Ni več veščin za dodajanje.",
+        "From another world: {world}": "Iz drugega sveta: {world}",
+        "{skill} is added to {character}.": "{skill} je dodana liku {character}.",
+        "The skill was not added: {reason}": "Veščina ni bila dodana: {reason}",
+        "{shortfall} points short": "Manjka točk: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} mora biti {required}, lik ima {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

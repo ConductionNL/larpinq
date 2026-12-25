@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Tests\Unit\Service;
 
+use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Service\CharacterStatsPresenter;
 use PHPUnit\Framework\TestCase;
 
@@ -187,5 +188,49 @@ class CharacterStatsPresenterTest extends TestCase {
 		$line = $this->presenter->present(stats: [7 => ['base' => 2, 'value' => 2]], xpAbilityId: '7')['xp'];
 
 		$this->assertSame(expected: ['ability' => '7', 'earned' => 2, 'spent' => 0, 'left' => 2], actual: $line);
+	}
+
+	/**
+	 * REQ-CSP-007: onSheet keeps own-world, shared, unknown and modified abilities, and drops other worlds' untouched ones.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#requirement-the-stats-tab-lists-the-abilities-of-the-characters-world-req-csp-007
+	 *
+	 * @return void
+	 */
+	public function testOnSheetKeepsTheAbilitiesOfTheCharactersWorld(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher->method('getObjects')->with('ability')->willReturn([
+			['id' => 'mana', 'setting' => 'aldoria'],
+			['id' => 'faith', 'setting' => 'kethra'],
+			['id' => 'prayer', 'setting' => 'kethra'],
+			['id' => 'hp'],
+			'not a row',
+			['setting' => 'kethra'],
+		]);
+		$stats = [
+			'mana' => ['audit' => []],
+			'faith' => ['audit' => []],
+			'prayer' => ['audit' => [['old' => 0, 'new' => 2]]],
+			'hp' => ['audit' => []],
+			'gone' => [],
+		];
+
+		$kept = (new CharacterStatsPresenter(objectFetcher: $fetcher))->onSheet(stats: $stats, world: 'aldoria');
+
+		$this->assertSame(expected: ['mana', 'prayer', 'hp', 'gone'], actual: array_keys($kept));
+	}
+
+	/**
+	 * Without a world, or without a fetcher, the sheet keeps every ability.
+	 *
+	 * @return void
+	 */
+	public function testOnSheetKeepsEverythingWithoutAWorldOrAFetcher(): void {
+		$stats = ['mana' => ['audit' => []]];
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher->expects($this->never())->method('getObjects');
+
+		$this->assertSame(expected: $stats, actual: (new CharacterStatsPresenter(objectFetcher: $fetcher))->onSheet(stats: $stats, world: ''));
+		$this->assertSame(expected: $stats, actual: $this->presenter->onSheet(stats: $stats, world: 'aldoria'));
 	}
 }

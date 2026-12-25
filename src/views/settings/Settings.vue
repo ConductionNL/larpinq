@@ -194,8 +194,6 @@ export default defineComponent({
 			messageType: 'success',
 			loading: true,
 			saving: false,
-			loadingConfiguration: false,
-			configurationResults: null,
 			settings: {
 				objectTypes: [],
 				larpRegisters: false,
@@ -453,38 +451,6 @@ export default defineComponent({
 				this.messageType = 'error'
 			} finally {
 				this.saving = false
-			}
-		},
-
-		/**
-		 * Loads configuration from the backend API
-		 *
-		 * @async
-		 * @return {Promise<void>}
-		 */
-		async loadConfiguration() {
-			this.loadingConfiguration = true
-			this.configurationResults = null
-
-			try {
-				const response = await fetch(
-					'/index.php/apps/larpingapp/api/settings/load',
-				)
-				const data = await response.json()
-
-				if (data.error) {
-					this.configurationResults = { error: data.error }
-				} else {
-					this.configurationResults = { success: true }
-					// Reload settings to reflect any changes
-					await this.loadSettings()
-				}
-			} catch (error) {
-				this.configurationResults = {
-					error: 'Failed to load configuration: ' + error.message,
-				}
-			} finally {
-				this.loadingConfiguration = false
 			}
 		},
 	},

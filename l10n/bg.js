@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Незадължителен свят (кампания), към който принадлежи този персонаж. Празно означава общ за всички светове."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Незадължителен свят (кампания), към който принадлежи този персонаж. Празно означава общ за всички светове.",
+        "Delete world": "Изтриване на света на играта",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Този свят на играта още съдържа записите по-долу. Преместете ги в друг свят или архивирайте света.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Да се изтрие ли светът на играта „{name}“? Това не може да бъде отменено.",
+        "The world was not deleted: {reason}": "Светът на играта не е изтрит: {reason}",
+        "Add a skill": "Добавяне на умение",
+        "Pick a skill to add to {character}.": "Изберете умение, което да добавите на {character}.",
+        "There is no skill left to add.": "Няма повече умения за добавяне.",
+        "From another world: {world}": "От друг свят: {world}",
+        "{skill} is added to {character}.": "{skill} е добавено на {character}.",
+        "The skill was not added: {reason}": "Умението не е добавено: {reason}",
+        "{shortfall} points short": "Липсват точки: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} трябва да е {required}, персонажът има {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

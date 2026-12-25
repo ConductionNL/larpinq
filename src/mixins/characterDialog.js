@@ -9,6 +9,7 @@
  * its own `emits: ['close']`, which vue/require-explicit-emits reads.
  */
 
+import { translate as t } from '@nextcloud/l10n'
 import { firstId } from '../services/characterBuilds.js'
 
 /**
@@ -57,5 +58,10 @@ export const characterDialog = {
 		characterName() {
 			return String(this.character?.name ?? '')
 		},
+	},
+
+	methods: {
+		/** The app's translate, for the dialog's template and its messages. */
+		t,
 	},
 }

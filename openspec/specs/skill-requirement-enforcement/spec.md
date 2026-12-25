@@ -45,8 +45,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Assignment rejected when XP budget is exceeded
 
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testXpBudgetRejectsOverspend (phpunit: candidate XP via calculateCharacter, negative value, shortfall)
-
 - GIVEN ability "XP" with base 0 and character "Novice" with earned XP totalling 10
 - AND skill "Master Smithing" carries effect "XP Cost -15" (negative, targeting XP)
 - WHEN "Master Smithing" is assigned to "Novice" without an override
@@ -55,8 +53,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 - AND the error MUST state the shortfall (cost 15, available 10)
 
 #### Scenario: Affordable assignment passes
-
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testXpBudgetAcceptsAffordable and testValidatorXpAgreesWithEngine (phpunit)
 
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
@@ -86,8 +82,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Required stat threshold met by candidate stats
 
-@e2e exclude server-side write validation; covered by SkillRequirementServiceTest::testRequiredStatThresholdUsesTheCandidateStats (phpunit)
-
 - GIVEN skill "Heavy Armor" with requiredStats=["strength-uuid"] and requiredScore=12
 - AND character "Knight" whose candidate computed Strength is 14 (base 10 + skill effects in the same write)
 - WHEN "Heavy Armor" is assigned
@@ -96,7 +90,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 ### Requirement: Unmet requirements MUST be clearly surfaced in the UI
 
-The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations.
+The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations. The pre-check is `POST /api/characters/{id}/requirement-check` with the `skills` the character would hold: read-only, it answers the same validation result as the write-time listener (the stored character is the old state, so only the added skills are checked for prerequisites), and a character the caller cannot read answers 404.
 
 #### Scenario: Modal lists unmet requirements before save
 

@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Dinja fakultattiva (kampanja) li għaliha jappartjeni dan il-karattru. Vojt ifisser maqsum bejn id-dinjiet kollha."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Dinja fakultattiva (kampanja) li għaliha jappartjeni dan il-karattru. Vojt ifisser maqsum bejn id-dinjiet kollha.",
+        "Delete world": "Ħassar id-dinja tal-logħba",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Din id-dinja tal-logħba għad fiha r-rekords hawn taħt. Mexxihom għal dinja oħra, jew arkivja d-dinja minflok.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Tħassar id-dinja tal-logħba \"{name}\"? Dan ma jistax jitreġġa' lura.",
+        "The world was not deleted: {reason}": "Id-dinja tal-logħba ma tħassritx: {reason}",
+        "Add a skill": "Żid ħila",
+        "Pick a skill to add to {character}.": "Agħżel ħila biex iżżidha ma' {character}.",
+        "There is no skill left to add.": "M'hemm l-ebda ħila oħra x'iżżid.",
+        "From another world: {world}": "Minn dinja oħra: {world}",
+        "{skill} is added to {character}.": "{skill} żdiedet ma' {character}.",
+        "The skill was not added: {reason}": "Il-ħila ma żdiditx: {reason}",
+        "{shortfall} points short": "Nieqsa {shortfall} punti",
+        "{name} must be {required}, the character has {current}": "{name} irid ikun {required}, il-karattru għandu {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

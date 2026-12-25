@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Lume opțională (campanie) căreia îi aparține acest personaj. Gol înseamnă partajat între toate lumile."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Lume opțională (campanie) căreia îi aparține acest personaj. Gol înseamnă partajat între toate lumile.",
+        "Delete world": "Șterge universul",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Acest univers încă conține înregistrările de mai jos. Mută-le în alt univers sau arhivează universul.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Ștergi universul „{name}”? Acțiunea nu poate fi anulată.",
+        "The world was not deleted: {reason}": "Universul nu a fost șters: {reason}",
+        "Add a skill": "Adaugă o abilitate",
+        "Pick a skill to add to {character}.": "Alege o abilitate de adăugat la {character}.",
+        "There is no skill left to add.": "Nu mai există nicio abilitate de adăugat.",
+        "From another world: {world}": "Din altă lume: {world}",
+        "{skill} is added to {character}.": "{skill} a fost adăugată la {character}.",
+        "The skill was not added: {reason}": "Abilitatea nu a fost adăugată: {reason}",
+        "{shortfall} points short": "Lipsesc {shortfall} puncte",
+        "{name} must be {required}, the character has {current}": "{name} trebuie să fie {required}, personajul are {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

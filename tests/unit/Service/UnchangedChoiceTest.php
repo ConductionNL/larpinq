@@ -69,4 +69,53 @@ class UnchangedChoiceTest extends TestCase {
 		$this->assertSame([], UnchangedChoice::noLines(new: ['lines' => []]));
 		$this->assertSame([], UnchangedChoice::noLines(new: []));
 	}//end testWithoutChoicesThereAreNoLines()
-}//end class
+
+
+	public function testNothingIsKeptWhenLinesAndCodeAreUnchanged(): void {
+		$row = ['lines' => ['a'], 'accessCode' => 'X1'];
+
+		self::assertSame([], UnchangedChoice::keptLines(new: $row, old: $row));
+	}
+
+	public function testTheOldLinesAreKeptWhenTheyDiffer(): void {
+		$kept = UnchangedChoice::keptLines(new: ['lines' => ['b']], old: ['lines' => ['a']]);
+
+		self::assertSame(['lines' => ['a']], $kept);
+	}
+
+	public function testAMissingOldLinesListIsKeptAsEmpty(): void {
+		$kept = UnchangedChoice::keptLines(new: ['lines' => ['b']], old: []);
+
+		self::assertSame(['lines' => []], $kept);
+	}
+
+	public function testTheOldAccessCodeIsKeptWhenTheNewOneDiffersOrIsMissing(): void {
+		self::assertSame(
+			['accessCode' => 'OLD'],
+			UnchangedChoice::keptLines(new: ['accessCode' => 'NEW'], old: ['accessCode' => 'OLD'])
+		);
+		self::assertSame(
+			['accessCode' => 'OLD'],
+			UnchangedChoice::keptLines(new: [], old: ['accessCode' => 'OLD'])
+		);
+	}
+
+	public function testNoAccessCodeIsKeptWhenTheOldRowHadNone(): void {
+		self::assertSame([], UnchangedChoice::keptLines(new: ['accessCode' => 'NEW'], old: []));
+	}
+
+	public function testLinesAndCodeAreKeptTogether(): void {
+		$kept = UnchangedChoice::keptLines(
+			new: ['lines' => ['b'], 'accessCode' => 'NEW'],
+			old: ['lines' => ['a'], 'accessCode' => 'OLD']
+		);
+
+		self::assertSame(['lines' => ['a'], 'accessCode' => 'OLD'], $kept);
+	}
+
+	public function testNoLinesResetsOnlyWhenLinesArePresent(): void {
+		self::assertSame(['lines' => []], UnchangedChoice::noLines(new: ['lines' => ['a']]));
+		self::assertSame([], UnchangedChoice::noLines(new: ['lines' => []]));
+		self::assertSame([], UnchangedChoice::noLines(new: []));
+	}
+}

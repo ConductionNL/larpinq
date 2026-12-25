@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Προαιρετικός κόσμος (καμπάνια) στον οποίο ανήκει αυτός ο χαρακτήρας. Κενό σημαίνει κοινό σε όλους τους κόσμους."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Προαιρετικός κόσμος (καμπάνια) στον οποίο ανήκει αυτός ο χαρακτήρας. Κενό σημαίνει κοινό σε όλους τους κόσμους.",
+        "Delete world": "Διαγραφή κόσμου παιχνιδιού",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Αυτός ο κόσμος παιχνιδιού περιέχει ακόμη τις παρακάτω εγγραφές. Μετακινήστε τες σε άλλον κόσμο ή αρχειοθετήστε τον κόσμο.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Διαγραφή του κόσμου παιχνιδιού «{name}»; Αυτό δεν αναιρείται.",
+        "The world was not deleted: {reason}": "Ο κόσμος παιχνιδιού δεν διαγράφηκε: {reason}",
+        "Add a skill": "Προσθήκη δεξιότητας",
+        "Pick a skill to add to {character}.": "Επιλέξτε μια δεξιότητα για να την προσθέσετε στον χαρακτήρα {character}.",
+        "There is no skill left to add.": "Δεν απομένει καμία δεξιότητα για προσθήκη.",
+        "From another world: {world}": "Από άλλον κόσμο: {world}",
+        "{skill} is added to {character}.": "Η δεξιότητα {skill} προστέθηκε στον χαρακτήρα {character}.",
+        "The skill was not added: {reason}": "Η δεξιότητα δεν προστέθηκε: {reason}",
+        "{shortfall} points short": "Λείπουν {shortfall} πόντοι",
+        "{name} must be {required}, the character has {current}": "Το {name} πρέπει να είναι {required}, ο χαρακτήρας έχει {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

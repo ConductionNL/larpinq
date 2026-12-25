@@ -1254,7 +1254,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neobavezni svijet (kampanja) kojem ovaj lik pripada. Prazno znači zajednički za sve svjetove."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Neobavezni svijet (kampanja) kojem ovaj lik pripada. Prazno znači zajednički za sve svjetove.",
+        "Delete world": "Obriši svijet igre",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Ovaj svijet igre još sadrži zapise ispod. Premjestite ih u drugi svijet ili arhivirajte svijet.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Obrisati svijet igre „{name}”? Ovo se ne može poništiti.",
+        "The world was not deleted: {reason}": "Svijet igre nije obrisan: {reason}",
+        "Add a skill": "Dodaj vještinu",
+        "Pick a skill to add to {character}.": "Odaberite vještinu koju želite dodati liku {character}.",
+        "There is no skill left to add.": "Nema više vještina za dodavanje.",
+        "From another world: {world}": "Iz drugog svijeta: {world}",
+        "{skill} is added to {character}.": "{skill} je dodana liku {character}.",
+        "The skill was not added: {reason}": "Vještina nije dodana: {reason}",
+        "{shortfall} points short": "Nedostaje bodova: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} mora biti {required}, lik ima {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

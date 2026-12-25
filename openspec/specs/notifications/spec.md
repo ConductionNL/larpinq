@@ -64,6 +64,8 @@ value whenever the character's linked player has `userUid` set.
 
 #### Scenario: Unlinked character has no player recipient
 
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testAnUnlinkedCharacterHasNoPlayerRecipient (phpunit)
+
 - GIVEN a character whose `ocName` does not resolve to any `player` object (e.g. a
   legacy free-text value not yet re-picked via the select-or-create dropdown)
 - WHEN the character transitions through the `approved` action

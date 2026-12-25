@@ -112,12 +112,16 @@ per this repo's own `register.d/README.md` convention.
 - AND the diff MUST NOT include `lib/Settings/larpinq_register.json`
 
 ### Requirement: REQ-008 — MCP tools are derived without app-level PHP
-Larpinq MUST NOT ship a hand-written `IMcpToolProvider` implementation or
-any `#[McpTool]`-attributed service method as part of this change; the entire
-MCP surface introduced by this change, including its three write verbs, MUST
-be expressed as `x-openregister-mcp` dialect data.
+Larpinq MUST NOT ship a hand-written `IMcpToolProvider` implementation; the
+entire MCP surface introduced by this change, including its three write verbs,
+MUST be expressed as `x-openregister-mcp` dialect data. The two curated
+`#[McpTool]` methods and their `IMcpScannableServices` opt-in list
+(`lib/Mcp/LarpinqScannableServices.php`) came later with hermiq-ai-tooling
+REQ-004 and are the only exception.
 
 #### Scenario: No provider class exists after this change
+@e2e exclude covered by tests/unit/Mcp/NoToolProviderTest.php::testNoClassImplementsTheToolProvider and testTheOnlyScannableServicesClassIsTheCuratedList (phpunit): a repository-content check, not browser-navigable.
 - GIVEN this change is applied
 - WHEN searching `lib/` for a class implementing `OCA\OpenRegister\Mcp\IMcpToolProvider` or `IMcpScannableServices`
-- THEN no such class MUST exist in the `larpinq` app
+- THEN no class implementing `IMcpToolProvider` MUST exist in the `larpinq` app
+- AND the only class implementing `IMcpScannableServices` MUST be the hermiq-ai-tooling REQ-004 opt-in list `LarpinqScannableServices`

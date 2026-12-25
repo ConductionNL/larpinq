@@ -1,11 +1,11 @@
 {
-	"$comment": "shillinq PaymentRequest schema, copied verbatim from ConductionNL/shillinq development d4d3f14f lib/Settings/register.d/ar-invoice-payment-links.json. What larpinq hands the shillinq-payment-requests leaf is validated against it.",
+	"$comment": "shillinq PaymentRequest schema, copied verbatim from ConductionNL/shillinq main be544ba lib/Settings/register.d/ar-invoice-payment-links.json. What larpinq hands the shillinq-payment-requests leaf is validated against it.",
 	"schema": {
 		"slug": "PaymentRequest",
 		"icon": "CreditCardOutline",
-		"version": "0.5.0",
+		"version": "0.9.0",
 		"title": "Payment Request",
-		"description": "An online payment attempt against an AR invoice. One AR invoice can carry several payment requests over its life (link expired and regenerated, a failed attempt then a new link, a link voided after partial credit): each request has its own lifecycle, gateway identity and audit needs, so payment state lives here and never folds onto ARInvoice (design D1). Mirrors the proven DepositPayment shape minus booking fields, FK'd to ARInvoice. STORES NO PCI DATA: no card number, CVV, PAN, IBAN credential, or authorization token is ever persisted. OpenConnector (PCI-certified) handles all sensitive payment data and only opaque references (paymentIntentId, settlementReference) are stored here, identical to DepositPayment. V0.1.1 (portal-payment-initiation) adds confirmationSummary. A subject-safe settlement receipt written on capture and surfaced through the customer portal's read-only paymentRequests collection. V0.2.0 (case-payment-requests) lets a request stand on any object: subjectKind, subject, requestType, description, debtor, dueAt and revenueAccount, with invoiceReference optional. An object request carries its own amount and books a receipt against the revenue account mapped to its requestType; a domain app never books the money itself (ADR-107). V0.3.0 (fees-payments-and-the-contract-register) adds settlements, an append-only record of money that arrived another way, and legalBasis, the article the amount rests on. V0.4.0 (extracurricular-fee-to-shillinq) lets a request stand on a school contribution: subject.app names the app owning the chargeable, beneficiary names the child and joins the uniqueness key, requestType gains contribution, voluntary carries the Wet vrijwillige ouderbijdrage flag, raiseBatchId names the bulk raise, and settledAt with settledVia mark the moment the request first counts as settled, which is the signal an owning app listens for.",
+		"description": "An online payment attempt against an AR invoice. One AR invoice can carry several payment requests over its life (link expired and regenerated, a failed attempt then a new link, a link voided after partial credit): each request has its own lifecycle, gateway identity and audit needs, so payment state lives here and never folds onto ARInvoice (design D1). Mirrors the proven DepositPayment shape minus booking fields, FK'd to ARInvoice. STORES NO PCI DATA: no card number, CVV, PAN, IBAN credential, or authorization token is ever persisted. OpenConnector (PCI-certified) handles all sensitive payment data and only opaque references (paymentIntentId, settlementReference) are stored here, identical to DepositPayment. V0.1.1 (portal-payment-initiation) adds confirmationSummary. A subject-safe settlement receipt written on capture and surfaced through the customer portal's read-only paymentRequests collection. V0.2.0 (case-payment-requests) lets a request stand on any object: subjectKind, subject, requestType, description, debtor, dueAt and revenueAccount, with invoiceReference optional. An object request carries its own amount and books a receipt against the revenue account mapped to its requestType; a domain app never books the money itself (ADR-107). V0.3.0 (fees-payments-and-the-contract-register) adds settlements, an append-only record of money that arrived another way, and legalBasis, the article the amount rests on. V0.4.0 (extracurricular-fee-to-shillinq) lets a request stand on a school contribution: subject.app names the app owning the chargeable, beneficiary names the child and joins the uniqueness key, requestType gains contribution, voluntary carries the Wet vrijwillige ouderbijdrage flag, raiseBatchId names the bulk raise, and settledAt with settledVia mark the moment the request first counts as settled, which is the signal an owning app listens for. V0.7.0 (receivables-object-request-settlement) adds paymentReference, the transfer reference a payer quotes, invoiceRequested, and receiptSentAt, the once-only stamp of the debtor's receipt mail; requestType event-fee came in 0.6.x. V0.9.0 (receivables-object-request-refund-and-credit) adds the settlement method credit: the debtor's open credit paying a new request at create.",
 		"x-openregister-audit-trail": {
 			"enabled": true,
 			"description": "Payment-attempt register; every create / update / lifecycle transition (authorize / capture / markUnapplied / fail / expire / void) is recorded on the OR audit-trail-immutable channel + ADR-022. The captured PaymentRequest is the canonical payment-evidence chain linked to the settled ARInvoice."
@@ -81,7 +81,8 @@
 					"dwangsom",
 					"deposit",
 					"other",
-					"contribution"
+					"contribution",
+					"event-fee"
 				],
 				"description": "Why the money is asked for. Required when subjectKind = object. Drives the revenue account the receipt books against through the paymentRevenueAccounts mapping (REQ-SOPR-002).",
 				"example": "dwangsom",
@@ -227,7 +228,10 @@
 					"captured_unapplied",
 					"failed",
 					"expired",
-					"voided"
+					"voided",
+					"refund_requested",
+					"refunded",
+					"credited"
 				],
 				"default": "pending",
 				"description": "Payment-request lifecycle state. Captured_unapplied is the exception state for a capture that could not settle its invoice: surfaced, never silently dropped.",
@@ -280,6 +284,29 @@
 				"example": "2026-10-03T09:12:00Z",
 				"title": "Settled at"
 			},
+			"paymentReference": {
+				"type": "string",
+				"minLength": 6,
+				"maxLength": 35,
+				"description": "The reference the payer quotes on a bank transfer, set by the app that raises the request. At least 6 characters, and only one open request carries it.",
+				"example": "WC26-0042",
+				"title": "Payment reference"
+			},
+			"invoiceRequested": {
+				"type": "boolean",
+				"default": false,
+				"description": "The payer asked for an invoice for this payment.",
+				"example": false,
+				"title": "Invoice requested"
+			},
+			"receiptSentAt": {
+				"type": "string",
+				"format": "date-time",
+				"nullable": true,
+				"description": "When the payer was mailed the receipt. Empty when there was no email address or the mail failed.",
+				"example": "2026-10-03T09:12:05Z",
+				"title": "Receipt sent at"
+			},
 			"settledVia": {
 				"type": "string",
 				"nullable": true,
@@ -289,7 +316,8 @@
 					"pin",
 					"bank-transfer",
 					"waived",
-					"other"
+					"other",
+					"credit"
 				],
 				"description": "How the request was settled: through the payment provider, or by the method of the money recorded by hand.",
 				"example": "provider",
@@ -306,6 +334,29 @@
 				"x-openconnector-resolved": true,
 				"description": "COMPUTED: the customer-facing payment URL embedding the payment-request id, the invoice id, and a short-lived signed token, resolving to the OpenConnector hosted payment UI. Resolved by the shared payment adapter (the pattern). The app MUST NOT construct a direct Mollie/Stripe URL anywhere. Null unless state=pending AND the invoice is unsettled (visibleWhen); following a link for a non-pending request shows a friendly already-paid/expired page from the hosted UI, never a second charge.",
 				"title": "Payment Link"
+			},
+			"providerPaymentId": {
+				"type": "string",
+				"nullable": true,
+				"description": "The payment id the provider gave the checkout through integriq, the key integriq's payment status event carries. Stored when the link is created (receivables-payment-links D2).",
+				"example": "tr_example0002",
+				"title": "Provider payment ID"
+			},
+			"checkoutExpiresAt": {
+				"type": "string",
+				"format": "date-time",
+				"nullable": true,
+				"description": "Until when the stored checkout link can still be used. A pay link followed after this opens a new checkout (receivables-payment-links D4).",
+				"example": "2026-10-01T09:27:00Z",
+				"title": "Checkout expires at"
+			},
+			"linkSentAt": {
+				"type": "string",
+				"format": "date-time",
+				"nullable": true,
+				"description": "When the payment link was last mailed to the debtor. Set by the Send payment link action.",
+				"example": "2026-10-01T09:12:00Z",
+				"title": "Link sent at"
 			},
 			"confirmationSummary": {
 				"type": "string",
@@ -353,7 +404,8 @@
 								"pin",
 								"bank-transfer",
 								"waived",
-								"other"
+								"other",
+								"credit"
 							],
 							"description": "How the money arrived, or that it was waived.",
 							"example": "pin",
@@ -400,6 +452,90 @@
 					]
 				},
 				"title": "Settlements"
+			},
+			"refunds": {
+				"type": "array",
+				"title": "Refunds",
+				"description": "Refunds asked for this request, oldest first. Each one is approved and then paid by finance.",
+				"items": {
+					"type": "object",
+					"required": [
+						"amount",
+						"state"
+					],
+					"properties": {
+						"amount": {
+							"type": "number",
+							"minimum": 0,
+							"title": "Amount",
+							"description": "How much goes back to the payer."
+						},
+						"reason": {
+							"type": "string",
+							"nullable": true,
+							"title": "Reason",
+							"description": "Why the money goes back, in the words of the app that asked."
+						},
+						"requestedBy": {
+							"type": "string",
+							"title": "Requested by",
+							"description": "The app that asked for the refund."
+						},
+						"requestedAt": {
+							"type": "string",
+							"format": "date-time",
+							"title": "Requested at",
+							"description": "When the refund was asked for."
+						},
+						"state": {
+							"type": "string",
+							"enum": [
+								"requested",
+								"approved",
+								"paid"
+							],
+							"x-enum-labels": {
+								"requested": "Requested",
+								"approved": "Approved",
+								"paid": "Paid"
+							},
+							"title": "Refund state",
+							"description": "Where the refund is: asked for, approved by finance, or paid."
+						},
+						"bankReference": {
+							"type": "string",
+							"nullable": true,
+							"title": "Bank reference",
+							"description": "The reference of the bank payment that paid the refund."
+						},
+						"approvedBy": {
+							"type": "string",
+							"nullable": true,
+							"title": "Approved by",
+							"description": "The user who approved the refund. Set by the server."
+						},
+						"approvedAt": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"title": "Approved at",
+							"description": "When the refund was approved. Set by the server."
+						},
+						"paidBy": {
+							"type": "string",
+							"nullable": true,
+							"title": "Paid by",
+							"description": "The user who marked the refund paid; never the approver. Set by the server."
+						},
+						"paidAt": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"title": "Paid on",
+							"description": "When the refund was marked paid. Set by the server."
+						}
+					}
+				}
 			}
 		},
 		"x-openregister-calculations": {
@@ -449,6 +585,18 @@
 				"voided": {
 					"label": "Voided",
 					"description": "The invoice was settled by other means (bank match, credit note, write-off) or its outstanding amount changed: open pending requests are voided immediately so the link stops resolving to a payable session (design D5)."
+				},
+				"refund_requested": {
+					"label": "Refund requested",
+					"description": "The app the request stands on asked for the money back. It waits on the Refunds to pay page until finance approves and pays it."
+				},
+				"refunded": {
+					"label": "Refunded",
+					"description": "Finance paid the money back to the payer. The reversal and the payment are booked."
+				},
+				"credited": {
+					"label": "Credited",
+					"description": "The money is kept as credit for the payer. Their next request is paid from it first."
 				}
 			},
 			"transitions": {
@@ -468,10 +616,14 @@
 					"description": "Payment captured at the gateway. Settles the linked ARInvoice through its existing matchPaid lifecycle transition (AR core owns GL settlement posting, dunning stop, ageing: this change posts nothing) with the PaymentRequest as payment evidence; records capturedAt, settlementReference and gatewayFeeAmount for bank-reconciliation auto-matching. Idempotent: a replayed capture webhook is a no-op."
 				},
 				"markUnapplied": {
-					"from": "captured",
+					"from": [
+						"pending",
+						"authorized",
+						"captured"
+					],
 					"to": "captured_unapplied",
 					"label": "Mark captured but unapplied",
-					"description": "The capture succeeded but the linked ARInvoice settlement transition was impossible (already credited / written-off / paid by other means). The request is surfaced as an exception: never silently dropped. And offers a refund via the adapter's existing refund call."
+					"description": "The capture succeeded but the linked ARInvoice settlement transition was impossible (already credited / written-off / paid by other means), or the receipt could not be booked. The request is surfaced as an exception: never silently dropped. And offers a refund via the adapter's existing refund call. Reached from pending and authorized too: the reconciliation records the capture and its failed settlement in one save."
 				},
 				"fail": {
 					"from": [
@@ -497,6 +649,32 @@
 					"to": "voided",
 					"label": "Void request",
 					"description": "The invoice was settled by other means (bank match, credit note, write-off) or its outstanding amount changed: open requests are voided immediately so the link stops resolving. The voiding hook rides the invoice lifecycle transitions declaratively (design D5)."
+				},
+				"requestRefund": {
+					"from": [
+						"pending",
+						"authorized",
+						"captured"
+					],
+					"to": "refund_requested",
+					"label": "Request refund",
+					"description": "The app the request stands on asks for the money back of a settled request (PaymentRefundRequestedEvent). Shillinq checks that the request is settled and that the app owns its subject."
+				},
+				"markRefunded": {
+					"from": "refund_requested",
+					"to": "refunded",
+					"label": "Mark refunded",
+					"description": "Finance paid the refund by bank and records the bank reference."
+				},
+				"credit": {
+					"from": [
+						"pending",
+						"authorized",
+						"captured"
+					],
+					"to": "credited",
+					"label": "Keep as credit",
+					"description": "The app the request stands on asks to keep the money of a settled request as credit for the payer (PaymentCreditRequestedEvent)."
 				}
 			}
 		},
@@ -562,29 +740,23 @@
 				}
 			}
 		},
-		"x-openregister-rbac": {
-			"roles": {
-				"bookkeeper": {
-					"permissions": [
-						"create",
-						"read",
-						"update"
-					]
-				},
-				"controller": {
-					"permissions": [
-						"create",
-						"read",
-						"update",
-						"delete"
-					]
-				},
-				"auditor": {
-					"permissions": [
-						"read"
-					]
-				}
-			}
+		"authorization": {
+			"create": [
+				"shillinq_bookkeeper",
+				"shillinq_controller"
+			],
+			"read": [
+				"shillinq_auditor",
+				"shillinq_bookkeeper",
+				"shillinq_controller"
+			],
+			"update": [
+				"shillinq_bookkeeper",
+				"shillinq_controller"
+			],
+			"delete": [
+				"shillinq_controller"
+			]
 		}
 	}
 }

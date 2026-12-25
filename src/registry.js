@@ -32,6 +32,7 @@ import {
 	importCampaignAction,
 } from './services/campaignActions.js'
 import { bulkEditCharactersAction } from './services/characterBulkEditAction.js'
+import { deleteWorldAction } from './services/deleteWorldAction.js'
 import { markPlayersReviewedAction } from './services/playerReviewAction.js'
 
 // Every view and dialog loads when it is first shown, not with the entry
@@ -64,6 +65,10 @@ const OverrideRequirementDialog = lazyComponent(
 const RejectCharacterDialog = lazyComponent(
 	() => import('./dialogs/RejectCharacterDialog.vue'),
 	'RejectCharacterDialog',
+)
+const AddSkillDialog = lazyComponent(
+	() => import('./dialogs/AddSkillDialog.vue'),
+	'AddSkillDialog',
 )
 const RemoveSkillDialog = lazyComponent(
 	() => import('./dialogs/RemoveSkillDialog.vue'),
@@ -112,10 +117,6 @@ const FlowDetailSidebar = lazyComponent(
 const LoreArticle = lazyComponent(
 	() => import('./views/LoreArticle.vue'),
 	'LoreArticle',
-)
-const ObjectDetail = lazyComponent(
-	() => import('./views/ObjectDetail.vue'),
-	'ObjectDetail',
 )
 const PlayerAttendanceHistory = lazyComponent(
 	() => import('./views/PlayerAttendanceHistory.vue'),
@@ -227,6 +228,13 @@ export default {
 		component: EmailParticipantsDialog,
 		propsSchema: {},
 	},
+	// CharacterDetail "Add a skill" header action, game masters only.
+	// @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+	AddSkillDialog: {
+		kind: 'modal',
+		component: AddSkillDialog,
+		propsSchema: {},
+	},
 	// CharacterDetail "Remove a skill" header action, game masters only.
 	// @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
 	RemoveSkillDialog: {
@@ -248,7 +256,6 @@ export default {
 	//     the canvas to keep full width. ---
 	FlowDetailSidebar: { kind: 'page', component: FlowDetailSidebar },
 
-	ObjectDetail: { kind: 'section', component: ObjectDetail },
 	// Event check-in roster — a sidebar-tab section on the event detail page
 	// (event-checkin-roster). Not a kind:"widget" (no custom-widget-ratchet
 	// entry); it renders inside the CnObjectSidebar tab strip.
@@ -295,6 +302,11 @@ export default {
 	// @spec openspec/specs/data-portability/spec.md
 	larpinqExportCampaign: { kind: 'handler', handler: exportCampaignAction },
 	larpinqImportCampaign: { kind: 'handler', handler: importCampaignAction },
+
+	// Worlds row action "Delete", in place of the built-in delete: counts what
+	// is still scoped to the world and blocks the delete while anything is.
+	// @spec openspec/specs/setting-management/spec.md#requirement-setting-deletion-must-be-guarded-archiving-is-the-end-of-campaign-path
+	larpinqDeleteWorld: { kind: 'handler', handler: deleteWorldAction },
 
 	// Characters index bulk action "Edit selected" (characters-status-and-bulk-edit).
 	// A handler, not open-modal: CnIndexPage only emits a bulk open-modal to

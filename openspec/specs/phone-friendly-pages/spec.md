@@ -29,6 +29,8 @@ does not zoom.
 
 #### Scenario: The steward at the gate
 
+@e2e exclude covered by tests/vitest/eventRosterPhoneLayout.spec.js: gives the check-in actions a 44 pixel tap target, and keeps the code text large enough that the phone does not zoom (vitest)
+
 - GIVEN steward Joris opens the Check-in tab of "Winter Court 2026" on a phone
 - WHEN he checks in "Mirela the Wanderer"
 - THEN the check-in button is at least 44 by 44 pixels

@@ -732,6 +732,38 @@ The stats page SHALL list each removed skill in the XP history with the XP it re
 - THEN the XP history shows "Kruidenkunde verwijderd: 6 XP teruggegeven" with today's date and her name
 - AND XP left is the same as before she opened the page
 
+### Requirement: The Stats tab lists the abilities of the character's world (REQ-CSP-007)
+
+The Stats tab (and a build's stat preview) SHALL list only the abilities that
+belong on the character's sheet: an ability of the character's own world, an
+ability without a world (shared by every world), and any ability a modifier of
+this character changed. The untouched abilities of other worlds MUST NOT be
+listed. A character without a world keeps every ability. This narrows
+REQ-CSP-001's "every ability" and REQ-CSP-002's "every ability" to the
+abilities on the sheet.
+
+#### Scenario: Another world's abilities stay off the sheet
+
+- GIVEN world "Aldoria" has ability "Mana" and world "Kethra" has ability "Faith points"
+- AND ability "HP" has no world
+- WHEN a game master opens the Stats tab of "Mirela the Wanderer" of "Aldoria"
+- THEN it lists "Mana" and "HP"
+- AND it does not list "Faith points"
+
+#### Scenario: A modifier keeps another world's ability on the sheet
+
+@e2e exclude covered by tests/unit/Service/CharacterStatSheetTest.php::testAModifiedAbilityOfAnotherWorldStaysOnTheSheet (phpunit)
+
+- GIVEN "Mirela the Wanderer" of "Aldoria" has a shared skill whose effect raises "Faith points" of "Kethra"
+- WHEN the Stats tab renders
+- THEN "Faith points" is listed with that modifier
+
+#### Scenario: A character without a world sees every ability
+
+- GIVEN a character with no world
+- WHEN the Stats tab renders
+- THEN every ability is listed
+
 ### Requirement: Player reference resolution on character objects
 
 The `character` schema MUST declare `x-openregister-references.player`

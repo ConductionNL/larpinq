@@ -10,7 +10,7 @@
 				"slug": "larping_character_field",
 				"title": "Character field",
 				"icon": "FormTextbox",
-				"version": "1.0.0",
+				"version": "1.1.0",
 				"summary": "An extra field on the character sheets of a world",
 				"description": "A field a game master adds to the character sheets of one world, or of every world when no world is set. The values live on the character.",
 				"type": "object",
@@ -81,6 +81,7 @@
 						"type": "string",
 						"format": "uuid",
 						"$ref": "setting",
+						"x-relation-filter": { "status": "active" },
 						"onDelete": "RESTRICT",
 						"title": "World",
 						"description": "The world whose characters get this field; empty for every world"
