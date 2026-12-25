@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://larpingapp.com
  *
- * @spec openspec/specs/event-registration/spec.md
+ * @spec openspec/specs/character-connections/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -54,7 +54,7 @@ final class MembershipTransitionRule {
 	 *
 	 * @return string|null The refusal code, or null to allow.
 	 *
-	 * @spec openspec/specs/event-registration/spec.md
+	 * @spec openspec/specs/character-connections/spec.md
 	 */
 	public static function refusalCode(array $membership, array $old, MembershipCaller $caller): ?string {
 		$from = (string)($old['status'] ?? 'requested');
