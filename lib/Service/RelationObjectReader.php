@@ -31,6 +31,8 @@ namespace OCA\Larpinq\Service;
  * @author   Ruben Linde <ruben@larpingapp.com>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
+ *
+ * @spec openspec/specs/character-connections/spec.md
  */
 class RelationObjectReader {
 	use \OCA\Larpinq\Support\ReadsRelationId;
@@ -54,6 +56,8 @@ class RelationObjectReader {
 	 * @param mixed $id The relation value (a UUID, or an object carrying one).
 	 *
 	 * @return array<string, mixed>|null The object.
+	 *
+	 * @spec openspec/specs/character-connections/spec.md
 	 */
 	public function read(string $objectType, mixed $id): ?array {
 		$uuid = $this->idOf(value: $id);
@@ -82,12 +86,12 @@ class RelationObjectReader {
 	 *
 	 * @spec openspec/specs/character-connections/spec.md#requirement-players-run-their-own-groups-req-cfr-003
 	 */
-	public function readWithAppAuthority(string $objectType, mixed $id): ?array {
+	public function readAsApp(string $objectType, mixed $id): ?array {
 		try {
 			// The fetcher refuses anything that is not a UUID, an empty id included.
 			return $this->objectFetcher->getObjectWithAppAuthority(objectType: $objectType, id: $this->idOf(value: $id));
 		} catch (\Throwable $e) {
 			return null;
 		}
-	}//end readWithAppAuthority()
+	}//end readAsApp()
 }//end class
