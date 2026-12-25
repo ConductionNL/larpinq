@@ -290,7 +290,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return 'paid';
 		}
 
-		$payBy = StoredMoment::of(value: $registration['payBy'] ?? null);
+		$payBy = (new StoredMoment())->parse(value: $registration['payBy'] ?? null);
 		if ($payBy === null) {
 			return 'none';
 		}
