@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valgfri verden (kampanje) som denne karakteren hører til. Tom betyr delt på tvers av alle verdener."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valgfri verden (kampanje) som denne karakteren hører til. Tom betyr delt på tvers av alle verdener.",
+        "Delete world": "Slett spillverden",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Denne spillverdenen inneholder fortsatt oppføringene nedenfor. Flytt dem til en annen verden, eller arkiver verdenen i stedet.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Slette spillverdenen «{name}»? Dette kan ikke angres.",
+        "The world was not deleted: {reason}": "Spillverdenen ble ikke slettet: {reason}",
+        "Add a skill": "Legg til en ferdighet",
+        "Pick a skill to add to {character}.": "Velg en ferdighet som skal legges til {character}.",
+        "There is no skill left to add.": "Det er ingen ferdigheter igjen å legge til.",
+        "From another world: {world}": "Fra en annen verden: {world}",
+        "{skill} is added to {character}.": "{skill} er lagt til {character}.",
+        "The skill was not added: {reason}": "Ferdigheten ble ikke lagt til: {reason}",
+        "{shortfall} points short": "Mangler {shortfall} poeng",
+        "{name} must be {required}, the character has {current}": "{name} må være {required}, karakteren har {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

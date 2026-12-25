@@ -76,6 +76,44 @@ function previewOf(body) {
 }
 
 /**
+ * POST the copy request for one world.
+ *
+ * @param {string} worldId The world UUID.
+ * @param {string} name The new world's name (trimmed here).
+ * @return {Promise<Response>} The response.
+ *
+ * @spec openspec/specs/setting-management/spec.md
+ */
+function postCopy(worldId, name) {
+	return fetch(copyUrl(worldId), {
+		method: 'POST',
+		headers: {
+			requesttoken: getRequestToken(),
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ name: String(name).trim() }),
+	})
+}
+
+/**
+ * The result of a refused copy: the server's error and what it left behind.
+ *
+ * @param {object} body The response body.
+ * @return {{ok: boolean, worldId: string, error: string, leftovers: Array<string>}} The result.
+ *
+ * @spec openspec/specs/setting-management/spec.md
+ */
+function copyRefusedOf(body) {
+	return {
+		ok: false,
+		worldId: '',
+		error: typeof body.error === 'string' ? body.error : '',
+		leftovers: Array.isArray(body.leftovers) ? body.leftovers : [],
+	}
+}
+
+/**
  * Copy the world under a new name (REQ-WCR-001).
  *
  * @param {string} worldId The world UUID.
@@ -85,25 +123,11 @@ function previewOf(body) {
  * @spec openspec/specs/setting-management/spec.md
  */
 export async function copyWorld(worldId, name) {
-	const response = await fetch(copyUrl(worldId), {
-		method: 'POST',
-		headers: {
-			requesttoken: getRequestToken(),
-			Accept: 'application/json',
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ name: String(name).trim() }),
-	})
+	const response = await postCopy(worldId, name)
 	const body = await bodyOf(response)
 	if (!response.ok) {
-		return {
-			ok: false,
-			worldId: '',
-			error: typeof body.error === 'string' ? body.error : '',
-			leftovers: Array.isArray(body.leftovers) ? body.leftovers : [],
-		}
+		return copyRefusedOf(body)
 	}
-
 	return {
 		ok: true,
 		worldId: String(body.world?.id ?? ''),

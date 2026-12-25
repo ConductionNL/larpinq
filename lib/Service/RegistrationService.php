@@ -347,8 +347,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function placeOutcome(array $event, array $registration): string {
-		$capacity = $event['capacity'] ?? null;
-		$eventLimited = is_int($capacity) === true || is_numeric($capacity) === true;
+		$eventLimited = is_numeric($event['capacity'] ?? null);
 		if ($eventLimited === false && $this->places->ticketLimit(registration: $registration) === null) {
 			return self::ACCEPTED;
 		}
@@ -359,16 +358,31 @@ class RegistrationService implements RegistrationServiceInterface {
 			return self::WAITLISTED;
 		}
 
-		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: (string)($registration['id'] ?? '')) >= (int)$capacity) {
-			return self::WAITLISTED;
-		}
-
-		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => (string)($registration['id'] ?? '')])) === true) {
+		if ($this->isFull(event: $event, registration: $registration, eventLimited: $eventLimited) === true) {
 			return self::WAITLISTED;
 		}
 
 		return self::ACCEPTED;
 	}//end placeOutcome()
+
+	/**
+	 * Whether the event or the registration's ticket type has no place left.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration being decided.
+	 * @param bool                 $eventLimited Whether the event has a capacity.
+	 *
+	 * @return bool True when it is full.
+	 */
+	private function isFull(array $event, array $registration, bool $eventLimited): bool {
+		$id = (string)($registration['id'] ?? '');
+		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $id) >= (int)($event['capacity'] ?? 0)) {
+			return true;
+		}
+
+		return $this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $id])) === true;
+
+	}//end isFull()
 
 	/**
 	 * Put the character of an accepted registration in the event, and take it out when the registration leaves accepted.
@@ -381,9 +395,8 @@ class RegistrationService implements RegistrationServiceInterface {
 	 */
 	private function syncParticipants(array $new, ?array $old): void {
 		$eventId = (string)($new['event'] ?? '');
-		$remove  = $this->acceptedCharacter(registration: $old);
-		$add     = $this->acceptedCharacter(registration: $new);
-		if ($remove === $add) {
+		$move    = $this->places->playerMove(new: $new, old: $old);
+		if ($move['remove'] === $move['add']) {
 			return;
 		}
 
@@ -392,28 +405,13 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		$next = $this->places->playersAfter(event: $event, move: ['remove' => $remove, 'add' => $add]);
+		$next = $this->places->playersAfter(event: $event, move: $move);
 		if ($next === array_map('strval', (array)($event['players'] ?? []))) {
 			return;
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'event', data: ['players' => $next], uuid: $eventId);
 	}//end syncParticipants()
-
-	/**
-	 * The character of an accepted registration, or '' when it is not accepted (or absent).
-	 *
-	 * @param array<string, mixed>|null $registration The registration.
-	 *
-	 * @return string The character id, or ''.
-	 */
-	private function acceptedCharacter(?array $registration): string {
-		if ((string)($registration['status'] ?? '') !== self::ACCEPTED) {
-			return '';
-		}
-
-		return (string)($registration['character'] ?? '');
-	}//end acceptedCharacter()
 
 	/**
 	 * Accept the oldest waitlisted registration of the event, through the same decision.
@@ -428,19 +426,31 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		usort(
-			$waiting,
-			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
-		);
 		// The oldest registration whose ticket type still has a place gets it;
 		// one write, and the decision itself still checks the event's places.
-		foreach ($waiting as $next) {
+		foreach (self::oldestFirst(registrations: $waiting) as $next) {
 			if ($this->places->ticketTypeFull(registration: $next) === false) {
 				$this->promote(eventId: $eventId, registrationId: (string)$next['id']);
 				return;
 			}
 		}
 	}//end promoteNext()
+
+	/**
+	 * Registrations in the order they were submitted, oldest first.
+	 *
+	 * @param array<int, array<string, mixed>> $registrations The registrations.
+	 *
+	 * @return array<int, array<string, mixed>> The same registrations, sorted.
+	 */
+	private static function oldestFirst(array $registrations): array {
+		usort(
+			$registrations,
+			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
+		);
+
+		return $registrations;
+	}//end oldestFirst()
 
 	/**
 	 * Accept one waitlisted registration through the same decision.

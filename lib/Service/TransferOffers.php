@@ -80,8 +80,8 @@ class TransferOffers implements TransferOffersInterface {
 	/**
 	 * Offer a registration to another player's account.
 	 *
-	 * @param string $registrationId The registration.
-	 * @param array{actingUid: string, recipientUid: string} $parties The participant and the account of the player it goes to.
+	 * @param array{registrationId: string, recipientUid: string} $offer The registration and the account of the player it goes to.
+	 * @param string $actingUid The participant making the offer: the signed-in caller.
 	 *
 	 * @return array<string, mixed> The stored registration.
 	 *
@@ -91,9 +91,57 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
-	public function offer(string $registrationId, array $parties): array {
+	public function offer(array $offer, string $actingUid): array {
+		$registrationId = $offer['registrationId'];
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
-		if ($this->policy->isParticipant(registration: $registration, uid: $parties['actingUid']) === false) {
+		$this->assertCanOffer(registration: $registration, actingUid: $actingUid);
+
+		$recipientUid = trim($offer['recipientUid']);
+
+		return $this->save(
+			registrationId: $registrationId,
+			fields: [
+				'transferTo' => $this->recipientPlayerId(recipientUid: $recipientUid, actingUid: $actingUid),
+				'transferToUid' => $recipientUid,
+				'transferStatus' => self::OFFERED,
+				'transferOfferedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
+			]
+		);
+	}//end offer()
+
+	/**
+	 * The player id of the account an offer goes to.
+	 *
+	 * @param string $recipientUid The account the offer goes to.
+	 * @param string $actingUid    The account making the offer.
+	 *
+	 * @return string The recipient's player id.
+	 *
+	 * @throws RegistrationChangeRefusedException When that account has no other player.
+	 */
+	private function recipientPlayerId(string $recipientUid, string $actingUid): string {
+		$players = $this->recipients(recipientUid: $recipientUid, actingUid: $actingUid);
+		if ($players === []) {
+			throw new RegistrationChangeRefusedException('There is no other player with that account.', 404);
+		}
+
+		return (string)($players[0]['id'] ?? '');
+	}//end recipientPlayerId()
+
+	/**
+	 * Refuse an offer by someone who is not the player, or on a registration that cannot move.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $actingUid    The account making the offer.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When it cannot be offered.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
+	 */
+	private function assertCanOffer(array $registration, string $actingUid): void {
+		if ($this->policy->isParticipant(registration: $registration, uid: $actingUid) === false) {
 			throw new RegistrationChangeRefusedException('Only the player can offer this registration to someone else.', 403);
 		}
 
@@ -101,27 +149,23 @@ class TransferOffers implements TransferOffersInterface {
 		if ((string)($registration['status'] ?? '') !== 'accepted' || $open === false) {
 			throw new RegistrationChangeRefusedException('Only an accepted registration can be handed over, before the cancel-by date.', 409);
 		}
+	}//end assertCanOffer()
 
-		$recipientUid = trim($parties['recipientUid']);
-		$players = [];
-		if ($recipientUid !== '' && $recipientUid !== $parties['actingUid']) {
-			$players = $this->fetcher->getObjectsWithAppAuthority(objectType: 'player', filters: ['userUid' => $recipientUid], limit: 1);
+	/**
+	 * The player for the account an offer goes to; none for an empty account or the caller's own.
+	 *
+	 * @param string $recipientUid The account the offer goes to.
+	 * @param string $actingUid    The account making the offer.
+	 *
+	 * @return array<int, array<string, mixed>> At most one player.
+	 */
+	private function recipients(string $recipientUid, string $actingUid): array {
+		if ($recipientUid === '' || $recipientUid === $actingUid) {
+			return [];
 		}
 
-		if ($players === []) {
-			throw new RegistrationChangeRefusedException('There is no other player with that account.', 404);
-		}
-
-		return $this->save(
-			registrationId: $registrationId,
-			fields: [
-				'transferTo' => (string)($players[0]['id'] ?? ''),
-				'transferToUid' => $recipientUid,
-				'transferStatus' => self::OFFERED,
-				'transferOfferedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
-			]
-		);
-	}//end offer()
+		return $this->fetcher->getObjectsWithAppAuthority(objectType: 'player', filters: ['userUid' => $recipientUid], limit: 1);
+	}//end recipients()
 
 	/**
 	 * Accept an offered registration: it becomes the caller's.
@@ -139,33 +183,67 @@ class TransferOffers implements TransferOffersInterface {
 	 */
 	public function accept(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
+		$this->assertOpenOfferFor(registration: $registration, actingUid: $actingUid);
+
+		return $this->save(registrationId: $registrationId, fields: $this->acceptedFields(registration: $registration, actingUid: $actingUid));
+	}//end accept()
+
+	/**
+	 * The fields that move a registration to the player who accepted its offer.
+	 *
+	 * @param array<string, mixed> $registration The registration on offer.
+	 * @param string               $actingUid    The player accepting it.
+	 *
+	 * @return array<string, mixed> The fields to store.
+	 */
+	private function acceptedFields(array $registration, string $actingUid): array {
+		return [
+			'player' => (string)($registration['transferTo'] ?? ''),
+			'playerUid' => $actingUid,
+			'character' => '',
+			'bookedByUid' => '',
+			'transferredFrom' => (string)($registration['player'] ?? ''),
+			'transferredAt' => $this->time->now()->format(DateTimeInterface::ATOM),
+			'transferStatus' => 'accepted',
+			'transferToUid' => '',
+		];
+	}//end acceptedFields()
+
+	/**
+	 * Refuse unless the registration has an open, unlapsed offer made to the caller.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string $actingUid The caller.
+	 *
+	 * @return void
+	 *
+	 * @throws RegistrationChangeRefusedException When there is no open offer, it is for someone else, or it has lapsed.
+	 */
+	private function assertOpenOfferFor(array $registration, string $actingUid): void {
 		if ((string)($registration['transferStatus'] ?? '') !== self::OFFERED) {
 			throw new RegistrationChangeRefusedException('There is no open offer on this registration.', 409);
 		}
 
-		if ($actingUid === '' || (string)($registration['transferToUid'] ?? '') !== $actingUid) {
+		if ($this->isOfferedTo(registration: $registration, actingUid: $actingUid) === false) {
 			throw new RegistrationChangeRefusedException('This registration is offered to someone else.', 403);
 		}
 
-		$now = $this->time->now();
-		if ($this->hasLapsed(registration: $registration, now: $now) === true) {
+		if ($this->hasLapsed(registration: $registration, now: $this->time->now()) === true) {
 			throw new RegistrationChangeRefusedException('This offer has lapsed.', 409);
 		}
+	}//end assertOpenOfferFor()
 
-		return $this->save(
-			registrationId: $registrationId,
-			fields: [
-				'player' => (string)($registration['transferTo'] ?? ''),
-				'playerUid' => $actingUid,
-				'character' => '',
-				'bookedByUid' => '',
-				'transferredFrom' => (string)($registration['player'] ?? ''),
-				'transferredAt' => $now->format(DateTimeInterface::ATOM),
-				'transferStatus' => 'accepted',
-				'transferToUid' => '',
-			]
-		);
-	}//end accept()
+	/**
+	 * Whether a registration is offered to the acting user.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $actingUid    The acting user, '' when nobody is signed in.
+	 *
+	 * @return bool True when it is offered to them.
+	 */
+	private function isOfferedTo(array $registration, string $actingUid): bool {
+		return $actingUid !== '' && (string)($registration['transferToUid'] ?? '') === $actingUid;
+	}//end isOfferedTo()
 
 	/**
 	 * Withdraw an open offer: the participant or a game master.
@@ -208,23 +286,33 @@ class TransferOffers implements TransferOffersInterface {
 		$lapsed = 0;
 		$open = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['transferStatus' => self::OFFERED], limit: self::PAGE);
 		foreach ($open as $registration) {
-			if ($this->hasLapsed(registration: $registration, now: $now) === false) {
-				continue;
-			}
-
-			try {
-				$this->save(registrationId: (string)($registration['id'] ?? ''), fields: ['transferStatus' => 'lapsed', 'transferToUid' => '']);
-				$lapsed++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'Larpinq: the transfer offer on registration {id} did not lapse.',
-					['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
-				);
+			if ($this->hasLapsed(registration: $registration, now: $now) === true) {
+				$lapsed += $this->lapseOffer(registration: $registration);
 			}
 		}
 
 		return $lapsed;
 	}//end lapse()
+
+	/**
+	 * Lapse the offer on one registration.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return int 1 when the offer lapsed, 0 when storing it failed.
+	 */
+	private function lapseOffer(array $registration): int {
+		try {
+			$this->save(registrationId: (string)($registration['id'] ?? ''), fields: ['transferStatus' => 'lapsed', 'transferToUid' => '']);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Larpinq: the transfer offer on registration {id} did not lapse.',
+				['id' => (string)($registration['id'] ?? ''), 'exception' => $e]
+			);
+			return 0;
+		}
+	}//end lapseOffer()
 
 	/**
 	 * Whether an offer stood 7 days, or the cancel-by date came.

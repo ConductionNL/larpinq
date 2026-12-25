@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfri värld (kampanj) som den här karaktären hör till. Tom betyder delad mellan alla världar."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valfri värld (kampanj) som den här karaktären hör till. Tom betyder delad mellan alla världar.",
+        "Delete world": "Ta bort spelvärld",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Den här spelvärlden innehåller fortfarande posterna nedan. Flytta dem till en annan värld eller arkivera världen i stället.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Ta bort spelvärlden ”{name}”? Det går inte att ångra.",
+        "The world was not deleted: {reason}": "Spelvärlden togs inte bort: {reason}",
+        "Add a skill": "Lägg till en färdighet",
+        "Pick a skill to add to {character}.": "Välj en färdighet att lägga till för {character}.",
+        "There is no skill left to add.": "Det finns inga färdigheter kvar att lägga till.",
+        "From another world: {world}": "Från en annan värld: {world}",
+        "{skill} is added to {character}.": "{skill} har lagts till för {character}.",
+        "The skill was not added: {reason}": "Färdigheten lades inte till: {reason}",
+        "{shortfall} points short": "{shortfall} poäng saknas",
+        "{name} must be {required}, the character has {current}": "{name} måste vara {required}, rollpersonen har {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

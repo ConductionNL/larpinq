@@ -116,17 +116,34 @@ class CancellationPolicy {
 	public function cancelBy(array $event): ?DateTimeImmutable {
 		$policy = (array)($event['cancellationPolicy'] ?? []);
 		foreach ([$policy['cancelBy'] ?? null, $event['startDate'] ?? null] as $value) {
-			if (is_string($value) === true && $value !== '') {
-				try {
-					return new DateTimeImmutable($value);
-				} catch (Throwable $e) {
-					continue;
-				}
+			$date = $this->dateOf(value: $value);
+			if ($date !== null) {
+				return $date;
 			}
 		}
 
 		return null;
 	}//end cancelBy()
+
+	/**
+	 * A stored date as a date, null when it is absent or not a date.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private function dateOf(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === true && $value !== '') {
+			try {
+				return new DateTimeImmutable($value);
+			} catch (Throwable $e) {
+				// An unreadable date counts as no date: the next one is tried.
+				unset($e);
+			}
+		}
+
+		return null;
+	}//end dateOf()
 
 	/**
 	 * Whether players may still cancel or hand over their registration.

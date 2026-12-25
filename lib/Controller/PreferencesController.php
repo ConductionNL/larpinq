@@ -80,20 +80,30 @@ class PreferencesController extends Controller {
 			return $this->invalidKey();
 		}
 
+		return new JSONResponse(data: ['value' => $this->storedValue(uid: $uid, configKey: $configKey)]);
+	}//end getPreference()
+
+	/**
+	 * The value a user stored under a preference key.
+	 *
+	 * @param string $uid       The user.
+	 * @param string $configKey The app config key of the preference.
+	 *
+	 * @return string|null The value; null when nothing is stored.
+	 */
+	private function storedValue(string $uid, string $configKey): ?string {
 		$value = $this->config->getUserValue(
 			userId: $uid,
 			appName: AppIdentity::APP_ID,
 			key: $configKey,
 			default: ''
 		);
-
-		$stored = null;
-		if ($value !== '') {
-			$stored = $value;
+		if ($value === '') {
+			return null;
 		}
 
-		return new JSONResponse(data: ['value' => $stored]);
-	}//end getPreference()
+		return $value;
+	}//end storedValue()
 
 	/**
 	 * Write a per-user preference value. An empty value clears it.
@@ -121,27 +131,27 @@ class PreferencesController extends Controller {
 			return $this->invalidKey();
 		}
 
-		$stored = null;
-		if ($value === '') {
-			$this->config->deleteUserValue(
-				userId: $uid,
-				appName: AppIdentity::APP_ID,
-				key: $configKey
-			);
+		return new JSONResponse(data: ['value' => $this->store(uid: $uid, configKey: $configKey, value: $value)]);
+	}//end setPreference()
 
-			return new JSONResponse(data: ['value' => $stored]);
+	/**
+	 * Store the preference, or clear it for an empty value.
+	 *
+	 * @param string $uid The signed-in user.
+	 * @param string $configKey The sanitised config key.
+	 * @param string $value The value; empty clears it.
+	 *
+	 * @return string|null The stored value, null when cleared.
+	 */
+	private function store(string $uid, string $configKey, string $value): ?string {
+		if ($value === '') {
+			$this->config->deleteUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $configKey);
+			return null;
 		}
 
-		$this->config->setUserValue(
-			userId: $uid,
-			appName: AppIdentity::APP_ID,
-			key: $configKey,
-			value: $value
-		);
-		$stored = $value;
-
-		return new JSONResponse(data: ['value' => $stored]);
-	}//end setPreference()
+		$this->config->setUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $configKey, value: $value);
+		return $value;
+	}//end store()
 
 	/**
 	 * The 401 for a request without a signed-in user.

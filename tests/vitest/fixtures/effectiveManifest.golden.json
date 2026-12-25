@@ -309,7 +309,7 @@
 		],
 		[
 			"CharacterDetail",
-			"b4e8511dec9001a70af594968a91f1a11505c175b4eaf9c66abb7d43bc4940e7"
+			"3ae72c14575177e123682b3fb86f3ba3706224b39f29bd9b3e507c41d0ff25e5"
 		],
 		[
 			"Players",
@@ -373,7 +373,7 @@
 		],
 		[
 			"Settings",
-			"23706cff5d79dc2b2c040664ac164d17d9b250e94b868a6fd1d8c1b75afc1fa1"
+			"5242aa46d903898de265690db98d6b9f993df0b2ae94ca3f1c6482678408c469"
 		],
 		[
 			"SettingDetail",
@@ -540,5 +540,5 @@
 			"383a46544a43803fcc4c46715e12ea06144294ce76874013517afc261c24dedc"
 		]
 	],
-	"rest": "ceac0fca9c5b9fa56ebabd84f12986d66f1af507145099e76e7c13fa7e0ce4f1"
+	"rest": "35fce9cb602dc460bc6bb6cffe70c2d537ba0a69c7e189595dcd6d9f5dc3130b"
 }

@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Неабавязковы свет (кампанія), да якога належыць гэты персанаж. Пуста азначае агульны для ўсіх светаў."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Неабавязковы свет (кампанія), да якога належыць гэты персанаж. Пуста азначае агульны для ўсіх светаў.",
+        "Delete world": "Выдаліць свет гульні",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "У гэтым свеце гульні яшчэ ёсць запісы ніжэй. Перанясіце іх у іншы свет або архівуйце свет.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Выдаліць свет гульні «{name}»? Гэта нельга адмяніць.",
+        "The world was not deleted: {reason}": "Свет гульні не выдалены: {reason}",
+        "Add a skill": "Дадаць навык",
+        "Pick a skill to add to {character}.": "Выберыце навык, які трэба дадаць персанажу {character}.",
+        "There is no skill left to add.": "Больш няма навыкаў для дадавання.",
+        "From another world: {world}": "З іншага свету: {world}",
+        "{skill} is added to {character}.": "Навык {skill} дададзены персанажу {character}.",
+        "The skill was not added: {reason}": "Навык не дададзены: {reason}",
+        "{shortfall} points short": "Не хапае балаў: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} павінна быць {required}, у персанажа {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

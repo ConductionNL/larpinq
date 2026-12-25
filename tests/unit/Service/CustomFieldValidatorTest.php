@@ -49,4 +49,27 @@ class CustomFieldValidatorTest extends TestCase {
 
 		self::assertSame(expected: ['scars' => 'This field belongs in customFields.'], actual: $errors);
 	}//end testAFieldWithoutVisibilityIsRefusedInCustomFieldsPrivate()
+
+	/**
+	 * A visibility the app does not know keeps the field in customFields.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownVisibilityBelongsInCustomFields(): void {
+		$definitions = ['scars' => ['key' => 'scars', 'fieldType' => 'number', 'visibility' => 'everyone']];
+		$errors = (new CustomFieldValidator())->validate(property: 'customFieldsPrivate', values: ['scars' => 2], definitions: $definitions);
+
+		self::assertSame(expected: ['scars' => 'This field belongs in customFields.'], actual: $errors);
+	}//end testAnUnknownVisibilityBelongsInCustomFields()
+
+	/**
+	 * A number field takes a fraction as well as a whole number.
+	 *
+	 * @return void
+	 */
+	public function testANumberFieldTakesAFraction(): void {
+		$errors = (new CustomFieldValidator())->validate(property: 'customFields', values: ['scars' => 2.5], definitions: self::SCARS);
+
+		self::assertSame(expected: [], actual: $errors);
+	}//end testANumberFieldTakesAFraction()
 }//end class

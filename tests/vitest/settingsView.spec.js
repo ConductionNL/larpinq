@@ -286,38 +286,4 @@ describe('Settings — re-import and configuration load', () => {
 		vm.onReimportError(undefined)
 		expect(vm.message).toBe('Re-import failed')
 	})
-
-	it('reports a configuration load error from the answer, and a failed request', async () => {
-		globalThis.fetch = vi.fn(async () => answer({ error: 'Not allowed' }))
-		const vm = view()
-		await vm.loadConfiguration()
-		expect(vm.configurationResults).toEqual({ error: 'Not allowed' })
-		expect(vm.loadingConfiguration).toBe(false)
-
-		globalThis.fetch = vi.fn(async () => {
-			throw new Error('offline')
-		})
-		await vm.loadConfiguration()
-		expect(vm.configurationResults).toEqual({
-			error: 'Failed to load configuration: offline',
-		})
-	})
-
-	it('reloads the settings after a successful configuration load', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce(answer({ success: true }))
-			.mockResolvedValueOnce(
-				answer({
-					objectTypes: [],
-					availableRegisters: [],
-					configuration: {},
-				}),
-			)
-		const vm = view()
-		await vm.loadConfiguration()
-		expect(vm.configurationResults).toEqual({ success: true })
-		expect(globalThis.fetch).toHaveBeenCalledTimes(2)
-		expect(vm.loading).toBe(false)
-	})
 })

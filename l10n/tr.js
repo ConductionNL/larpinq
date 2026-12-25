@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Bu karakterin ait olduğu isteğe bağlı dünya (kampanya). Boş, tüm dünyalarda ortak demektir."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Bu karakterin ait olduğu isteğe bağlı dünya (kampanya). Boş, tüm dünyalarda ortak demektir.",
+        "Delete world": "Oyun dünyasını sil",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Bu oyun dünyası aşağıdaki kayıtları hâlâ içeriyor. Bunları başka bir dünyaya taşıyın veya dünyayı arşivleyin.",
+        "Delete the world \"{name}\"? This cannot be undone.": "\"{name}\" oyun dünyası silinsin mi? Bu işlem geri alınamaz.",
+        "The world was not deleted: {reason}": "Oyun dünyası silinmedi: {reason}",
+        "Add a skill": "Beceri ekle",
+        "Pick a skill to add to {character}.": "{character} karakterine eklenecek bir beceri seçin.",
+        "There is no skill left to add.": "Eklenecek başka beceri kalmadı.",
+        "From another world: {world}": "Başka bir dünyadan: {world}",
+        "{skill} is added to {character}.": "{skill}, {character} karakterine eklendi.",
+        "The skill was not added: {reason}": "Beceri eklenmedi: {reason}",
+        "{shortfall} points short": "{shortfall} puan eksik",
+        "{name} must be {required}, the character has {current}": "{name} {required} olmalı, karakterde {current} var"
     },
     "nplurals=2; plural=(n != 1);"
 )

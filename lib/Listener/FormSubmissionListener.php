@@ -102,13 +102,8 @@ class FormSubmissionListener implements IEventListener {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::SUBMITTED_EVENT) === false || is_callable([$event, 'getWebhookSerializable']) === false) {
-			return;
-		}
-
-		// @phpstan-ignore-next-line Nextcloud Forms is optional; is_a() and is_callable() checked it above.
-		$payload = (array)$event->getWebhookSerializable();
-		$formId = (int)(((array)($payload['form'] ?? []))['id'] ?? 0);
+		$payload = $this->submittedPayload(event: $event);
+		$formId = self::formIdOf(payload: $payload);
 		$submission = (array)($payload['submission'] ?? []);
 		if ($formId <= 0) {
 			return;
@@ -120,6 +115,35 @@ class FormSubmissionListener implements IEventListener {
 			$this->logger->error('Larpinq: a sign-up on form {form} did not become a registration.', ['form' => $formId, 'exception' => $e]);
 		}
 	}//end handle()
+
+	/**
+	 * The id of the form a submission payload names, 0 when it names none.
+	 *
+	 * @param array<string, mixed> $payload The submitted payload.
+	 *
+	 * @return int The form id.
+	 */
+	private static function formIdOf(array $payload): int {
+		return (int)(((array)($payload['form'] ?? []))['id'] ?? 0);
+	}//end formIdOf()
+
+	/**
+	 * The webhook payload of a Forms submission event; empty for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<array-key, mixed> The payload.
+	 *
+	 * @psalm-suppress MixedMethodCall Nextcloud Forms classes are optional dependencies.
+	 */
+	private function submittedPayload(Event $event): array {
+		if (is_a($event, self::SUBMITTED_EVENT) === false || is_callable([$event, 'getWebhookSerializable']) === false) {
+			return [];
+		}
+
+		// @phpstan-ignore-next-line Nextcloud Forms is optional; is_a() and is_callable() checked it above.
+		return (array)$event->getWebhookSerializable();
+	}//end submittedPayload()
 
 	/**
 	 * Create the registration for one submission, when it is due.
@@ -136,17 +160,45 @@ class FormSubmissionListener implements IEventListener {
 		}
 
 		$uid = (string)($submission['userId'] ?? '');
+		if ($this->isFirstSignup(eventId: $eventId, uid: $uid) === false) {
+			return;
+		}
+
+		$this->store(registration: $this->newRegistration(submission: $submission, eventId: $eventId), uid: $uid, formId: $formId);
+	}//end intake()
+
+	/**
+	 * Whether a sign-up is an account's first for the event; an anonymous or repeated one is logged and skipped.
+	 *
+	 * @param string $eventId The event signed up for.
+	 * @param string $uid     The account that signed up, or ''.
+	 *
+	 * @return bool Whether it becomes a registration.
+	 */
+	private function isFirstSignup(string $eventId, string $uid): bool {
 		if ($this->isAccount(uid: $uid) === false) {
 			$this->logger->info('Larpinq: an anonymous sign-up for event {event} is not a registration.', ['event' => $eventId]);
-			return;
+			return false;
 		}
 
 		if ($this->hasRegistration(eventId: $eventId, uid: $uid) === true) {
 			$this->logger->info('Larpinq: {user} signed up for event {event} again; the first registration stands.', ['user' => $uid, 'event' => $eventId]);
-			return;
+			return false;
 		}
 
-		$registration = $this->newRegistration(submission: $submission, eventId: $eventId);
+		return true;
+	}//end isFirstSignup()
+
+	/**
+	 * Store the registration through the write queue when there is one, else directly.
+	 *
+	 * @param array<string, mixed> $registration The new registration.
+	 * @param string $uid The signed-up account.
+	 * @param int $formId The form.
+	 *
+	 * @return void
+	 */
+	private function store(array $registration, string $uid, int $formId): void {
 		if ($this->writer !== null && $this->writer->available() === true) {
 			$this->writer->submit(
 				objectType: 'registration',
@@ -157,7 +209,7 @@ class FormSubmissionListener implements IEventListener {
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'registration', data: $registration);
-	}//end intake()
+	}//end store()
 
 	/**
 	 * The event that takes its sign-ups from this form.

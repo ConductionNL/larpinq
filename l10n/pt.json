@@ -1256,7 +1256,19 @@
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campanha) ao qual esta personagem pertence. Vazio significa partilhado por todos os mundos."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Mundo opcional (campanha) ao qual esta personagem pertence. Vazio significa partilhado por todos os mundos.",
+        "Delete world": "Eliminar cenário",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Este cenário ainda contém os registos abaixo. Mova-os para outro cenário ou arquive o cenário.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Eliminar o cenário «{name}»? Esta ação não pode ser anulada.",
+        "The world was not deleted: {reason}": "O cenário não foi eliminado: {reason}",
+        "Add a skill": "Adicionar uma habilidade",
+        "Pick a skill to add to {character}.": "Escolha uma habilidade para adicionar a {character}.",
+        "There is no skill left to add.": "Não há mais habilidades para adicionar.",
+        "From another world: {world}": "De outro mundo: {world}",
+        "{skill} is added to {character}.": "{skill} foi adicionada a {character}.",
+        "The skill was not added: {reason}": "A habilidade não foi adicionada: {reason}",
+        "{shortfall} points short": "Faltam {shortfall} pontos",
+        "{name} must be {required}, the character has {current}": "{name} deve ser {required}, o personagem tem {current}"
     },
     "plurals": {}
 }

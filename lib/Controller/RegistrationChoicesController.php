@@ -87,14 +87,26 @@ class RegistrationChoicesController extends Controller {
 			return new JSONResponse(data: ['error' => 'Registration not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$uid = $user->getUID();
-		$own = in_array($uid, [(string)($registration['playerUid'] ?? ''), (string)($registration['submitterUid'] ?? '')], true);
-		if ($own === false && $this->callerAccess->isGameMasterOrAdmin(uid: $uid) === false) {
+		if ($this->maySee(registration: $registration, uid: $user->getUID()) === false) {
 			return new JSONResponse(data: ['error' => 'Only game masters and the player see this offer'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
 		return new JSONResponse(data: $this->choices->offer(registration: $registration, code: $code));
 	}//end offer()
+
+	/**
+	 * Whether a user sees a registration's offer: its player, its submitter, or a game master.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $uid          The user.
+	 *
+	 * @return bool True when they may.
+	 */
+	private function maySee(array $registration, string $uid): bool {
+		$own = in_array($uid, [(string)($registration['playerUid'] ?? ''), (string)($registration['submitterUid'] ?? '')], true);
+
+		return $own === true || $this->callerAccess->isGameMasterOrAdmin(uid: $uid) === true;
+	}//end maySee()
 
 	/**
 	 * How many accepted registrations of the event chose each ticket type and option.

@@ -1,6 +1,6 @@
 {
 	"immediate": true,
-	"templateRenderSha256": "10b283c9711b404473bc2ac0820fc66a836c43c466794892224fad7b1fdbb9fd",
+	"templateRenderSha256": "01ddf908caf4a1fe14c559baa3b83abc1ae2d316615c284c6db524c640e22b42",
 	"scenarios": {
 		"first fire with a uuid": {
 			"returned": "(undefined)",

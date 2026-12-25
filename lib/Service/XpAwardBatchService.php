@@ -86,25 +86,49 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 
 		$rows = [];
 		foreach ($roster['participants'] as $participant) {
-			$characterId = (string)($participant['character'] ?? '');
-			$attendance = (string)($participant['status'] ?? '');
-			if (in_array($attendance, self::RECORDED, true) === false) {
-				$attendance = '';
-			}
-
-			$existing = ($awards[$characterId] ?? []);
-			$rows[] = [
-				'character' => $characterId,
-				'name' => (string)($participant['name'] ?? ''),
-				'playerName' => (string)($participant['playerName'] ?? ''),
-				'attendance' => $attendance,
-				'awards' => $existing,
-				'ticked' => $attendance === 'checked-in' && $existing === [],
-			];
+			$rows[] = $this->rosterRow(participant: $participant, awards: $awards);
 		}
 
 		return ['rows' => $rows, 'attendanceAvailable' => $roster['attendanceAvailable']];
 	}//end awardRoster()
+
+	/**
+	 * One row of the award roster.
+	 *
+	 * @param array<string, mixed> $participant The roster participant.
+	 * @param array<string, array<int, array<string, mixed>>> $awards The event's awards, by character.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function rosterRow(array $participant, array $awards): array {
+		$characterId = (string)($participant['character'] ?? '');
+		$attendance = self::recordedAttendance(participant: $participant);
+		$existing = ($awards[$characterId] ?? []);
+		return [
+			'character' => $characterId,
+			'name' => (string)($participant['name'] ?? ''),
+			'playerName' => (string)($participant['playerName'] ?? ''),
+			'attendance' => $attendance,
+			'awards' => $existing,
+			'ticked' => $attendance === 'checked-in' && $existing === [],
+		];
+	}//end rosterRow()
+
+	/**
+	 * The participant's recorded attendance, or '' when none is recorded.
+	 *
+	 * @param array<string, mixed> $participant The roster participant.
+	 *
+	 * @return string The attendance status.
+	 */
+	private static function recordedAttendance(array $participant): string {
+		$attendance = (string)($participant['status'] ?? '');
+		if (in_array($attendance, self::RECORDED, true) === false) {
+			return '';
+		}
+
+		return $attendance;
+	}//end recordedAttendance()
 
 	/**
 	 * Create one award per row. Each row stands or falls on its own: a row
@@ -121,36 +145,81 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
 	public function award(string $eventId, array $rows, string $actingUid): array {
+		$context = ['eventId' => $eventId, 'actingUid' => $actingUid, 'onRoster' => $this->onRosterOf(eventId: $eventId)];
+		$context['awarded'] = array_map('count', $this->awardsByCharacter(eventId: $eventId));
+		$created = $refused = [];
+
+		foreach ($rows as $row) {
+			$result = $this->awardRow(row: $row, context: $context);
+			if ($result['saved'] === null) {
+				$refused[] = ['character' => $result['character'], 'reason' => ($result['refusal'] ?? 'not-saved')];
+				continue;
+			}
+
+			$created[] = $result['saved'];
+			$context['awarded'][$result['character']] = (($context['awarded'][$result['character']] ?? 0) + 1);
+		}
+
+		return ['created' => $created, 'refused' => $refused];
+	}//end award()
+
+	/**
+	 * Normalise, then refuse or save one request row.
+	 *
+	 * @param mixed $row The raw row.
+	 * @param array<string,mixed> $context The eventId, actingUid, onRoster set and awarded counts.
+	 *
+	 * @return array{character: string, saved: array<string,mixed>|null, refusal: string|null} The character, the saved award, the refusal.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function awardRow(mixed $row, array $context): array {
+		$row     = $this->normaliseRow(row: $row);
+		$state   = ['onRoster' => $context['onRoster'], 'awarded' => $context['awarded']];
+		$refusal = $this->refusalOf(row: $row, state: $state);
+		$saved   = null;
+		if ($refusal === null) {
+			$saved = $this->saveRow(row: array_merge($row, ['eventId' => $context['eventId']]), actingUid: $context['actingUid']);
+		}
+
+		return ['character' => $row['character'], 'saved' => $saved, 'refusal' => $refusal];
+	}//end awardRow()
+
+	/**
+	 * The characters on the event's roster, as a set.
+	 *
+	 * @param string $eventId The event UUID.
+	 *
+	 * @return array<string,true> Character UUID => true.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function onRosterOf(string $eventId): array {
 		$onRoster = [];
 		foreach ($this->rosterService->buildRoster(eventId: $eventId)['participants'] as $participant) {
 			$onRoster[(string)($participant['character'] ?? '')] = true;
 		}
 
-		$awarded = array_map('count', $this->awardsByCharacter(eventId: $eventId));
-		$created = [];
-		$refused = [];
+		return $onRoster;
+	}//end onRosterOf()
 
-		foreach ($rows as $row) {
-			$row = $this->normaliseRow(row: $row);
-			$refusal = $this->refusalOf(row: $row, state: ['onRoster' => $onRoster, 'awarded' => $awarded]);
-			if ($refusal !== null) {
-				$refused[] = ['character' => $row['character'], 'reason' => $refusal];
-				continue;
-			}
-
-			try {
-				$created[] = $this->objectFetcher->saveObject(
-					objectType: self::OBJECT_TYPE,
-					data: $this->payload(row: array_merge($row, ['eventId' => $eventId]), actingUid: $actingUid)
-				);
-				$awarded[$row['character']] = (($awarded[$row['character']] ?? 0) + 1);
-			} catch (\Exception $exception) {
-				$refused[] = ['character' => $row['character'], 'reason' => 'not-saved'];
-			}
+	/**
+	 * Write one accepted row as an xpAward, or null when the register refuses it.
+	 *
+	 * @param array{eventId: string, character: string, amount: int|float|null, reason: string, extra: bool} $row The row, with the event UUID.
+	 * @param string $actingUid The acting game master.
+	 *
+	 * @return array<string,mixed>|null The saved award, or null when it was not saved.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md
+	 */
+	private function saveRow(array $row, string $actingUid): ?array {
+		try {
+			return $this->objectFetcher->saveObject(objectType: self::OBJECT_TYPE, data: $this->payload(row: $row, actingUid: $actingUid));
+		} catch (\Exception $exception) {
+			return null;
 		}
-
-		return ['created' => $created, 'refused' => $refused];
-	}//end award()
+	}//end saveRow()
 
 	/**
 	 * The xpAward object written for a row. Provenance is the server's: the
@@ -192,32 +261,49 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			$row = [];
 		}
 
-		$amount = ($row['amount'] ?? null);
-		if (is_string($amount) === true && is_numeric($amount) === true) {
-			$amount = $this->numericString(value: $amount);
-		}
-
-		if (is_int($amount) === false && is_float($amount) === false) {
-			$amount = null;
-		}
-
-		$character = '';
-		if (is_string($row['character'] ?? null) === true) {
-			$character = $row['character'];
-		}
-
-		$reason = '';
-		if (is_string($row['reason'] ?? null) === true) {
-			$reason = trim($row['reason']);
-		}
-
 		return [
-			'character' => $character,
-			'amount' => $amount,
-			'reason' => $reason,
+			'character' => $this->textOf(row: $row, key: 'character'),
+			'amount' => $this->amountOf(raw: $row['amount'] ?? null),
+			'reason' => trim($this->textOf(row: $row, key: 'reason')),
 			'extra' => ($row['extra'] ?? false) === true,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * A row's value for a key when it is a string, else an empty string.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 * @param string $key The key.
+	 *
+	 * @return string The text.
+	 */
+	private function textOf(array $row, string $key): string {
+		if (is_string($row[$key] ?? null) === true) {
+			return $row[$key];
+		}
+
+		return '';
+	}//end textOf()
+
+	/**
+	 * The amount a row asks for as a number, or null when it is not one.
+	 *
+	 * @param mixed $raw The raw amount.
+	 *
+	 * @return int|float|null The amount.
+	 */
+	private function amountOf(mixed $raw): int|float|null {
+		if (is_string($raw) === true && is_numeric($raw) === true) {
+			return $this->numericString(value: $raw);
+		}
+
+		if (is_int($raw) === true || is_float($raw) === true) {
+			return $raw;
+		}
+
+		return null;
+
+	}//end amountOf()
 
 	/**
 	 * A numeric string as the number it spells: an int for a whole number, a float otherwise.
@@ -254,7 +340,19 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 			return 'invalid-amount';
 		}
 
-		if (($state['awarded'][$row['character']] ?? 0) === 0) {
+		return $this->repeatRefusal(row: $row, awarded: (int)($state['awarded'][$row['character']] ?? 0));
+	}//end refusalOf()
+
+	/**
+	 * Why a row for an already-awarded character is refused, or null when it is a valid extra.
+	 *
+	 * @param array{character: string, amount: int|float|null, reason: string, extra: bool} $row The row.
+	 * @param int $awarded The awards the character already has for this event.
+	 *
+	 * @return string|null The refusal code: duplicate, extra-needs-reason.
+	 */
+	private function repeatRefusal(array $row, int $awarded): ?string {
+		if ($awarded === 0) {
 			return null;
 		}
 
@@ -267,7 +365,8 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 		}
 
 		return null;
-	}//end refusalOf()
+
+	}//end repeatRefusal()
 
 	/**
 	 * The event's existing awards, per character: {id, amount, reason, awardedBy, awardedAt}.
@@ -277,27 +376,50 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 * @return array<string,array<int,array<string,mixed>>> Awards by character id.
 	 */
 	private function awardsByCharacter(string $eventId): array {
+		$byCharacter = [];
+		foreach ($this->eventAwards(eventId: $eventId) as $award) {
+			$byCharacter[(string)($award['character'] ?? '')][] = $this->awardLine(award: $award);
+		}
+
+		return $byCharacter;
+	}//end awardsByCharacter()
+
+	/**
+	 * The stored awards of one event; none when they cannot be read.
+	 *
+	 * @param string $eventId The event UUID.
+	 *
+	 * @return array<int,array<string,mixed>> The awards whose event is this one.
+	 */
+	private function eventAwards(string $eventId): array {
 		try {
 			$awards = $this->objectFetcher->getObjects(objectType: self::OBJECT_TYPE, filters: ['event' => $eventId]);
 		} catch (\Exception $exception) {
 			return [];
 		}
 
-		$byCharacter = [];
-		foreach ($awards as $award) {
-			if (is_array($award) === false || (string)($award['event'] ?? '') !== $eventId) {
-				continue;
-			}
+		return array_values(
+			array_filter(
+				$awards,
+				static fn (mixed $award): bool => is_array($award) === true && (string)($award['event'] ?? '') === $eventId
+			)
+		);
+	}//end eventAwards()
 
-			$byCharacter[(string)($award['character'] ?? '')][] = [
-				'id' => (string)($award['id'] ?? ''),
-				'amount' => ($award['amount'] ?? 0),
-				'reason' => (string)($award['reason'] ?? ''),
-				'awardedBy' => (string)($award['awardedBy'] ?? ''),
-				'awardedAt' => (string)($award['awardedAt'] ?? ''),
-			];
-		}
-
-		return $byCharacter;
-	}//end awardsByCharacter()
+	/**
+	 * The fields of one stored award that the batch shows.
+	 *
+	 * @param array<string, mixed> $award The stored award.
+	 *
+	 * @return array{id: string, amount: mixed, reason: string, awardedBy: string, awardedAt: string} The line.
+	 */
+	private function awardLine(array $award): array {
+		return [
+			'id' => (string)($award['id'] ?? ''),
+			'amount' => ($award['amount'] ?? 0),
+			'reason' => (string)($award['reason'] ?? ''),
+			'awardedBy' => (string)($award['awardedBy'] ?? ''),
+			'awardedAt' => (string)($award['awardedAt'] ?? ''),
+		];
+	}//end awardLine()
 }//end class

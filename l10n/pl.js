@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Opcjonalny świat (kampania), do którego należy ta postać. Puste oznacza wspólne dla wszystkich światów."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Opcjonalny świat (kampania), do którego należy ta postać. Puste oznacza wspólne dla wszystkich światów.",
+        "Delete world": "Usuń świat gry",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Ten świat gry wciąż zawiera poniższe rekordy. Przenieś je do innego świata albo zarchiwizuj świat.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Usunąć świat gry „{name}”? Tej operacji nie można cofnąć.",
+        "The world was not deleted: {reason}": "Świat gry nie został usunięty: {reason}",
+        "Add a skill": "Dodaj umiejętność",
+        "Pick a skill to add to {character}.": "Wybierz umiejętność, którą chcesz dodać postaci {character}.",
+        "There is no skill left to add.": "Nie ma już umiejętności do dodania.",
+        "From another world: {world}": "Z innego świata: {world}",
+        "{skill} is added to {character}.": "Dodano {skill} postaci {character}.",
+        "The skill was not added: {reason}": "Nie dodano umiejętności: {reason}",
+        "{shortfall} points short": "Brakuje punktów: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} musi wynosić {required}, postać ma {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

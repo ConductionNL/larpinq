@@ -55,19 +55,27 @@ function headers(json = false) {
  */
 export function audienceQuery(audience) {
 	const query = new URLSearchParams()
-	for (const status of audience.statuses || []) {
-		query.append('statuses[]', status)
-	}
-	for (const role of audience.ticketRoles || []) {
-		query.append('ticketRoles[]', role)
-	}
-	if (audience.checkedIn) {
-		query.append('checkedIn', 'true')
-	}
-	if (audience.paymentOpen) {
-		query.append('paymentOpen', 'true')
+	appendAll(query, 'statuses[]', audience.statuses)
+	appendAll(query, 'ticketRoles[]', audience.ticketRoles)
+	for (const flag of ['checkedIn', 'paymentOpen'].filter((key) => audience[key])) {
+		query.append(flag, 'true')
 	}
 	return query.toString()
+}
+
+/**
+ * Append every value under one name.
+ *
+ * @param {URLSearchParams} query The query, written in place.
+ * @param {string} name The parameter name.
+ * @param {Array<string>|undefined} values The values.
+ * @return {void}
+ * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
+ */
+function appendAll(query, name, values) {
+	for (const value of values || []) {
+		query.append(name, value)
+	}
 }
 
 /**
@@ -79,23 +87,35 @@ export function audienceQuery(audience) {
  * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
  */
 export async function previewAudience(eventId, audience) {
-	const empty = { count: 0, names: [], noAddressCount: 0, noAddressNames: [] }
 	try {
 		const response = await fetch(
 			`${messagesUrl(eventId, '/preview')}?${audienceQuery(audience)}`,
 			{ headers: headers() },
 		)
 		const body = await bodyOf(response)
-		if (!response.ok) {
-			return {
-				ok: false,
-				...empty,
-				error: String(body.error || response.status),
-			}
-		}
-		return audienceFrom(body)
+		return response.ok
+			? audienceFrom(body)
+			: noAudience(String(body.error || response.status))
 	} catch (e) {
-		return { ok: false, ...empty, error: String(e?.message || e) }
+		return noAudience(String(e?.message || e))
+	}
+}
+
+/**
+ * A preview that could not be read.
+ *
+ * @param {string} error Why.
+ * @return {{ok: boolean, count: number, names: string[], noAddressCount: number, noAddressNames: string[], error: string}}
+ * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
+ */
+function noAudience(error) {
+	return {
+		ok: false,
+		count: 0,
+		names: [],
+		noAddressCount: 0,
+		noAddressNames: [],
+		error,
 	}
 }
 
@@ -134,17 +154,23 @@ export async function sendMessage(eventId, message) {
 			body: JSON.stringify(message),
 		})
 		const draft = await bodyOf(created)
-		if (!created.ok) {
-			return {
-				ok: false,
-				message: null,
-				error: String(draft.error || created.status),
-			}
-		}
-		return await sendDraft(eventId, draft)
+		return created.ok
+			? await sendDraft(eventId, draft)
+			: notSent(String(draft.error || created.status))
 	} catch (e) {
-		return { ok: false, message: null, error: String(e?.message || e) }
+		return notSent(String(e?.message || e))
 	}
+}
+
+/**
+ * A message that was not saved.
+ *
+ * @param {string} error Why.
+ * @return {{ok: boolean, message: null, error: string}}
+ * @spec openspec/specs/event-messages/spec.md#requirement-each-recipient-gets-their-own-mail-req-cmp-003
+ */
+function notSent(error) {
+	return { ok: false, message: null, error }
 }
 
 /**

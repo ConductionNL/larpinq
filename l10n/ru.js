@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Необязательный мир (кампания), к которому относится этот персонаж. Пусто означает общий для всех миров."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Необязательный мир (кампания), к которому относится этот персонаж. Пусто означает общий для всех миров.",
+        "Delete world": "Удалить игровой мир",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "В этом игровом мире ещё есть записи ниже. Перенесите их в другой мир или архивируйте мир.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Удалить игровой мир «{name}»? Это действие нельзя отменить.",
+        "The world was not deleted: {reason}": "Игровой мир не удалён: {reason}",
+        "Add a skill": "Добавить навык",
+        "Pick a skill to add to {character}.": "Выберите навык, который нужно добавить персонажу {character}.",
+        "There is no skill left to add.": "Больше нет навыков для добавления.",
+        "From another world: {world}": "Из другого мира: {world}",
+        "{skill} is added to {character}.": "Навык {skill} добавлен персонажу {character}.",
+        "The skill was not added: {reason}": "Навык не добавлен: {reason}",
+        "{shortfall} points short": "Не хватает очков: {shortfall}",
+        "{name} must be {required}, the character has {current}": "{name} должно быть {required}, у персонажа {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

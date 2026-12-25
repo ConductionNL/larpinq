@@ -69,7 +69,7 @@ class TransferOffersTest extends TestCase {
 	 */
 	public function testSanneHandsHerPlaceToPieter(): void {
 		$this->world->signedIn = 'sanne';
-		$this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'pieter']);
+		$this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'sanne');
 
 		$offered = $this->world->registration(id: self::SANNE_REG);
 		$this->assertSame(expected: 'offered', actual: $offered['transferStatus']);
@@ -107,9 +107,9 @@ class TransferOffersTest extends TestCase {
 	 */
 	public function testOnlyTheRightPeopleOfferAndAccept(): void {
 		$refusals = [
-			fn () => $this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'anna', 'recipientUid' => 'pieter']),
-			fn () => $this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'nobody']),
-			fn () => $this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'sanne']),
+			fn () => $this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'anna'),
+			fn () => $this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'nobody'], actingUid: 'sanne'),
+			fn () => $this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'sanne'], actingUid: 'sanne'),
 			fn () => $this->world->transfers()->accept(registrationId: self::SANNE_REG, actingUid: 'pieter'),
 		];
 		foreach ($refusals as $index => $refused) {
@@ -121,7 +121,7 @@ class TransferOffersTest extends TestCase {
 			}
 		}
 
-		$this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'pieter']);
+		$this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'sanne');
 		try {
 			$this->world->transfers()->accept(registrationId: self::SANNE_REG, actingUid: 'anna');
 			$this->fail(message: 'only Pieter accepts');
@@ -137,13 +137,30 @@ class TransferOffersTest extends TestCase {
 	}//end testOnlyTheRightPeopleOfferAndAccept()
 
 	/**
+	 * An offer that names no account is accepted by nobody, not even a caller
+	 * without an account.
+	 *
+	 * @return void
+	 */
+	public function testAnOfferWithoutARecipientIsAcceptedByNobody(): void {
+		$this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'sanne');
+		$this->world->store->objects['registration'][self::SANNE_REG]['transferToUid'] = '';
+		try {
+			$this->world->transfers()->accept(registrationId: self::SANNE_REG, actingUid: '');
+			$this->fail(message: 'nobody accepts an offer to nobody');
+		} catch (RegistrationChangeRefusedException $e) {
+			$this->assertSame(expected: 403, actual: $e->getStatus());
+		}
+	}//end testAnOfferWithoutARecipientIsAcceptedByNobody()
+
+	/**
 	 * An offer lapses after 7 days, or at the cancel-by date when that comes
 	 * first; the daily job lapses it, and accepting a lapsed offer is refused.
 	 *
 	 * @return void
 	 */
 	public function testAnOfferLapses(): void {
-		$this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'pieter']);
+		$this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'sanne');
 		$this->world->now = new DateTimeImmutable('2026-11-17T10:00:01+00:00');
 
 		try {
@@ -161,7 +178,7 @@ class TransferOffersTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $this->world->transfers()->lapse(now: $this->world->now), message: 'a lapsed offer is not read again');
 
 		$this->world->now = new DateTimeImmutable('2026-11-22T10:00:00+00:00');
-		$this->world->transfers()->offer(registrationId: self::SANNE_REG, parties: ['actingUid' => 'sanne', 'recipientUid' => 'pieter']);
+		$this->world->transfers()->offer(offer: ['registrationId' => self::SANNE_REG, 'recipientUid' => 'pieter'], actingUid: 'sanne');
 		$this->assertSame(expected: 0, actual: $this->world->transfers()->lapse(now: new DateTimeImmutable('2026-11-24T10:00:00+00:00')));
 		$this->assertSame(
 			expected: 1,

@@ -307,6 +307,179 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The rulebook chapter collection (see rulebookCollection()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RULEBOOK_COLLECTION = [
+		'id' => 'rulebookChapters',
+		'register' => self::REGISTER,
+		'schema' => 'larping_lore_page',
+		'scopeField' => '',
+		'filter' => [
+			'category' => 'rules',
+			'visibility' => 'players',
+			'revealFrom' => 'IS NULL',
+		],
+		'label' => 'Regelboek',
+		'listable' => true,
+		'fields' => [
+			'title',
+			'body',
+			'setting',
+			'parent',
+			'order',
+		],
+		'columns' => [
+			['field' => 'title', 'label' => 'Hoofdstuk'],
+		],
+		'detail' => ['layout' => 'card', 'fields' => ['title', 'body']],
+		'defaultSort' => ['field' => 'order', 'direction' => 'asc'],
+	];
+
+	/**
+	 * The skill list collection (see skillListCollection()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const SKILL_LIST_COLLECTION = [
+		'id' => 'skillLists',
+		'register' => self::REGISTER,
+		'schema' => 'larping_skill_list',
+		'scopeField' => '',
+		'filter' => ['hiddenFromRulebook' => false],
+		'label' => 'Vaardighedenlijsten',
+		'listable' => true,
+		'fields' => [
+			'name',
+			'kind',
+			'description',
+			'costAbility',
+			'order',
+			'setting',
+		],
+		'columns' => [
+			['field' => 'name', 'label' => 'Lijst'],
+			['field' => 'kind', 'label' => 'Soort'],
+		],
+		'defaultSort' => ['field' => 'order', 'direction' => 'asc'],
+	];
+
+	/**
+	 * The rulebook skill collection (see rulebookSkillCollection()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RULEBOOK_SKILL_COLLECTION = [
+		'id' => 'rulebookSkills',
+		'register' => self::REGISTER,
+		'schema' => 'larping_skill',
+		'scopeField' => '',
+		'filter' => ['hiddenFromRulebook' => false],
+		'label' => 'Vaardigheden',
+		'listable' => true,
+		'fields' => self::SKILL_FIELDS,
+		'columns' => [
+			['field' => 'name', 'label' => 'Vaardigheid'],
+			['field' => 'list', 'label' => 'Lijst'],
+		],
+		'defaultSort' => ['field' => 'name', 'direction' => 'asc'],
+	];
+
+	/**
+	 * The player registration collection (see registrationCollection()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const REGISTRATION_COLLECTION = [
+		'id' => 'myRegistrations',
+		'register' => self::REGISTER,
+		'schema' => 'larping_registration',
+		'scopeField' => 'player',
+		'scopeClaim' => 'ownerRef',
+		'label' => 'Mijn aanmeldingen',
+		'listable' => true,
+		'fields' => self::REGISTRATION_FIELDS,
+		'columns' => [
+			['field' => 'event', 'label' => 'Evenement'],
+			['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
+			['field' => 'paymentState', 'label' => 'Betaling', 'render' => 'badge'],
+			['field' => 'payBy', 'label' => 'Betalen voor', 'render' => 'date'],
+		],
+		'detail' => [
+			'layout' => 'card',
+			'fields' => ['event', 'character', 'status', 'ticketType', 'paymentState', 'payBy', 'paymentReference', 'paymentLink'],
+		],
+		'defaultSort' => ['field' => 'submittedAt', 'direction' => 'desc'],
+	];
+
+	/**
+	 * The Mijn larp page (see myLarpPage()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const MY_LARP_PAGE = [
+		'id' => 'myLarp',
+		'label' => 'Mijn larp',
+		'group' => self::GROUP_CLUB,
+		'icon' => 'Sword',
+		'blocks' => [
+			[
+				'type' => 'richText',
+				'markdown' => 'Hier staan uw karakters en uw aanmeldingen voor evenementen.',
+			],
+			['type' => 'collection', 'collection' => 'myCharacters'],
+			['type' => 'detail', 'collection' => 'myCharacters'],
+			['type' => 'action', 'action' => 'createCharacter'],
+			['type' => 'collection', 'collection' => 'myRegistrations'],
+			['type' => 'detail', 'collection' => 'myRegistrations'],
+		],
+	];
+
+	/**
+	 * The rulebook page (see rulebookPage()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RULEBOOK_PAGE = [
+		'id' => 'rulebook',
+		'label' => 'Regelboek',
+		'group' => self::GROUP_CLUB,
+		'icon' => 'BookOpenVariant',
+		'blocks' => [
+			[
+				'type' => 'richText',
+				'markdown' => 'De spelregels, gepubliceerd door de spelleiding. Wat hier staat, geldt op elk evenement.',
+			],
+			['type' => 'collection', 'collection' => 'rulebookChapters'],
+			['type' => 'detail', 'collection' => 'rulebookChapters'],
+			['type' => 'collection', 'collection' => 'skillLists'],
+			['type' => 'collection', 'collection' => 'rulebookSkills'],
+		],
+	];
+
+	/**
+	 * The create-a-character action (see createCharacterAction()).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CREATE_CHARACTER_ACTION = [
+		'id' => 'createCharacter',
+		'label' => 'Create a character',
+		'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
+		'method' => 'POST',
+		'scopeClaim' => 'ownerRef',
+		'fields' => [
+			'name',
+			'background',
+		],
+		'fieldConfigs' => [
+			'name' => ['label' => 'Character name', 'required' => true],
+			'background' => ['label' => 'Background story', 'size' => 'large'],
+		],
+	];
+
+	/**
 	 * The public read lists: events plus the skill, item and condition
 	 * catalogs, each projected to its non-sensitive reference columns.
 	 *
@@ -461,23 +634,7 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-has-a-mijn-larp-page-in-the-portal
 	 */
 	private function myLarpPage(): array {
-		return [
-			'id' => 'myLarp',
-			'label' => 'Mijn larp',
-			'group' => self::GROUP_CLUB,
-			'icon' => 'Sword',
-			'blocks' => [
-				[
-					'type' => 'richText',
-					'markdown' => 'Hier staan uw karakters en uw aanmeldingen voor evenementen.',
-				],
-				['type' => 'collection', 'collection' => 'myCharacters'],
-				['type' => 'detail', 'collection' => 'myCharacters'],
-				['type' => 'action', 'action' => 'createCharacter'],
-				['type' => 'collection', 'collection' => 'myRegistrations'],
-				['type' => 'detail', 'collection' => 'myRegistrations'],
-			],
-		];
+		return self::MY_LARP_PAGE;
 	}//end myLarpPage()
 
 	/**
@@ -490,22 +647,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md
 	 */
 	private function rulebookPage(): array {
-		return [
-			'id' => 'rulebook',
-			'label' => 'Regelboek',
-			'group' => self::GROUP_CLUB,
-			'icon' => 'BookOpenVariant',
-			'blocks' => [
-				[
-					'type' => 'richText',
-					'markdown' => 'De spelregels, gepubliceerd door de spelleiding. Wat hier staat, geldt op elk evenement.',
-				],
-				['type' => 'collection', 'collection' => 'rulebookChapters'],
-				['type' => 'detail', 'collection' => 'rulebookChapters'],
-				['type' => 'collection', 'collection' => 'skillLists'],
-				['type' => 'collection', 'collection' => 'rulebookSkills'],
-			],
-		];
+		return self::RULEBOOK_PAGE;
 	}//end rulebookPage()
 
 	/**
@@ -607,27 +749,7 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-has-a-mijn-larp-page-in-the-portal
 	 */
 	private function registrationCollection(): array {
-		return [
-			'id' => 'myRegistrations',
-			'register' => self::REGISTER,
-			'schema' => 'larping_registration',
-			'scopeField' => 'player',
-			'scopeClaim' => 'ownerRef',
-			'label' => 'Mijn aanmeldingen',
-			'listable' => true,
-			'fields' => self::REGISTRATION_FIELDS,
-			'columns' => [
-				['field' => 'event', 'label' => 'Evenement'],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
-				['field' => 'paymentState', 'label' => 'Betaling', 'render' => 'badge'],
-				['field' => 'payBy', 'label' => 'Betalen voor', 'render' => 'date'],
-			],
-			'detail' => [
-				'layout' => 'card',
-				'fields' => ['event', 'character', 'status', 'ticketType', 'paymentState', 'payBy', 'paymentReference', 'paymentLink'],
-			],
-			'defaultSort' => ['field' => 'submittedAt', 'direction' => 'desc'],
-		];
+		return self::REGISTRATION_COLLECTION;
 	}//end registrationCollection()
 
 	/**
@@ -645,31 +767,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md
 	 */
 	private function rulebookCollection(): array {
-		return [
-			'id' => 'rulebookChapters',
-			'register' => self::REGISTER,
-			'schema' => 'larping_lore_page',
-			'scopeField' => '',
-			'filter' => [
-				'category' => 'rules',
-				'visibility' => 'players',
-				'revealFrom' => 'IS NULL',
-			],
-			'label' => 'Regelboek',
-			'listable' => true,
-			'fields' => [
-				'title',
-				'body',
-				'setting',
-				'parent',
-				'order',
-			],
-			'columns' => [
-				['field' => 'title', 'label' => 'Hoofdstuk'],
-			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'body']],
-			'defaultSort' => ['field' => 'order', 'direction' => 'asc'],
-		];
+		return self::RULEBOOK_COLLECTION;
 	}//end rulebookCollection()
 
 	/**
@@ -684,28 +782,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-the-rulebook-is-in-the-portal-req-rrs-005
 	 */
 	private function skillListCollection(): array {
-		return [
-			'id' => 'skillLists',
-			'register' => self::REGISTER,
-			'schema' => 'larping_skill_list',
-			'scopeField' => '',
-			'filter' => ['hiddenFromRulebook' => false],
-			'label' => 'Vaardighedenlijsten',
-			'listable' => true,
-			'fields' => [
-				'name',
-				'kind',
-				'description',
-				'costAbility',
-				'order',
-				'setting',
-			],
-			'columns' => [
-				['field' => 'name', 'label' => 'Lijst'],
-				['field' => 'kind', 'label' => 'Soort'],
-			],
-			'defaultSort' => ['field' => 'order', 'direction' => 'asc'],
-		];
+		return self::SKILL_LIST_COLLECTION;
 	}//end skillListCollection()
 
 	/**
@@ -720,21 +797,7 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-secret-rules-stay-out-of-the-rulebook-req-rrs-004
 	 */
 	private function rulebookSkillCollection(): array {
-		return [
-			'id' => 'rulebookSkills',
-			'register' => self::REGISTER,
-			'schema' => 'larping_skill',
-			'scopeField' => '',
-			'filter' => ['hiddenFromRulebook' => false],
-			'label' => 'Vaardigheden',
-			'listable' => true,
-			'fields' => self::SKILL_FIELDS,
-			'columns' => [
-				['field' => 'name', 'label' => 'Vaardigheid'],
-				['field' => 'list', 'label' => 'Lijst'],
-			],
-			'defaultSort' => ['field' => 'name', 'direction' => 'asc'],
-		];
+		return self::RULEBOOK_SKILL_COLLECTION;
 	}//end rulebookSkillCollection()
 
 	/**
@@ -858,34 +921,39 @@ class PortalContributionProvider {
 	 */
 	private function playerActions(): array {
 		return [
-			[
-				'id' => 'createCharacter',
-				'label' => 'Create a character',
-				'endpoint' => self::CREATE_CHARACTER_ENDPOINT,
-				'method' => 'POST',
-				'scopeClaim' => 'ownerRef',
-				'fields' => [
-					'name',
-					'background',
-				],
-				'fieldConfigs' => [
-					'name' => ['label' => 'Character name', 'required' => true],
-					'background' => ['label' => 'Background story', 'size' => 'large'],
-				],
-			],
-			[
-				'id' => 'createPlayerProfile',
-				'type' => 'create',
-				'label' => 'Create your player profile',
-				'register' => self::REGISTER,
-				'schema' => 'player',
-				'scopeField' => 'portalSubjectRef',
-				'fields' => [
-					'name',
-					'description',
-				],
-			],
+			$this->createCharacterAction(),
+			$this->createPlayerProfileAction(),
 			self::ASK_QUESTION_ACTION,
 		];
 	}//end playerActions()
+
+	/**
+	 * The action that opens the character-creation endpoint.
+	 *
+	 * @return array<string, mixed> The declarative action.
+	 */
+	private function createCharacterAction(): array {
+		return self::CREATE_CHARACTER_ACTION;
+	}//end createCharacterAction()
+
+	/**
+	 * The action that creates the player's own profile.
+	 *
+	 * @return array<string, mixed> The declarative action.
+	 */
+	private function createPlayerProfileAction(): array {
+		return [
+			'id' => 'createPlayerProfile',
+			'type' => 'create',
+			'label' => 'Create your player profile',
+			'register' => self::REGISTER,
+			'schema' => 'player',
+			'scopeField' => 'portalSubjectRef',
+			'fields' => [
+				'name',
+				'description',
+			],
+		];
+
+	}//end createPlayerProfileAction()
 }//end class

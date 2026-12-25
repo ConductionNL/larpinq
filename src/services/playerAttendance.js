@@ -25,18 +25,29 @@ export async function fetchPlayerAttendance(playerId) {
 		return { state: 'failed' }
 	}
 
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/players/${encodeURIComponent(playerId)}/attendance`,
-		),
-		{ headers: { requesttoken: getRequestToken(), Accept: 'application/json' } },
-	)
+	const response = await fetch(attendanceUrl(playerId), {
+		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+	})
 	const failure = failureOf(response)
 	if (failure) {
 		return failure
 	}
 
 	return attendanceFrom(await response.json())
+}
+
+/**
+ * The attendance endpoint of one player.
+ *
+ * @param {string} playerId The player UUID.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/events-players/spec.md
+ */
+function attendanceUrl(playerId) {
+	return generateUrl(
+		`/apps/larpinq/api/players/${encodeURIComponent(playerId)}/attendance`,
+	)
 }
 
 /**

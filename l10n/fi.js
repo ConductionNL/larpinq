@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valinnainen maailma (kampanja), johon tämä hahmo kuuluu. Tyhjä tarkoittaa, että se on yhteinen kaikille maailmoille."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Valinnainen maailma (kampanja), johon tämä hahmo kuuluu. Tyhjä tarkoittaa, että se on yhteinen kaikille maailmoille.",
+        "Delete world": "Poista pelimaailma",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Tässä pelimaailmassa on vielä alla olevat tietueet. Siirrä ne toiseen maailmaan tai arkistoi maailma.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Poistetaanko pelimaailma ”{name}”? Toimintoa ei voi perua.",
+        "The world was not deleted: {reason}": "Pelimaailmaa ei poistettu: {reason}",
+        "Add a skill": "Lisää taito",
+        "Pick a skill to add to {character}.": "Valitse taito, joka lisätään hahmolle {character}.",
+        "There is no skill left to add.": "Lisättäviä taitoja ei ole enää.",
+        "From another world: {world}": "Toisesta maailmasta: {world}",
+        "{skill} is added to {character}.": "{skill} lisättiin hahmolle {character}.",
+        "The skill was not added: {reason}": "Taitoa ei lisätty: {reason}",
+        "{shortfall} points short": "{shortfall} pistettä puuttuu",
+        "{name} must be {required}, the character has {current}": "{name} on oltava {required}, hahmolla on {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

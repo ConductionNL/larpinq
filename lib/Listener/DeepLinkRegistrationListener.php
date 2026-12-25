@@ -143,16 +143,22 @@ class DeepLinkRegistrationListener implements IEventListener {
 			return;
 		}
 
-		foreach (self::DEEP_LINK_MAP as $schemaSlug => $urlTemplate) {
-			$event->register(
-				// First argument is the APP ID (it moves); the second is the
-				// register slug (frozen above). They are different identifiers
-				// that happened to share a spelling before the rename.
-				'larpinq',
-				self::REGISTER_SLUG,
-				$schemaSlug,
-				$urlTemplate
-			);
-		}
+		$this->registerAll(event: $event);
 	}//end handle()
+
+	/**
+	 * Register every deep link on the event.
+	 *
+	 * @param object $event The deep-link registration event.
+	 *
+	 * @return void
+	 */
+	private function registerAll(object $event): void {
+		foreach (self::DEEP_LINK_MAP as $schemaSlug => $urlTemplate) {
+			// First argument is the APP ID (it moves); the second is the register
+			// slug (frozen above). They are different identifiers that happened to
+			// share a spelling before the rename.
+			$event->register('larpinq', self::REGISTER_SLUG, $schemaSlug, $urlTemplate);
+		}
+	}//end registerAll()
 }//end class

@@ -90,19 +90,31 @@ final class SkillListPools {
 	 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-each-list-draws-on-its-own-pool-req-rrs-002
 	 */
 	public static function overspent(array $result): array {
-		$overspent = [];
-		foreach ((array)($result['budgets'] ?? []) as $pool) {
-			if (is_array($pool) === true && ($pool['ok'] ?? true) === false) {
-				$overspent[] = $pool;
-			}
-		}
-
+		$overspent = self::failedPools(result: $result);
 		if ($overspent === [($result['budget'] ?? null)]) {
 			return [];
 		}
 
 		return $overspent;
 	}//end overspent()
+
+	/**
+	 * The pool budgets of a validation that are not ok.
+	 *
+	 * @param array<string, mixed> $result The validation result.
+	 *
+	 * @return array<int, array<string, mixed>> The failed pools.
+	 */
+	private static function failedPools(array $result): array {
+		$failed = [];
+		foreach ((array)($result['budgets'] ?? []) as $pool) {
+			if (is_array($pool) === true && ($pool['ok'] ?? true) === false) {
+				$failed[] = $pool;
+			}
+		}
+
+		return $failed;
+	}//end failedPools()
 
 	/**
 	 * Whether any of these skills belongs to a list.

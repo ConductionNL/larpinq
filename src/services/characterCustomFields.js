@@ -17,6 +17,7 @@
 import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import { jsonHeaders } from './requestHeaders.js'
+import { bodyOf } from './responseBody.js'
 
 const OBJECTS = '/apps/openregister/api/objects/larpinq'
 
@@ -46,14 +47,9 @@ export function sheetFrom(definitions, character) {
 		.sort(byOrderThenLabel)
 		.map((definition) => rowOf(definition, bags))
 
-	return {
-		rows,
-		orphans: orphansOf(byKey, bags),
-		canEditPrivate:
-			bags.privateValues !== null || rows.some((row) => row.private),
-		values: bags.values,
-		privateValues: bags.privateValues,
-	}
+	const canEditPrivate =
+		bags.privateValues !== null || rows.some((row) => row.private)
+	return { rows, orphans: orphansOf(byKey, bags), canEditPrivate, ...bags }
 }
 
 /**
@@ -241,17 +237,31 @@ function numberValue(raw) {
 export function valuesFrom(sheet, edits) {
 	const customFields = { ...sheet.values }
 	const customFieldsPrivate = { ...(sheet.privateValues || {}) }
-	for (const row of sheet.rows) {
-		if (!Object.hasOwn(edits, row.key)) {
-			continue
-		}
-		const target = row.private ? customFieldsPrivate : customFields
-		target[row.key] = edits[row.key]
-	}
-
+	placeEdits(sheet.rows, edits, { customFields, customFieldsPrivate })
 	return sheet.canEditPrivate
 		? { customFields, customFieldsPrivate }
 		: { customFields }
+}
+
+/**
+ * Write each edited value into the property its row's visibility names.
+ *
+ * @param {Array<object>} rows The sheet's rows.
+ * @param {object} edits The edited values, by key.
+ * @param {{customFields: object, customFieldsPrivate: object}} targets The bags, written in place.
+ * @return {void}
+ *
+ * @spec openspec/specs/character-custom-fields/spec.md
+ */
+function placeEdits(rows, edits, targets) {
+	for (const row of rows.filter((candidate) =>
+		Object.hasOwn(edits, candidate.key),
+	)) {
+		const target = row.private
+			? targets.customFieldsPrivate
+			: targets.customFields
+		target[row.key] = edits[row.key]
+	}
 }
 
 /**
@@ -263,23 +273,54 @@ export function valuesFrom(sheet, edits) {
  * @spec openspec/specs/character-custom-fields/spec.md
  */
 export async function fetchCustomFields(characterId) {
-	const headers = { requesttoken: getRequestToken(), Accept: 'application/json' }
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers },
-	)
+	const characterResponse = await fetch(characterUrl(characterId), {
+		headers: readHeaders(),
+	})
 	if (!characterResponse.ok) {
 		return null
 	}
 	const character = await characterResponse.json()
+	return sheetFrom(await fetchDefinitions(), character)
+}
 
+/**
+ * The headers of a read.
+ *
+ * @return {object} The headers.
+ *
+ * @spec openspec/specs/character-custom-fields/spec.md
+ */
+function readHeaders() {
+	return { requesttoken: getRequestToken(), Accept: 'application/json' }
+}
+
+/**
+ * The object URL of one character.
+ *
+ * @param {string} characterId The character UUID.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/character-custom-fields/spec.md
+ */
+function characterUrl(characterId) {
+	return generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`)
+}
+
+/**
+ * The field definitions the user may read; none when the list cannot be read.
+ *
+ * @return {Promise<Array<object>>} The definitions.
+ *
+ * @spec openspec/specs/character-custom-fields/spec.md
+ */
+async function fetchDefinitions() {
 	const query = new URLSearchParams({ _limit: String(MAX_DEFINITIONS) })
-	const definitionsResponse = await fetch(
+	const response = await fetch(
 		generateUrl(`${OBJECTS}/larping_character_field?${query.toString()}`),
-		{ headers },
+		{ headers: readHeaders() },
 	)
-	const body = definitionsResponse.ok ? await definitionsResponse.json() : {}
-	return sheetFrom(Array.isArray(body?.results) ? body.results : [], character)
+	const body = response.ok ? await response.json() : {}
+	return Array.isArray(body?.results) ? body.results : []
 }
 
 /**
@@ -292,25 +333,16 @@ export async function fetchCustomFields(characterId) {
  * @spec openspec/specs/character-custom-fields/spec.md
  */
 export async function saveCustomFields(characterId, values) {
-	const response = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{
-			method: 'PATCH',
-			headers: jsonHeaders(),
-			body: JSON.stringify(values),
-		},
-	)
+	const response = await fetch(characterUrl(characterId), {
+		method: 'PATCH',
+		headers: jsonHeaders(),
+		body: JSON.stringify(values),
+	})
 	if (response.ok) {
 		return { ok: true, errors: {} }
 	}
-	let body
-	try {
-		body = await response.json()
-	} catch {
-		body = {}
-	}
-	const errors = objectOr(body?.fields ?? body?.errors?.fields, {})
-	return { ok: false, errors }
+	const body = await bodyOf(response)
+	return { ok: false, errors: objectOr(body.fields ?? body.errors?.fields, {}) }
 }
 
 /**

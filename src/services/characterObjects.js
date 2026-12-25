@@ -43,17 +43,10 @@ export async function fetchCharacterWithWorldList(
 	schema,
 	needsList = () => true,
 ) {
-	if (!characterId) {
+	const character = await readCharacter(characterId)
+	if (character === null) {
 		return null
 	}
-	const characterResponse = await fetch(
-		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
-		{ headers: jsonHeaders() },
-	)
-	if (!characterResponse.ok) {
-		return null
-	}
-	const character = await characterResponse.json()
 	if (!needsList(character)) {
 		return { character, results: [] }
 	}
@@ -61,7 +54,29 @@ export async function fetchCharacterWithWorldList(
 }
 
 /**
- * The objects of a schema that belong to a world, read up to 500 at a time.
+ * One character as the user may read it.
+ *
+ * @param {string} characterId The character, or ''.
+ * @return {Promise<object|null>} The character; null without an id or when it cannot be read.
+ *
+ * @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
+ */
+export async function readCharacter(characterId) {
+	if (!characterId) {
+		return null
+	}
+	const response = await fetch(
+		generateUrl(`${OBJECTS}/character/${encodeURIComponent(characterId)}`),
+		{ headers: jsonHeaders() },
+	)
+	return response.ok ? await response.json() : null
+}
+
+/**
+ * The objects of a schema that belong to a world, read up to 500 at a time:
+ * the world's own and the shared ones without a world, through OpenRegister's
+ * `inOrEmpty` operator, the same lens the world-scoped lists apply
+ * (setting-management: shared rows belong to every world).
  *
  * @param {string} schema The schema slug.
  * @param {string|undefined} setting The world's uuid.
@@ -70,7 +85,7 @@ export async function fetchCharacterWithWorldList(
 async function listOfWorld(schema, setting) {
 	const query = new URLSearchParams({ _limit: '500' })
 	if (setting) {
-		query.set('setting', String(setting))
+		query.set('setting[inOrEmpty][]', String(setting))
 	}
 	const listResponse = await fetch(
 		generateUrl(`${OBJECTS}/${schema}?${query.toString()}`),

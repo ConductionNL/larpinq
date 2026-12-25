@@ -118,10 +118,24 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		if (($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) === false) {
-			return;
+		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) {
+			$this->beforeCreate(event: $event);
 		}
+	}//end handle()
 
+	/**
+	 * Before a character or player is created: default a character's OC name, screen a new player.
+	 *
+	 * @param \OCA\OpenRegister\Event\ObjectCreatingEvent $event The creating event.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress UndefinedClass  OpenRegister event classes are optional dependencies.
+	 * @psalm-suppress MixedMethodCall OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedArgument   OpenRegister event/entity classes are optional dependencies.
+	 */
+	private function beforeCreate(\OCA\OpenRegister\Event\ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
 		$data = (array)$entity->getObject();
 		if ($this->isSchema(entity: $entity, key: 'character_schema') === true) {
@@ -129,13 +143,26 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		$subject = (string)($data['portalSubjectRef'] ?? '');
-		if ($subject === '' || $this->isSchema(entity: $entity, key: 'player_schema') === false) {
-			return;
-		}
+		$this->screenIfPlayer(event: $event, entity: $entity, data: $data);
+	}//end beforeCreate()
 
-		$this->screenPlayer(event: $event, subject: $subject);
-	}//end handle()
+	/**
+	 * Screen a new player that names a portal subject.
+	 *
+	 * @param mixed $event The creating event.
+	 * @param object $entity The entity being created.
+	 * @param array<string, mixed> $data The entity as it will be saved.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedArgument OpenRegister event classes are optional dependencies.
+	 */
+	private function screenIfPlayer(mixed $event, object $entity, array $data): void {
+		$subject = (string)($data['portalSubjectRef'] ?? '');
+		if ($subject !== '' && $this->isSchema(entity: $entity, key: 'player_schema') === true) {
+			$this->screenPlayer(event: $event, subject: $subject);
+		}
+	}//end screenIfPlayer()
 
 	/**
 	 * A new character without an account name gets its owner's.
@@ -213,16 +240,51 @@ class PortalProfileListener implements IEventListener {
 			return;
 		}
 
-		$subject = (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
-		$uuid = '';
+		$subject = self::subjectRefOf(entity: $entity);
+		$uuid = $this->uuidOf(entity: $entity);
+		if ($subject !== '' && $uuid !== '') {
+			$this->dispatchClaim(subject: $subject, uuid: $uuid);
+		}
+	}//end requestClaim()
+
+	/**
+	 * The portal subject a saved player names, '' when it names none.
+	 *
+	 * @param object $entity The saved object entity (it has getObject()).
+	 *
+	 * @return string The portal subject reference.
+	 */
+	private static function subjectRefOf(object $entity): string {
+		return (string)(((array)$entity->getObject())['portalSubjectRef'] ?? '');
+	}//end subjectRefOf()
+
+	/**
+	 * The uuid of an entity, or an empty string when it has none.
+	 *
+	 * @param object $entity The OpenRegister object entity.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @psalm-suppress MixedMethodCall OpenRegister entity classes are optional dependencies.
+	 */
+	private function uuidOf(object $entity): string {
 		if (is_callable([$entity, 'getUuid']) === true) {
-			$uuid = (string)$entity->getUuid();
+			return (string)$entity->getUuid();
 		}
 
-		if ($subject === '' || $uuid === '') {
-			return;
-		}
+		return '';
 
+	}//end uuidOf()
+
+	/**
+	 * Ask portaliq to link the portal subject to the new player profile.
+	 *
+	 * @param string $subject The portal subject reference.
+	 * @param string $uuid    The player profile uuid.
+	 *
+	 * @return void
+	 */
+	private function dispatchClaim(string $subject, string $uuid): void {
 		if (class_exists(self::CLAIM_EVENT) === false) {
 			$this->logger->warning('Larpinq: portaliq has no claim event; the new player profile stays unlinked.', ['player' => $uuid]);
 			return;
@@ -236,7 +298,7 @@ class PortalProfileListener implements IEventListener {
 		if ($result !== 'ok') {
 			$this->logger->warning('Larpinq: portaliq did not link the new player profile.', ['player' => $uuid, 'result' => $result]);
 		}
-	}//end requestClaim()
+	}//end dispatchClaim()
 
 	/**
 	 * Whether an entity belongs to the configured schema.

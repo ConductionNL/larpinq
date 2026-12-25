@@ -257,6 +257,19 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 * @return string|null The rejection reason, or null when all hold.
 	 */
 	private function claimFault(array $claims): ?string {
+		return $this->originFault(claims: $claims)
+			?? $this->lifetimeFault(claims: $claims)
+			?? $this->subjectFault(claims: $claims);
+	}//end claimFault()
+
+	/**
+	 * What is wrong with an assertion's use and issuer, null when both are right.
+	 *
+	 * @param array<string, mixed> $claims The decoded claims.
+	 *
+	 * @return string|null The fault.
+	 */
+	private function originFault(array $claims): ?string {
 		if (($claims['use'] ?? '') !== self::USE_ASSERTION) {
 			return 'not an assertion';
 		}
@@ -265,13 +278,8 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 			return 'unexpected issuer';
 		}
 
-		$fault = $this->lifetimeFault(claims: $claims);
-		if ($fault !== null) {
-			return $fault;
-		}
-
-		return $this->subjectFault(claims: $claims);
-	}//end claimFault()
+		return null;
+	}//end originFault()
 
 	/**
 	 * Checks 7 and 8: `exp` is an integer in the future, `iat` a plausible

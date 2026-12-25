@@ -105,11 +105,25 @@ final class TicketChoice {
 	 */
 	public function keptLine(string $kind, string $ref): ?array {
 		foreach ((array)($this->stored['lines'] ?? []) as $line) {
-			if (is_array($line) === true && ($line['kind'] ?? '') === $kind && ($line['ref'] ?? '') === $ref) {
+			if ($this->lineIs(line: $line, wanted: ['kind' => $kind, 'ref' => $ref]) === true) {
 				return $line;
 			}
 		}
 
 		return null;
 	}//end keptLine()
+
+	/**
+	 * Whether a stored line is the one of this kind and reference.
+	 *
+	 * @param mixed                            $line   The stored line.
+	 * @param array{kind: string, ref: string} $wanted The kind and reference.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $line
+	 */
+	private function lineIs(mixed $line, array $wanted): bool {
+		return is_array($line) === true && ($line['kind'] ?? '') === $wanted['kind'] && ($line['ref'] ?? '') === $wanted['ref'];
+	}//end lineIs()
 }//end class

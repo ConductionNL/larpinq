@@ -70,11 +70,48 @@ class AttendeeXpAward {
 	public function award(string $eventId, array $grant): array {
 		$amount = (int)($grant['amount'] ?? 0);
 		$reason = (string)($grant['reason'] ?? '');
-		$awardedBy = (string)($grant['awardedBy'] ?? '');
 		if ($amount < 1) {
 			throw new InvalidArgumentException('The amount has to be at least 1 XP.');
 		}
 
+		$template = $this->awardTemplate(eventId: $eventId, grant: $grant);
+		$results = [];
+		foreach ($this->checkedInOrFail(eventId: $eventId) as $characterId) {
+			$results[] = $this->awardOne(award: ['character' => $characterId] + $template);
+		}
+
+		return ['event' => $eventId, 'amount' => $amount, 'reason' => $reason, 'results' => $results];
+	}//end award()
+
+	/**
+	 * The award fields shared by every checked-in character.
+	 *
+	 * @param string $eventId The event UUID.
+	 * @param array{amount: int, reason: string, awardedBy: string} $grant The grant.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function awardTemplate(string $eventId, array $grant): array {
+		return [
+			'event' => $eventId,
+			'amount' => (int)($grant['amount'] ?? 0),
+			'reason' => (string)($grant['reason'] ?? ''),
+			'awardedBy' => (string)($grant['awardedBy'] ?? ''),
+			'awardedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'awardedVia' => 'mcp',
+		];
+	}//end awardTemplate()
+
+	/**
+	 * The checked-in characters of an event that exists.
+	 *
+	 * @param string $eventId The event UUID.
+	 *
+	 * @return list<string> The character ids, never empty.
+	 *
+	 * @throws InvalidArgumentException When the event cannot be read or nobody is checked in.
+	 */
+	private function checkedInOrFail(string $eventId): array {
 		if ($this->roster->getEvent(eventId: $eventId) === null) {
 			throw new InvalidArgumentException('Event not found: ' . $eventId);
 		}
@@ -86,23 +123,9 @@ class AttendeeXpAward {
 			);
 		}
 
-		$results = [];
-		foreach ($checkedIn as $characterId) {
-			$results[] = $this->awardOne(
-				award: [
-					'event' => $eventId,
-					'character' => $characterId,
-					'amount' => $amount,
-					'reason' => $reason,
-					'awardedBy' => $awardedBy,
-					'awardedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-					'awardedVia' => 'mcp',
-				]
-			);
-		}
+		return $checkedIn;
 
-		return ['event' => $eventId, 'amount' => $amount, 'reason' => $reason, 'results' => $results];
-	}//end award()
+	}//end checkedInOrFail()
 
 	/**
 	 * The characters with a `checked-in` attendance row for the event, in row order, once each.
@@ -120,14 +143,29 @@ class AttendeeXpAward {
 
 		$ids = [];
 		foreach ($rows as $row) {
-			$characterId = (string)($row['character'] ?? '');
-			if ($characterId !== '' && ($row['status'] ?? '') === 'checked-in' && in_array($characterId, $ids, true) === false) {
-				$ids[] = $characterId;
+			$characterId = $this->checkedInCharacter(row: $row);
+			if ($characterId !== '') {
+				$ids[$characterId] = $characterId;
 			}
 		}
 
-		return $ids;
+		return array_values($ids);
 	}//end checkedIn()
+
+	/**
+	 * The character of a checked-in attendance row, '' for any other row.
+	 *
+	 * @param array<string, mixed> $row The attendance row.
+	 *
+	 * @return string The character id.
+	 */
+	private function checkedInCharacter(array $row): string {
+		if (($row['status'] ?? '') !== 'checked-in') {
+			return '';
+		}
+
+		return (string)($row['character'] ?? '');
+	}//end checkedInCharacter()
 
 	/**
 	 * Write one award and report it.

@@ -59,6 +59,18 @@ describe('fetchCharacterPdfTemplates', () => {
 		})
 	})
 
+	it('drops a template with an empty id and reads a missing list as none', async () => {
+		mockFetch({
+			json: {
+				available: true,
+				templates: [{ id: '', name: 'blank' }, { id: 7 }],
+			},
+		})
+		expect((await fetchCharacterPdfTemplates()).templates).toEqual([])
+		mockFetch({ json: { available: true, templates: 'none' } })
+		expect((await fetchCharacterPdfTemplates()).templates).toEqual([])
+	})
+
 	it('reports unavailable when the document app is missing', async () => {
 		mockFetch({ json: { available: false, templates: [] } })
 		expect((await fetchCharacterPdfTemplates()).available).toBe(false)

@@ -416,9 +416,9 @@ test.describe('character-photos-leaf', () => {
 		await go(page, '/characters')
 		await expect(page.locator('.app-content')).toBeVisible()
 
-		// The ObjectDetail component (photos-leaf host) is wired into the
-		// CharacterDetail manifest page. When the OR photos integration is
-		// registered, [data-integration-host="photos"] is present in the DOM.
+		// The photos leaf mounts as the CharacterDetail manifest page's
+		// `type: "integration"` widget (integrationId photos) when the OR
+		// photos integration is registered.
 		// When it is absent the character detail page must still render normally
 		// (graceful degradation — spec requirement 3.1).
 		//

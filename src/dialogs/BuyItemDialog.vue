@@ -93,6 +93,33 @@ import {
 	purseOf,
 } from '../services/itemPurchase.js'
 
+/**
+ * The server refusals the dialog words in its own copy, by server message.
+ *
+ * @return {{[key: string]: string}} The translated text per refusal message.
+ */
+function knownRefusals() {
+	return {
+		'The character cannot pay this item': t(
+			'larpinq',
+			'The character cannot pay this item.',
+		),
+		'The character already carries this item': t(
+			'larpinq',
+			'The character already carries this item.',
+		),
+		'This item belongs to another world': t(
+			'larpinq',
+			'This item belongs to another world.',
+		),
+		'This item has no price': t('larpinq', 'This item is not for sale.'),
+		'Only the owner and game masters buy for this character': t(
+			'larpinq',
+			'Only the owner and game masters buy for this character.',
+		),
+	}
+}
+
 export default {
 	name: 'BuyItemDialog',
 
@@ -211,30 +238,8 @@ export default {
 		 * @spec openspec/specs/rpg-system/spec.md#requirement-characters-buy-items-with-in-game-money-req-rpg-001
 		 */
 		refusalText(message) {
-			const known = {
-				'The character cannot pay this item': t(
-					'larpinq',
-					'The character cannot pay this item.',
-				),
-
-				'The character already carries this item': t(
-					'larpinq',
-					'The character already carries this item.',
-				),
-
-				'This item belongs to another world': t(
-					'larpinq',
-					'This item belongs to another world.',
-				),
-
-				'This item has no price': t('larpinq', 'This item is not for sale.'),
-				'Only the owner and game masters buy for this character': t(
-					'larpinq',
-					'Only the owner and game masters buy for this character.',
-				),
-			}
 			return (
-				known[message]
+				knownRefusals()[message]
 				?? t('larpinq', 'Nothing was bought: {reason}', {
 					reason: message || t('larpinq', 'unknown error'),
 				})

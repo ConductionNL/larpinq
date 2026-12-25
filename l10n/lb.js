@@ -1268,7 +1268,19 @@ OC.L10N.register(
         "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)": "Nextcloud uid of the game master who recorded the check-out (server-stamped; ignored from the client body)",
         "When the post-event feedback invitation was sent (server-stamped)": "When the post-event feedback invitation was sent (server-stamped)",
         "When the post-event feedback reminder was sent (server-stamped)": "When the post-event feedback reminder was sent (server-stamped)",
-        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optional Welt (Kampagne), zu där dëse Charakter gehéiert. Eidel heescht: fir all Welte gemeinsam."
+        "Optional world (campaign) this character belongs to. Empty means shared across all worlds.": "Optional Welt (Kampagne), zu där dëse Charakter gehéiert. Eidel heescht: fir all Welte gemeinsam.",
+        "Delete world": "Spillwelt läschen",
+        "This world still holds the records below. Move them to another world, or archive the world instead.": "Dës Spillwelt huet nach d'Entréeën hei ënnendrënner. Réckelt se an eng aner Welt, oder archivéiert d'Welt amplaz.",
+        "Delete the world \"{name}\"? This cannot be undone.": "Spillwelt „{name}“ läschen? Dat kann net réckgängeg gemaach ginn.",
+        "The world was not deleted: {reason}": "D'Spillwelt gouf net geläscht: {reason}",
+        "Add a skill": "Eng Kompetenz derbäisetzen",
+        "Pick a skill to add to {character}.": "Wiel eng Kompetenz fir {character}.",
+        "There is no skill left to add.": "Et gëtt keng Kompetenz méi fir derbäizesetzen.",
+        "From another world: {world}": "Aus enger anerer Welt: {world}",
+        "{skill} is added to {character}.": "{skill} gouf bei {character} derbäigesat.",
+        "The skill was not added: {reason}": "D'Kompetenz gouf net derbäigesat: {reason}",
+        "{shortfall} points short": "Et feelen {shortfall} Punkten",
+        "{name} must be {required}, the character has {current}": "{name} muss {required} sinn, de Charakter huet {current}"
     },
     "nplurals=2; plural=(n != 1);"
 )

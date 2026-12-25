@@ -107,12 +107,9 @@ export async function fetchProposal(eventId) {
 	if (!eventId) {
 		return { state: 'failed' }
 	}
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/proposal`,
-		),
-		{ headers: jsonHeaders() },
-	)
+	const response = await fetch(castingUrl(eventId, 'proposal'), {
+		headers: jsonHeaders(),
+	})
 	const failure = failureOf(response)
 	if (failure) {
 		return failure
@@ -131,26 +128,58 @@ export async function fetchProposal(eventId) {
  * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
  */
 export async function confirmCasting(eventId, pairs) {
-	const kept = (pairs ?? [])
+	const response = await fetch(castingUrl(eventId, 'confirm'), {
+		method: 'POST',
+		headers: jsonHeaders(),
+		body: JSON.stringify({ pairs: keptPairs(pairs) }),
+	})
+	if (!response.ok) {
+		return { ok: false, written: [], refused: [] }
+	}
+	return confirmedOf(await bodyOf(response))
+}
+
+/**
+ * A casting endpoint of one event.
+ *
+ * @param {string} eventId The event uuid.
+ * @param {string} action proposal or confirm.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function castingUrl(eventId, action) {
+	return generateUrl(
+		`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/${action}`,
+	)
+}
+
+/**
+ * The pairs to confirm: only those with both a registration and a character.
+ *
+ * @param {Array<object>|null} pairs The pairs as edited.
+ * @return {Array<{registration: string, character: string}>} The pairs sent.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function keptPairs(pairs) {
+	return (pairs ?? [])
 		.filter((pair) => pair?.registration && pair?.character)
 		.map((pair) => ({
 			registration: String(pair.registration),
 			character: String(pair.character),
 		}))
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/events/${encodeURIComponent(eventId)}/casting/confirm`,
-		),
-		{
-			method: 'POST',
-			headers: jsonHeaders(),
-			body: JSON.stringify({ pairs: kept }),
-		},
-	)
-	if (!response.ok) {
-		return { ok: false, written: [], refused: [] }
-	}
-	const body = await bodyOf(response)
+}
+
+/**
+ * The result of a confirmation: ok only when nothing was refused.
+ *
+ * @param {object} body The response body.
+ * @return {{ok: boolean, written: Array<object>, refused: Array<object>}} The result.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-game-masters-confirm-the-casting-req-ecc-003
+ */
+function confirmedOf(body) {
 	const written = Array.isArray(body.written) ? body.written : []
 	const refused = Array.isArray(body.refused) ? body.refused : []
 	return { ok: refused.length === 0, written, refused }
@@ -172,6 +201,22 @@ export function registrationLabel(registration) {
 }
 
 /**
+ * The ids of the ticket types whose role is crew or NPC.
+ *
+ * @param {Array<object>|null} ticketTypes The event's ticket types.
+ * @return {Set<string>} The ids.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function volunteerTicketIds(ticketTypes) {
+	return new Set(
+		(ticketTypes ?? [])
+			.filter((ticket) => ticket?.role === 'crew' || ticket?.role === 'npc')
+			.map(idOf),
+	)
+}
+
+/**
  * The registrations that may fill a crew or NPC role: accepted, with a ticket
  * type of role `crew` or `npc`, and not yet assigned to the role.
  *
@@ -183,11 +228,7 @@ export function registrationLabel(registration) {
  * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
  */
 export function volunteersFor(registrations, ticketTypes, assignments) {
-	const volunteerTickets = new Set(
-		(ticketTypes ?? [])
-			.filter((ticket) => ticket?.role === 'crew' || ticket?.role === 'npc')
-			.map(idOf),
-	)
+	const volunteerTickets = volunteerTicketIds(ticketTypes)
 	const assigned = new Set(
 		(assignments ?? []).map((assignment) =>
 			String(assignment?.registration ?? ''),
@@ -212,22 +253,43 @@ export function volunteersFor(registrations, ticketTypes, assignments) {
  * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
  */
 export function crewPlaces(roles, assignments) {
-	return (roles ?? []).map((role) => {
-		const id = idOf(role)
-		const own = (assignments ?? []).filter(
-			(assignment) => String(assignment?.crewRole ?? '') === id,
-		)
-		const places = Math.max(0, Number(role?.places) || 0)
-		return {
-			id,
-			name: String(role?.name ?? ''),
-			kind: String(role?.kind ?? ''),
-			places,
-			filled: own.length,
-			open: Math.max(0, places - own.length),
-			assignments: own,
-		}
-	})
+	return (roles ?? []).map((role) => crewPlace(role, assignments ?? []))
+}
+
+/**
+ * The role an assignment points at.
+ *
+ * @param {object} assignment The assignment.
+ * @return {string} The role id, or ''.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function roleOf(assignment) {
+	return String(assignment?.crewRole ?? '')
+}
+
+/**
+ * One crew or NPC role with its assignments and its filled and open places.
+ *
+ * @param {object} role The role.
+ * @param {Array<object>} assignments Every assignment; only the role's own count.
+ * @return {object} `{id, name, kind, places, filled, open, assignments}`.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-volunteers-fill-crew-and-npc-roles-req-ecc-004
+ */
+function crewPlace(role, assignments) {
+	const id = idOf(role)
+	const own = assignments.filter((assignment) => roleOf(assignment) === id)
+	const places = Math.max(0, Number(role?.places) || 0)
+	return {
+		id,
+		name: String(role?.name ?? ''),
+		kind: String(role?.kind ?? ''),
+		places,
+		filled: own.length,
+		open: Math.max(0, places - own.length),
+		assignments: own,
+	}
 }
 
 /**
@@ -243,14 +305,39 @@ export async function fetchEventCasting(eventId) {
 	if (proposal.state !== 'ok') {
 		return { state: proposal.state }
 	}
-	const [registrations, ticketTypes, roles] = await Promise.all([
-		listObjects('larping_registration', { event: eventId }),
-		listObjects('larping_ticket_type', { event: eventId }),
-		listObjects('larping_crew_role', { event: eventId }),
-	])
-	if (registrations === null || ticketTypes === null || roles === null) {
+	const lists = await eventLists(eventId)
+	if (lists.includes(null)) {
 		return { state: 'failed' }
 	}
+	const [registrations, ticketTypes, roles] = lists
+	const assignments = await crewAssignmentsOf(roles)
+	return { state: 'ok', proposal, registrations, ticketTypes, roles, assignments }
+}
+
+/**
+ * The registrations, ticket types and crew roles of an event; null for a list
+ * that could not be read.
+ *
+ * @param {string} eventId The event uuid.
+ * @return {Promise<Array<Array<object>|null>>} The three lists, in that order.
+ *
+ * @spec openspec/specs/event-casting/spec.md
+ */
+function eventLists(eventId) {
+	return Promise.all(
+		['larping_registration', 'larping_ticket_type', 'larping_crew_role'].map(
+			(schema) => listObjects(schema, { event: eventId }),
+		),
+	)
+}
+
+/**
+ * The crew assignments of the given roles; a role whose read failed adds none.
+ *
+ * @param {Array<object>} roles The event's crew roles.
+ * @return {Promise<Array<object>>} The assignments.
+ */
+async function crewAssignmentsOf(roles) {
 	const assignments = []
 	for (const role of roles) {
 		const own = await listObjects('larping_crew_assignment', {
@@ -258,7 +345,7 @@ export async function fetchEventCasting(eventId) {
 		})
 		assignments.push(...(own ?? []))
 	}
-	return { state: 'ok', proposal, registrations, ticketTypes, roles, assignments }
+	return assignments
 }
 
 /**
@@ -311,6 +398,23 @@ export function rankingIsValid(ranks) {
 }
 
 /**
+ * The stored preferences by character id.
+ *
+ * @param {Array<object>|null} stored The stored preferences.
+ * @return {Map<string, object>} The preferences.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function preferencesByCharacter(stored) {
+	return new Map(
+		(stored ?? []).map((preference) => [
+			String(preference?.character ?? ''),
+			preference,
+		]),
+	)
+}
+
+/**
  * The writes that turn the stored preferences into the wanted ranking.
  *
  * @param {Array<object>} stored The stored preferences of the registration.
@@ -320,12 +424,7 @@ export function rankingIsValid(ranks) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export function rankingChanges(stored, ranks) {
-	const byCharacter = new Map(
-		(stored ?? []).map((preference) => [
-			String(preference?.character ?? ''),
-			preference,
-		]),
-	)
+	const byCharacter = preferencesByCharacter(stored)
 	const writes = { create: [], update: [], remove: [] }
 	for (const [character, value] of Object.entries(ranks ?? {})) {
 		const rank = Number(value) || 0
@@ -367,8 +466,26 @@ function changeFor({ character, rank }, existing) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export async function fetchRegistrationCasting(registrationId) {
-	if (!registrationId) {
+	const registration = await readRegistration(registrationId)
+	if (registration === null) {
 		return { state: 'failed' }
+	}
+	const eventId = String(registration.event ?? '')
+	const rest = await castingRest({ eventId, registrationId })
+	return rest ? { state: 'ok', registration, ...rest } : { state: 'failed' }
+}
+
+/**
+ * One registration, or null without an id or when it cannot be read.
+ *
+ * @param {string} registrationId The registration uuid.
+ * @return {Promise<object|null>} The registration.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+async function readRegistration(registrationId) {
+	if (!registrationId) {
+		return null
 	}
 	const response = await fetch(
 		generateUrl(
@@ -376,37 +493,61 @@ export async function fetchRegistrationCasting(registrationId) {
 		),
 		{ headers: jsonHeaders() },
 	)
-	if (!response.ok) {
-		return { state: 'failed' }
-	}
-	const registration = await bodyOf(response)
-	const eventId = String(registration.event ?? '')
-	const [eventResponse, characters, preferences, assignments] = await Promise.all([
-		fetch(
-			generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`),
-			{ headers: jsonHeaders() },
-		),
-		listObjects('character', { castingEvent: eventId }),
-		listObjects('larping_casting_preference', { registration: registrationId }),
-		listObjects('larping_crew_assignment', { registration: registrationId }),
-	])
-	if (
-		!eventResponse.ok
-		|| characters === null
-		|| preferences === null
-		|| assignments === null
-	) {
-		return { state: 'failed' }
+	return response.ok ? await bodyOf(response) : null
+}
+
+/**
+ * Read one event.
+ *
+ * @param {string} eventId The event uuid.
+ * @return {Promise<Response>} The response.
+ */
+function fetchEvent(eventId) {
+	return fetch(
+		generateUrl(`${OBJECTS}/larping_event/${encodeURIComponent(eventId)}`),
+		{ headers: jsonHeaders() },
+	)
+}
+
+/**
+ * What the casting tab reads next to the registration, or null when a read failed.
+ *
+ * @param {object} ids The ids.
+ * @param {string} ids.eventId The event uuid.
+ * @param {string} ids.registrationId The registration uuid.
+ * @return {Promise<{event: object, characters: Array<object>, preferences: Array<object>, crew: Array<object>}|null>} The rest of the tab.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+async function castingRest({ eventId, registrationId }) {
+	const [eventResponse, characters, preferences, assignments] =
+		await readCastingSources(eventId, registrationId)
+	if (!eventResponse.ok || [characters, preferences, assignments].includes(null)) {
+		return null
 	}
 	const event = await bodyOf(eventResponse)
-	return {
-		state: 'ok',
-		registration,
-		event,
-		characters,
-		preferences,
-		crew: await crewOf(eventId, assignments),
-	}
+	const crew = await crewOf(eventId, assignments)
+	return { event, characters, preferences, crew }
+}
+
+/**
+ * Read the event, its castable characters, and the registration's casting
+ * preferences and crew assignments in parallel.
+ *
+ * @param {string} eventId The event uuid.
+ * @param {string} registrationId The registration uuid.
+ * @return {Promise<Array>} The event response, then the three lists (null when a read failed).
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function readCastingSources(eventId, registrationId) {
+	const ofRegistration = { registration: registrationId }
+	return Promise.all([
+		fetchEvent(eventId),
+		listObjects('character', { castingEvent: eventId }),
+		listObjects('larping_casting_preference', ofRegistration),
+		listObjects('larping_crew_assignment', ofRegistration),
+	])
 }
 
 /**
@@ -428,6 +569,32 @@ async function crewOf(eventId, assignments) {
 }
 
 /**
+ * The writes that store a ranking, removals first, so a rank freed by one
+ * character can go to another.
+ *
+ * @param {object} registration The registration (with its id and event).
+ * @param {{create: Array<object>, update: Array<object>, remove: Array<string>}} changes From rankingChanges().
+ * @return {Array<function(): Promise<{ok: boolean, message: string}>>} The writes, in order.
+ *
+ * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
+ */
+function rankingWrites(registration, { create, update, remove }) {
+	const schema = 'larping_casting_preference'
+	const event = String(registration?.event ?? '')
+	const owner = { event, registration: idOf(registration) }
+	const removal = (id) => () => deleteObject(schema, id)
+	const rerank =
+		({ id, rank }) =>
+		() =>
+			writeObject(schema, { rank }, id)
+	const addition =
+		({ character, rank }) =>
+		() =>
+			writeObject(schema, { ...owner, character, rank })
+	return [...remove.map(removal), ...update.map(rerank), ...create.map(addition)]
+}
+
+/**
  * Save a player's ranking: create, update and delete preferences. Stops at
  * the first refusal and hands back its message.
  *
@@ -439,29 +606,7 @@ async function crewOf(eventId, assignments) {
  * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
  */
 export async function saveRanking(registration, stored, ranks) {
-	const { create, update, remove } = rankingChanges(stored, ranks)
-	const event = String(registration?.event ?? '')
-	const registrationId = idOf(registration)
-	// Removals first, so a rank freed by one character can go to another.
-	const writes = [
-		...remove.map((id) => () => deleteObject('larping_casting_preference', id)),
-		...update.map(
-			({ id, rank }) =>
-				() =>
-					writeObject('larping_casting_preference', { rank }, id),
-		),
-		...create.map(
-			({ character, rank }) =>
-				() =>
-					writeObject('larping_casting_preference', {
-						event,
-						registration: registrationId,
-						character,
-						rank,
-					}),
-		),
-	]
-	for (const write of writes) {
+	for (const write of rankingWrites(registration, rankingChanges(stored, ranks))) {
 		const result = await write()
 		if (!result.ok) {
 			return result

@@ -105,6 +105,8 @@ describe('prices and purses', () => {
 		['a negative coin', { price: { gold: -1, silver: 3 } }, null],
 		['a fraction', { price: { silver: 1.5 } }, null],
 		['a list', { price: [1, 2] }, null],
+		['a null price', { price: null }, null],
+		['a list of coins', { price: Object.assign([], { gold: 1 }) }, null],
 	])('reads %s', (name, item, price) => {
 		expect(priceOf(item)).toEqual(price)
 	})
@@ -139,7 +141,7 @@ describe('fetchPurchaseOptions', () => {
 
 		expect(calls.map((call) => call.url)).toEqual([
 			'/index.php/apps/openregister/api/objects/larpinq/character/char-1',
-			'/index.php/apps/openregister/api/objects/larpinq/larping_item?_limit=500&setting=w-1',
+			'/index.php/apps/openregister/api/objects/larpinq/larping_item?_limit=500&setting%5BinOrEmpty%5D%5B%5D=w-1',
 		])
 		expect(options.character).toEqual(MIRELA)
 		expect(options.items.map((item) => item.name)).toEqual([
@@ -152,6 +154,25 @@ describe('fetchPurchaseOptions', () => {
 			name: 'Bread',
 			price: { gold: 0, silver: 0, copper: 3 },
 		})
+	})
+
+	it('orders items of the same price by name', async () => {
+		fakeFetch([
+			{ status: 200, body: { id: 'char-3' } },
+			{
+				status: 200,
+				body: {
+					results: [
+						{ id: 'i-z', name: 'Zither', price: { silver: 1 } },
+						{ id: 'i-a', name: 'Apple', price: { silver: 1 } },
+					],
+				},
+			},
+		])
+
+		const options = await fetchPurchaseOptions('char-3')
+
+		expect(options.items.map((item) => item.name)).toEqual(['Apple', 'Zither'])
 	})
 
 	it('reads every item when the character has no world', async () => {

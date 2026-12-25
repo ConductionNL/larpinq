@@ -24,7 +24,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every property that points at a world restricts the world's deletion, so
- * OpenRegister refuses (409) to delete a world that still has rows.
+ * OpenRegister refuses (409) to delete a world that still has rows, and
+ * offers only active worlds in its picker, so an archived world leaves the
+ * picker defaults.
  *
  * @spec openspec/specs/setting-management/spec.md
  */
@@ -47,7 +49,8 @@ class SettingReferencesRestrictDeleteTest extends TestCase {
 	}//end registerFiles()
 
 	/**
-	 * Collect every `$ref: setting` property that does not restrict.
+	 * Collect every `$ref: setting` property that does not restrict, or
+	 * whose picker offers archived worlds.
 	 *
 	 * @param mixed  $node   The decoded JSON node.
 	 * @param string $path   Where the node sits.
@@ -66,6 +69,10 @@ class SettingReferencesRestrictDeleteTest extends TestCase {
 			if (($node['onDelete'] ?? null) !== 'RESTRICT') {
 				$loose[] = $path;
 			}
+
+			if (($node['x-relation-filter']['status'] ?? null) !== 'active') {
+				$loose[] = $path . ' (picker)';
+			}
 		}
 
 		foreach ($node as $key => $child) {
@@ -74,7 +81,7 @@ class SettingReferencesRestrictDeleteTest extends TestCase {
 	}//end walk()
 
 	/**
-	 * No `setting` reference may lack the restrict.
+	 * No `setting` reference may lack the restrict or the active-world picker.
 	 *
 	 * @return void
 	 */

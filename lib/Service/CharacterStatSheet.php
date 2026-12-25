@@ -65,8 +65,12 @@ class CharacterStatSheet implements CharacterStatSheetInterface {
 	 * @spec openspec/specs/character-management/spec.md
 	 */
 	public function stats(array $character): array {
-		return (array)($this->characterService->calculateCharacter(character: $character)['stats'] ?? []);
+		$stats = (array)($this->characterService->calculateCharacter(character: $character)['stats'] ?? []);
+
+		return $this->presenter->onSheet(stats: $stats, world: (string)($character['setting'] ?? ''));
 	}//end stats()
+
+
 
 	/**
 	 * The presented sheet of computed stats, with the XP ability the budget check reads.

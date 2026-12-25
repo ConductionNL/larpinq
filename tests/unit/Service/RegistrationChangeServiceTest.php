@@ -196,6 +196,22 @@ class RegistrationChangeServiceTest extends TestCase {
 	}//end testOnlyTheBookerAddsParticipants()
 
 	/**
+	 * A cancelled booking takes no new participants, not even from its booker.
+	 *
+	 * @return void
+	 */
+	public function testACancelledBookingTakesNoNewParticipants(): void {
+		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'cancelled', more: ['submitterUid' => 'joris']);
+
+		try {
+			$this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
+			$this->fail(message: 'a cancelled booking must refuse a new participant');
+		} catch (RegistrationChangeRefusedException $e) {
+			$this->assertSame(expected: 403, actual: $e->getStatus());
+		}
+	}//end testACancelledBookingTakesNoNewParticipants()
+
+	/**
 	 * A player the booker booked before is added again by id, without a new player.
 	 *
 	 * @covers \OCA\Larpinq\Service\RegistrationChangeService
@@ -334,7 +350,7 @@ class RegistrationChangeServiceTest extends TestCase {
 			fn () => $this->world->changes()->cancel(registrationId: $missing, actingUid: 'anna'),
 			fn () => $this->world->changes()->addParticipant(registrationId: $missing, actingUid: 'anna', participant: ['name' => 'Mila']),
 			fn () => $this->world->changes()->whatMayChange(registrationId: $missing, actingUid: 'anna'),
-			fn () => $this->world->transfers()->offer(registrationId: $missing, parties: ['actingUid' => 'anna', 'recipientUid' => 'pieter']),
+			fn () => $this->world->transfers()->offer(offer: ['registrationId' => $missing, 'recipientUid' => 'pieter'], actingUid: 'anna'),
 			fn () => $this->world->transfers()->accept(registrationId: $missing, actingUid: 'anna'),
 			fn () => $this->world->transfers()->withdraw(registrationId: $missing, actingUid: 'anna'),
 		];
