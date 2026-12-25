@@ -27,7 +27,7 @@ namespace OCA\Larpinq\Service;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
 use OCA\Larpinq\Support\ReadsRowText;
-use Throwable;
+use OCA\Larpinq\Support\StoredMoment;
 
 /**
  * An event's ticket types, options, codes and accepted registrations, read
@@ -257,16 +257,12 @@ class TicketCatalog {
 	 * @return DateTimeImmutable|null The moment.
 	 */
 	private function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
+		$moment = (new StoredMoment())->parse(value: $value);
+		if ($moment === null && is_string($value) === true && $value !== '') {
+			$this->logger->warning('Larpinq: a ticket moment could not be read: {value}', ['value' => $value]);
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			$this->logger->warning('Larpinq: a ticket moment could not be read: {value}', ['value' => $value]);
-			return null;
-		}
+		return $moment;
 	}//end moment()
 
 	/**
