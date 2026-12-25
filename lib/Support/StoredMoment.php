@@ -1,9 +1,9 @@
 <?php
 
 /**
- * ReadsStoredMoment for Larpinq
+ * StoredMoment for Larpinq
  *
- * Reads a stored date string as a moment, null when it is empty or unreadable.
+ * Reads a stored date-time value as a moment, null when it is not one.
  *
  * @category  Support
  * @package   OCA\Larpinq\Support
@@ -26,7 +26,7 @@ use DateTimeImmutable;
 use Throwable;
 
 /**
- * A stored date string as a moment.
+ * A stored date-time value as a moment.
  *
  * @category Support
  * @package  OCA\Larpinq\Support
@@ -34,17 +34,15 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
  */
-trait ReadsStoredMoment {
+final class StoredMoment {
 	/**
 	 * A stored moment, or null when it is not one.
 	 *
 	 * @param mixed $value The stored value.
 	 *
 	 * @return DateTimeImmutable|null The moment.
-	 *
-	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	private function moment(mixed $value): ?DateTimeImmutable {
+	public function parse(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -54,5 +52,5 @@ trait ReadsStoredMoment {
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end moment()
-}//end trait
+	}//end parse()
+}//end class
