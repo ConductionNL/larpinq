@@ -181,7 +181,7 @@ class CastingService {
 		$registration = ($round['registrations'][$row['registration']] ?? null);
 		$seen         = $round['seen'];
 		$twice        = (isset($seen['registration'][$row['registration']]) === true || isset($seen['character'][$row['character']]) === true);
-		$reason       = ($this->refusal(registration: $registration, character: ($round['characters'][$row['character']] ?? null))
+		$reason       = ($this->refusal(row: $row, round: $round)
 			?? $this->castable(registration: (array)$registration, twice: $twice));
 		if ($reason !== null) {
 			return $reason;
@@ -226,17 +226,17 @@ class CastingService {
 	/**
 	 * Why a pair cannot be confirmed because one side is not part of the casting, or null when both are.
 	 *
-	 * @param array<string, mixed>|null $registration The accepted registration, or null when it is not one of this event.
-	 * @param array<string, mixed>|null $character    The open character, or null when it is not open on this event.
+	 * @param array{registration: string, character: string} $row   The pair.
+	 * @param array<string, array<string, mixed>>               $round The open characters and the accepted registrations of this event.
 	 *
 	 * @return string|null The reason, or null.
 	 */
-	private function refusal(?array $registration, ?array $character): ?string {
-		if ($registration === null) {
+	private function refusal(array $row, array $round): ?string {
+		if (isset($round['registrations'][$row['registration']]) === false) {
 			return 'registration-not-accepted';
 		}
 
-		if ($character === null) {
+		if (isset($round['characters'][$row['character']]) === false) {
 			return 'character-not-open';
 		}
 

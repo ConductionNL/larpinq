@@ -104,15 +104,34 @@ class RegistrationPlaces {
 			return null;
 		}
 
+		$ticket = $this->ticketOf(eventId: $eventId, ticketId: $ticketId);
+		if ($ticket === []) {
+			return null;
+		}
+
+		return $this->limitOf(ticket: $ticket);
+	}//end ticketLimit()
+
+	/**
+	 * The ticket type of an event with the given id, or the empty array.
+	 *
+	 * @param string $eventId  The event id.
+	 * @param string $ticketId The ticket type id.
+	 *
+	 * @return array<string, mixed> The ticket type row.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function ticketOf(string $eventId, string $ticketId): array {
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'tickettype', filters: ['event' => $eventId], limit: self::MAX_ROWS);
 		foreach ($rows as $ticket) {
 			if ($this->textOf(row: $ticket, key: 'id') === $ticketId) {
-				return $this->limitOf(ticket: $ticket);
+				return $ticket;
 			}
 		}
 
-		return null;
-	}//end ticketLimit()
+		return [];
+	}//end ticketOf()
 
 	/**
 	 * The place limit of a ticket type.
