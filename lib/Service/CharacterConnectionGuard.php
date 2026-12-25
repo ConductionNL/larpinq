@@ -40,18 +40,6 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	use \OCA\Larpinq\Support\ReadsRelationId;
 
 	/**
-	 * Who may move a membership from one status to another: the group leader
-	 * or the player who owns the member character.
-	 *
-	 * @var array<string, array<string, string>>
-	 */
-	private const TRANSITIONS = [
-		'requested' => ['active' => 'leader', 'declined' => 'leader', 'left' => 'owner'],
-		'invited' => ['active' => 'owner', 'declined' => 'owner', 'removed' => 'leader'],
-		'active' => ['left' => 'owner', 'removed' => 'leader'],
-	];
-
-	/**
 	 * The field that names the owning account, per object type owns() answers for.
 	 *
 	 * @var array<string, string>
@@ -227,8 +215,9 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->checkNewMembership(membership: $membership, caller: $caller);
 		}
 
-		return $this->checkMembershipChange(change: $this->changeOf(membership: $membership, old: $old), caller: $caller);
+		$code = MembershipTransitionRule::refusalCode(membership: $membership, old: $old, caller: $caller);
 
+		return ($code === null) ? null : $this->refuse(code: $code);
 	}//end checkMembershipFor()
 
 	/**
@@ -354,67 +343,6 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			'active' => [$caller->isLeader === true && $caller->isOwner === true, 'membership_needs_invitation'],
 		];
 	}//end creationRules()
-
-	/**
-	 * What an update changes in a stored membership: the role, and the status from and to.
-	 *
-	 * @param array<string, mixed> $membership The membership as it will be saved.
-	 * @param array<string, mixed> $old The stored membership.
-	 *
-	 * @return array{roleChanged: bool, from: string, target: string} The change.
-	 */
-	private function changeOf(array $membership, array $old): array {
-		$from = (string)($old['status'] ?? 'requested');
-
-		return [
-			'roleChanged' => ($membership['role'] ?? 'member') !== ($old['role'] ?? 'member'),
-			'from' => $from,
-			'target' => (string)($membership['status'] ?? $from),
-		];
-	}//end changeOf()
-
-	/**
-	 * A change to a stored membership.
-	 *
-	 * @param array{roleChanged: bool, from: string, target: string} $change What the update changes.
-	 * @param MembershipCaller $caller How the caller stands to the group and the character.
-	 *
-	 * @return array<string, string>|null The refusal, or null to allow.
-	 */
-	private function checkMembershipChange(array $change, MembershipCaller $caller): ?array {
-		if ($change['roleChanged'] === true && $caller->isLeader === false) {
-			return $this->refuse(code: 'membership_leader_only');
-		}
-
-		return $this->checkTransition(change: $change, caller: $caller);
-	}//end checkMembershipChange()
-
-	/**
-	 * A change of a membership's status: it must be a known step, taken by who may take it.
-	 *
-	 * @param array{roleChanged: bool, from: string, target: string} $change What the update changes.
-	 * @param MembershipCaller $caller How the caller stands to the group and the character.
-	 *
-	 * @return array<string, string>|null The refusal, or null to allow.
-	 */
-	private function checkTransition(array $change, MembershipCaller $caller): ?array {
-		if ($change['from'] === $change['target']) {
-			return null;
-		}
-
-		$who = (self::TRANSITIONS[$change['from']][$change['target']] ?? null);
-		if ($who === null) {
-			return $this->refuse(code: 'membership_status_not_allowed');
-		}
-
-		// Who must take the step: [whether the caller is that party, the refusal otherwise].
-		$needs = ['leader' => [$caller->isLeader, 'membership_leader_only'], 'owner' => [$caller->isOwner, 'membership_member_only']][$who];
-		if ($needs[0] === false) {
-			return $this->refuse(code: $needs[1]);
-		}
-
-		return null;
-	}//end checkTransition()
 
 	/**
 	 * Whether an update points a membership at another faction or character.

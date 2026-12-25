@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
 use OCA\Larpinq\Support\ReadsRowText;
+use OCA\Larpinq\Support\ReadsStoredMoment;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -47,6 +48,7 @@ use Throwable;
  */
 class PaymentFollowUp implements PaymentFollowUpInterface {
 	use ReadsRowText;
+	use ReadsStoredMoment;
 
 	/**
 	 * Shillinq's states that mean the money came.
@@ -439,25 +441,6 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 
 		return $this->credit->coversAll(request: $request);
 	}//end isPaid()
-
-	/**
-	 * A stored moment, or null when it is not one.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return DateTimeImmutable|null The moment.
-	 */
-	private function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end moment()
 
 	/**
 	 * Write fields onto a registration with the app's authority.
