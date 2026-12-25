@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
-use RuntimeException;
-
 /**
  * Raised when a character cannot buy an item; the message is the untranslated
  * reason, the status the HTTP status it answers with.
@@ -31,28 +29,5 @@ use RuntimeException;
  *
  * @spec openspec/specs/rpg-system/spec.md
  */
-class PurchaseRefusedException extends RuntimeException {
-
-	/**
-	 * Constructor.
-	 *
-	 * @param string $message The untranslated reason.
-	 * @param int    $status  The HTTP status (404 unknown, 409 not possible).
-	 *
-	 * @spec openspec/specs/rpg-system/spec.md
-	 */
-	public function __construct(string $message, private readonly int $status) {
-		parent::__construct(message: $message);
-	}//end __construct()
-
-	/**
-	 * The HTTP status to answer with.
-	 *
-	 * @return int The status.
-	 *
-	 * @spec openspec/specs/rpg-system/spec.md
-	 */
-	public function getStatus(): int {
-		return $this->status;
-	}//end getStatus()
+class PurchaseRefusedException extends StatusRefusedException {
 }//end class

@@ -22,43 +22,125 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
+import { lazyComponent } from '@conduction/nextcloud-vue'
 import LanguageSwitch from './components/LanguageSwitch.vue'
 import WorldSwitcher from './components/WorldSwitcher.vue'
 import WorldSwitcherActions from './components/WorldSwitcherActions.vue'
-import ApplyBuildDialog from './dialogs/ApplyBuildDialog.vue'
-import BuyItemDialog from './dialogs/BuyItemDialog.vue'
-import CharacterPdfDownloadDialog from './dialogs/CharacterPdfDownloadDialog.vue'
-import CopyWorldDialog from './dialogs/CopyWorldDialog.vue'
-import EmailParticipantsDialog from './dialogs/EmailParticipantsDialog.vue'
-import OverrideRequirementDialog from './dialogs/OverrideRequirementDialog.vue'
-import RejectCharacterDialog from './dialogs/RejectCharacterDialog.vue'
-import RunsheetDownloadDialog from './dialogs/RunsheetDownloadDialog.vue'
-import XpAwardDialog from './dialogs/XpAwardDialog.vue'
-import BuildReport from './views/BuildReport.vue'
-import CharacterCustomFields from './views/CharacterCustomFields.vue'
-import CharacterStatSheet from './views/CharacterStatSheet.vue'
-import EventCasting from './views/EventCasting.vue'
-import EventChoiceCounts from './views/EventChoiceCounts.vue'
-import EventFeedback from './views/EventFeedback.vue'
-import EventRoster from './views/EventRoster.vue'
-import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
-import LoreArticle from './views/LoreArticle.vue'
-import ObjectDetail from './views/ObjectDetail.vue'
-import PlayerAttendanceHistory from './views/PlayerAttendanceHistory.vue'
-import RegistrationCasting from './views/RegistrationCasting.vue'
-import RegistrationChanges from './views/RegistrationChanges.vue'
-import RegistrationChoices from './views/RegistrationChoices.vue'
-import Rulebook from './views/Rulebook.vue'
-import SkillTree from './views/SkillTree.vue'
-import StaffInviteLanding from './views/StaffInviteLanding.vue'
-import StaffPage from './views/StaffPage.vue'
 import { openBankStatementImportAction } from './services/bankStatementAction.js'
 import {
 	exportCampaignAction,
 	importCampaignAction,
 } from './services/campaignActions.js'
 import { bulkEditCharactersAction } from './services/characterBulkEditAction.js'
+import { deleteWorldAction } from './services/deleteWorldAction.js'
 import { markPlayersReviewedAction } from './services/playerReviewAction.js'
+
+// Every view and dialog loads when it is first shown, not with the entry
+// bundle (the pipelinq#4543 lever). The header and actions components stay
+// eager: they draw on the first paint of the world-scoped pages.
+const ApplyBuildDialog = lazyComponent(
+	() => import('./dialogs/ApplyBuildDialog.vue'),
+	'ApplyBuildDialog',
+)
+const BuyItemDialog = lazyComponent(
+	() => import('./dialogs/BuyItemDialog.vue'),
+	'BuyItemDialog',
+)
+const CharacterPdfDownloadDialog = lazyComponent(
+	() => import('./dialogs/CharacterPdfDownloadDialog.vue'),
+	'CharacterPdfDownloadDialog',
+)
+const CopyWorldDialog = lazyComponent(
+	() => import('./dialogs/CopyWorldDialog.vue'),
+	'CopyWorldDialog',
+)
+const EmailParticipantsDialog = lazyComponent(
+	() => import('./dialogs/EmailParticipantsDialog.vue'),
+	'EmailParticipantsDialog',
+)
+const OverrideRequirementDialog = lazyComponent(
+	() => import('./dialogs/OverrideRequirementDialog.vue'),
+	'OverrideRequirementDialog',
+)
+const RejectCharacterDialog = lazyComponent(
+	() => import('./dialogs/RejectCharacterDialog.vue'),
+	'RejectCharacterDialog',
+)
+const AddSkillDialog = lazyComponent(
+	() => import('./dialogs/AddSkillDialog.vue'),
+	'AddSkillDialog',
+)
+const RemoveSkillDialog = lazyComponent(
+	() => import('./dialogs/RemoveSkillDialog.vue'),
+	'RemoveSkillDialog',
+)
+const RunsheetDownloadDialog = lazyComponent(
+	() => import('./dialogs/RunsheetDownloadDialog.vue'),
+	'RunsheetDownloadDialog',
+)
+const XpAwardDialog = lazyComponent(
+	() => import('./dialogs/XpAwardDialog.vue'),
+	'XpAwardDialog',
+)
+const BuildReport = lazyComponent(
+	() => import('./views/BuildReport.vue'),
+	'BuildReport',
+)
+const CharacterCustomFields = lazyComponent(
+	() => import('./views/CharacterCustomFields.vue'),
+	'CharacterCustomFields',
+)
+const CharacterStatSheet = lazyComponent(
+	() => import('./views/CharacterStatSheet.vue'),
+	'CharacterStatSheet',
+)
+const EventCasting = lazyComponent(
+	() => import('./views/EventCasting.vue'),
+	'EventCasting',
+)
+const EventChoiceCounts = lazyComponent(
+	() => import('./views/EventChoiceCounts.vue'),
+	'EventChoiceCounts',
+)
+const EventFeedback = lazyComponent(
+	() => import('./views/EventFeedback.vue'),
+	'EventFeedback',
+)
+const EventRoster = lazyComponent(
+	() => import('./views/EventRoster.vue'),
+	'EventRoster',
+)
+const FlowDetailSidebar = lazyComponent(
+	() => import('./views/flows/FlowDetailSidebar.vue'),
+	'FlowDetailSidebar',
+)
+const LoreArticle = lazyComponent(
+	() => import('./views/LoreArticle.vue'),
+	'LoreArticle',
+)
+const PlayerAttendanceHistory = lazyComponent(
+	() => import('./views/PlayerAttendanceHistory.vue'),
+	'PlayerAttendanceHistory',
+)
+const RegistrationCasting = lazyComponent(
+	() => import('./views/RegistrationCasting.vue'),
+	'RegistrationCasting',
+)
+const RegistrationChanges = lazyComponent(
+	() => import('./views/RegistrationChanges.vue'),
+	'RegistrationChanges',
+)
+const RegistrationChoices = lazyComponent(
+	() => import('./views/RegistrationChoices.vue'),
+	'RegistrationChoices',
+)
+const Rulebook = lazyComponent(() => import('./views/Rulebook.vue'), 'Rulebook')
+const SkillTree = lazyComponent(() => import('./views/SkillTree.vue'), 'SkillTree')
+const StaffInviteLanding = lazyComponent(
+	() => import('./views/StaffInviteLanding.vue'),
+	'StaffInviteLanding',
+)
+const StaffPage = lazyComponent(() => import('./views/StaffPage.vue'), 'StaffPage')
 
 export default {
 	// The active-world switcher (events-world-scope-and-upcoming): the header of
@@ -146,6 +228,20 @@ export default {
 		component: EmailParticipantsDialog,
 		propsSchema: {},
 	},
+	// CharacterDetail "Add a skill" header action, game masters only.
+	// @spec openspec/specs/setting-management/spec.md#requirement-assignment-pickers-must-default-to-the-active-setting
+	AddSkillDialog: {
+		kind: 'modal',
+		component: AddSkillDialog,
+		propsSchema: {},
+	},
+	// CharacterDetail "Remove a skill" header action, game masters only.
+	// @spec openspec/specs/character-management/spec.md#requirement-removing-a-skill-returns-its-xp-req-csp-005
+	RemoveSkillDialog: {
+		kind: 'modal',
+		component: RemoveSkillDialog,
+		propsSchema: {},
+	},
 	// BuildDetail "Apply to character" header action (characters-multiple-builds).
 	// @spec openspec/specs/character-builds/spec.md
 	ApplyBuildDialog: {
@@ -160,7 +256,6 @@ export default {
 	//     the canvas to keep full width. ---
 	FlowDetailSidebar: { kind: 'page', component: FlowDetailSidebar },
 
-	ObjectDetail: { kind: 'section', component: ObjectDetail },
 	// Event check-in roster — a sidebar-tab section on the event detail page
 	// (event-checkin-roster). Not a kind:"widget" (no custom-widget-ratchet
 	// entry); it renders inside the CnObjectSidebar tab strip.
@@ -207,6 +302,11 @@ export default {
 	// @spec openspec/specs/data-portability/spec.md
 	larpinqExportCampaign: { kind: 'handler', handler: exportCampaignAction },
 	larpinqImportCampaign: { kind: 'handler', handler: importCampaignAction },
+
+	// Worlds row action "Delete", in place of the built-in delete: counts what
+	// is still scoped to the world and blocks the delete while anything is.
+	// @spec openspec/specs/setting-management/spec.md#requirement-setting-deletion-must-be-guarded-archiving-is-the-end-of-campaign-path
+	larpinqDeleteWorld: { kind: 'handler', handler: deleteWorldAction },
 
 	// Characters index bulk action "Edit selected" (characters-status-and-bulk-edit).
 	// A handler, not open-modal: CnIndexPage only emits a bulk open-modal to

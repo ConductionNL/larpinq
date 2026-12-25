@@ -19,6 +19,20 @@ import { bodyOf } from './responseBody.js'
 export const WAITING = 'no'
 
 /**
+ * The transition endpoint of one object.
+ *
+ * @param {string} objectId The object UUID.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/character-management/spec.md#requirement-a-game-master-rejects-a-submitted-character-with-a-reason-req-cta-001
+ */
+function transitionUrl(objectId) {
+	return generateUrl(
+		`/apps/openregister/api/objects/${encodeURIComponent(objectId)}/transition`,
+	)
+}
+
+/**
  * Reject a character with a reason.
  *
  * @param {string} characterId The character.
@@ -28,14 +42,14 @@ export const WAITING = 'no'
  * @spec openspec/specs/character-management/spec.md#requirement-a-game-master-rejects-a-submitted-character-with-a-reason-req-cta-001
  */
 export async function rejectCharacter(characterId, reason) {
-	const response = await fetch(
-		generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(characterId)}/transition`),
-		{
-			method: 'POST',
-			headers: jsonHeaders(),
-			body: JSON.stringify({ action: 'reject', data: { rejectionReason: reason.trim() } }),
-		},
-	)
+	const response = await fetch(transitionUrl(characterId), {
+		method: 'POST',
+		headers: jsonHeaders(),
+		body: JSON.stringify({
+			action: 'reject',
+			data: { rejectionReason: reason.trim() },
+		}),
+	})
 	if (response.ok) {
 		return { ok: true, message: '' }
 	}

@@ -7,8 +7,11 @@
  * (`active-world`), handed to the first paint as the `activeWorld` initial
  * state, and written into the page workspace (`cnWorkspaceContext`) under
  * `activeWorld`. Index pages and dashboard widgets of world-scoped schemas
- * carry the optional token `@workspace.activeWorld?` in their list filter, so
- * OpenRegister narrows the query itself and an unset world drops the filter.
+ * carry the optional token `@workspace.activeWorld?` under OpenRegister's
+ * `inOrEmpty` operator in their list filter (`WORLD_LENS`), so OpenRegister
+ * narrows the query itself to the world's rows plus the shared rows without a
+ * world, and an unset world drops the filter. A plain equality filter would
+ * hide the shared rows, which the spec keeps in every world.
  *
  * @spec openspec/specs/setting-management/spec.md
  */
@@ -22,6 +25,9 @@ export const WORLD_KEY = 'activeWorld'
 
 /** The list filter value every world-scoped list carries. */
 export const WORLD_FILTER = `@workspace.${WORLD_KEY}?`
+
+/** The `setting` filter every world-scoped list and count carries: the world's rows and the shared ones. */
+export const WORLD_LENS = Object.freeze({ inOrEmpty: WORLD_FILTER })
 
 /** The preferences API key the choice is stored under. */
 export const PREFERENCE_KEY = 'active-world'
@@ -63,21 +69,31 @@ export function applyWorld(bag, worldId) {
 	if (!bag || typeof bag !== 'object') {
 		return
 	}
-	const isRef = 'value' in bag
-	const next = { ...((isRef ? bag.value : bag) || {}) }
-	if (worldId) {
-		next[WORLD_KEY] = worldId
-	} else {
-		delete next[WORLD_KEY]
-	}
-	if (isRef) {
-		bag.value = next
+	if ('value' in bag) {
+		bag.value = withWorld(bag.value, worldId)
 		return
 	}
 	if (!worldId) {
 		delete bag[WORLD_KEY]
 	}
-	Object.assign(bag, next)
+	Object.assign(bag, withWorld(bag, worldId))
+}
+
+/**
+ * A copy of a workspace with the world set, or removed for all worlds.
+ *
+ * @param {object|undefined} workspace The workspace.
+ * @param {string} worldId The world UUID, or '' for all worlds.
+ * @return {object} The new workspace.
+ */
+function withWorld(workspace, worldId) {
+	const next = { ...(workspace || {}) }
+	if (worldId) {
+		next[WORLD_KEY] = worldId
+	} else {
+		delete next[WORLD_KEY]
+	}
+	return next
 }
 
 /**

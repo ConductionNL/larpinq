@@ -111,4 +111,65 @@ class LeafIntegrationsFragmentTest extends TestCase {
 			actual: $fragment
 		);
 	}//end testTheLeavesComeFromTheirOwnFragment()
+
+	/**
+	 * Only the leaf-integrations fragment declares talk, polls or deck: the
+	 * monolith and every other register file declare none of them (REQ-003).
+	 *
+	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-003-leaves-are-declared-via-a-register-fragment-not-the-monolith
+	 *
+	 * @return void
+	 */
+	public function testNoOtherRegisterFileDeclaresTheseLeaves(): void {
+		$settings = dirname(__DIR__, 3) . '/lib/Settings';
+		$files = array_merge([$settings . '/larpinq_register.json'], glob($settings . '/register.d/*.json'));
+		$this->assertGreaterThan(expected: 2, actual: count($files));
+
+		$declaring = [];
+		foreach ($files as $file) {
+			$register = json_decode((string)file_get_contents($file), true);
+			$this->assertIsArray(actual: $register, message: basename($file));
+			foreach (($register['components']['schemas'] ?? []) as $schema) {
+				$types = (array)($schema['configuration']['linkedTypes'] ?? []);
+				if (array_intersect(['talk', 'polls', 'deck'], $types) !== []) {
+					$declaring[] = basename($file);
+				}
+			}
+		}
+
+		$this->assertSame(expected: ['leaf-integrations.json', 'leaf-integrations.json'], actual: $declaring);
+	}//end testNoOtherRegisterFileDeclaresTheseLeaves()
+
+	/**
+	 * Neither the monolith nor any other fragment declares the talk, polls or deck leaves:
+	 * they come from leaf-integrations.json alone.
+	 *
+	 * @spec openspec/specs/leaf-integrations/spec.md#scenario-monolith-and-existing-fragments-untouched
+	 *
+	 * @return void
+	 */
+	public function testNoOtherRegisterFileDeclaresTheNewLeaves(): void {
+		$settings = dirname(__DIR__, 3) . '/lib/Settings';
+		$files    = array_merge([$settings . '/larpinq_register.json'], glob($settings . '/register.d/*.json'));
+		$checked  = 0;
+		foreach ($files as $file) {
+			if (basename($file) === 'leaf-integrations.json') {
+				continue;
+			}
+
+			$register = json_decode((string)file_get_contents($file), true);
+			foreach (['event', 'setting'] as $schema) {
+				$types = (array)($register['components']['schemas'][$schema]['configuration']['linkedTypes'] ?? []);
+				$this->assertSame(
+					expected: [],
+					actual: array_values(array_intersect($types, ['talk', 'polls', 'deck'])),
+					message: basename($file) . ' declares a leaf that belongs to leaf-integrations.json on ' . $schema
+				);
+			}
+
+			$checked++;
+		}
+
+		$this->assertGreaterThan(expected: 6, actual: $checked);
+	}//end testNoOtherRegisterFileDeclaresTheNewLeaves()
 }//end class

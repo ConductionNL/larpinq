@@ -148,52 +148,39 @@ The dashboard MUST have CSS infrastructure in place for future analytics widgets
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
 | DASH-030 | Dashboard MUST define `.dashboard-content` CSS class with centered layout (max-width 1000px) | MUST | Implemented |
-| DASH-031 | Dashboard MUST define `.most-searched-terms` grid layout for KPI cards (responsive: 1col default, 2col at 880px, 1col at 1024px, 2col at 1220px, 3col at 1590px) | MUST | Implemented |
+| DASH-031 | Dashboard MUST define `.most-searched-terms` grid layout for KPI cards (responsive: several columns on desktop, one column on a phone) | MUST | Implemented |
 | DASH-032 | Dashboard MUST define `.graphs` grid layout for chart containers (2 columns above 1800px, 1 column below 1800px) | MUST | Implemented |
 | DASH-033 | Dashboard MUST support both light and dark theme for card backgrounds | MUST | Implemented |
 | DASH-034 | Dashboard MUST support both `prefers-color-scheme` media queries (as default) AND Nextcloud's `body[data-theme-light]` / `body[data-theme-dark]` attribute selectors (as overrides) | MUST | Implemented |
-| DASH-035 | Card background colors MUST use rgba with appropriate opacity for each theme | MUST | Implemented |
+| DASH-035 | Card background colors MUST follow the active theme: dark under dark, light under light | MUST | Implemented |
 
 #### Scenario: Dashboard layout adapts to viewport
 
-@e2e exclude CSS grid column count requires computed-style inspection across multiple viewport widths; CSS unit tests via Jest/JSDOM cover the breakpoint rules without a full browser matrix
-
 - GIVEN the dashboard page is loaded
-- WHEN the viewport is wider than 1590px
-- THEN the KPI card grid MUST display 3 columns
-- WHEN the viewport is between 1220px and 1590px
-- THEN the KPI card grid MUST display 2 columns
-- WHEN the viewport is between 1024px and 1220px
-- THEN the KPI card grid MUST display 1 column
-- WHEN the viewport is between 880px and 1024px
-- THEN the KPI card grid MUST display 2 columns
-- WHEN the viewport is narrower than 880px
-- THEN the KPI card grid MUST display 1 column
+- WHEN the viewport is desktop width (1100px or wider)
+- THEN the KPI cards MUST sit side by side in more than one column
+- WHEN the viewport is phone width (600px)
+- THEN the KPI cards MUST stack in one column
 
 #### Scenario: Dashboard respects Nextcloud dark theme
 
-@e2e exclude CSS variable/rgba value assertions require computed-style inspection across theme states; CSS theming tested via Jest snapshots not browser E2E
-
 - GIVEN the user has set Nextcloud to dark mode (`body[data-theme-dark]`)
 - WHEN they view the dashboard
-- THEN card backgrounds MUST use `rgba(255, 255, 255, 0.1)` for visibility
+- THEN the dashboard cards MUST have a dark background, whatever the OS prefers
 
 #### Scenario: Dashboard respects Nextcloud light theme
 
-@e2e exclude CSS variable/rgba value assertions require computed-style inspection across theme states; CSS theming tested via Jest snapshots not browser E2E
-
 - GIVEN the user has set Nextcloud to light mode (`body[data-theme-light]`)
 - WHEN they view the dashboard
-- THEN card backgrounds MUST use `rgba(0, 0, 0, 0.07)` for visibility
+- THEN the dashboard cards MUST have a light background, whatever the OS prefers
 
 #### Scenario: Dashboard respects OS color scheme preference
-
-@e2e exclude prefers-color-scheme media query is not reliably settable in headless Playwright; OS media state tested via Jest/matchMedia mock
 
 - GIVEN no Nextcloud theme override is set
 - AND the OS prefers dark mode
 - WHEN the dashboard renders
-- THEN `prefers-color-scheme: dark` media query MUST apply dark card backgrounds
+- THEN the dashboard cards MUST have a dark background
+- AND with a light OS preference they MUST have a light one
 
 ---
 

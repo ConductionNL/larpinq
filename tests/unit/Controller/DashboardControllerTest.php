@@ -19,6 +19,8 @@ namespace OCA\Larpinq\Tests\Unit\Controller;
 
 use OCA\Larpinq\Controller\CallerAccess;
 use OCA\Larpinq\Controller\DashboardController;
+use OCA\Larpinq\Controller\SetupController;
+use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use OCP\AppFramework\Services\IInitialState;
@@ -27,6 +29,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * Tests for DashboardController.
@@ -50,6 +53,9 @@ class DashboardControllerTest extends TestCase {
 
 	/** @var array<string, string> The signed-in user's stored larpinq preferences, by IConfig key. */
 	private array $preferences = [];
+
+	/** @var DataResponse What the setup controller's status() answers. */
+	private DataResponse $setupStatus;
 
 	/** @var int How often the page read a stored preference. */
 	private int $preferenceReads = 0;
@@ -98,11 +104,22 @@ class DashboardControllerTest extends TestCase {
 			}
 		);
 
+		$config->method('getUserKeys')->willReturnCallback(
+			fn (string $uid, string $app): array => ($uid === 'anna' && $app === 'larpinq') ? array_keys($this->preferences) : []
+		);
+
+		$this->setupStatus = new DataResponse(['version' => 1, 'completed' => true, 'steps' => ['welcome' => ['done' => true]]]);
+		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup->method('status')->willReturnCallback(fn (): DataResponse => $this->setupStatus);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(SetupController::class)->willReturn($setup);
+
 		$this->controller = new DashboardController(
 			request: $this->createMock(originalClassName: IRequest::class),
 			initialState: $initialState,
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groupManager),
 			config: $config,
+			container: $container,
 		);
 	}
 
@@ -192,6 +209,27 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
+	 * Every stored preference travels as user_preferences, an empty object when none is stored, nothing signed out.
+	 *
+	 * @return void
+	 */
+	public function testEveryStoredPreferenceReachesThePageAsUserPreferences(): void {
+		$this->controller->page();
+		self::assertSame(expected: '{}', actual: json_encode($this->provided['user_preferences']['values']));
+
+		$this->preferences = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_columnsworlds' => '["name"]', 'pref_gone' => '', 'other' => 'x'];
+		$this->controller->page();
+		self::assertEquals(
+			expected: ['values' => (object)['cnsavedviewmenu' => '{"views":[]}', 'columnsworlds' => '["name"]']],
+			actual: $this->provided['user_preferences']
+		);
+
+		$this->signedIn = false;
+		$this->controller->page();
+		self::assertNull($this->provided['user_preferences']);
+	}
+
+	/**
 	 * A signed-out caller's page reads no stored preference at all.
 	 *
 	 * @return void
@@ -273,5 +311,37 @@ class DashboardControllerTest extends TestCase {
 		$result = $this->controller->page();
 
 		self::assertEmpty(actual: $result->getParams());
+	}
+
+	/**
+	 * An administrator's page carries the setup status document, so the shell skips the request.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesTheSetupStatus(): void {
+		$this->admin = true;
+		$this->controller->page();
+
+		self::assertSame(expected: ['version' => 1, 'completed' => true, 'steps' => ['welcome' => ['done' => true]]], actual: $this->provided['setup_status']);
+	}
+
+	/**
+	 * A player, nobody signed in and a failed read carry null: the shell asks the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testAnyoneElseOrAFailedReadCarriesNoSetupStatus(): void {
+		$this->controller->page();
+		self::assertNull(actual: $this->provided['setup_status']);
+
+		$this->admin    = true;
+		$this->signedIn = false;
+		$this->controller->page();
+		self::assertNull(actual: $this->provided['setup_status']);
+
+		$this->signedIn    = true;
+		$this->setupStatus = new DataResponse(['message' => 'no'], 500);
+		$this->controller->page();
+		self::assertNull(actual: $this->provided['setup_status']);
 	}
 }

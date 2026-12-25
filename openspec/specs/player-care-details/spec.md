@@ -36,6 +36,12 @@ The event page SHALL list the event's care records for game masters.
 - WHEN a game master opens the Care list of the event
 - THEN it shows Anna with "hazelnuts" and her emergency contact
 
+#### Scenario: A player reads no care record
+
+- GIVEN Anna's care record for "Winter Court 2026" exists
+- WHEN player Karel lists the event's care records
+- THEN he gets none of them
+
 ### Requirement: Event care records are erased after the event (REQ-PCE-003)
 
 Each event care record SHALL be due for destruction a set number of days

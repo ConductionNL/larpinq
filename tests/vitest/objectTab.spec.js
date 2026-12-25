@@ -29,27 +29,39 @@ describe('objectTab', () => {
 	})
 
 	it('prefers the prop', () => {
-		expect(idFor('characterId', {
-			objectId: 'prop-id',
-			cnObjectContext: { objectId: 'ctx-id' },
-			$route: { params: { id: 'route-id' } },
-		})).toBe('prop-id')
+		expect(
+			idFor('characterId', {
+				objectId: 'prop-id',
+				cnObjectContext: { objectId: 'ctx-id' },
+				$route: { params: { id: 'route-id' } },
+			}),
+		).toBe('prop-id')
 	})
 
 	it('falls back to the injected object context', () => {
-		expect(idFor('eventId', {
-			objectId: '',
-			cnObjectContext: { objectId: 'ctx-id' },
-			$route: { params: { id: 'route-id' } },
-		})).toBe('ctx-id')
+		expect(
+			idFor('eventId', {
+				objectId: '',
+				cnObjectContext: { objectId: 'ctx-id' },
+				$route: { params: { id: 'route-id' } },
+			}),
+		).toBe('ctx-id')
 	})
 
 	it('falls back to the route id, as a string', () => {
-		expect(idFor('eventId', { objectId: '', cnObjectContext: {}, $route: { params: { id: 42 } } })).toBe('42')
+		expect(
+			idFor('eventId', {
+				objectId: '',
+				cnObjectContext: {},
+				$route: { params: { id: 42 } },
+			}),
+		).toBe('42')
 	})
 
 	it('is empty without a prop, context or route', () => {
-		expect(idFor('eventId', { objectId: '', cnObjectContext: undefined })).toBe('')
+		expect(idFor('eventId', { objectId: '', cnObjectContext: undefined })).toBe(
+			'',
+		)
 	})
 })
 

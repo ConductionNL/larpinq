@@ -34,7 +34,11 @@ const WALKTHROUGH_KEY = 'walkthrough_completed_version'
  * @param password The account password.
  * @return A page of the signed-in context, on the page Nextcloud lands on.
  */
-export async function signedInPage(browser: Browser, username: string, password: string): Promise<Page> {
+export async function signedInPage(
+	browser: Browser,
+	username: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
@@ -48,9 +52,13 @@ export async function signedInPage(browser: Browser, username: string, password:
 	})
 	const page = await context.newPage()
 	await page.goto(`${BASE_URL}/index.php/login`)
-	const user = page.locator('input#user, input[name="user"], input[autocomplete="username"]').first()
+	const user = page
+		.locator('input#user, input[name="user"], input[autocomplete="username"]')
+		.first()
 	const pass = page
-		.locator('input#password, input[name="password"], input[autocomplete="current-password"]')
+		.locator(
+			'input#password, input[name="password"], input[autocomplete="current-password"]',
+		)
 		.first()
 	await user.waitFor({ state: 'visible', timeout: 30_000 })
 	const submit = page.locator('button[type="submit"]').first()
@@ -58,7 +66,9 @@ export async function signedInPage(browser: Browser, username: string, password:
 	await user.fill(username)
 	await pass.fill(password)
 	await submit.click()
-	await page.waitForURL((url) => LOGIN_PATH.test(url.pathname) === false, { timeout: 60_000 })
+	await page.waitForURL((url) => LOGIN_PATH.test(url.pathname) === false, {
+		timeout: 60_000,
+	})
 	await markFirstVisitSeen(page)
 	return page
 }
@@ -78,9 +88,19 @@ export async function signedInPage(browser: Browser, username: string, password:
  * @return Resolves when both preferences are written.
  */
 async function markFirstVisitSeen(page: Page): Promise<void> {
-	const headers = { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json', Accept: 'application/json' }
-	const preferences: Record<string, string> = { [WALKTHROUGH_KEY]: '999.0.0', 'support-dialog-seen': '1' }
+	const headers = {
+		'OCS-APIRequest': 'true',
+		'Content-Type': 'application/json',
+		Accept: 'application/json',
+	}
+	const preferences: Record<string, string> = {
+		[WALKTHROUGH_KEY]: '999.0.0',
+		'support-dialog-seen': '1',
+	}
 	for (const [key, value] of Object.entries(preferences)) {
-		await page.request.put(`${BASE_URL}/index.php/apps/larpinq/api/preferences/${key}`, { headers, data: { value } })
+		await page.request.put(
+			`${BASE_URL}/index.php/apps/larpinq/api/preferences/${key}`,
+			{ headers, data: { value } },
+		)
 	}
 }

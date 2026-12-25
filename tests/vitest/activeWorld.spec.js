@@ -20,6 +20,7 @@ import {
 	saveWorld,
 	WORLD_FILTER,
 	WORLD_KEY,
+	WORLD_LENS,
 	WORLD_SCOPED_PAGES,
 } from '../../src/services/activeWorld.js'
 
@@ -65,18 +66,20 @@ describe('the active-world lens on the lists', () => {
 
 	it('narrows every world-scoped index page in its list query and shows the switcher', () => {
 		for (const id of WORLD_SCOPED_PAGES) {
-			expect(pages[id].config.filter?.setting, id).toBe(WORLD_FILTER)
+			expect(pages[id].config.filter?.setting, id).toEqual(WORLD_LENS)
 			expect(pages[id].headerComponent, id).toBe('WorldSwitcher')
 		}
 		expect(WORLD_FILTER).toBe(`@workspace.${WORLD_KEY}?`)
+		// inOrEmpty keeps the shared rows (no world) in every world's lens.
+		expect(WORLD_LENS).toEqual({ inOrEmpty: WORLD_FILTER })
 	})
 
 	it('narrows the dashboard counts and lists of world-scoped schemas', () => {
 		for (const id of ['kpi-characters', 'kpi-events', 'kpi-items']) {
-			expect(widget(id).content.source.filter.setting, id).toBe(WORLD_FILTER)
+			expect(widget(id).content.source.filter.setting, id).toEqual(WORLD_LENS)
 		}
 		for (const id of ['recent-characters', 'upcoming-events']) {
-			expect(widget(id).content.filter.setting, id).toBe(WORLD_FILTER)
+			expect(widget(id).content.filter.setting, id).toEqual(WORLD_LENS)
 		}
 		expect(pages.Dashboard.actionsComponent).toBe('WorldSwitcherActions')
 	})
@@ -126,8 +129,34 @@ describe('applyWorld', () => {
 		expect(bag.value).toEqual({})
 	})
 
+	it('writes into and removes from a plain workspace object in place', () => {
+		const bag = { other: 1 }
+		applyWorld(bag, ALDMOOR)
+		expect(bag).toEqual({ other: 1, [WORLD_KEY]: ALDMOOR })
+		applyWorld(bag, '')
+		expect(bag).toEqual({ other: 1 })
+	})
+
 	it('ignores a missing bag', () => {
 		expect(() => applyWorld(null, ALDMOOR)).not.toThrow()
+	})
+
+	it('writes the world into a plain workspace object in place', () => {
+		const bag = { other: 1 }
+		applyWorld(bag, ALDMOOR)
+		expect(bag).toEqual({ other: 1, [WORLD_KEY]: ALDMOOR })
+	})
+
+	it('removes the world from a plain workspace object for all worlds', () => {
+		const bag = { other: 1, [WORLD_KEY]: ALDMOOR }
+		applyWorld(bag, '')
+		expect(bag).toEqual({ other: 1 })
+	})
+
+	it('starts a workspace ref holding null afresh', () => {
+		const bag = { value: null }
+		applyWorld(bag, ALDMOOR)
+		expect(bag.value).toEqual({ [WORLD_KEY]: ALDMOOR })
 	})
 })
 

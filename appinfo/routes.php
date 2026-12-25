@@ -56,6 +56,7 @@ $extra = [
 	// Who answered the feedback form (events-post-event-survey REQ-EPS-004).
 	['name' => 'eventFeedback#summary', 'url' => '/api/events/{id}/feedback', 'verb' => 'GET'],
 	['name' => 'characters#requirementReport', 'url' => '/api/characters/{id}/requirement-report', 'verb' => 'GET'],
+	['name' => 'characters#requirementCheck', 'url' => '/api/characters/{id}/requirement-check', 'verb' => 'POST'],
 	['name' => 'characterPurchases#buy', 'url' => '/api/characters/{id}/purchases', 'verb' => 'POST'],
 	['name' => 'characterResubmission#resubmit', 'url' => '/api/characters/{id}/resubmit', 'verb' => 'POST'],
 	['name' => 'characterStats#show', 'url' => '/api/characters/{id}/stats', 'verb' => 'GET'],

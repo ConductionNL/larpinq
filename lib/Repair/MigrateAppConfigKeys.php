@@ -181,17 +181,37 @@ class MigrateAppConfigKeys implements IRepairStep {
 			return;
 		}
 
+		$output->info($this->summary(tally: $this->migrateAll(keys: $keys)));
+	}//end run()
+
+	/**
+	 * Migrate every key and count what happened to each.
+	 *
+	 * @param array<int, string> $keys The old key names.
+	 *
+	 * @return array<string, int> Outcome => count.
+	 */
+	private function migrateAll(array $keys): array {
 		$tally = ['migrated' => 0, 'present' => 0, 'empty' => 0, 'reserved' => 0, 'failed' => 0];
 		foreach ($keys as $key) {
 			$tally[$this->migrateKey(key: $key)]++;
 		}
 
-		$output->info(
-			'MigrateAppConfigKeys: ' . $tally['migrated'] . ' key(s) migrated, ' . $tally['present']
+		return $tally;
+	}//end migrateAll()
+
+	/**
+	 * The one-line repair summary.
+	 *
+	 * @param array<string, int> $tally Outcome => count.
+	 *
+	 * @return string The summary line.
+	 */
+	private function summary(array $tally): string {
+		return 'MigrateAppConfigKeys: ' . $tally['migrated'] . ' key(s) migrated, ' . $tally['present']
 			. ' already present, ' . $tally['empty'] . ' had no value to migrate, '
-			. $tally['reserved'] . ' skipped as Nextcloud-reserved.'
-		);
-	}//end run()
+			. $tally['reserved'] . ' skipped as Nextcloud-reserved.';
+	}//end summary()
 
 	/**
 	 * Copy one key from the old namespace when the new one has no value for it.
@@ -205,6 +225,17 @@ class MigrateAppConfigKeys implements IRepairStep {
 			return 'reserved';
 		}
 
+		return $this->copyKey(key: $key);
+	}//end migrateKey()
+
+	/**
+	 * Copy one non-reserved key, logging instead of throwing.
+	 *
+	 * @param string $key The key name.
+	 *
+	 * @return string What happened: migrated, present, empty or failed.
+	 */
+	private function copyKey(string $key): string {
 		/* The two READS belong inside the try as much as the write does.
 		   A read that throws propagates out of run() and aborts the
 		   repair — and because this step also runs under <install>, an
@@ -213,17 +244,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 		   class's docblock promises ("every failure is logged and the
 		   loop continues"). One unreadable key is not worth an install. */
 		try {
-			$old = $this->appConfig->getValueString(self::OLD_APP_ID, $key, '');
-			if ($old === '') {
-				return 'empty';
-			}
-
-			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
-				return 'present';
-			}
-
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $old);
-			return 'migrated';
+			return $this->copyWhenAbsent(key: $key);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Larpinq: could not migrate one app config key; leaving it under the old namespace',
@@ -231,7 +252,28 @@ class MigrateAppConfigKeys implements IRepairStep {
 			);
 			return 'failed';
 		}//end try
-	}//end migrateKey()
+	}//end copyKey()
+
+	/**
+	 * Copy the old value over when the new namespace has none.
+	 *
+	 * @param string $key The key name.
+	 *
+	 * @return string migrated, present or empty.
+	 */
+	private function copyWhenAbsent(string $key): string {
+		$old = $this->appConfig->getValueString(self::OLD_APP_ID, $key, '');
+		if ($old === '') {
+			return 'empty';
+		}
+
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
+			return 'present';
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $old);
+		return 'migrated';
+	}//end copyWhenAbsent()
 
 	/**
 	 * Every key currently stored under the old app-config namespace.

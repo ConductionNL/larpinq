@@ -10,6 +10,7 @@
 
 import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
+import { failureOf } from './responseBody.js'
 
 /**
  * Fetch the events a player was checked in at.
@@ -24,20 +25,29 @@ export async function fetchPlayerAttendance(playerId) {
 		return { state: 'failed' }
 	}
 
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/players/${encodeURIComponent(playerId)}/attendance`,
-		),
-		{ headers: { requesttoken: getRequestToken(), Accept: 'application/json' } },
-	)
-	if (response.status === 403) {
-		return { state: 'refused' }
-	}
-	if (!response.ok) {
-		return { state: 'failed' }
+	const response = await fetch(attendanceUrl(playerId), {
+		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+	})
+	const failure = failureOf(response)
+	if (failure) {
+		return failure
 	}
 
 	return attendanceFrom(await response.json())
+}
+
+/**
+ * The attendance endpoint of one player.
+ *
+ * @param {string} playerId The player UUID.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/events-players/spec.md
+ */
+function attendanceUrl(playerId) {
+	return generateUrl(
+		`/apps/larpinq/api/players/${encodeURIComponent(playerId)}/attendance`,
+	)
 }
 
 /**

@@ -88,9 +88,17 @@ afterEach(() => {
 describe('admin storage form: computed', () => {
 	it('orders known object types as the board does and appends unknown ones', () => {
 		const self = component({
-			settings: { objectTypes: ['setting', 'zebra', 'item', 'character', 'alpha'] },
+			settings: {
+				objectTypes: ['setting', 'zebra', 'item', 'character', 'alpha'],
+			},
 		})
-		expect(self.orderedObjectTypes).toEqual(['character', 'item', 'setting', 'zebra', 'alpha'])
+		expect(self.orderedObjectTypes).toEqual([
+			'character',
+			'item',
+			'setting',
+			'zebra',
+			'alpha',
+		])
 	})
 
 	it('has no ordered types when the server sent none', () => {
@@ -147,23 +155,40 @@ describe('admin storage form: change handlers', () => {
 	it('clears register and schema when a type falls back to internal storage', () => {
 		const self = component({
 			configuration: {
-				item: { source: { value: 'internal' }, register: { value: '4' }, schema: { value: '18' } },
-				skill: { source: { value: 'openregister' }, register: { value: '4' }, schema: { value: '17' } },
+				item: {
+					source: { value: 'internal' },
+					register: { value: '4' },
+					schema: { value: '18' },
+				},
+				skill: {
+					source: { value: 'openregister' },
+					register: { value: '4' },
+					schema: { value: '17' },
+				},
 			},
 		})
 		self.handleSourceChange('item')
 		self.handleSourceChange('skill')
-		expect(self.configuration.item).toEqual({ source: { value: 'internal' }, register: null, schema: null })
+		expect(self.configuration.item).toEqual({
+			source: { value: 'internal' },
+			register: null,
+			schema: null,
+		})
 		expect(self.configuration.skill.register).toEqual({ value: '4' })
 		expect(self.configuration.skill.schema).toEqual({ value: '17' })
 	})
 
 	it('drops the schema when the register changes', () => {
 		const self = component({
-			configuration: { item: { register: { value: '9' }, schema: { value: '18' } } },
+			configuration: {
+				item: { register: { value: '9' }, schema: { value: '18' } },
+			},
 		})
 		self.handleRegisterChange('item')
-		expect(self.configuration.item).toEqual({ register: { value: '9' }, schema: null })
+		expect(self.configuration.item).toEqual({
+			register: { value: '9' },
+			schema: null,
+		})
 	})
 })
 
@@ -216,7 +241,11 @@ describe('admin storage form: save', () => {
 		const self = component({
 			message: 'old',
 			configuration: {
-				character: { source: { value: 'openregister' }, register: { value: '4' }, schema: { value: '17' } },
+				character: {
+					source: { value: 'openregister' },
+					register: { value: '4' },
+					schema: { value: '17' },
+				},
 			},
 		})
 
@@ -280,41 +309,5 @@ describe('admin storage form: re-import', () => {
 
 		self.onReimportError(undefined)
 		expect(self.message).toBe('Re-import failed')
-	})
-})
-
-describe('admin storage form: configuration load', () => {
-	it('keeps the error the server returned', async () => {
-		mockFetch({ ok: true, body: { error: 'No file' } })
-		const self = component()
-		self.loadSettings = vi.fn(async () => {})
-
-		await self.loadConfiguration()
-
-		expect(self.configurationResults).toEqual({ error: 'No file' })
-		expect(self.loadSettings).not.toHaveBeenCalled()
-		expect(self.loadingConfiguration).toBe(false)
-	})
-
-	it('reloads the settings after a successful load', async () => {
-		mockFetch({ ok: true, body: {} })
-		const self = component()
-		self.loadSettings = vi.fn(async () => {})
-
-		await self.loadConfiguration()
-
-		expect(self.configurationResults).toEqual({ success: true })
-		expect(self.loadSettings).toHaveBeenCalledTimes(1)
-		expect(self.loadingConfiguration).toBe(false)
-	})
-
-	it('reports a failed request', async () => {
-		mockFetch({ reject: new Error('timeout') })
-		const self = component()
-
-		await self.loadConfiguration()
-
-		expect(self.configurationResults).toEqual({ error: 'Failed to load configuration: timeout' })
-		expect(self.loadingConfiguration).toBe(false)
 	})
 })

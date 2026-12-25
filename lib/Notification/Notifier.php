@@ -86,13 +86,7 @@ class Notifier implements INotifier {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FeedbackDelivery::subjectText() is a pure text helper.
 	 */
 	public function prepare(INotification $notification, string $languageCode): INotification {
-		$subject = $notification->getSubject();
-		if ($notification->getApp() !== AppIdentity::APP_ID
-			|| in_array($subject, [FeedbackDelivery::SUBJECT_INVITATION, FeedbackDelivery::SUBJECT_REMINDER], true) === false
-		) {
-			throw new UnknownNotificationException();
-		}
-
+		$subject = $this->ownSubject(notification: $notification);
 		$l      = $this->l10nFactory->get(AppIdentity::APP_ID, $languageCode);
 		$params = $notification->getSubjectParameters();
 		$text   = FeedbackDelivery::subjectText(l: $l, event: (string)($params['event'] ?? ''), reminder: $subject === FeedbackDelivery::SUBJECT_REMINDER);
@@ -106,5 +100,25 @@ class Notifier implements INotifier {
 
 		return $notification;
 	}//end prepare()
+
+	/**
+	 * The subject of a notification this app prepares.
+	 *
+	 * @param INotification $notification The notification.
+	 *
+	 * @return string The subject: the feedback invitation or reminder.
+	 *
+	 * @throws UnknownNotificationException When it is another app's or another subject.
+	 */
+	private function ownSubject(INotification $notification): string {
+		$subject = $notification->getSubject();
+		if ($notification->getApp() !== AppIdentity::APP_ID
+			|| in_array($subject, [FeedbackDelivery::SUBJECT_INVITATION, FeedbackDelivery::SUBJECT_REMINDER], true) === false
+		) {
+			throw new UnknownNotificationException();
+		}
+
+		return $subject;
+	}//end ownSubject()
 
 }//end class

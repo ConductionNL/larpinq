@@ -23,17 +23,38 @@ export async function fetchCharacterStats(characterId) {
 		return null
 	}
 
-	const response = await fetch(
-		generateUrl(
-			`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/stats`,
-		),
-		{ headers: { requesttoken: getRequestToken(), Accept: 'application/json' } },
-	)
+	const response = await fetch(statsUrl(characterId), {
+		headers: { requesttoken: getRequestToken(), Accept: 'application/json' },
+	})
 	if (!response.ok) {
 		return null
 	}
+	return sheetOf(await response.json())
+}
 
-	const body = await response.json()
+/**
+ * The stats endpoint of one character.
+ *
+ * @param {string} characterId The character UUID.
+ * @return {string} The URL.
+ *
+ * @spec openspec/specs/character-management/spec.md
+ */
+function statsUrl(characterId) {
+	return generateUrl(
+		`/apps/larpinq/api/characters/${encodeURIComponent(characterId)}/stats`,
+	)
+}
+
+/**
+ * The stat sheet of a loaded response.
+ *
+ * @param {object} body The response body.
+ * @return {{abilities: Array<object>, xp: object|null}} The sheet.
+ *
+ * @spec openspec/specs/character-management/spec.md
+ */
+function sheetOf(body) {
 	return {
 		abilities: Array.isArray(body?.abilities) ? body.abilities : [],
 		xp: body?.xp ?? null,
@@ -92,7 +113,9 @@ export function hasModifiers(ability) {
  */
 export function xpHistory(sheet) {
 	const history = sheet?.xp?.history
-	return Array.isArray(history) ? history.filter((line) => line && typeof line === 'object') : []
+	return Array.isArray(history)
+		? history.filter((line) => line && typeof line === 'object')
+		: []
 }
 
 /**

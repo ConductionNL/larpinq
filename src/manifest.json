@@ -22,7 +22,7 @@
 				"loadAction": "load-demo-data",
 				"title": "Load example data?",
 				"required": false,
-				"body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install."
+				"body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install."
 			},
 			{
 				"id": "done",
@@ -343,7 +343,7 @@
 								"register": "larpinq",
 								"schema": "character",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -360,7 +360,7 @@
 								"register": "larpinq",
 								"schema": "larping_event",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -377,7 +377,7 @@
 								"register": "larpinq",
 								"schema": "larping_item",
 								"metric": "count",
-								"filter": { "setting": "@workspace.activeWorld?" }
+								"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } }
 							}
 						}
 					},
@@ -422,7 +422,7 @@
 						"content": {
 							"register": "larpinq",
 							"schema": "character",
-							"filter": { "setting": "@workspace.activeWorld?" },
+							"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 							"sort": { "field": "created", "dir": "desc" },
 							"limit": 6,
 							"rowRoute": "CharacterDetail",
@@ -446,7 +446,7 @@
 							"schema": "larping_event",
 							"filter": {
 								"startDate[gte]": "@today",
-								"setting": "@workspace.activeWorld?"
+								"setting": { "inOrEmpty": "@workspace.activeWorld?" }
 							},
 							"sort": { "field": "startDate", "dir": "asc" },
 							"limit": 6,
@@ -598,7 +598,7 @@
 			"title": "Characters",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "character",
 				"allowExport": true,
@@ -666,6 +666,32 @@
 						"target": "OverrideRequirementDialog",
 						"label": "Override a requirement",
 						"icon": "ShieldAccountOutline",
+						"visibleWhen": {
+							"endpoint": "/apps/larpinq/api/characters/game-master-access",
+							"field": "allowed",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "add-skill",
+						"type": "open-modal",
+						"target": "AddSkillDialog",
+						"label": "Add a skill",
+						"icon": "Plus",
+						"visibleWhen": {
+							"endpoint": "/apps/larpinq/api/characters/game-master-access",
+							"field": "allowed",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "remove-skill",
+						"type": "open-modal",
+						"target": "RemoveSkillDialog",
+						"label": "Remove a skill",
+						"icon": "MinusCircleOutline",
 						"visibleWhen": {
 							"endpoint": "/apps/larpinq/api/characters/game-master-access",
 							"field": "allowed",
@@ -879,6 +905,7 @@
 								"type",
 								"status",
 								"approved",
+								"rejectionReason",
 								"gold",
 								"silver",
 								"copper",
@@ -1207,7 +1234,7 @@
 			"title": "Abilities",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "ability",
 				"allowExport": true,
@@ -1362,7 +1389,7 @@
 			"title": "Skills",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "larping_skill",
 				"allowExport": true,
@@ -1498,7 +1525,7 @@
 			"title": "Items",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "larping_item",
 				"columnOverrides": { "name": { "widget": "translatedName" } },
@@ -1618,7 +1645,7 @@
 			"title": "Conditions",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "condition",
 				"allowExport": true,
@@ -1722,7 +1749,7 @@
 			"title": "Effects",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"register": "larpinq",
 				"schema": "effect",
 				"allowExport": true,
@@ -1896,7 +1923,7 @@
 			"title": "Events",
 			"headerComponent": "WorldSwitcher",
 			"config": {
-				"filter": { "setting": "@workspace.activeWorld?" },
+				"filter": { "setting": { "inOrEmpty": "@workspace.activeWorld?" } },
 				"sortKey": "startDate",
 				"sortOrder": "asc",
 				"quickFilters": [
@@ -2555,10 +2582,19 @@
 			"_note": "The page id and route stay `Settings` / `/settings`: they are deep-link surface and the persisted OpenRegister property is still `setting`. Only the user-visible TITLE is renamed to `Worlds` — see the SettingDetail _note below for why.",
 			"title": "Worlds",
 			"config": {
+				"defaultOrder": "-@self.created",
 				"register": "larpinq",
 				"schema": "setting",
 				"allowExport": true,
 				"showMassImport": false,
+				"showDeleteAction": false,
+				"showMassDelete": false,
+				"actions": [
+					"builtin:view",
+					"builtin:edit",
+					"builtin:copy",
+					{ "id": "delete-world", "label": "Delete", "icon": "TrashCanOutline", "handler": "larpinqDeleteWorld" }
+				],
 				"headerActions": [
 					{ "id": "export-campaign", "label": "Export campaign", "icon": "DatabaseExport", "handler": "larpinqExportCampaign" },
 					{ "id": "import-campaign", "label": "Import campaign", "icon": "DatabaseImport", "handler": "larpinqImportCampaign" }

@@ -57,6 +57,12 @@
 					{{ t('larpinq', 'Configure your Larpinq settings here.') }}
 				</p>
 			</NcAppSettingsSection>
+			<NcAppSettingsSection
+				v-if="isAdmin"
+				id="configuration"
+				:name="t('larpinq', 'Configuration')">
+				<ConfigurationSection />
+			</NcAppSettingsSection>
 		</template>
 	</CnAppRoot>
 </template>
@@ -80,10 +86,7 @@
 // without it now fails loudly at BUILD time instead of degrading at runtime.
 // The spec's "absence MUST NOT crash" contract still holds: the composable
 // itself returns a no-op fallback when no provider is mounted.
-import {
-	CnAppRoot,
-	useTenantContext,
-} from '@conduction/nextcloud-vue'
+import { CnAppRoot, useTenantContext } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { translate as ncT } from '@nextcloud/l10n'
 import { NcAppSettingsSection } from '@nextcloud/vue'
@@ -96,6 +99,11 @@ import { centsAmount } from './services/centsAmount.js'
 import { invoiceDownloadLabel } from './services/invoiceDownload.js'
 import { setObjectStoreTenantUuid, useObjectStore } from './store/modules/object.js'
 
+// The Configuration section of the settings dialog, loaded when an admin opens it.
+const ConfigurationSection = defineAsyncComponent(
+	() => import('./components/ConfigurationSection.vue'),
+)
+
 /**
  * The object sidebar, loaded the first time a detail page opens it.
  *
@@ -107,9 +115,10 @@ import { setObjectStoreTenantUuid, useObjectStore } from './store/modules/object
  *
  * @spec openspec/specs/app-manifest/spec.md
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 /**
@@ -148,7 +157,11 @@ function detailRouteParent(route) {
  * @return {boolean} True for a detail route.
  */
 function isDetailRoute(route) {
-	return Boolean(route) && /:|\//.test(route.path) && hasFilledParam(route.params || {})
+	return (
+		Boolean(route)
+		&& /:|\//.test(route.path)
+		&& hasFilledParam(route.params || {})
+	)
 }
 
 /**
@@ -171,6 +184,7 @@ export default {
 	components: {
 		CnAppRoot,
 		CnObjectSidebar,
+		ConfigurationSection,
 		NcAppSettingsSection,
 	},
 
@@ -276,13 +290,22 @@ export default {
 			// (larpinq-adopt-or-abstractions, Phase 3). `checkinQr` shows an
 			// accepted registration's check-in code as a QR code (events-qr-checkin).
 			// `age` marks a date that lies too long in the past (communication-help-desk, REQ-CHD-002).
-			cellWidgets: { translatedName: TranslatedNameCell, checkinQr: RegistrationQrCode, age: AgeCell },
+			cellWidgets: {
+				translatedName: TranslatedNameCell,
+				checkinQr: RegistrationQrCode,
+				age: AgeCell,
+			},
+
 			// Column formatters an index column names with `formatter`.
 			// `invoiceDownload` words an invoice link cell as "Download invoice"
 			// instead of the URL (registration-payments-through-shillinq REQ-RPS-006).
 			// `cents` shows an amount stored in cents as money, such as the part
 			// paid from credit (registration-cancel-transfer-refund REQ-RCT-005).
-			formatters: { invoiceDownload: invoiceDownloadLabel, cents: centsAmount },
+			formatters: {
+				invoiceDownload: invoiceDownloadLabel,
+				cents: centsAmount,
+			},
+
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
@@ -304,6 +327,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the user is an administrator: re-import is an admin action,
+		 * so only they see the Configuration section.
+		 *
+		 * @return {boolean} True for an administrator.
+		 *
+		 * @spec openspec/specs/user-settings/spec.md#requirement-settings-dialog
+		 */
+		isAdmin() {
+			return window.OC?.isUserAdmin?.() === true
+		},
+
 		/**
 		 * @spec exclude Trivial passthrough of window.OC.currentUser.permissions
 		 * to CnAppRoot — reads framework global, no business logic.

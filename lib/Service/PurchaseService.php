@@ -90,18 +90,12 @@ class PurchaseService implements PurchaseServiceInterface {
 			throw new PurchaseRefusedException(message: 'This item has no price', status: 409);
 		}
 
-		$world = (string)($character['setting'] ?? '');
-		if ($world !== '' && (string)($item['setting'] ?? '') !== $world) {
-			throw new PurchaseRefusedException(message: 'This item belongs to another world', status: 409);
-		}
-
 		$items = $this->ids(value: $character['items'] ?? []);
-		if (in_array($this->idOf(object: $item, fallback: $itemId), $items, true) === true) {
-			throw new PurchaseRefusedException(message: 'The character already carries this item', status: 409);
-		}
+		$id    = $this->idOf(object: $item, fallback: $itemId);
+		$this->assertBuyable(character: $character, item: $item, carried: in_array($id, $items, true));
 
 		$paid = $this->pay(character: $character, price: $price);
-		$paid['items'] = array_merge($items, [$this->idOf(object: $item, fallback: $itemId)]);
+		$paid['items'] = array_merge($items, [$id]);
 
 		$uuid = $this->idOf(object: $character, fallback: '');
 		unset($paid['@self']);
@@ -111,6 +105,28 @@ class PurchaseService implements PurchaseServiceInterface {
 		// not hold (private notes) are not mistaken for a change they make.
 		return $this->fetcher->saveObjectWithAppAuthority(objectType: 'character', data: $paid, uuid: $uuid);
 	}//end buy()
+
+	/**
+	 * Refuse an item of another world, and one the character already carries.
+	 *
+	 * @param array<string,mixed> $character The buyer.
+	 * @param array<string,mixed> $item The item.
+	 * @param bool $carried Whether the character already carries it.
+	 *
+	 * @return void
+	 *
+	 * @throws PurchaseRefusedException 409.
+	 */
+	private function assertBuyable(array $character, array $item, bool $carried): void {
+		$world = (string)($character['setting'] ?? '');
+		if ($world !== '' && (string)($item['setting'] ?? '') !== $world) {
+			throw new PurchaseRefusedException(message: 'This item belongs to another world', status: 409);
+		}
+
+		if ($carried === true) {
+			throw new PurchaseRefusedException(message: 'The character already carries this item', status: 409);
+		}
+	}//end assertBuyable()
 
 	/**
 	 * The price of an item, or null when it has none.

@@ -154,8 +154,8 @@ describe('the World page action', () => {
 		expect(REGISTRY).toMatch(
 			/CopyWorldDialog: \{\s*kind: 'modal',\s*component: CopyWorldDialog,/,
 		)
-		expect(REGISTRY).toContain(
-			"import CopyWorldDialog from './dialogs/CopyWorldDialog.vue'",
+		expect(REGISTRY).toMatch(
+			/const CopyWorldDialog = lazyComponent\(\s*\(\) => import\('\.\/dialogs\/CopyWorldDialog\.vue'\),/,
 		)
 	})
 

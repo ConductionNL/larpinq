@@ -40,12 +40,10 @@ afterEach(() => {
 
 describe('RegistrationQrCode', () => {
 	it('reads and draws the code of an accepted registration', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce({
-				ok: true,
-				json: async () => ({ checkinCode: CODE }),
-			})
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ checkinCode: CODE }),
+		})
 		const self = cell({ id: REG, status: 'accepted', checkinCode: '*****XY2' })
 
 		await RegistrationQrCode.watch.acceptedId.handler.call(self, self.acceptedId)

@@ -129,24 +129,52 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	 * @throws TicketChoiceRefusedException When a choice is not allowed.
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UnchangedChoice holds pure rules.
 	 */
 	public function choose(array $new, ?array $old): array {
 		$before = ($old ?? []);
 		if ($old !== null && $this->choicesOf(registration: $new) === $this->choicesOf(registration: $before)) {
-			return $this->keptLines(new: $new, old: $before);
+			return UnchangedChoice::keptLines(new: $new, old: $before);
 		}
 
-		[$ticketId, $optionIds, $code] = $this->choicesOf(registration: $new);
-		if ($ticketId === '' && $optionIds === [] && $code === '') {
-			return $this->noLines(new: $new);
+		if ($this->choicesOf(registration: $new) === ['', [], '']) {
+			return UnchangedChoice::noLines(new: $new);
 		}
 
-		$eventId = (string)($new['event'] ?? '');
+		$this->holdEvent(eventId: (string)($new['event'] ?? ''));
+		return $this->pricedChanges(new: $new, before: $before);
+	}//end choose()
+
+	/**
+	 * Hold the event's places while a choice is priced.
+	 *
+	 * @param string $eventId The event.
+	 *
+	 * @return void
+	 *
+	 * @throws TicketChoiceRefusedException When the event is busy.
+	 */
+	private function holdEvent(string $eventId): void {
 		if ($this->registrations->hold(eventId: $eventId) === false) {
 			throw new TicketChoiceRefusedException('The event is busy. Try again in a moment.');
 		}
+	}//end holdEvent()
 
-		$codeRow = $this->catalog->matchCode(eventId: $eventId, code: $code, registration: $new, keptCode: (string)($before['accessCode'] ?? ''));
+	/**
+	 * The priced lines of a new choice: its ticket, its options and the discount code that applies.
+	 *
+	 * @param array<string, mixed> $new    The registration as it will be stored.
+	 * @param array<string, mixed> $before The stored registration, empty on create.
+	 *
+	 * @return array<string, mixed> The fields to write.
+	 *
+	 * @throws TicketChoiceRefusedException When a ticket or option cannot be chosen.
+	 */
+	private function pricedChanges(array $new, array $before): array {
+		[$ticketId, $optionIds, $code] = $this->choicesOf(registration: $new);
+
+		$codeRow = $this->catalog->matchCode(eventId: (string)($new['event'] ?? ''), code: $code, holder: $this->holderOf(new: $new, before: $before));
 		$choice = (new TicketChoice(registration: $new, stored: $before))->withCode(codeRow: $codeRow);
 		$lines = [];
 		if ($ticketId !== '') {
@@ -154,7 +182,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 		}
 
 		return $this->changes(lines: array_merge($lines, $this->optionLines(choice: $choice, optionIds: $optionIds)), codeRow: $codeRow);
-	}//end choose()
+	}//end pricedChanges()
 
 	/**
 	 * The fields to set from checked lines and the matched code.
@@ -225,6 +253,18 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	}//end codeState()
 
 	/**
+	 * The registration a code is matched for, and the code it already keeps.
+	 *
+	 * @param array<string, mixed> $new The registration as it will be saved.
+	 * @param array<string, mixed> $before The stored registration.
+	 *
+	 * @return array{registrationId: string, keptCode: string}
+	 */
+	private function holderOf(array $new, array $before): array {
+		return ['registrationId' => (string)($new['id'] ?? ''), 'keptCode' => (string)($before['accessCode'] ?? '')];
+	}//end holderOf()
+
+	/**
 	 * The code row a typed code matches for this registration.
 	 *
 	 * @param array<string, mixed> $registration The registration.
@@ -238,8 +278,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 		return $this->catalog->matchCode(
 			eventId: (string)($registration['event'] ?? ''),
 			code: $code,
-			registration: $registration,
-			keptCode: (string)($registration['accessCode'] ?? '')
+			holder: ['registrationId' => (string)($registration['id'] ?? ''), 'keptCode' => (string)($registration['accessCode'] ?? '')]
 		);
 	}//end matchedCode()
 
@@ -315,43 +354,6 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	}//end choicesOf()
 
 	/**
-	 * Unchanged choices keep their lines and code, whatever a client sent.
-	 *
-	 * @param array<string, mixed> $new The registration as it will be.
-	 * @param array<string, mixed> $old The registration as stored.
-	 *
-	 * @return array<string, mixed> The fields to set.
-	 */
-	private function keptLines(array $new, array $old): array {
-		$changes = [];
-		if (($new['lines'] ?? null) !== ($old['lines'] ?? null)) {
-			$changes['lines'] = (array)($old['lines'] ?? []);
-		}
-
-		if (isset($old['accessCode']) === true && ($new['accessCode'] ?? null) !== $old['accessCode']) {
-			$changes['accessCode'] = $old['accessCode'];
-		}
-
-		return $changes;
-	}//end keptLines()
-
-	/**
-	 * Without choices there are no lines, whatever a client sent.
-	 *
-	 * @param array<string, mixed> $new The registration as it will be.
-	 *
-	 * @return array<string, mixed> The fields to set.
-	 */
-	private function noLines(array $new): array {
-		if (empty($new['lines']) === true) {
-			return [];
-		}
-
-		return ['lines' => []];
-	}//end noLines()
-
-
-	/**
 	 * The price line of the chosen ticket type, checked.
 	 *
 	 * @param TicketChoice $choice The choice under check.
@@ -376,6 +378,22 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			return $kept;
 		}
 
+		$this->assertTicketAvailable(choice: $choice, ticket: $ticket);
+
+		return $this->line(kind: 'ticket', row: $ticket);
+	}//end ticketLine()
+
+	/**
+	 * Refuse a ticket type that is not on sale or is full.
+	 *
+	 * @param TicketChoice         $choice The choice under check.
+	 * @param array<string, mixed> $ticket The ticket type row.
+	 *
+	 * @return void
+	 *
+	 * @throws TicketChoiceRefusedException When it may not be chosen.
+	 */
+	private function assertTicketAvailable(TicketChoice $choice, array $ticket): void {
 		if ($this->catalog->onSale(ticket: $ticket) === false) {
 			throw new TicketChoiceRefusedException('This ticket type is not on sale now.');
 		}
@@ -385,8 +403,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 			throw new TicketChoiceRefusedException('This ticket type is full.');
 		}
 
-		return $this->line(kind: 'ticket', row: $ticket);
-	}//end ticketLine()
+	}//end assertTicketAvailable()
 
 	/**
 	 * The price lines of the chosen options, checked.
@@ -401,26 +418,39 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	private function optionLines(TicketChoice $choice, array $optionIds): array {
 		$lines = [];
 		foreach ($optionIds as $optionId) {
-			$option = $this->catalog->find(objectType: 'registrationoption', eventId: $choice->eventId(), id: $optionId);
-			if ($option === null) {
-				throw new TicketChoiceRefusedException('This option is not offered for this event.');
-			}
-
-			$kept = $choice->keptLine(kind: 'option', ref: $optionId);
-			if ($kept !== null) {
-				$lines[] = $kept;
-				continue;
-			}
-
-			if ($this->places->optionFull(option: $option, registration: $choice->registration) === true) {
-				throw new TicketChoiceRefusedException('This option is full.');
-			}
-
-			$lines[] = $this->line(kind: 'option', row: $option);
+			$lines[] = $this->optionLine(choice: $choice, optionId: $optionId);
 		}
 
 		return $lines;
 	}//end optionLines()
+
+	/**
+	 * One option's price line: the kept line, or the option as listed now.
+	 *
+	 * @param TicketChoice $choice   The choice being built.
+	 * @param string       $optionId The option id.
+	 *
+	 * @return array<string,mixed> The line.
+	 *
+	 * @throws TicketChoiceRefusedException When the option may not be chosen.
+	 */
+	private function optionLine(TicketChoice $choice, string $optionId): array {
+		$option = $this->catalog->find(objectType: 'registrationoption', eventId: $choice->eventId(), id: $optionId);
+		if ($option === null) {
+			throw new TicketChoiceRefusedException('This option is not offered for this event.');
+		}
+
+		$kept = $choice->keptLine(kind: 'option', ref: $optionId);
+		if ($kept !== null) {
+			return $kept;
+		}
+
+		if ($this->places->optionFull(option: $option, registration: $choice->registration) === true) {
+			throw new TicketChoiceRefusedException('This option is full.');
+		}
+
+		return $this->line(kind: 'option', row: $option);
+	}//end optionLine()
 
 
 	/**

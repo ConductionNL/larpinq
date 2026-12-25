@@ -73,6 +73,42 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class ServiceContractRegistrar {
 
 	/**
+	 * Contract interface to implementation, registered as service aliases.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	private const ALIASES = [
+		CharacterConnectionGuardInterface::class => CharacterConnectionGuard::class,
+		CharacterStatSheetInterface::class => CharacterStatSheet::class,
+		CheckinByCodeInterface::class => CheckinByCode::class,
+		CustomFieldGuardInterface::class => CustomFieldGuard::class,
+		DemoDataServiceInterface::class => DemoDataService::class,
+		DocuDeskPdfRendererInterface::class => DocuDeskPdfRenderer::class,
+		EventCareRecordsInterface::class => EventCareRecords::class,
+		EventFeedbackServiceInterface::class => EventFeedbackService::class,
+		IdListNormaliserInterface::class => IdListNormaliser::class,
+		PaymentFollowUpInterface::class => PaymentFollowUp::class,
+		PaymentLeafInterface::class => PaymentLeaf::class,
+		PlayerAttendanceServiceInterface::class => PlayerAttendanceService::class,
+		PortalAssertionVerifierInterface::class => PortalAssertionVerifier::class,
+		PurchaseServiceInterface::class => PurchaseService::class,
+		RegisterObjectFetcherInterface::class => RegisterObjectFetcher::class,
+		RegistrationChangeServiceInterface::class => RegistrationChangeService::class,
+		RegistrationPaymentServiceInterface::class => RegistrationPaymentService::class,
+		RegistrationServiceInterface::class => RegistrationService::class,
+		RegistrationSettlementInterface::class => RegistrationSettlement::class,
+		RegistrationWriteCheckInterface::class => RegistrationWriteCheck::class,
+		SettingsServiceInterface::class => SettingsService::class,
+		SignupFormBindingInterface::class => SignupFormBinding::class,
+		SkillRequirementServiceInterface::class => SkillRequirementService::class,
+		TicketChoiceServiceInterface::class => TicketChoiceService::class,
+		TransferOffersInterface::class => TransferOffers::class,
+		UniqueHolderConflictFinderInterface::class => UniqueHolderConflictFinder::class,
+		WorldCopyServiceInterface::class => WorldCopyService::class,
+		XpAwardBatchServiceInterface::class => XpAwardBatchService::class,
+	];
+
+	/**
 	 * Alias every contract to its implementation.
 	 *
 	 * @param IRegistrationContext $context Registration context
@@ -82,33 +118,8 @@ final class ServiceContractRegistrar {
 	 * @spec exclude Structural contract wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(CharacterConnectionGuardInterface::class, CharacterConnectionGuard::class);
-		$context->registerServiceAlias(CharacterStatSheetInterface::class, CharacterStatSheet::class);
-		$context->registerServiceAlias(CheckinByCodeInterface::class, CheckinByCode::class);
-		$context->registerServiceAlias(CustomFieldGuardInterface::class, CustomFieldGuard::class);
-		$context->registerServiceAlias(DemoDataServiceInterface::class, DemoDataService::class);
-		$context->registerServiceAlias(DocuDeskPdfRendererInterface::class, DocuDeskPdfRenderer::class);
-		$context->registerServiceAlias(EventCareRecordsInterface::class, EventCareRecords::class);
-		$context->registerServiceAlias(EventFeedbackServiceInterface::class, EventFeedbackService::class);
-		$context->registerServiceAlias(IdListNormaliserInterface::class, IdListNormaliser::class);
-		$context->registerServiceAlias(PaymentFollowUpInterface::class, PaymentFollowUp::class);
-		$context->registerServiceAlias(PaymentLeafInterface::class, PaymentLeaf::class);
-		$context->registerServiceAlias(PlayerAttendanceServiceInterface::class, PlayerAttendanceService::class);
-		$context->registerServiceAlias(PortalAssertionVerifierInterface::class, PortalAssertionVerifier::class);
-		$context->registerServiceAlias(PurchaseServiceInterface::class, PurchaseService::class);
-		$context->registerServiceAlias(RegisterObjectFetcherInterface::class, RegisterObjectFetcher::class);
-		$context->registerServiceAlias(RegistrationChangeServiceInterface::class, RegistrationChangeService::class);
-		$context->registerServiceAlias(RegistrationPaymentServiceInterface::class, RegistrationPaymentService::class);
-		$context->registerServiceAlias(RegistrationServiceInterface::class, RegistrationService::class);
-		$context->registerServiceAlias(RegistrationSettlementInterface::class, RegistrationSettlement::class);
-		$context->registerServiceAlias(RegistrationWriteCheckInterface::class, RegistrationWriteCheck::class);
-		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
-		$context->registerServiceAlias(SignupFormBindingInterface::class, SignupFormBinding::class);
-		$context->registerServiceAlias(SkillRequirementServiceInterface::class, SkillRequirementService::class);
-		$context->registerServiceAlias(TicketChoiceServiceInterface::class, TicketChoiceService::class);
-		$context->registerServiceAlias(TransferOffersInterface::class, TransferOffers::class);
-		$context->registerServiceAlias(UniqueHolderConflictFinderInterface::class, UniqueHolderConflictFinder::class);
-		$context->registerServiceAlias(WorldCopyServiceInterface::class, WorldCopyService::class);
-		$context->registerServiceAlias(XpAwardBatchServiceInterface::class, XpAwardBatchService::class);
+		foreach (self::ALIASES as $interface => $implementation) {
+			$context->registerServiceAlias($interface, $implementation);
+		}
 	}//end register()
 }//end class

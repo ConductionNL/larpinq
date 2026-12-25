@@ -100,6 +100,26 @@ class ConfigFileLoaderService {
 		$appPath = $this->appManager->getAppPath(AppIdentity::APP_ID);
 		$absoluteFilePath = $appPath . self::REGISTER_FILE;
 
+		$data = $this->readJsonFile(absoluteFilePath: $absoluteFilePath);
+
+		// ADR-037: deep-merge modular register fragments over the monolith so
+		// concurrent same-app builds add disjoint fragment files instead of
+		// editing this shared document.
+		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
+
+		return $data;
+	}//end loadConfigurationFile()
+
+	/**
+	 * Read and decode the JSON configuration file.
+	 *
+	 * @param string $absoluteFilePath The file to read.
+	 *
+	 * @return array<string, mixed> The decoded data.
+	 *
+	 * @throws RuntimeException When the file is missing, unreadable or not a JSON object.
+	 */
+	private function readJsonFile(string $absoluteFilePath): array {
 		if (file_exists($absoluteFilePath) === false) {
 			throw new RuntimeException("Configuration file not found: {$absoluteFilePath}");
 		}
@@ -115,13 +135,8 @@ class ConfigFileLoaderService {
 			throw new RuntimeException('Invalid JSON in configuration file: ' . json_last_error_msg());
 		}
 
-		// ADR-037: deep-merge modular register fragments over the monolith so
-		// concurrent same-app builds add disjoint fragment files instead of
-		// editing this shared document.
-		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
-
 		return $data;
-	}//end loadConfigurationFile()
+	}//end readJsonFile()
 
 	/**
 	 * Deep-merge every lib/Settings/register.d/*.json fragment over the monolith.
@@ -152,12 +167,25 @@ class ConfigFileLoaderService {
 			$signatureParts[] = basename($fragmentFile) . ':' . md5($fragment['content']);
 		}
 
-		if (empty($signatureParts) === false) {
-			$this->fragmentSignature = substr(md5(implode('|', $signatureParts)), 0, 12);
-		}
+		$this->fragmentSignature = $this->signatureOf(parts: $signatureParts);
 
 		return $data;
 	}//end mergeRegisterFragments()
+
+	/**
+	 * The short signature of the merged fragments, empty when there are none.
+	 *
+	 * @param array<int, string> $parts One `file:hash` entry per merged fragment.
+	 *
+	 * @return string The signature.
+	 */
+	private function signatureOf(array $parts): string {
+		if ($parts === []) {
+			return '';
+		}
+
+		return substr(md5(implode('|', $parts)), 0, 12);
+	}//end signatureOf()
 
 	/**
 	 * The register fragment files, in a deterministic order so the signature
@@ -224,28 +252,34 @@ class ConfigFileLoaderService {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-33
 	 */
 	private static function deepMergeConfig(array $base, array $overlay): array {
-		$baseIsList = array_is_list($base);
-		$overlayIsList = array_is_list($overlay);
-
 		// Two list arrays concatenate.
-		if ($baseIsList === true && $overlayIsList === true) {
+		if (array_is_list($base) === true && array_is_list($overlay) === true) {
 			return array_merge($base, $overlay);
 		}
 
 		foreach ($overlay as $key => $value) {
-			if (array_key_exists($key, $base) === true
-				&& is_array($base[$key]) === true
-				&& is_array($value) === true
-			) {
-				$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
-				continue;
-			}
-
-			$base[$key] = $value;
-		}//end foreach
+			$base[$key] = self::mergeValue(base: $base, key: $key, value: $value);
+		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * Merge one overlay value onto the base entry under the same key.
+	 *
+	 * @param array<mixed> $base  The base array.
+	 * @param mixed        $key   The overlay key.
+	 * @param mixed        $value The overlay value.
+	 *
+	 * @return mixed The merged array when both sides are arrays, else the overlay value.
+	 */
+	private static function mergeValue(array $base, mixed $key, mixed $value): mixed {
+		if (is_array($value) === true && is_array($base[$key] ?? null) === true) {
+			return self::deepMergeConfig(base: $base[$key], overlay: $value);
+		}
+
+		return $value;
+	}//end mergeValue()
 
 	/**
 	 * Get the signature of the merged register fragments from the last load.

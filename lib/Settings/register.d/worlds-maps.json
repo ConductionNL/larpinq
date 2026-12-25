@@ -13,7 +13,7 @@
         "slug": "larping_world_map",
         "title": "World map",
         "icon": "MapOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "summary": "An uploaded map of a world, with pins that link to its lore",
         "description": "A map image a game master uploads for one world. Players see a map only when it is meant for players; game masters see every map. Pins on the map point at places and link to lore pages.",
         "type": "object",
@@ -35,6 +35,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this map belongs to"
           },

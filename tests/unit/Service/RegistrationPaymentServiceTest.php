@@ -69,7 +69,8 @@ class RegistrationPaymentServiceTest extends TestCase {
 		$this->assertSame(expected: ['3', 'registration', self::ANNA_REG], actual: [$create['register'], $create['schema'], $create['objectId']]);
 		$this->assertSame(expected: 120.0, actual: $create['payload']['amount'], message: 'the sum of the lines, in currency units');
 		$this->assertSame(expected: 'EUR', actual: $create['payload']['currency']);
-		$this->assertSame(expected: 'other', actual: $create['payload']['requestType']);
+		$this->assertSame(expected: 'event-fee', actual: $create['payload']['requestType']);
+		$this->assertSame(expected: 'WC26-0001', actual: $create['payload']['paymentReference'], message: 'the reference shillinq matches a bank line by');
 		$this->assertSame(expected: '2026-11-20T00:00:00+00:00', actual: $create['payload']['dueAt']);
 		$this->assertSame(expected: ['name' => 'Anna', 'email' => 'anna@example.org'], actual: $create['payload']['debtor']);
 		$this->assertStringContainsString(needle: 'WC26-0001', haystack: $create['payload']['description']);

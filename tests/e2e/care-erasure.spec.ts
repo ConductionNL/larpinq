@@ -37,7 +37,10 @@ import { postInInitialState } from './workflows/fixtures.ts'
 const RUN = `erase${Date.now().toString(36)}`
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 const OBJECTS = `${OR_OBJECTS_API}/larpinq`
 const ARCHIVAL = `${BASE_URL}/index.php/apps/openregister/api/archival`
 const CARE = 'larping_event_care_record'
@@ -56,8 +59,16 @@ let listId = ''
  * @param data The object.
  * @return The new id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await postInInitialState(admin, `${OBJECTS}/${schema}`, data, JSON_HEADERS)
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await postInInitialState(
+		admin,
+		`${OBJECTS}/${schema}`,
+		data,
+		JSON_HEADERS,
+	)
 	expect(res.ok(), await res.text()).toBe(true)
 	const json = await res.json()
 	const id = String(json?.id ?? json?.['@self']?.id)
@@ -75,12 +86,18 @@ async function listsHolding(uuid: string): Promise<string[]> {
 	const res = await admin.get(`${ARCHIVAL}/destruction-lists`, { headers: OCS })
 	expect(res.ok(), await res.text()).toBe(true)
 	const body = await res.json()
-	expect(body.configured, 'OpenRegister has a destruction-list register').toBe(true)
+	expect(body.configured, 'OpenRegister has a destruction-list register').toBe(
+		true,
+	)
 	const found: string[] = []
-	for (const row of (body.results ?? [])) {
-		const detail = await admin.get(`${ARCHIVAL}/destruction-lists/${row.uuid}`, { headers: OCS })
+	for (const row of body.results ?? []) {
+		const detail = await admin.get(`${ARCHIVAL}/destruction-lists/${row.uuid}`, {
+			headers: OCS,
+		})
 		if (!detail.ok()) continue
-		const objects = ((await detail.json())?.objects ?? []) as Array<{ uuid?: string }>
+		const objects = ((await detail.json())?.objects ?? []) as Array<{
+			uuid?: string
+		}>
 		if (objects.some((entry) => entry.uuid === uuid)) {
 			found.push(String(row.uuid))
 		}
@@ -104,7 +121,11 @@ test.beforeAll(async () => {
 		endDate: new Date(Date.now() - 38 * DAY).toISOString(),
 		careRetentionDays: 30,
 	})
-	const pastRegistration = await create('larping_registration', { event: pastEvent, player: playerId, status: 'accepted' })
+	const pastRegistration = await create('larping_registration', {
+		event: pastEvent,
+		player: playerId,
+		status: 'accepted',
+	})
 	dueId = await create(CARE, {
 		event: pastEvent,
 		registration: pastRegistration,
@@ -120,7 +141,11 @@ test.beforeAll(async () => {
 		endDate: new Date(Date.now() + 7 * DAY).toISOString(),
 		careRetentionDays: 30,
 	})
-	const nextRegistration = await create('larping_registration', { event: nextEvent, player: playerId, status: 'accepted' })
+	const nextRegistration = await create('larping_registration', {
+		event: nextEvent,
+		player: playerId,
+		status: 'accepted',
+	})
 	futureId = await create(CARE, {
 		event: nextEvent,
 		registration: nextRegistration,
@@ -139,6 +164,7 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
+// @e2e openspec/specs/player-care-details/spec.md#a-month-after-winter-court
 test('a care record past its erase date is put on a destruction list', async () => {
 	runBackgroundJobs()
 	let lists = await listsHolding(dueId)
@@ -151,21 +177,33 @@ test('a care record past its erase date is put on a destruction list', async () 
 		})
 		expect(res.status(), await res.text()).toBe(201)
 		const body = await res.json()
-		const refused = ((body.refused ?? []) as Array<{ uuid?: string }>).map((row) => row.uuid)
-		expect(refused, 'the record due in the future is not eligible').toContain(futureId)
+		const refused = ((body.refused ?? []) as Array<{ uuid?: string }>).map(
+			(row) => row.uuid,
+		)
+		expect(refused, 'the record due in the future is not eligible').toContain(
+			futureId,
+		)
 		lists = await listsHolding(dueId)
 	}
-	expect(lists.length, 'the due record is on a destruction list').toBeGreaterThan(0)
+	expect(lists.length, 'the due record is on a destruction list').toBeGreaterThan(
+		0,
+	)
 	listId = lists[0]
-	expect(await listsHolding(futureId), 'the record due in the future is on no list').toEqual([])
+	expect(
+		await listsHolding(futureId),
+		'the record due in the future is on no list',
+	).toEqual([])
 })
 
 test('after approval the record is destroyed and a certificate names the list', async () => {
 	expect(listId, 'a list from the previous test').not.toBe('')
-	const approve = await admin.post(`${ARCHIVAL}/destruction-lists/${listId}/approve`, {
-		headers: JSON_HEADERS,
-		data: { action: 'approve_all' },
-	})
+	const approve = await admin.post(
+		`${ARCHIVAL}/destruction-lists/${listId}/approve`,
+		{
+			headers: JSON_HEADERS,
+			data: { action: 'approve_all' },
+		},
+	)
 	expect(approve.ok(), await approve.text()).toBe(true)
 
 	runBackgroundJobs()
@@ -175,9 +213,14 @@ test('after approval the record is destroyed and a certificate names the list', 
 	const kept = await admin.get(`${OBJECTS}/${CARE}/${futureId}`, { headers: OCS })
 	expect(kept.ok(), 'the copy due in the future is kept').toBe(true)
 
-	const certificates = await admin.get(`${ARCHIVAL}/certificates?destructionList=${listId}`, { headers: OCS })
+	const certificates = await admin.get(
+		`${ARCHIVAL}/certificates?destructionList=${listId}`,
+		{ headers: OCS },
+	)
 	expect(certificates.ok(), await certificates.text()).toBe(true)
 	const body = await certificates.json()
 	expect(body.total, 'a destruction certificate for the list').toBeGreaterThan(0)
-	expect(body.missing ?? [], 'no executed list without its certificate').toEqual([])
+	expect(body.missing ?? [], 'no executed list without its certificate').toEqual(
+		[],
+	)
 })

@@ -282,6 +282,7 @@ class CharactersControllerTest extends TestCase {
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $result);
 		self::assertSame(expected: 404, actual: $result->getStatus());
+		self::assertSame(expected: 'Template not found', actual: $result->getData()['error']);
 	}
 
 	/**
@@ -612,12 +613,79 @@ class CharactersControllerTest extends TestCase {
 			->willReturn(['id' => 'char-1', 'name' => 'Fighter', 'skills' => []]);
 
 		$report = ['valid' => true, 'requirements' => [], 'budget' => ['ok' => true], 'dependents' => []];
-		$this->requirementService->method('validate')->willReturn($report);
+		// The stored character is checked with no old state, so every skill it holds is evaluated.
+		$this->requirementService->expects(self::once())
+			->method('validate')
+			->with(['id' => 'char-1', 'name' => 'Fighter', 'skills' => []], [])
+			->willReturn($report);
 
 		$result = $this->controller->requirementReport('00000000-0000-0000-0000-000000000007');
 
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $result);
 		self::assertSame(expected: 200, actual: $result->getStatus());
 		self::assertSame(expected: $report, actual: $result->getData());
+	}
+
+	/**
+	 * The requirement check validates the posted selection against the stored character.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+	 */
+	public function testRequirementCheckValidatesThePendingSelection(): void {
+		$stored = ['id' => 'char-1', 'name' => 'Page', 'skills' => ['basic']];
+		$this->objectFetcher->method('getObject')->willReturn($stored);
+
+		$result = ['valid' => false, 'requirements' => [['type' => 'requiredSkill', 'status' => 'unmet']], 'budget' => ['ok' => true]];
+		// The candidate swaps in the posted skills (blank ids dropped); the stored character is the old state.
+		$this->requirementService->expects(self::once())
+			->method('validate')
+			->with(['skills' => ['basic', 'advanced'], 'id' => 'char-1', 'name' => 'Page'], $stored)
+			->willReturn($result);
+
+		$response = $this->controller->requirementCheck('00000000-0000-0000-0000-000000000008', ['basic', '', 'advanced']);
+
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: $result, actual: $response->getData());
+	}
+
+	/**
+	 * The requirement check answers 404 for a character the caller cannot read, and validates nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+	 */
+	public function testRequirementCheckReturns404ForAnUnreadableCharacter(): void {
+		$this->objectFetcher->method('getObject')->willThrowException(new DoesNotExistException('no such character'));
+		$this->requirementService->expects(self::never())->method('validate');
+
+		$response = $this->controller->requirementCheck('00000000-0000-0000-0000-000000000009', ['advanced']);
+
+		self::assertSame(expected: 404, actual: $response->getStatus());
+	}
+
+	/**
+	 * The requirement check refuses an anonymous caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+	 */
+	public function testRequirementCheckReturns401WhenNotAuthenticated(): void {
+		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous->method('getUser')->willReturn(null);
+		$controller = new CharactersController(
+			appName: 'larpinq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			objectFetcher: $this->objectFetcher,
+			pdfRenderer: $this->pdfRenderer,
+			callerAccess: new CallerAccess(userSession: $anonymous, groupManager: $this->groupManager),
+			requirementService: $this->requirementService,
+		);
+		$this->requirementService->expects(self::never())->method('validate');
+
+		self::assertSame(expected: 401, actual: $controller->requirementCheck('00000000-0000-0000-0000-00000000000a', [])->getStatus());
 	}
 }

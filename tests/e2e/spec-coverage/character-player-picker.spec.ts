@@ -20,7 +20,12 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { runBackgroundJobs } from '../_background-jobs.ts'
 import { BASE_URL } from '../_base-url.ts'
-import { FixtureLedger, fixtureName, newApi, OR_BASE } from '../workflows/fixtures.ts'
+import {
+	FixtureLedger,
+	fixtureName,
+	newApi,
+	OR_BASE,
+} from '../workflows/fixtures.ts'
 
 const BASE = '/apps/larpinq'
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
@@ -42,8 +47,14 @@ const lancelot = fixtureName('Sir Lancelot')
  * @param {object} body The object.
  * @return {Promise<object>} The created object.
  */
-async function make(slug: string, body: Record<string, unknown>): Promise<Record<string, any>> {
-	const res = await api.post(`${OR_BASE}/larpinq/${slug}`, { headers: JSON_HEADERS, data: body })
+async function make(
+	slug: string,
+	body: Record<string, unknown>,
+): Promise<Record<string, any>> {
+	const res = await api.post(`${OR_BASE}/larpinq/${slug}`, {
+		headers: JSON_HEADERS,
+		data: body,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const created = await res.json()
 	ledger.track(slug, String(created.id))
@@ -54,32 +65,51 @@ test.beforeAll(async () => {
 	api = await newApi()
 	const created = await api.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
 		headers: OCS,
-		form: { userid: alice.username, password: alice.password, 'groups[]': 'larpers' },
+		form: {
+			userid: alice.username,
+			password: alice.password,
+			'groups[]': 'larpers',
+		},
 	})
 	expect(created.status()).toBe(200)
 	asAlice = await request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: alice.username, password: alice.password, send: 'always' },
+		httpCredentials: {
+			username: alice.username,
+			password: alice.password,
+			send: 'always',
+		},
 	})
-	ids.alice = (await make('player', { name: aliceName, userUid: alice.username })).id
+	ids.alice = (
+		await make('player', { name: aliceName, userUid: alice.username })
+	).id
 })
 
 test.afterAll(async () => {
 	for (const slug of ['character', 'player']) {
 		for (const id of ledger.ids(slug)) {
-			await api.delete(`${OR_BASE}/larpinq/${slug}/${id}`, { headers: JSON_HEADERS }).catch(() => undefined)
+			await api
+				.delete(`${OR_BASE}/larpinq/${slug}/${id}`, {
+					headers: JSON_HEADERS,
+				})
+				.catch(() => undefined)
 		}
 	}
-	await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${alice.username}`, { headers: OCS })
+	await api.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${alice.username}`, {
+		headers: OCS,
+	})
 	await asAlice?.dispose()
 	await api.dispose()
 })
 
 test.describe.serial('a character names its player', () => {
 	// TC-3
-	test('ownerUid is derived from the linked player\'s Nextcloud user', async () => {
-		const character = await make('character', { name: lancelot, ocName: ids.alice })
+	test("ownerUid is derived from the linked player's Nextcloud user", async () => {
+		const character = await make('character', {
+			name: lancelot,
+			ocName: ids.alice,
+		})
 		ids.lancelot = character.id
 		expect(character.ocName).toBe(ids.alice)
 		expect(character.ownerUid).toBe(alice.username)
@@ -97,16 +127,24 @@ test.describe.serial('a character names its player', () => {
 		expect(res.ok(), await res.text()).toBe(true)
 
 		runBackgroundJobs()
-		const notifications = await asAlice.get('/ocs/v2.php/apps/notifications/api/v2/notifications', { headers: OCS })
+		const notifications = await asAlice.get(
+			'/ocs/v2.php/apps/notifications/api/v2/notifications',
+			{ headers: OCS },
+		)
 		expect(notifications.status()).toBe(200)
-		const subjects = ((await notifications.json()).ocs.data as Array<{ subject: string }>).map((n) => n.subject)
+		const subjects = (
+			(await notifications.json()).ocs.data as Array<{ subject: string }>
+		).map((n) => n.subject)
 		expect(subjects.some((s) => s.includes(lancelot))).toBe(true)
 	})
 
 	// TC-6
 	test('a character whose player reference resolves to nothing is approved without error', async () => {
 		// A uuid no player answers to: OpenRegister refuses a non-uuid ocName.
-		const legacy = await make('character', { name: fixtureName('Legacy knight'), ocName: '00000000-0000-4000-8000-00000000dead' })
+		const legacy = await make('character', {
+			name: fixtureName('Legacy knight'),
+			ocName: '00000000-0000-4000-8000-00000000dead',
+		})
 		const res = await api.patch(`${OR_BASE}/larpinq/character/${legacy.id}`, {
 			headers: JSON_HEADERS,
 			data: { approved: 'approved' },
@@ -118,9 +156,14 @@ test.describe.serial('a character names its player', () => {
 })
 
 // TC-1, TC-2, TC-7
-test('the create form picks the player from a list, hides ownerUid and shows approval as a switch', async ({ page }) => {
+test('the create form picks the player from a list, hides ownerUid and shows approval as a switch', async ({
+	page,
+}) => {
 	await page.goto(`${BASE}/characters`)
-	const add = page.locator('.app-content button').filter({ hasText: /Add Character/i }).first()
+	const add = page
+		.locator('.app-content button')
+		.filter({ hasText: /Add Character/i })
+		.first()
 	await expect(add).toBeVisible({ timeout: 30_000 })
 	await add.click()
 	const dialog = page.locator('[role="dialog"]').first()
@@ -135,7 +178,10 @@ test('the create form picks the player from a list, hides ownerUid and shows app
 test('a character created from the form is not approved', async ({ page }) => {
 	const name = fixtureName('Form knight')
 	await page.goto(`${BASE}/characters`)
-	const add = page.locator('.app-content button').filter({ hasText: /Add Character/i }).first()
+	const add = page
+		.locator('.app-content button')
+		.filter({ hasText: /Add Character/i })
+		.first()
 	await expect(add).toBeVisible({ timeout: 30_000 })
 	await add.click()
 	const dialog = page.locator('[role="dialog"]').first()
@@ -148,7 +194,10 @@ test('a character created from the form is not approved', async ({ page }) => {
 	await dialog.getByRole('button', { name: 'Create' }).click()
 	await expect(dialog).toBeHidden({ timeout: 15_000 })
 
-	const found = await api.get(`${OR_BASE}/larpinq/character?name=${encodeURIComponent(name)}`, { headers: JSON_HEADERS })
+	const found = await api.get(
+		`${OR_BASE}/larpinq/character?name=${encodeURIComponent(name)}`,
+		{ headers: JSON_HEADERS },
+	)
 	const rows = (await found.json()).results as Array<Record<string, any>>
 	expect(rows).toHaveLength(1)
 	ledger.track('character', String(rows[0].id))

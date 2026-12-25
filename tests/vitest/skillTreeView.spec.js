@@ -49,7 +49,10 @@ const SKILLS = [
 function view(state = {}) {
 	const vm = { ...SkillTree.data(), ...state }
 	for (const [name, getter] of Object.entries(SkillTree.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), enumerable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			enumerable: true,
+		})
 	}
 	for (const [name, method] of Object.entries(SkillTree.methods)) {
 		vm[name] = method.bind(vm)
@@ -118,7 +121,10 @@ describe('SkillTree nodes', () => {
 	it('arranges the nodes in tiers with the prerequisite first', () => {
 		const vm = view({ skills: SKILLS, selectedSetting: { value: 'fantasy' } })
 
-		expect(vm.tiers.map((tier) => tier.map((n) => n.id))).toEqual([['s1'], ['s2']])
+		expect(vm.tiers.map((tier) => tier.map((n) => n.id))).toEqual([
+			['s1'],
+			['s2'],
+		])
 	})
 })
 
@@ -133,8 +139,10 @@ describe('SkillTree requirement report', () => {
 		expect(globalThis.fetch).not.toHaveBeenCalled()
 	})
 
-	it('loads the selected character\'s report with the OCS headers', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) })
+	it("loads the selected character's report with the OCS headers", async () => {
+		globalThis.fetch = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) })
 		const vm = view({ selectedCharacter: { value: '7' } })
 
 		await vm.onCharacterChange()
@@ -147,7 +155,8 @@ describe('SkillTree requirement report', () => {
 	})
 
 	it('degrades a refused or failed report to an uncoloured tree and warns', async () => {
-		globalThis.fetch = vi.fn()
+		globalThis.fetch = vi
+			.fn()
 			.mockResolvedValueOnce({ ok: false, status: 403 })
 			.mockRejectedValueOnce(new Error('offline'))
 		const vm = view({ selectedCharacter: { value: '7' } })
@@ -180,12 +189,95 @@ describe('SkillTree lifecycle', () => {
 		const unsubscribed = []
 		store = { unsubscribe: (handle) => unsubscribed.push(handle) }
 		const unwatch = vi.fn()
-		const vm = view({ liveHandles: ['h1', 'h2'], liveActive: true, liveUnwatch: unwatch, liveEpoch: 3 })
+		const vm = view({
+			liveHandles: ['h1', 'h2'],
+			liveActive: true,
+			liveUnwatch: unwatch,
+			liveEpoch: 3,
+		})
 
 		vm.releaseLiveSubscriptions()
 
 		expect(unsubscribed).toEqual(['h1', 'h2'])
 		expect(unwatch).toHaveBeenCalledTimes(1)
-		expect([vm.liveHandles, vm.liveActive, vm.liveUnwatch, vm.liveEpoch]).toEqual([[], false, null, 4])
+		expect([
+			vm.liveHandles,
+			vm.liveActive,
+			vm.liveUnwatch,
+			vm.liveEpoch,
+		]).toEqual([[], false, null, 4])
+	})
+})
+
+describe('SkillTree live refresh', () => {
+	it("copies the store's fresh skill and character collections into the view", () => {
+		const fresh = {
+			skill: [{ id: 's9', name: 'Archery' }],
+			character: [{ id: 'c9', name: 'Robin' }],
+		}
+		const vm = view({ skills: SKILLS, characters: [] })
+
+		vm.syncFromStore({ getCollection: (type) => fresh[type] })
+
+		expect(vm.skills).toEqual(fresh.skill)
+		expect(vm.characters).toEqual(fresh.character)
+	})
+
+	it('keeps the local copies when the store holds no list for a type', () => {
+		const characters = [{ id: 'c1', name: 'Aria' }]
+		const vm = view({ skills: SKILLS, characters })
+
+		vm.syncFromStore({ getCollection: () => undefined })
+
+		expect(vm.skills).toBe(SKILLS)
+		expect(vm.characters).toBe(characters)
+	})
+})
+
+describe('SkillTree node detail', () => {
+	it('selects a node, and deselects it on a second click', () => {
+		const vm = view()
+
+		vm.selectNode({ id: 's2' })
+		expect(vm.selectedNodeId).toBe('s2')
+		vm.selectNode({ id: 's3' })
+		expect(vm.selectedNodeId).toBe('s3')
+		vm.selectNode({ id: 's3' })
+		expect(vm.selectedNodeId).toBeNull()
+	})
+
+	it('says whether a node declares any kind of requirement', () => {
+		const vm = view()
+		const none = {
+			requiredSkills: [],
+			requiredStats: [],
+			requiredConditions: [],
+			requiredEffects: [],
+		}
+
+		expect(vm.hasAnyRequirement(none)).toBe(false)
+		expect(vm.hasAnyRequirement({ ...none, requiredSkills: ['s1'] })).toBe(true)
+		expect(vm.hasAnyRequirement({ ...none, requiredStats: [{}] })).toBe(true)
+		expect(vm.hasAnyRequirement({ ...none, requiredConditions: ['c'] })).toBe(
+			true,
+		)
+		expect(vm.hasAnyRequirement({ ...none, requiredEffects: ['e'] })).toBe(true)
+	})
+
+	it('labels and colours each state, an unknown state as Unknown', () => {
+		const vm = view({ t: (app, key) => `${app}:${key}` })
+
+		expect(
+			['owned', 'available', 'locked', 'unknown', 'bogus'].map((state) => [
+				vm.stateLabel(state),
+				vm.stateVariant(state),
+			]),
+		).toEqual([
+			['larpinq:Owned', 'success'],
+			['larpinq:Available', 'primary'],
+			['larpinq:Locked', 'error'],
+			['larpinq:Unknown', 'default'],
+			['larpinq:Unknown', 'default'],
+		])
 	})
 })

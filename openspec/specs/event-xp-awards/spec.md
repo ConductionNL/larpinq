@@ -70,6 +70,8 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards and effects combine in deterministic order
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testSkillEffectEventEffectAndAwardCombineInOrder (phpunit)
+
 - GIVEN character "Veteran" with a skill effect "XP Cost -10", an event effect "+2 XP", and an xpAward of 5
 - WHEN stats are calculated
 - THEN the audit order on XP MUST be: skill effect, event effect, then the xpAward
@@ -77,12 +79,16 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Dangling award references are skipped gracefully
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testDanglingAwardReferencesAreSkippedGracefully (phpunit)
+
 - GIVEN an xpAward whose event no longer exists and another whose character no longer exists
 - WHEN stats are calculated
 - THEN the award with the missing event MUST still count for its character (provenance, not validity)
 - AND the award whose character is missing MUST be ignored without error
 
 #### Scenario: Awards feed the skill-purchase budget
+
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testAwardsFeedTheSkillPurchaseBudget (phpunit)
 
 - GIVEN `skill-requirement-enforcement` is active and character "Novice" has computed XP 5 from awards
 - WHEN the GM assigns a skill carrying effect "XP Cost -5"
@@ -120,8 +126,6 @@ presentation only.
 
 #### Scenario: A player cannot read other awards through the objects API
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
-
 - GIVEN player-user "carol" is not in the GM group and owns no award
 - WHEN carol GETs an xpAward via the OpenRegister objects API
 - THEN OpenRegister MUST refuse the read
@@ -135,6 +139,8 @@ presentation only.
 - AND her XP and the budget her skill choices are checked against MUST count both
 
 #### Scenario: A player's stat sheet of someone else's character counts no hidden awards
+
+@e2e exclude covered by tests/unit/Service/OwnXpAwardsReadTest.php::testAnotherPlayersAwardsStayHidden (phpunit)
 
 - GIVEN player-user "carol" can read character "Oswin", which "dave" plays, and it has an award
 - WHEN carol views Oswin's stat sheet

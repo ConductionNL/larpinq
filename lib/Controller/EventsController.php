@@ -273,9 +273,10 @@ class EventsController extends Controller {
 	}//end recordAttendance()
 
 	/**
-	 * Check a participant in by the code of their registration (GM-only).
+	 * Check a participant in by the code of their registration.
 	 *
-	 * The game master check runs first; then the code, and only the code, is
+	 * Game masters, admins and stewards may check people in (REQ-ASR-003), as
+	 * on the attendance endpoint. That check runs first; then the code, and only the code, is
 	 * read from the body. `200 {status: checked-in, name, character}` on a
 	 * first use, `200 {status: already, at, by}` on a second, `409
 	 * {status: not-accepted}` for a registration that is not accepted, and
@@ -288,11 +289,12 @@ class EventsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-stewards-check-in-by-scanning-or-typing-a-code-req-eqc-003
+	 * @spec openspec/specs/staff-roles/spec.md#requirement-stewards-check-people-in-req-asr-003
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
 	public function checkinByCode(string $id): JSONResponse {
-		[$actingUid, $denied] = $this->callerAccess->resolveGameMaster();
+		[$actingUid, $denied] = $this->callerAccess->resolveCheckIn();
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -341,6 +343,20 @@ class EventsController extends Controller {
 			return $invalid;
 		}
 
+		return $this->rosterRefusal(id: $id, request: $request);
+	}//end attendanceRefusal()
+
+	/**
+	 * Why the roster refuses an attendance change: no such event, not a
+	 * confirmed participant, or a status the participant cannot move to.
+	 *
+	 * @param string                      $id      The event UUID.
+	 * @param array{0: string, 1: string} $request The character and the status asked for.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the roster allows it.
+	 */
+	private function rosterRefusal(string $id, array $request): ?JSONResponse {
+		[$characterId, $status] = $request;
 		$event = $this->rosterService->getEvent(eventId: $id);
 		if ($event === null) {
 			return new JSONResponse(data: ['error' => 'Event not found'], statusCode: 404);
@@ -355,7 +371,7 @@ class EventsController extends Controller {
 		}
 
 		return null;
-	}//end attendanceRefusal()
+	}//end rosterRefusal()
 
 	/**
 	 * The response for a recorded attendance, or the 424 when attendance storage is missing.

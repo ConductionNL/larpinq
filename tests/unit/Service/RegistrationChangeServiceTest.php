@@ -160,7 +160,7 @@ class RegistrationChangeServiceTest extends TestCase {
 		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'accepted', more: ['submitterUid' => 'joris']);
 		$this->world->signedIn = 'joris';
 
-		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: 'Mila');
+		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
 
 		$joris = $this->world->registration(id: self::JORIS_REG);
 		$this->assertNotSame(expected: '', actual: (string)($joris['bookingGroup'] ?? ''), message: 'the booker gets a booking group');
@@ -187,13 +187,29 @@ class RegistrationChangeServiceTest extends TestCase {
 
 		foreach ([['anna', 'Mila', '', 403], ['joris', ' ', '', 422], ['joris', '', PaymentWorld::ANNA, 403]] as [$uid, $name, $player, $status]) {
 			try {
-				$this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: $uid, name: $name, playerId: $player);
+				$this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: $uid, participant: ['name' => $name, 'player' => $player]);
 				$this->fail(message: "adding {$name}{$player} as {$uid} must be refused");
 			} catch (RegistrationChangeRefusedException $e) {
 				$this->assertSame(expected: $status, actual: $e->getStatus());
 			}
 		}
 	}//end testOnlyTheBookerAddsParticipants()
+
+	/**
+	 * A cancelled booking takes no new participants, not even from its booker.
+	 *
+	 * @return void
+	 */
+	public function testACancelledBookingTakesNoNewParticipants(): void {
+		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'cancelled', more: ['submitterUid' => 'joris']);
+
+		try {
+			$this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
+			$this->fail(message: 'a cancelled booking must refuse a new participant');
+		} catch (RegistrationChangeRefusedException $e) {
+			$this->assertSame(expected: 403, actual: $e->getStatus());
+		}
+	}//end testACancelledBookingTakesNoNewParticipants()
 
 	/**
 	 * A player the booker booked before is added again by id, without a new player.
@@ -205,10 +221,10 @@ class RegistrationChangeServiceTest extends TestCase {
 	public function testTheBookerAddsAPlayerTheyBookedBefore(): void {
 		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'accepted', more: ['submitterUid' => 'joris']);
 		$this->world->signedIn = 'joris';
-		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: 'Mila');
+		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
 		$players = count($this->world->store->objects['player']);
 
-		$again = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: '', playerId: (string)$mila['player']);
+		$again = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => '', 'player' => (string)$mila['player']]);
 
 		$this->assertSame(expected: $mila['player'], actual: $again['player']);
 		$this->assertSame(expected: $mila['bookingGroup'], actual: $again['bookingGroup']);
@@ -223,7 +239,7 @@ class RegistrationChangeServiceTest extends TestCase {
 	 */
 	public function testMilasPaidFeeBecomesCredit(): void {
 		$this->world->seedRegistration(id: self::JORIS_REG, player: self::JORIS, status: 'accepted', more: ['submitterUid' => 'joris']);
-		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', name: 'Mila');
+		$mila = $this->world->changes()->addParticipant(registrationId: self::JORIS_REG, actingUid: 'joris', participant: ['name' => 'Mila']);
 		$milaId = (string)$mila['id'];
 		$this->world->store->objects['registration'][$milaId] = array_merge(
 			$this->world->registration(id: $milaId),
@@ -332,9 +348,9 @@ class RegistrationChangeServiceTest extends TestCase {
 		$missing = 'e0000000-0000-4000-8000-0000000000ff';
 		$calls = [
 			fn () => $this->world->changes()->cancel(registrationId: $missing, actingUid: 'anna'),
-			fn () => $this->world->changes()->addParticipant(registrationId: $missing, actingUid: 'anna', name: 'Mila'),
+			fn () => $this->world->changes()->addParticipant(registrationId: $missing, actingUid: 'anna', participant: ['name' => 'Mila']),
 			fn () => $this->world->changes()->whatMayChange(registrationId: $missing, actingUid: 'anna'),
-			fn () => $this->world->transfers()->offer(registrationId: $missing, actingUid: 'anna', recipientUid: 'pieter'),
+			fn () => $this->world->transfers()->offer(offer: ['registrationId' => $missing, 'recipientUid' => 'pieter'], actingUid: 'anna'),
 			fn () => $this->world->transfers()->accept(registrationId: $missing, actingUid: 'anna'),
 			fn () => $this->world->transfers()->withdraw(registrationId: $missing, actingUid: 'anna'),
 		];

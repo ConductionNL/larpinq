@@ -16,7 +16,7 @@ import { generateOcsUrl } from '@nextcloud/router'
 /**
  * The languages the switch offers, each named in its own language.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export const LANGUAGES = Object.freeze([
 	Object.freeze({ id: 'nl', label: 'Nederlands' }),
@@ -33,7 +33,7 @@ export const FALLBACK_LANGUAGE = 'en'
  * @param {string} accountLanguage The account language, as Nextcloud reports it.
  * @return {string} The id of an offered language.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export function offeredLanguage(accountLanguage) {
 	const base = String(accountLanguage || '')
@@ -51,7 +51,7 @@ export function offeredLanguage(accountLanguage) {
  * @param {object|null} user The signed-in user.
  * @return {Promise<boolean>} Whether Nextcloud stored it.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
 export async function saveLanguage(language, user = getCurrentUser()) {
 	if (!user || !user.uid) {
@@ -60,21 +60,41 @@ export async function saveLanguage(language, user = getCurrentUser()) {
 	try {
 		const response = await fetch(
 			generateOcsUrl('cloud/users/{userId}', { userId: user.uid }),
-			{
-				method: 'PUT',
-				headers: {
-					requesttoken: getRequestToken(),
-					'OCS-APIREQUEST': 'true',
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
-				body: JSON.stringify({ key: 'language', value: language }),
-			},
+			languageRequest(language),
 		)
 		return response.ok
 	} catch {
 		return false
 	}
+}
+
+/**
+ * The provisioning request that stores a user's language.
+ *
+ * @param {string} language The language id.
+ * @return {RequestInit} The fetch options.
+ */
+function languageRequest(language) {
+	return {
+		method: 'PUT',
+		headers: {
+			requesttoken: getRequestToken(),
+			'OCS-APIREQUEST': 'true',
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify({ key: 'language', value: language }),
+	}
+}
+
+/**
+ * Whether a language is one the phone pages offer.
+ *
+ * @param {string} language The language id.
+ * @return {boolean} True when it is offered.
+ */
+function isOffered(language) {
+	return LANGUAGES.some((offered) => offered.id === language)
 }
 
 /**
@@ -86,19 +106,42 @@ export async function saveLanguage(language, user = getCurrentUser()) {
  * @param {{save?: function(string): Promise<boolean>, reload?: function(): void}} deps The save and reload steps.
  * @return {Promise<'unchanged'|'saved'|'failed'>} What happened.
  *
- * @spec openspec/changes/platform-baseline-on-nextcloud
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
  */
-export async function switchLanguage(
-	language,
-	current,
-	{ save = saveLanguage, reload = () => window.location.reload() } = {},
-) {
-	if (!LANGUAGES.some((offered) => offered.id === language)) {
+export async function switchLanguage(language, current, deps = {}) {
+	if (!isOffered(language)) {
 		return 'failed'
 	}
 	if (language === current) {
 		return 'unchanged'
 	}
+	return saveAndReload(language, deps)
+}
+
+/**
+ * Reload the page.
+ *
+ * @return {void}
+ *
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
+ */
+function reloadPage() {
+	window.location.reload()
+}
+
+/**
+ * Save the language and, once it is stored, reload the page in it.
+ *
+ * @param {string} language The chosen language id.
+ * @param {{save?: function(string): Promise<boolean>, reload?: function(): void}} deps The save and reload steps.
+ * @return {Promise<'saved'|'failed'>} What happened.
+ *
+ * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
+ */
+async function saveAndReload(
+	language,
+	{ save = saveLanguage, reload = reloadPage },
+) {
 	if (!(await save(language))) {
 		return 'failed'
 	}

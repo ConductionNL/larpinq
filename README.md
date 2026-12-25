@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/larpinq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/larpinq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/larpinq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/larpinq/actions/workflows/code-quality.yml"><img src="https://github.com/ConductionNL/larpinq/actions/workflows/code-quality.yml/badge.svg" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/larpinq/actions/workflows/ci.yml"><img src="https://github.com/ConductionNL/larpinq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://larpingapp.app"><img src="https://img.shields.io/badge/docs-larpingapp.app-green" alt="Documentation"></a>
 </p>
 
@@ -124,7 +124,7 @@ larpinq/
 | Dependency | Version |
 |-----------|---------|
 | Nextcloud | 28 – 33 |
-| PHP | 8.1+ |
+| PHP | 8.4+ |
 | Database | PostgreSQL 10+, MySQL 8.0+, SQLite |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | optional |
 
@@ -216,7 +216,7 @@ catch real regressions rather than absorbing pre-existing issues.
 | Frontend | Vue 2.7, Pinia, @nextcloud/vue, @conduction/nextcloud-vue |
 | Validation | Zod (runtime schema validation for entities) |
 | Build | Webpack 5, @nextcloud/webpack-vue-config |
-| Backend | PHP 8.1+, Nextcloud App Framework |
+| Backend | PHP 8.4+, Nextcloud App Framework |
 | Data | Nextcloud DB (internal) or OpenRegister (optional) |
 | PDF | mPDF 8 + Twig 3 |
 | Quality | PHPCS, PHPMD, PHPStan, phpmetrics, Psalm, ESLint, Stylelint |

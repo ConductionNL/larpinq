@@ -58,7 +58,7 @@ export default {
 		 * The offered languages.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec openspec/changes/platform-baseline-on-nextcloud
+		 * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
 		 */
 		options() {
 			return LANGUAGES
@@ -68,7 +68,7 @@ export default {
 		 * The option that is selected.
 		 *
 		 * @return {{id: string, label: string}|null}
-		 * @spec openspec/changes/platform-baseline-on-nextcloud
+		 * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
 		 */
 		selectedOption() {
 			return (
@@ -85,7 +85,7 @@ export default {
 		 *
 		 * @param {{id: string}|null} option The chosen option.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/platform-baseline-on-nextcloud
+		 * @spec openspec/specs/platform-baseline/spec.md#requirement-req-plb-007-a-player-switches-the-language-on-the-phone-pages
 		 */
 		async onSelect(option) {
 			if (!option) {

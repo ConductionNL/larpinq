@@ -156,7 +156,6 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 
 Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs following a consistent naming convention.
 
-@e2e exclude PHP/IAppConfig persistence is tested via PHPUnit with mocked IAppConfig; not browser-navigable
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -166,13 +165,19 @@ Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs followin
 | SET-033 | Default source for all object types MUST be "internal" | MUST | Implemented |
 | SET-034 | Default register and schema for all object types MUST be empty string | MUST | Implemented |
 
+Revised 20 Dec 2026 to the shipped key model: SettingsService stores `register` plus
+`{slug}_source`, `{slug}_register` and `{slug}_schema` for every object type (the key list
+grew with each new type; the scenario no longer names a fixed count). An unset source is
+stored as "" and the settings page reads it as "internal" (SET-033).
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsEmptyStringsAsDefaults, testASavedConfigurationSurvivesANewServiceInstance and testGetSettingsReturnsAllConfigKeys (phpunit), and the settings form saving a type without a source as 'internal' by tests/vitest/storageSettings.spec.js::'treats a type without a source as internal' (vitest): IAppConfig storage, not browser-navigable; a restart cannot be driven from Playwright.
+
 #### Scenario: Default configuration on fresh install
 
 - GIVEN Larpinq is freshly installed
 - WHEN the settings API is queried via GET /api/settings
-- THEN all object types MUST have source "internal"
-- AND all register values MUST be ""
-- AND all schema values MUST be ""
+- THEN every `{type}_source`, `{type}_register` and `{type}_schema` value MUST be ""
+- AND the settings page MUST show an unset source as "internal"
 
 #### Scenario: Configuration persistence across restarts
 
@@ -182,10 +187,10 @@ Settings MUST be persisted in Nextcloud's IAppConfig as key-value pairs followin
 
 #### Scenario: SettingsService CONFIG_KEYS alignment
 
-- GIVEN `SettingsService` defines CONFIG_KEYS as: register, character_schema, player_schema, ability_schema, skill_schema, item_schema, condition_schema, effect_schema, event_schema, setting_schema
+- GIVEN `SettingsService` defines CONFIG_KEYS as `register` plus, for every object type, `{type}_schema`, `{type}_register` and `{type}_source`
 - WHEN `getSettings()` is called
-- THEN only these 10 keys MUST be returned from IAppConfig
-- AND this simplified key structure (single register, per-type schemas) represents a newer configuration model
+- THEN exactly the CONFIG_KEYS MUST be returned from IAppConfig, each defaulting to ""
+- AND every `{type}_register` and `{type}_schema` that RegisterObjectFetcher reads at runtime MUST be among them, so a settings edit never leaves a register stale
 
 ---
 
@@ -423,15 +428,11 @@ The app MUST declare correct metadata in `info.xml` for Nextcloud compatibility.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `register` | string | "" | Shared OpenRegister register ID |
-| `character_schema` | string | "" | OpenRegister schema ID for characters |
-| `player_schema` | string | "" | OpenRegister schema ID for players |
-| `ability_schema` | string | "" | OpenRegister schema ID for abilities |
-| `skill_schema` | string | "" | OpenRegister schema ID for skills |
-| `item_schema` | string | "" | OpenRegister schema ID for items |
-| `condition_schema` | string | "" | OpenRegister schema ID for conditions |
-| `effect_schema` | string | "" | OpenRegister schema ID for effects |
-| `event_schema` | string | "" | OpenRegister schema ID for events |
-| `setting_schema` | string | "" | OpenRegister schema ID for settings |
+| `{type}_schema` | string | "" | OpenRegister schema ID for that object type |
+| `{type}_register` | string | "" | OpenRegister register ID for that object type |
+| `{type}_source` | string | "" | Where that object type is stored |
+
+`{type}` is every object type of the register: character, player, ability, skill, item, condition, effect, event, setting, attendance, staffinvite, lorepage, characterfield, faction, factionmember, relationship, characterbuild, xpaward, registration, tickettype, registrationoption, accesscode, castingpreference, crewrole, crewassignment, eventcarerecord, eventmessage, helpquestion, helpmessage. The list in `SettingsService::CONFIG_KEYS` is the source of truth.
 
 ### Settings API Response Structure
 

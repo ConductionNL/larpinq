@@ -207,7 +207,7 @@ class RegistrationService implements RegistrationServiceInterface {
 			return [];
 		}
 
-		$outcome = $this->placeOutcome(event: $event, registration: $new, excludeId: (string)($new['id'] ?? ''));
+		$outcome = $this->placeOutcome(event: $event, registration: $new);
 
 		return array_merge(['status' => $outcome], self::checkinCodeFor(registration: array_merge($old, $new), status: $outcome));
 	}//end acceptance()
@@ -224,7 +224,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-every-accepted-registration-has-a-check-in-code-req-eqc-001
 	 */
 	private function placement(array $event, array $registration): array {
-		$outcome = $this->placeOutcome(event: $event, registration: $registration, excludeId: '');
+		$outcome = $this->placeOutcome(event: $event, registration: array_merge($registration, ['id' => '']));
 
 		return array_merge(['status' => $outcome], self::checkinCodeFor(registration: $registration, status: $outcome));
 	}//end placement()
@@ -267,7 +267,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		$eventId = (string)($new['event'] ?? '');
 		$wasAccepted = (string)($old['status'] ?? '') === self::ACCEPTED;
 		try {
-			$this->syncParticipants(eventId: $eventId, new: $new, old: $old);
+			$this->syncParticipants(new: $new, old: $old);
 		} catch (Throwable $e) {
 			$this->logger->error('Larpinq: the participants of event {event} did not follow a registration.', ['event' => $eventId, 'exception' => $e]);
 		} finally {
@@ -341,15 +341,13 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * moves it up.
 	 *
 	 * @param array<string, mixed> $event The event.
-	 * @param array<string, mixed> $registration The registration being decided.
-	 * @param string $excludeId The registration being decided (not counted).
+	 * @param array<string, mixed> $registration The registration being decided; its id (none for a new one) is not counted.
 	 *
 	 * @return string The status.
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	private function placeOutcome(array $event, array $registration, string $excludeId): string {
-		$capacity = $event['capacity'] ?? null;
-		$eventLimited = is_int($capacity) === true || is_numeric($capacity) === true;
+	private function placeOutcome(array $event, array $registration): string {
+		$eventLimited = is_numeric($event['capacity'] ?? null);
 		if ($eventLimited === false && $this->places->ticketLimit(registration: $registration) === null) {
 			return self::ACCEPTED;
 		}
@@ -360,11 +358,7 @@ class RegistrationService implements RegistrationServiceInterface {
 			return self::WAITLISTED;
 		}
 
-		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $excludeId) >= (int)$capacity) {
-			return self::WAITLISTED;
-		}
-
-		if ($this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $excludeId])) === true) {
+		if ($this->isFull(event: $event, registration: $registration, eventLimited: $eventLimited) === true) {
 			return self::WAITLISTED;
 		}
 
@@ -372,27 +366,37 @@ class RegistrationService implements RegistrationServiceInterface {
 	}//end placeOutcome()
 
 	/**
+	 * Whether the event or the registration's ticket type has no place left.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration being decided.
+	 * @param bool                 $eventLimited Whether the event has a capacity.
+	 *
+	 * @return bool True when it is full.
+	 */
+	private function isFull(array $event, array $registration, bool $eventLimited): bool {
+		$id = (string)($registration['id'] ?? '');
+		if ($eventLimited === true && $this->places->placesTaken(event: $event, excludeId: $id) >= (int)($event['capacity'] ?? 0)) {
+			return true;
+		}
+
+		return $this->places->ticketTypeFull(registration: array_merge($registration, ['id' => $id])) === true;
+
+	}//end isFull()
+
+	/**
 	 * Put the character of an accepted registration in the event, and take it out when the registration leaves accepted.
 	 *
-	 * @param string $eventId The event.
-	 * @param array<string, mixed> $new The stored registration.
+	 * @param array<string, mixed> $new The stored registration; its event is the one changed.
 	 * @param array<string, mixed>|null $old The registration before.
 	 *
 	 * @return void
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
-	private function syncParticipants(string $eventId, array $new, ?array $old): void {
-		$remove = '';
-		if ((string)($old['status'] ?? '') === self::ACCEPTED) {
-			$remove = (string)($old['character'] ?? '');
-		}
-
-		$add = '';
-		if ((string)($new['status'] ?? '') === self::ACCEPTED) {
-			$add = (string)($new['character'] ?? '');
-		}
-
-		if ($remove === $add) {
+	private function syncParticipants(array $new, ?array $old): void {
+		$eventId = (string)($new['event'] ?? '');
+		$move    = $this->places->playerMove(new: $new, old: $old);
+		if ($move['remove'] === $move['add']) {
 			return;
 		}
 
@@ -401,7 +405,7 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		$next = $this->places->playersAfter(event: $event, move: ['remove' => $remove, 'add' => $add]);
+		$next = $this->places->playersAfter(event: $event, move: $move);
 		if ($next === array_map('strval', (array)($event['players'] ?? []))) {
 			return;
 		}
@@ -422,19 +426,31 @@ class RegistrationService implements RegistrationServiceInterface {
 			return;
 		}
 
-		usort(
-			$waiting,
-			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
-		);
 		// The oldest registration whose ticket type still has a place gets it;
 		// one write, and the decision itself still checks the event's places.
-		foreach ($waiting as $next) {
+		foreach (self::oldestFirst(registrations: $waiting) as $next) {
 			if ($this->places->ticketTypeFull(registration: $next) === false) {
 				$this->promote(eventId: $eventId, registrationId: (string)$next['id']);
 				return;
 			}
 		}
 	}//end promoteNext()
+
+	/**
+	 * Registrations in the order they were submitted, oldest first.
+	 *
+	 * @param array<int, array<string, mixed>> $registrations The registrations.
+	 *
+	 * @return array<int, array<string, mixed>> The same registrations, sorted.
+	 */
+	private static function oldestFirst(array $registrations): array {
+		usort(
+			$registrations,
+			static fn (array $one, array $two): int => strcmp((string)($one['submittedAt'] ?? ''), (string)($two['submittedAt'] ?? ''))
+		);
+
+		return $registrations;
+	}//end oldestFirst()
 
 	/**
 	 * Accept one waitlisted registration through the same decision.

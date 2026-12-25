@@ -72,10 +72,13 @@ let canRender = false
  * @return The response.
  */
 function download(caller: APIRequestContext, id: string): Promise<APIResponse> {
-	return caller.get(`${BASE_URL}/index.php/apps/larpinq/characters/${id}/download/${templateId}`, {
-		maxRedirects: 0,
-		failOnStatusCode: false,
-	})
+	return caller.get(
+		`${BASE_URL}/index.php/apps/larpinq/characters/${id}/download/${templateId}`,
+		{
+			maxRedirects: 0,
+			failOnStatusCode: false,
+		},
+	)
 }
 
 test.beforeAll(async () => {
@@ -87,15 +90,25 @@ test.beforeAll(async () => {
 		form: { groupid: 'gamemasters' },
 	})
 	for (const [who, group] of Object.entries(people) as Array<[Who, string]>) {
-		const form: Record<string, string> = { userid: uid(who), password: password(who) }
+		const form: Record<string, string> = {
+			userid: uid(who),
+			password: password(who),
+		}
 		if (group !== '') {
 			form['groups[]'] = group
 		}
-		const made = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, { headers: OCS, form })
+		const made = await admin.post(`${BASE_URL}/ocs/v2.php/cloud/users`, {
+			headers: OCS,
+			form,
+		})
 		expect(made.ok(), await made.text()).toBe(true)
 		as[who] = await request.newContext({
 			storageState: EMPTY_STATE,
-			httpCredentials: { username: uid(who), password: password(who), send: 'always' },
+			httpCredentials: {
+				username: uid(who),
+				password: password(who),
+				send: 'always',
+			},
 		})
 	}
 
@@ -110,14 +123,22 @@ test.beforeAll(async () => {
 	)
 	unownedId = ledger.track(
 		'character',
-		await createObject(admin, 'character', { name: fixtureName('Unclaimed knight') }),
+		await createObject(admin, 'character', {
+			name: fixtureName('Unclaimed knight'),
+		}),
 	)
 
-	const templates = await admin.get(`${BASE_URL}/index.php/apps/larpinq/api/pdf/templates`, {
-		headers: OCS,
-	})
+	const templates = await admin.get(
+		`${BASE_URL}/index.php/apps/larpinq/api/pdf/templates`,
+		{
+			headers: OCS,
+		},
+	)
 	if (templates.ok()) {
-		const state = (await templates.json()) as { available?: boolean, templates?: Array<{ id: string }> }
+		const state = (await templates.json()) as {
+			available?: boolean
+			templates?: Array<{ id: string }>
+		}
 		if (state.available === true && (state.templates ?? []).length > 0) {
 			templateId = state.templates![0].id
 			canRender = true
@@ -129,17 +150,20 @@ test.afterAll(async () => {
 	await cleanupLedger(admin, ledger)
 	for (const who of Object.keys(people) as Who[]) {
 		await as[who]?.dispose()
-		await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(who)}`, { headers: OCS })
+		await admin.delete(`${BASE_URL}/ocs/v2.php/cloud/users/${uid(who)}`, {
+			headers: OCS,
+		})
 	}
 	await admin.dispose()
 })
 
-const NEEDS_DOCUDESK = 'needs DocuDesk with a larpinq template: without it every caller gets 424 before the access check'
+const NEEDS_DOCUDESK =
+	'needs DocuDesk with a larpinq template: without it every caller gets 424 before the access check'
 
 test.describe('player-character-sheet-access', () => {
-	// @e2e player-character-sheet-access::owner-downloads-their-own-character-sheet
-	// @e2e player-character-sheet-access::non-admin-owner-download-succeeds
-	// @e2e player-character-sheet-access::csrf-not-required-for-download
+	// @e2e pdf-export::owner-downloads-their-own-character-sheet
+	// @e2e pdf-export::non-admin-owner-download-succeeds
+	// @e2e pdf-export::csrf-not-required-for-download
 	test('the owner downloads their own sheet, without a CSRF token', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		const res = await download(as.alice!, ownedId)
@@ -147,7 +171,7 @@ test.describe('player-character-sheet-access', () => {
 		expect(res.headers()['content-type']).toContain('application/pdf')
 	})
 
-	// @e2e player-character-sheet-access::non-owner-player-is-denied-without-id-disclosure
+	// @e2e pdf-export::non-owner-player-is-denied-without-id-disclosure
 	test('another player is refused with 403, not 404', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		const res = await download(as.bob!, ownedId)
@@ -155,7 +179,7 @@ test.describe('player-character-sheet-access', () => {
 		expect(await res.json()).toEqual({ error: 'Access denied' })
 	})
 
-	// @e2e player-character-sheet-access::gm-group-member-downloads-any-character-sheet
+	// @e2e pdf-export::gm-group-member-downloads-any-character-sheet
 	test('a game master who is not an admin downloads any sheet', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		for (const id of [ownedId, unownedId]) {
@@ -164,7 +188,7 @@ test.describe('player-character-sheet-access', () => {
 		}
 	})
 
-	// @e2e player-character-sheet-access::character-without-owneruid-grants-no-player-access
+	// @e2e pdf-export::character-without-owneruid-grants-no-player-access
 	test('a character without an owner is refused to every player', async () => {
 		test.skip(!canRender, NEEDS_DOCUDESK)
 		for (const who of ['alice', 'bob'] as Who[]) {
@@ -173,7 +197,7 @@ test.describe('player-character-sheet-access', () => {
 		}
 	})
 
-	// @e2e player-character-sheet-access::non-owner-player-is-denied-without-id-disclosure
+	// @e2e pdf-export::non-owner-player-is-denied-without-id-disclosure
 	test('a player cannot tell an existing character from a missing one', async () => {
 		const existing = await download(as.bob!, ownedId)
 		const missing = await download(as.bob!, MISSING_ID)
@@ -182,7 +206,7 @@ test.describe('player-character-sheet-access', () => {
 		expect([403, 424]).toContain(existing.status())
 	})
 
-	// @e2e player-character-sheet-access::unauthenticated-user-denied
+	// @e2e pdf-export::unauthenticated-user-denied
 	test('an anonymous request is refused', async () => {
 		const anonymous = await request.newContext({ storageState: EMPTY_STATE })
 		try {

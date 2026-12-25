@@ -197,36 +197,79 @@ class Application extends App implements IBootstrap {
 		if (class_exists('OCA\OpenRegister\AppHost\Controller\GenericHealthController') === true) {
 			$context->registerService(
 				'OCA\Larpinq\Controller\HealthController',
-				static function (ContainerInterface $c): object {
-					$class = 'OCA\OpenRegister\AppHost\Controller\GenericHealthController';
-					return new $class(
-						appName: self::APP_ID,
-						request: $c->get('OCP\IRequest'),
-						manifestLoader: $c->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
-						executor: $c->get('OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor')
-					);
-				}
+				fn (ContainerInterface $c): object => $this->healthController(container: $c)
 			);
 		}
 
+		$this->registerMetricsController(context: $context);
+		$this->registerStoreController(context: $context);
+	}//end registerAppHostGenerics()
+
+	/**
+	 * Build the generic health controller from OpenRegister under this app's id.
+	 *
+	 * @param ContainerInterface $container The service container.
+	 *
+	 * @return object The controller.
+	 *
+	 * @psalm-suppress UndefinedClass The class ships with OpenRegister, an optional dependency.
+	 */
+	private function healthController(ContainerInterface $container): object {
+		$class = 'OCA\OpenRegister\AppHost\Controller\GenericHealthController';
+		return new $class(
+			appName: self::APP_ID,
+			request: $container->get('OCP\IRequest'),
+			manifestLoader: $container->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
+			executor: $container->get('OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor')
+		);
+	}//end healthController()
+
+	/**
+	 * Register the generic metrics controller under this app's conventional class name.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerMetricsController(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\AppHost\Controller\GenericMetricsController') === true) {
 			$context->registerService(
 				'OCA\Larpinq\Controller\MetricsController',
-				static function (ContainerInterface $c): object {
-					$class = 'OCA\OpenRegister\AppHost\Controller\GenericMetricsController';
-					return new $class(
-						appName: self::APP_ID,
-						request: $c->get('OCP\IRequest'),
-						manifestLoader: $c->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
-						engine: $c->get('OCA\OpenRegister\AppHost\Observability\MetricsEngine'),
-						// Without the guard the controller refuses every caller
-						// (403), the admin included: it fails closed by design.
-						accessGuard: $c->get('OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard')
-					);
-				}
+				fn (ContainerInterface $c): object => $this->metricsController(container: $c)
 			);
 		}
+	}//end registerMetricsController()
 
+	/**
+	 * Build the generic metrics controller from OpenRegister under this app's id.
+	 *
+	 * @param ContainerInterface $container The service container.
+	 *
+	 * @return object The controller.
+	 *
+	 * @psalm-suppress UndefinedClass The class ships with OpenRegister, an optional dependency.
+	 */
+	private function metricsController(ContainerInterface $container): object {
+		$class = 'OCA\OpenRegister\AppHost\Controller\GenericMetricsController';
+		return new $class(
+			appName: self::APP_ID,
+			request: $container->get('OCP\IRequest'),
+			manifestLoader: $container->get('OCA\OpenRegister\AppHost\Observability\ManifestLoader'),
+			engine: $container->get('OCA\OpenRegister\AppHost\Observability\MetricsEngine'),
+			// Without the guard the controller refuses every caller
+			// (403), the admin included: it fails closed by design.
+			accessGuard: $container->get('OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard')
+		);
+	}//end metricsController()
+
+	/**
+	 * Alias OpenRegister's generic store controller under this app's class name.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function registerStoreController(IRegistrationContext $context): void {
 		// Routes::standard() also supplies /api/store/items. larpinq ships no
 		// store controller, so the route resolves only through OpenRegister's
 		// GenericStoreController aliased under larpinq's class name.
@@ -243,7 +286,7 @@ class Application extends App implements IBootstrap {
 				// unbound; every other registration still runs.
 			}
 		}
-	}//end registerAppHostGenerics()
+	}//end registerStoreController()
 
 
 	/**

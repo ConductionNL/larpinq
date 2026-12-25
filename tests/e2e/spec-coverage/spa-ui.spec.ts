@@ -239,7 +239,7 @@ test.describe('dashboard', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e openspec/specs/dashboard/spec.md#empty-dashboard-with-no-data-planned
+	// @e2e openspec/specs/dashboard/spec.md#view-dashboard-content
 	test('dashboard KPI and recent list report the real character count (0 + empty state when empty)', async ({
 		page,
 	}) => {
@@ -389,7 +389,9 @@ test.describe('character-management', () => {
 			// discarded, so even without the TypeError this test asserted nothing
 			// while carrying a name that says it checks the name field.
 			await dialog.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
-			const nameField = dialog.getByRole('textbox', { name: /Character Name/i })
+			const nameField = dialog.getByRole('textbox', {
+				name: /Character Name/i,
+			})
 			await expect(
 				nameField,
 				'the character form must offer a name field',
@@ -414,9 +416,9 @@ test.describe('character-photos-leaf', () => {
 		await go(page, '/characters')
 		await expect(page.locator('.app-content')).toBeVisible()
 
-		// The ObjectDetail component (photos-leaf host) is wired into the
-		// CharacterDetail manifest page. When the OR photos integration is
-		// registered, [data-integration-host="photos"] is present in the DOM.
+		// The photos leaf mounts as the CharacterDetail manifest page's
+		// `type: "integration"` widget (integrationId photos) when the OR
+		// photos integration is registered.
 		// When it is absent the character detail page must still render normally
 		// (graceful degradation — spec requirement 3.1).
 		//
@@ -609,7 +611,9 @@ test.describe('admin-settings', () => {
 		// assert the panel: its heading and its Save control, both rendered by
 		// the app's own Vue component.
 		await expect(
-			page.getByTestId('cn-admin-settings-header').getByRole('heading', { name: 'Larpinq' }),
+			page
+				.getByTestId('cn-admin-settings-header')
+				.getByRole('heading', { name: 'Larpinq' }),
 		).toBeVisible({ timeout: 15_000 })
 		await expect(
 			page.getByRole('button', { name: /Save All/i }).first(),

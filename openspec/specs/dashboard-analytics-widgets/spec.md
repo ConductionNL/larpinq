@@ -17,11 +17,14 @@ Vue components (`DashboardKpi`, `DashboardRecentList`, `DashboardActions`,
 `SkillUsageChart`) backed by a thin GraphQL transport (`services/graphql.js`).
 This capability specifies the observed behavior of those realized widgets.
 
+Since ADR-049 Phase 4 (larpinq 150b3ad) those Vue components are gone: the
+Dashboard page in `src/manifest.json` renders the same behavior with built-in
+manifest widgets (`stat` KPI tiles, `object-table` recent lists, a `chart`
+widget with an aggregate data source, and `config.headerActions[]` open-form +
+refresh). The requirements below describe that behavior, not the old files.
+
 **Key source files:**
-- `src/views/dashboard/DashboardKpi.vue` — single-count KPI tile
-- `src/views/dashboard/DashboardRecentList.vue` — recent-items list with view-all link
-- `src/views/dashboard/DashboardActions.vue` — quick-create + refresh header actions
-- `src/views/dashboard/SkillUsageChart.vue` — skill-distribution donut chart
+- `src/manifest.json` — the Dashboard page (`type: "dashboard"`) and its widgets
 - `src/services/graphql.js` — OpenRegister GraphQL transport
 
 ## Requirements
@@ -110,3 +113,37 @@ HTTP and GraphQL error responses into thrown Errors.
 - AND a 401 response MUST throw an authentication error
 - AND a 429 response MUST throw a rate-limit error referencing the Retry-After header
 - AND a GraphQL `errors` payload with no `data` MUST throw the first error message
+
+### Requirement: Declarative Widgets Are the Only KPI and Recent-List Surface
+
+The dashboard's KPI counts, recent-item lists and skill chart MUST be
+rendered exclusively by built-in manifest widgets on the Dashboard page in
+`src/manifest.json` (`stat`, `object-table` / `object-list`, `chart`). The
+app MUST NOT ship bespoke Vue components that duplicate these widget types:
+there is no `src/views/dashboard/` folder and no `Dashboard*` widget entry in
+`src/registry.js`.
+
+@e2e exclude static source check — guarded by tests/vitest/dashboardWidgetHygiene.spec.js; the rendered tiles and lists are covered by the KPI and recent-list scenarios above
+
+#### Scenario: Dashboard widgets are all built-in manifest widget types
+
+- GIVEN the Dashboard page definition in `src/manifest.json`
+- WHEN its `config.widgets` are inspected
+- THEN every widget `type` MUST be one of `stat`, `object-table`, `object-list` or `chart`
+- AND no folder `src/views/dashboard/` MUST exist
+- AND `src/registry.js` MUST hold no `DashboardKpi`, `DashboardRecentList`, `DashboardActions` or `SkillUsageChart` entry
+
+### Requirement: Manifest Widgets Use Theme Tokens, Never Hex Literals
+
+Dashboard widget definitions in `src/manifest.json` MUST NOT contain
+hardcoded hex color values. Widget coloring MUST come from the renderer's
+themed defaults or NC CSS variables so NL Design System theming and dark
+mode apply.
+
+@e2e exclude static source check — guarded by tests/vitest/dashboardWidgetHygiene.spec.js
+
+#### Scenario: Dashboard pages carry no hex colors
+
+- GIVEN every page of `type: "dashboard"` in `src/manifest.json`
+- WHEN its widget definitions are inspected
+- THEN no value (`valueColor` or any other key) MUST hold a `#rgb` or `#rrggbb` literal

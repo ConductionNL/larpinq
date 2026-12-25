@@ -21,10 +21,21 @@ import { BASE_URL, LARPINQ_SETTINGS_API, OR_OBJECTS_API } from './_base-url.ts'
 const RUN = `hd${Date.now().toString(36)}`
 const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const JSON_HEADERS = { ...OCS, 'Content-Type': 'application/json' }
-const ADMIN = { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin' }
+const ADMIN = {
+	username: process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.NC_ADMIN_PASS ?? 'admin',
+}
 
-const anna = { username: `${RUN}-anna`, password: `Anna-${RUN}-pw!1`, group: 'larpers' }
-const joris = { username: `${RUN}-joris`, password: `Joris-${RUN}-pw!1`, group: 'gamemasters' }
+const anna = {
+	username: `${RUN}-anna`,
+	password: `Anna-${RUN}-pw!1`,
+	group: 'larpers',
+}
+const joris = {
+	username: `${RUN}-joris`,
+	password: `Joris-${RUN}-pw!1`,
+	group: 'gamemasters',
+}
 
 /**
  * A request context that signs in as one user and carries no stored session.
@@ -32,11 +43,18 @@ const joris = { username: `${RUN}-joris`, password: `Joris-${RUN}-pw!1`, group: 
  * @param {{username: string, password: string}} user The account.
  * @return {Promise<APIRequestContext>}
  */
-function contextFor(user: { username: string, password: string }): Promise<APIRequestContext> {
+function contextFor(user: {
+	username: string
+	password: string
+}): Promise<APIRequestContext> {
 	return request.newContext({
 		baseURL: BASE_URL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: user.username, password: user.password, send: 'always' },
+		httpCredentials: {
+			username: user.username,
+			password: user.password,
+			send: 'always',
+		},
 	})
 }
 
@@ -47,9 +65,14 @@ function contextFor(user: { username: string, password: string }): Promise<APIRe
  * @return {Promise<string[]>}
  */
 async function notificationSubjects(api: APIRequestContext): Promise<string[]> {
-	const res = await api.get('/ocs/v2.php/apps/notifications/api/v2/notifications', { headers: OCS })
+	const res = await api.get(
+		'/ocs/v2.php/apps/notifications/api/v2/notifications',
+		{ headers: OCS },
+	)
 	expect(res.status(), 'the notifications app answers').toBe(200)
-	return ((await res.json()).ocs.data as Array<{ subject: string }>).map((n) => n.subject)
+	return ((await res.json()).ocs.data as Array<{ subject: string }>).map(
+		(n) => n.subject,
+	)
 }
 
 test.describe('help desk thread (communication-help-desk)', () => {
@@ -67,14 +90,20 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		for (const user of [anna, joris]) {
 			const res = await admin.post('/ocs/v2.php/cloud/users', {
 				headers: OCS,
-				form: { userid: user.username, password: user.password, 'groups[]': user.group },
+				form: {
+					userid: user.username,
+					password: user.password,
+					'groups[]': user.group,
+				},
 			})
 			expect(res.status(), `create ${user.username}`).toBe(200)
 		}
 		asAnna = await contextFor(anna)
 		asJoris = await contextFor(joris)
 
-		const settings = await (await admin.get(LARPINQ_SETTINGS_API, { headers: OCS })).json()
+		const settings = await (
+			await admin.get(LARPINQ_SETTINGS_API, { headers: OCS })
+		).json()
 		const cfg = settings.configuration
 		questions = `${OR_OBJECTS_API}/${cfg.register}/${cfg.helpquestion_schema}`
 		messages = `${OR_OBJECTS_API}/${cfg.register}/${cfg.helpmessage_schema}`
@@ -85,15 +114,22 @@ test.describe('help desk thread (communication-help-desk)', () => {
 			await admin.delete(`${questions}/${questionId}`, { headers: OCS })
 		}
 		for (const user of [anna, joris]) {
-			await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, { headers: OCS })
+			await admin.delete(`/ocs/v2.php/cloud/users/${user.username}`, {
+				headers: OCS,
+			})
 		}
 		await Promise.all([admin, asAnna, asJoris].map((api) => api?.dispose()))
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#anna-asks-about-her-bow
 	test('Anna asks and her question is open, with her as the asker', async () => {
 		const res = await asAnna.post(questions, {
 			headers: JSON_HEADERS,
-			data: { subject: `Can I bring a real bow? ${RUN}`, body: 'For Winter Court 2026.', status: 'open' },
+			data: {
+				subject: `Can I bring a real bow? ${RUN}`,
+				body: 'For Winter Court 2026.',
+				status: 'open',
+			},
 		})
 		expect(res.status()).toBe(201)
 		const question = await res.json()
@@ -102,26 +138,35 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		expect(question.askerUid).toBe(anna.username)
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#joris-answers
 	test('Joris answers: the question is answered and Anna is notified', async () => {
 		// cron.php runs every queued job of the instance, not only this one.
 		test.setTimeout(240_000)
 		const res = await asJoris.post(messages, {
 			headers: JSON_HEADERS,
-			data: { question: questionId, body: 'Only LARP-safe bows, checked at the gate.' },
+			data: {
+				question: questionId,
+				body: 'Only LARP-safe bows, checked at the gate.',
+			},
 		})
 		expect(res.status()).toBe(201)
 		const message = await res.json()
 		expect(message.fromOrganiser).toBe(true)
 		expect(message.author).toBe(joris.username)
 
-		const question = await (await asJoris.get(`${questions}/${questionId}`, { headers: OCS })).json()
+		const question = await (
+			await asJoris.get(`${questions}/${questionId}`, { headers: OCS })
+		).json()
 		expect(question.status).toBe('answered')
 
 		runBackgroundJobs()
 		const subjects = await notificationSubjects(asAnna)
-		expect(subjects.some((s) => s.includes(`Can I bring a real bow? ${RUN}`))).toBe(true)
+		expect(
+			subjects.some((s) => s.includes(`Can I bring a real bow? ${RUN}`)),
+		).toBe(true)
 	})
 
+	// @e2e openspec/specs/help-desk/spec.md#a-follow-up
 	test('Anna replies and the question is open again', async () => {
 		const res = await asAnna.post(messages, {
 			headers: JSON_HEADERS,
@@ -130,16 +175,30 @@ test.describe('help desk thread (communication-help-desk)', () => {
 		expect(res.status()).toBe(201)
 		expect((await res.json()).fromOrganiser).toBe(false)
 
-		const question = await (await asJoris.get(`${questions}/${questionId}`, { headers: OCS })).json()
+		const question = await (
+			await asJoris.get(`${questions}/${questionId}`, { headers: OCS })
+		).json()
 		expect(question.status).toBe('open')
 	})
 
-	test('another player cannot write in Anna\'s thread', async () => {
-		const other = { username: `${RUN}-pieter`, password: `Pieter-${RUN}-pw!1`, group: 'larpers' }
-		expect((await admin.post('/ocs/v2.php/cloud/users', {
-			headers: OCS,
-			form: { userid: other.username, password: other.password, 'groups[]': other.group },
-		})).status()).toBe(200)
+	test("another player cannot write in Anna's thread", async () => {
+		const other = {
+			username: `${RUN}-pieter`,
+			password: `Pieter-${RUN}-pw!1`,
+			group: 'larpers',
+		}
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/users', {
+					headers: OCS,
+					form: {
+						userid: other.username,
+						password: other.password,
+						'groups[]': other.group,
+					},
+				})
+			).status(),
+		).toBe(200)
 		const asOther = await contextFor(other)
 		try {
 			const res = await asOther.post(messages, {
@@ -149,7 +208,9 @@ test.describe('help desk thread (communication-help-desk)', () => {
 			expect(res.ok()).toBe(false)
 		} finally {
 			await asOther.dispose()
-			await admin.delete(`/ocs/v2.php/cloud/users/${other.username}`, { headers: OCS })
+			await admin.delete(`/ocs/v2.php/cloud/users/${other.username}`, {
+				headers: OCS,
+			})
 		}
 	})
 })

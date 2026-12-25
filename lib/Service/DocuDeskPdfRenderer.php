@@ -52,6 +52,17 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 * old app id: it is a literal already written into stored templates.
 	 */
 	public const TEMPLATE_NAMESPACE = 'larpingapp';
+
+	/**
+	 * The category of character-sheet templates; uncategorised templates count as these.
+	 */
+	public const CATEGORY_CHARACTER_SHEET = 'charactersheet';
+
+	/**
+	 * The category of event run-sheet templates.
+	 */
+	public const CATEGORY_RUN_SHEET = 'runsheet';
+
 	/**
 	 * Constructor for DocuDeskPdfRenderer.
 	 *
@@ -137,6 +148,8 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 * which moved from docudesk to filinq. Templates live under the frozen
 	 * namespace `larpingapp` (pdf-export spec).
 	 *
+	 * @param string $category `charactersheet` (default; also uncategorised legacy templates) or `runsheet`.
+	 *
 	 * @return array<int,array{id:string,name:string}> The templates; [] when none can be read.
 	 *
 	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
@@ -144,7 +157,32 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
-	public function listTemplates(): array {
+	#[\Override]
+	public function listTemplates(string $category = self::CATEGORY_CHARACTER_SHEET): array {
+		$templates = [];
+		foreach ($this->templateRows() as $row) {
+			if ($this->inCategory(row: $row, category: $category) === false) {
+				continue;
+			}
+
+			$template = $this->templateSummary(row: $row);
+			if ($template !== null) {
+				$templates[] = $template;
+			}
+		}
+
+		return $templates;
+	}//end listTemplates()
+
+	/**
+	 * The template rows the document app returns for the namespace.
+	 *
+	 * @return array<mixed> The rows; [] when the app is absent, fails or answers something else.
+	 *
+	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
+	 * @psalm-suppress MixedAssignment DocuDesk is an optional cross-app dependency.
+	 */
+	private function templateRows(): array {
 		try {
 			$templateService = FleetAppId::getService($this->container, 'filinq', 'Service\TemplateService');
 			if ($templateService === null) {
@@ -156,20 +194,35 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return [];
 		}
 
-		if (is_array($rows) === false) {
-			return [];
+		if (is_array($rows) === true) {
+			return $rows;
 		}
 
-		$templates = [];
-		foreach ($rows as $row) {
-			$template = $this->templateSummary(row: $row);
-			if ($template !== null) {
-				$templates[] = $template;
-			}
+		return [];
+	}//end templateRows()
+
+	/**
+	 * Whether a template row belongs to a category.
+	 *
+	 * A row without a category counts as a character sheet (legacy templates).
+	 *
+	 * @param mixed  $row      A template as the document app returns it.
+	 * @param string $category The wanted category.
+	 *
+	 * @return bool True when the row is in the category.
+	 */
+	private function inCategory(mixed $row, string $category): bool {
+		$own = '';
+		if (is_array($row) === true) {
+			$own = ($row['category'] ?? '');
 		}
 
-		return $templates;
-	}//end listTemplates()
+		if (is_string($own) === false || $own === '') {
+			$own = self::CATEGORY_CHARACTER_SHEET;
+		}
+
+		return $own === $category;
+	}//end inCategory()
 
 	/**
 	 * One template row reduced to id and name, or null without an id.
@@ -183,23 +236,64 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 
-		$self = $row['@self'] ?? [];
-		if (is_array($self) === false) {
-			$self = [];
-		}
-
-		$id = $row['id'] ?? ($row['uuid'] ?? ($self['id'] ?? ''));
-		if (is_string($id) === false || $id === '') {
+		$id = $this->templateId(row: $row);
+		if ($id === '') {
 			return null;
 		}
 
-		$name = $row['name'] ?? ($row['title'] ?? '');
-		if (is_string($name) === false || $name === '') {
-			$name = $id;
+		return ['id' => $id, 'name' => $this->nameOrId(row: $row, id: $id)];
+	}//end templateSummary()
+
+	/**
+	 * The id of a template row: its id, else its uuid, else the id in its @self block.
+	 *
+	 * @param array<string, mixed> $row The template row.
+	 *
+	 * @return string The id, '' when there is none or it is not a string.
+	 */
+	private function templateId(array $row): string {
+		$self = $row['@self'] ?? [];
+		foreach ([[$row, 'id'], [$row, 'uuid'], [$self, 'id']] as [$source, $key]) {
+			if (is_array($source) === true && isset($source[$key]) === true) {
+				return $this->stringOrEmpty(value: $source[$key]);
+			}
 		}
 
-		return ['id' => $id, 'name' => $name];
-	}//end templateSummary()
+		return '';
+	}//end templateId()
+
+	/**
+	 * A value when it is a string, '' otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The string.
+	 */
+	private function stringOrEmpty(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end stringOrEmpty()
+
+	/**
+	 * The display name of a template row, falling back to its id.
+	 *
+	 * @param array<mixed> $row The template row.
+	 * @param string       $id  Its id.
+	 *
+	 * @return string The name.
+	 */
+	private function nameOrId(array $row, string $id): string {
+		$name = $row['name'] ?? ($row['title'] ?? '');
+		if (is_string($name) === false || $name === '') {
+			return $id;
+		}
+
+		return $name;
+
+	}//end nameOrId()
 
 	/**
 	 * Render a PDF for a template and data context via DocuDesk's PdfService.
@@ -212,28 +306,11 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @return string|null The rendered PDF bytes, or null on failure.
 	 *
-	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
-	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	public function render(array $templateData, array $context): ?string {
 		try {
-			// @var object $pdfService
-			$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
-			if ($pdfService === null) {
-				return null;
-			}
-
-			// @var string $pdfString
-			$pdfString = $pdfService->renderPdf(
-				(string)($templateData['content'] ?? ''),
-				$context,
-				[
-					'format' => (string)($templateData['format'] ?? 'A4'),
-					'orientation' => (string)($templateData['orientation'] ?? 'P'),
-				]
-			);
-			return $pdfString;
+			return $this->renderWithDocuDesk(templateData: $templateData, context: $context);
 		} catch (\Exception $exception) {
 			// Log full exception server-side; the caller returns a generic
 			// message to avoid leaking DocuDesk internals (paths/traces).
@@ -241,4 +318,46 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 			return null;
 		}
 	}//end render()
+
+	/**
+	 * Render through DocuDesk's PDF service; null when that service is not there.
+	 *
+	 * @param array<string, mixed> $templateData The template, with its `content` and page options.
+	 * @param array<string, mixed> $context      The template context.
+	 *
+	 * @return string|null The PDF bytes, or null.
+	 *
+	 * @psalm-suppress MixedMethodCall DocuDesk is an optional cross-app dependency.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId is a pure helper.
+	 */
+	private function renderWithDocuDesk(array $templateData, array $context): ?string {
+		// @var object $pdfService
+		$pdfService = FleetAppId::getService($this->container, 'filinq', 'Service\PdfService');
+		if ($pdfService === null) {
+			return null;
+		}
+
+		// @var string $pdfString
+		$pdfString = $pdfService->renderPdf(
+			(string)($templateData['content'] ?? ''),
+			$context,
+			self::pageOptions(templateData: $templateData)
+		);
+		return $pdfString;
+	}//end renderWithDocuDesk()
+
+	/**
+	 * The page format and orientation of a template, A4 portrait when it names none.
+	 *
+	 * @param array<string, mixed> $templateData The template.
+	 *
+	 * @return array{format: string, orientation: string} The page options.
+	 */
+	private static function pageOptions(array $templateData): array {
+		return [
+			'format' => (string)($templateData['format'] ?? 'A4'),
+			'orientation' => (string)($templateData['orientation'] ?? 'P'),
+		];
+	}//end pageOptions()
 }//end class

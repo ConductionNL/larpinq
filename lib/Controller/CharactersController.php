@@ -41,7 +41,6 @@ use OCA\Larpinq\Kernel\Contracts\DocuDeskPdfRendererInterface;
 use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Kernel\Contracts\SkillRequirementServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -139,27 +138,49 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		return $this->sheetForCaller(request: ['id' => $id, 'template' => $template, 'uid' => $user->getUID()]);
+	}//end downloadPdf()
 
+	/**
+	 * The sheet of a character for a signed-in caller: the template is checked first, then the caller's access.
+	 *
+	 * @param array{id: string, template: string, uid: string} $request The character id, the template id as requested and the signed-in user.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The PDF, or the refusal.
+	 */
+	private function sheetForCaller(array $request): DataDownloadResponse|JSONResponse {
 		// The template id and DocuDesk come first: they are properties of the
 		// request and the instance, answered the same for every caller.
-		$templateId = $this->usableTemplateId(template: $template);
+		$templateId = $this->usableTemplateId(template: $request['template']);
 		if ($templateId instanceof JSONResponse) {
 			return $templateId;
 		}
 
 		// Access is admin / game master / owner, decided once the character is
 		// fetched (closes #205: never a 404 for a non-owner).
-		$character = $this->authorisedCharacter(id: $id, uid: $uid);
+		$character = $this->authorisedCharacter(id: $request['id'], uid: $request['uid']);
 		if ($character instanceof JSONResponse) {
 			return $character;
 		}
 
 		return $this->sheetFor(character: $character, templateId: $templateId);
-	}//end downloadPdf()
+	}//end sheetForCaller()
 
 	/**
 	 * The normalised template id, once it is a UUID and DocuDesk is there; else the error.
+	 *
+	 * The template id is validated to a UUID before delegating to DocuDesk,
+	 * preventing path-traversal or injection via a crafted template value.
+	 *
+	 * This runs BEFORE the DocuDesk availability probe on purpose. Input
+	 * validation is a property of the REQUEST and must not depend on which
+	 * optional apps happen to be installed: a malformed template id is a
+	 * 400 whether or not DocuDesk is present. With the order reversed, an
+	 * instance without DocuDesk answered 424 to every request, so a
+	 * crafted template value was never rejected on its own merits and the
+	 * endpoint's documented 400 contract was unreachable — which is
+	 * precisely what the Newman assertion "invalid (non-UUID) template ->
+	 * 400 not 500" caught on CI, where DocuDesk is not installed.
 	 *
 	 * @param string $template The template id as requested.
 	 *
@@ -168,18 +189,7 @@ class CharactersController extends Controller {
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	private function usableTemplateId(string $template): string|JSONResponse {
-		// Validate the template ID to a UUID before delegating to DocuDesk,
-		// preventing path-traversal or injection via a crafted template value.
-		//
-		// This runs BEFORE the DocuDesk availability probe on purpose. Input
-		// validation is a property of the REQUEST and must not depend on which
-		// optional apps happen to be installed: a malformed template id is a
-		// 400 whether or not DocuDesk is present. With the order reversed, an
-		// instance without DocuDesk answered 424 to every request, so a
-		// crafted template value was never rejected on its own merits and the
-		// endpoint's documented 400 contract was unreachable — which is
-		// precisely what the Newman assertion "invalid (non-UUID) template ->
-		// 400 not 500" caught on CI, where DocuDesk is not installed.
+		// UUID first, then DocuDesk: see the docblock for why the order matters.
 		$templateId = $this->pdfRenderer->normaliseTemplateId($template);
 		if ($templateId === null) {
 			return new JSONResponse(data: ['error' => 'Invalid template ID: expected a UUID'], statusCode: Http::STATUS_BAD_REQUEST);
@@ -311,7 +321,12 @@ class CharactersController extends Controller {
 			return new JSONResponse(data: ['error' => 'PDF generation failed. Please contact your administrator.'], statusCode: 500);
 		}
 
-		$fileName = ((string)($character['name'] ?? 'character')) . '_character_sheet.pdf';
+		$name = trim((string)($character['name'] ?? ''));
+		if ($name === '') {
+			$name = 'character';
+		}
+
+		$fileName = $name . '_character_sheet.pdf';
 
 		return new DataDownloadResponse($pdfString, $fileName, 'application/pdf');
 	}//end characterSheetFile()
@@ -351,17 +366,24 @@ class CharactersController extends Controller {
 	 * `#[NoCSRFRequired]` because it is a read-only GET that the header
 	 * action's visibility probe fetches, like downloadPdf's GET.
 	 *
+	 * @param string $category `charactersheet` (default) or `runsheet`; anything else lists character sheets.
+	 *
 	 * @return JSONResponse `{available: bool, templates: [{id, name}]}`.
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	#[NoCSRFRequired]
-	public function pdfTemplates(): JSONResponse {
+	public function pdfTemplates(string $category = 'charactersheet'): JSONResponse {
 		if ($this->pdfRenderer->isDocuDeskAvailable() === false) {
 			return new JSONResponse(data: ['available' => false, 'templates' => []]);
 		}
 
-		return new JSONResponse(data: ['available' => true, 'templates' => $this->pdfRenderer->listTemplates()]);
+		$wanted = 'charactersheet';
+		if ($category === 'runsheet') {
+			$wanted = 'runsheet';
+		}
+
+		return new JSONResponse(data: ['available' => true, 'templates' => $this->pdfRenderer->listTemplates(category: $wanted)]);
 	}//end pdfTemplates()
 
 	/**
@@ -396,31 +418,89 @@ class CharactersController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function requirementReport(string $id): JSONResponse {
-		$user = $this->callerAccess->user();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
 		}
 
-		try {
-			// Per-object access is OR-delegated: the fetch enforces read access
-			// for the current user; a non-readable id yields a not-found. The
-			// gate's exemption tag for this lives in the DOCBLOCK above — gate-7
-			// reads the docblock, so a tag written down here was invisible to it
-			// and the endpoint was reported as unguarded for as long as it sat
-			// in the body.
-			$character = $this->objectFetcher->getObject(objectType: 'character', id: $id);
-		} catch (DoesNotExistException $exception) {
-			// OpenRegister signals an absent/unreadable object with this exception;
-			// translate it rather than letting it surface as a 500.
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
-		} catch (\Exception $exception) {
-			return new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
-		}
-
-		// Treat the persisted state as both old and candidate: this surfaces
-		// dependents and budget drift for the character as it currently stands.
-		$report = $this->requirementService->validate(candidate: $character, oldCharacter: $character);
+		// Validate every assigned skill as if newly added (no old state): with the
+		// stored character as its own old state nothing counts as added, so an
+		// unmet prerequisite or a later-tightened skill was never reported.
+		$report = $this->requirementService->validate(candidate: $character, oldCharacter: []);
 
 		return new JSONResponse(data: $report);
 	}//end requirementReport()
+
+	/**
+	 * Check a pending skill selection before it is saved (skill-requirement-enforcement).
+	 *
+	 * The candidate is the stored character with `skills` replaced by the
+	 * posted list; the stored character is the old state, so only the skills
+	 * the selection adds are checked for prerequisites, the same diff the
+	 * write-time listener applies. Read-only: it never writes. Access is
+	 * OR-delegated through the same fetch as requirementReport.
+	 *
+	 * @param string            $id     The character UUID.
+	 * @param array<int, mixed> $skills The skill ids the character would hold.
+	 *
+	 * @return JSONResponse The validation result, or an error response.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable)
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
+	 *
+	 * @no-admin-idor-exempt OR-delegated read via
+	 * RegisterObjectFetcher::getObject (ADR-022), as requirementReport: an id
+	 * the caller may not read answers 404, and the result describes only that
+	 * character and the skills the caller posted.
+	 */
+	#[NoAdminRequired]
+	public function requirementCheck(string $id, array $skills = []): JSONResponse {
+		$character = $this->callerCharacter(id: $id);
+		if ($character instanceof JSONResponse) {
+			return $character;
+		}
+
+		$candidate = ['skills' => array_values(array_filter(array_map('strval', $skills), static fn (string $skill): bool => $skill !== ''))] + $character;
+		$result    = $this->requirementService->validate(candidate: $candidate, oldCharacter: $character);
+
+		return new JSONResponse(data: $result);
+	}//end requirementCheck()
+
+	/**
+	 * The character a signed-in caller may read, or the refusal to answer: 401
+	 * without a caller, 404 when the character is absent or unreadable.
+	 *
+	 * @param string $id The character UUID.
+	 *
+	 * @return array<string, mixed>|JSONResponse The character, or the refusal.
+	 */
+	private function callerCharacter(string $id): array|JSONResponse {
+		if ($this->callerAccess->user() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->readableCharacter(id: $id) ?? new JSONResponse(data: ['error' => 'Character not found'], statusCode: 404);
+	}//end callerCharacter()
+
+	/**
+	 * The character when the caller may read it, else null (absent and unreadable look the same).
+	 *
+	 * Per-object access is OR-delegated: the fetch enforces read access for the
+	 * current user. OpenRegister signals an absent or unreadable object with an
+	 * exception, which is translated here rather than surfacing as a 500.
+	 *
+	 * @param string $id The character UUID.
+	 *
+	 * @return array<string, mixed>|null The character.
+	 */
+	private function readableCharacter(string $id): ?array {
+		try {
+			return $this->objectFetcher->getObject(objectType: 'character', id: $id);
+		} catch (\Exception $exception) {
+			return null;
+		}
+	}//end readableCharacter()
 }//end class

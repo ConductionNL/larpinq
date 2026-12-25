@@ -31,6 +31,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Larpinq\Support\ReadsRowText;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 
@@ -46,6 +47,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/event-checkin-roster/spec.md
  */
 class EventRosterService {
+	use ReadsRowText;
 	/**
 	 * Constructor for EventRosterService.
 	 *
@@ -129,14 +131,15 @@ class EventRosterService {
 	public function buildRunsheetContext(array $event, string $eventId): array {
 		$characters = $this->castCharacters(eventId: $eventId, event: $event);
 		$lookup = $this->runsheetLookup(eventId: $eventId, characters: $characters);
-		$cast = array_map(fn (array $character): array => $this->buildCastEntry(character: $character, lookup: $lookup), $characters);
+		$names = new RunsheetUniqueItems(fetcher: $this->objectFetcher, characters: $characters);
+		$cast = array_map(fn (array $row) => $this->buildCastEntry(character: $row, lookup: $lookup) + $names->namesOf(character: $row), $characters);
 		$this->sortByName(rows: $cast);
 
 		return [
 			'event' => $this->runsheetEvent(event: $event, castCount: count($cast)),
 			'cast' => $cast,
 			'castCount' => count($cast),
-			'uniqueItemsInPlay' => $this->uniqueItemIds(characters: $characters),
+			'uniqueItemsInPlay' => $names->collect(),
 			'template' => [],
 		];
 	}//end buildRunsheetContext()
@@ -168,15 +171,8 @@ class EventRosterService {
 	 * @return array<string,mixed> The header.
 	 */
 	private function runsheetEvent(array $event, int $castCount): array {
-		return [
-			'name' => (string)($event['name'] ?? ''),
-			'description' => (string)($event['description'] ?? ''),
-			'startDate' => (string)($event['startDate'] ?? ''),
-			'endDate' => (string)($event['endDate'] ?? ''),
-			'location' => (string)($event['location'] ?? ''),
-			'effects' => ($event['effects'] ?? []),
-			'castCount' => $castCount,
-		];
+		return $this->textsOf(row: $event, keys: ['name', 'description', 'startDate', 'endDate', 'location'])
+			+ ['effects' => ($event['effects'] ?? []), 'castCount' => $castCount];
 	}//end runsheetEvent()
 
 	/**
@@ -222,17 +218,13 @@ class EventRosterService {
 	private function buildRosterEntry(array $character, CastLookup $lookup): array {
 		$record = $lookup->attendanceOf(character: $character);
 
-		return [
-			'character' => (string)($character['id'] ?? ''),
-			'name' => (string)($character['name'] ?? ''),
-			'type' => (string)($character['type'] ?? ''),
-			'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
-			'status' => (string)($record['status'] ?? 'registered'),
-			'checkedInAt' => (string)($record['checkedInAt'] ?? ''),
-			'checkedInBy' => (string)($record['checkedInBy'] ?? ''),
-			'checkedOutAt' => (string)($record['checkedOutAt'] ?? ''),
-			'checkedOutBy' => (string)($record['checkedOutBy'] ?? ''),
-		];
+		return ['character' => (string)($character['id'] ?? '')]
+			+ $this->textsOf(row: $character, keys: ['name', 'type'])
+			+ [
+				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
+				'status' => (string)($record['status'] ?? 'registered'),
+			]
+			+ $this->textsOf(row: $record, keys: ['checkedInAt', 'checkedInBy', 'checkedOutAt', 'checkedOutBy']);
 	}//end buildRosterEntry()
 
 	/**
@@ -253,34 +245,46 @@ class EventRosterService {
 	 *
 	 * @spec openspec/specs/event-checkin-roster/spec.md
 	 */
-	public function recordAttendance(
-		string $eventId,
-		string $characterId,
-		string $status,
-		string $actingUid,
-	): ?array {
+	public function recordAttendance(string $eventId, string $characterId, string $status, string $actingUid): ?array {
 		try {
 			[$existing, $available] = $this->loadAttendance(eventId: $eventId);
 			if ($available === false) {
 				return null;
 			}
 
-			$prior = $existing[$characterId] ?? [];
+			$ids = ['event' => $eventId, 'character' => $characterId, 'status' => $status];
 
-			return $this->objectFetcher->saveObject(
-				objectType: 'attendance',
-				data: (new AttendanceTransition())->payload(
-					ids: ['event' => $eventId, 'character' => $characterId],
-					status: $status,
-					stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
-					prior: $prior
-				),
-				uuid: (new AttendanceTransition())->recordId(prior: $prior)
-			);
+			return $this->saveTransition(ids: $ids, actingUid: $actingUid, prior: ($existing[$characterId] ?? []));
 		} catch (\Exception $exception) {
 			return null;
 		}
 	}//end recordAttendance()
+
+	/**
+	 * Save one attendance transition over the participant's prior record,
+	 * stamped with the acting uid and the server clock.
+	 *
+	 * @param array{event: string, character: string, status: string} $ids       The event, character and status.
+	 * @param string               $actingUid The acting game master's uid.
+	 * @param array<string,mixed>  $prior     The participant's current record, or [].
+	 *
+	 * @return array<string,mixed> The persisted record.
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md
+	 */
+	private function saveTransition(array $ids, string $actingUid, array $prior): array {
+		$transition = new AttendanceTransition();
+
+		return $this->objectFetcher->saveObject(
+			objectType: 'attendance',
+			data: $transition->payload(
+				ids: $ids,
+				stamp: ['uid' => $actingUid, 'at' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)],
+				prior: $prior
+			),
+			uuid: $transition->recordId(prior: $prior)
+		);
+	}//end saveTransition()
 
 	/**
 	 * Whether a status may be recorded over a participant's current one; see
@@ -386,42 +390,16 @@ class EventRosterService {
 	private function buildCastEntry(array $character, CastLookup $lookup): array {
 		$record = $lookup->attendanceOf(character: $character);
 
-		return [
-			'name' => (string)($character['name'] ?? ''),
-			'type' => (string)($character['type'] ?? ''),
-			'approved' => (string)($character['approved'] ?? ''),
-			'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
-			'stats' => ($character['stats'] ?? []),
-			'conditions' => ($character['conditions'] ?? []),
-			'items' => ($character['items'] ?? []),
-			'attendanceStatus' => (string)($record['status'] ?? ''),
-			'slNotesPublic' => (string)($character['slNotesPublic'] ?? ''),
-			'slNotesPrivate' => (string)($character['slNotesPrivate'] ?? ''),
-		];
+		return $this->textsOf(row: $character, keys: ['name', 'type', 'approved'])
+			+ [
+				'playerName' => $this->resolvePlayerName(character: $character, players: $lookup->players),
+				'stats' => ($character['stats'] ?? []),
+				'conditions' => ($character['conditions'] ?? []),
+				'items' => ($character['items'] ?? []),
+				'attendanceStatus' => (string)($record['status'] ?? ''),
+			]
+			+ $this->textsOf(row: $character, keys: ['slNotesPublic', 'slNotesPrivate']);
 	}//end buildCastEntry()
-
-	/**
-	 * The ids of every item the cast carries, first seen first.
-	 *
-	 * @param list<array<string,mixed>> $characters The cast characters, in register order.
-	 *
-	 * @return list<int|string> The item ids.
-	 */
-	private function uniqueItemIds(array $characters): array {
-		$uniqueItems = [];
-		foreach ($characters as $character) {
-			$items = $character['items'] ?? [];
-			if (is_array($items) === false) {
-				continue;
-			}
-
-			foreach ($items as $itemId) {
-				$uniqueItems[(string)$itemId] = true;
-			}
-		}
-
-		return array_keys($uniqueItems);
-	}//end uniqueItemIds()
 
 	/**
 	 * Whether a character's `events[]` references the given event.
@@ -575,8 +553,8 @@ class EventRosterService {
 	 * @spec openspec/specs/event-checkin-roster/spec.md
 	 */
 	private function resolvePlayerName(array $character, array $players): string {
-		$playerName = (string)($character['ocName'] ?? '');
-		$playerId = (string)($character['player'] ?? ($character['ocName'] ?? ''));
+		$playerName = $this->textOf(row: $character, key: 'ocName');
+		$playerId = (string)($character['player'] ?? $playerName);
 		if ($playerId !== '' && isset($players[$playerId]) === true) {
 			$playerName = (string)($players[$playerId]['name'] ?? '');
 		}

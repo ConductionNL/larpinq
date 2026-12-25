@@ -95,22 +95,50 @@ class PaymentSettlementCommand {
 	public function send(RegistrationSettlementRequested $event, string $reason): ?string {
 		$this->dispatcher->dispatchTyped($event);
 
-		$class = (string)($this->commands[$event->getKind()] ?? '');
-		if ($event->getPaymentRequestId() === '' || $class === '' || class_exists($class) === false) {
-			$this->logger->warning(
-				'Larpinq: the {outcome} of registration {id} was not handed to the payments app: it is not installed or the request is unknown.',
-				['outcome' => $event->getKind(), 'id' => $event->getRegistrationId()]
-			);
+		$class = $this->commandClass(event: $event);
+		if ($class === '') {
 			return null;
 		}
 
+		$command = $this->dispatchCommand(event: $event, reason: $reason);
+		if ($command === null) {
+			return null;
+		}
+
+		return $this->answer(command: $command, event: $event);
+	}//end send()
+
+	/**
+	 * The payments app's command class for the event, or an empty string (and a warning) when it cannot be sent.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 *
+	 * @return string The class name, or an empty string.
+	 */
+	private function commandClass(RegistrationSettlementRequested $event): string {
+		$class = (string)($this->commands[$event->getKind()] ?? '');
+		if ($event->getPaymentRequestId() !== '' && $class !== '' && class_exists($class) === true) {
+			return $class;
+		}
+
+		$this->logger->warning(
+			'Larpinq: the {outcome} of registration {id} was not handed to the payments app: it is not installed or the request is unknown.',
+			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId()]
+		);
+		return '';
+	}//end commandClass()
+
+	/**
+	 * Build and dispatch the payments app's command, or null (and an error log) when that fails.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 * @param string $reason Why the money goes back.
+	 *
+	 * @return object|null The dispatched command.
+	 */
+	private function dispatchCommand(RegistrationSettlementRequested $event, string $reason): ?object {
 		try {
-			$command = new $class(
-				sourceApp: self::SOURCE_APP,
-				paymentRequestId: $event->getPaymentRequestId(),
-				reason: $reason,
-				correlationId: $event->getRegistrationId(),
-			);
+			$command = $this->buildCommand(event: $event, reason: $reason);
 			$this->dispatcher->dispatchTyped($command);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -120,8 +148,26 @@ class PaymentSettlementCommand {
 			return null;
 		}
 
-		return $this->answer(command: $command, event: $event);
-	}//end send()
+		return $command;
+	}//end dispatchCommand()
+
+	/**
+	 * Build the payments app's command for the event.
+	 *
+	 * @param RegistrationSettlementRequested $event Larpinq's command.
+	 * @param string $reason Why the money goes back.
+	 *
+	 * @return object The command.
+	 */
+	private function buildCommand(RegistrationSettlementRequested $event, string $reason): object {
+		$class = (string)($this->commands[$event->getKind()] ?? '');
+		return new $class(
+			sourceApp: self::SOURCE_APP,
+			paymentRequestId: $event->getPaymentRequestId(),
+			reason: $reason,
+			correlationId: $event->getRegistrationId(),
+		);
+	}//end buildCommand()
 
 	/**
 	 * The state the payments app answered, or null when it did not take the command.
@@ -135,24 +181,62 @@ class PaymentSettlementCommand {
 	 * @psalm-suppress MixedAssignment The payments app's event class is an optional dependency.
 	 */
 	private function answer(object $command, RegistrationSettlementRequested $event): ?string {
-		$result = null;
-		if (method_exists($command, 'isHandled') === true && $command->isHandled() === true && method_exists($command, 'getResult') === true) {
-			$result = $command->getResult();
-		}
-
-		if (is_array($result) === true && is_string($result['state'] ?? null) === true && $result['state'] !== '') {
-			return $result['state'];
-		}
-
-		$error = '';
-		if (method_exists($command, 'getError') === true) {
-			$error = (string)$command->getError();
+		$state = self::stateOf(result: $this->handledResult(command: $command));
+		if ($state !== '') {
+			return $state;
 		}
 
 		$this->logger->warning(
 			'Larpinq: the payments app did not take the {outcome} of registration {id}: {error}',
-			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId(), 'error' => $error]
+			['outcome' => $event->getKind(), 'id' => $event->getRegistrationId(), 'error' => self::errorOf(command: $command)]
 		);
 		return null;
 	}//end answer()
+
+	/**
+	 * The settlement state a handled command answered, '' when it answered none.
+	 *
+	 * @param mixed $result The command's result.
+	 *
+	 * @return string The state.
+	 */
+	private static function stateOf(mixed $result): string {
+		if (is_array($result) === true && is_string($result['state'] ?? null) === true) {
+			return $result['state'];
+		}
+
+		return '';
+	}//end stateOf()
+
+	/**
+	 * The error a command reports, '' when it reports none.
+	 *
+	 * @param object $command The command.
+	 *
+	 * @return string The error.
+	 */
+	private static function errorOf(object $command): string {
+		if (method_exists($command, 'getError') === true) {
+			return (string)$command->getError();
+		}
+
+		return '';
+	}//end errorOf()
+
+	/**
+	 * The result of a command the payments app handled, or null when it did not take it.
+	 *
+	 * @param object $command The dispatched command.
+	 *
+	 * @return mixed The result.
+	 *
+	 * @psalm-suppress MixedMethodCall The payments app's event class is an optional dependency.
+	 */
+	private function handledResult(object $command): mixed {
+		if (method_exists($command, 'isHandled') === true && $command->isHandled() === true && method_exists($command, 'getResult') === true) {
+			return $command->getResult();
+		}
+
+		return null;
+	}//end handledResult()
 }//end class

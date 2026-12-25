@@ -34,6 +34,14 @@ describe('fetchCharacterPdfTemplates', () => {
 		)
 	})
 
+	it('asks for the run-sheet category when the run-sheet picker opens', async () => {
+		mockFetch({ json: { available: true, templates: [] } })
+		await fetchCharacterPdfTemplates('runsheet')
+		expect(globalThis.fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/larpinq/api/pdf/templates?category=runsheet',
+		)
+	})
+
 	it('returns the templates when the document app is available', async () => {
 		mockFetch({
 			json: {
@@ -49,6 +57,18 @@ describe('fetchCharacterPdfTemplates', () => {
 			forbidden: false,
 			templates: [{ id: 't-1', name: 'Character sheet' }],
 		})
+	})
+
+	it('drops a template with an empty id and reads a missing list as none', async () => {
+		mockFetch({
+			json: {
+				available: true,
+				templates: [{ id: '', name: 'blank' }, { id: 7 }],
+			},
+		})
+		expect((await fetchCharacterPdfTemplates()).templates).toEqual([])
+		mockFetch({ json: { available: true, templates: 'none' } })
+		expect((await fetchCharacterPdfTemplates()).templates).toEqual([])
 	})
 
 	it('reports unavailable when the document app is missing', async () => {

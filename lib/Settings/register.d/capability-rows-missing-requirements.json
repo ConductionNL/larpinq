@@ -2,6 +2,7 @@
 	"components": {
 		"schemas": {
 			"item": {
+				"slug": "larping_item",
 				"properties": {
 					"price": {
 						"type": "object",
@@ -37,9 +38,6 @@
 				"properties": {
 					"approved": {
 						"title": "Approved",
-						"enum": [
-							"rejected"
-						],
 						"description": "Approval status by game master: not yet approved, approved, or rejected with a reason"
 					},
 					"rejectionReason": {

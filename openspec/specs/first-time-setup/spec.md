@@ -35,6 +35,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 
 #### Scenario: A failed load leaves the step open
 
+@e2e exclude covered by tests/unit/Controller/SetupControllerTest.php::testAFailedCardLoadStoresNothing (phpunit)
+
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
 - THEN the answer carries `success: false`
@@ -63,7 +65,6 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - THEN the page posts to `/api/settings/reimport`
 - AND the register and schemas are imported again
 - AND the result message is shown on the page
-- @e2e exclude admin settings button calling an existing setup action; the action is covered by tests/unit/Controller/SetupControllerTest.php
 
 #### Scenario: The wizard no longer asks
 

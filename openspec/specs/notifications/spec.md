@@ -24,10 +24,14 @@ resolve to a Nextcloud uid.
 
 #### Scenario: New character submitted
 
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testANewCharacterNotifiesTheGameMasters (phpunit)
+
 - **WHEN** a `character` object is created
 - **THEN** the OpenRegister notification engine dispatches an `nc-notification` to the `gamemasters` group with a nl/en subject referencing `{{name}}`
 
 #### Scenario: Character approved
+
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testApprovalNotifiesThePlayerTheManagersAndTheGameMasters (phpunit)
 
 - **WHEN** a `character` object transitions through the `approved` action
 - **THEN** the engine dispatches an `nc-notification` to the object's manage-ACL holders and the `gamemasters` group with a nl/en subject referencing `{{name}}`
@@ -47,6 +51,8 @@ value whenever the character's linked player has `userUid` set.
 
 #### Scenario: ownerUid enables player-targeted approval
 
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testOwnerUidIsMaterialisedFromTheLinkedPlayer (phpunit)
+
 - GIVEN a character whose `ocName` resolves to player "Alice" with
   `userUid = "alice"`
 - WHEN the character transitions through the `approved` action
@@ -57,6 +63,8 @@ value whenever the character's linked player has `userUid` set.
   player alongside the object's manage-ACL holders and the `gamemasters` group
 
 #### Scenario: Unlinked character has no player recipient
+
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testAnUnlinkedCharacterHasNoPlayerRecipient (phpunit)
 
 - GIVEN a character whose `ocName` does not resolve to any `player` object (e.g. a
   legacy free-text value not yet re-picked via the select-or-create dropdown)
@@ -74,6 +82,8 @@ scheduled reminder ahead of an event's `startDate`, with bilingual
 (nl/en) subjects.
 
 #### Scenario: Upcoming event reminder
+
+@e2e exclude covered by tests/unit/Settings/NotificationRulesTest.php::testTheEventReminderGoesToThePlayers (phpunit)
 
 - **WHEN** the scheduled reminder window before an `event` object's `startDate` is reached
 - **THEN** the engine dispatches an `nc-notification` to the `players` group with a nl/en subject referencing `{{name}}` and `{{startDate}}`

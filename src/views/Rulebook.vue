@@ -26,7 +26,12 @@
 		<NcEmptyContent
 			v-else-if="empty"
 			:name="t('larpinq', 'No rules yet')"
-			:description="t('larpinq', 'Add lore pages of the category rules, or skills, to fill the rulebook.')" />
+			:description="
+				t(
+					'larpinq',
+					'Add lore pages of the category rules, or skills, to fill the rulebook.',
+				)
+			" />
 		<template v-else>
 			<section
 				v-for="chapter in book.chapters"
@@ -38,13 +43,17 @@
 				<div class="larpinq-rulebook__body" v-html="render(chapter.body)" />
 			</section>
 
-			<section class="larpinq-rulebook__chapter larpinq-rulebook__reference" data-testid="rulebook-reference">
+			<section
+				class="larpinq-rulebook__chapter larpinq-rulebook__reference"
+				data-testid="rulebook-reference">
 				<h2>{{ t('larpinq', 'Rules reference') }}</h2>
 
 				<template v-if="book.abilities.length">
 					<h3>{{ t('larpinq', 'Abilities') }}</h3>
 					<dl>
-						<template v-for="ability in book.abilities" :key="ability.id">
+						<template
+							v-for="ability in book.abilities"
+							:key="ability.id">
 							<dt>{{ ability.name }}</dt>
 							<dd>{{ ability.description }}</dd>
 						</template>
@@ -58,16 +67,26 @@
 					data-testid="rulebook-list">
 					<h3>{{ list.name }}</h3>
 					<p class="larpinq-rulebook__pool">
-						{{ kindLabel(list.kind) }} · {{ t('larpinq', 'Paid from {pool}', { pool: list.pool }) }}
+						{{ kindLabel(list.kind) }} ·
+						{{ t('larpinq', 'Paid from {pool}', { pool: list.pool }) }}
 					</p>
 					<p v-if="list.description">
 						{{ list.description }}
 					</p>
 					<ul>
-						<li v-for="skill in list.skills" :key="skill.id" data-testid="rulebook-skill">
+						<li
+							v-for="skill in list.skills"
+							:key="skill.id"
+							data-testid="rulebook-skill">
 							<strong>{{ skillLine(skill) }}</strong>
-							<span v-if="skill.requires.length" class="larpinq-rulebook__requires">
-								{{ t('larpinq', 'Requires {skills}', { skills: skill.requires.join(', ') }) }}
+							<span
+								v-if="skill.requires.length"
+								class="larpinq-rulebook__requires">
+								{{
+									t('larpinq', 'Requires {skills}', {
+										skills: skill.requires.join(', '),
+									})
+								}}
 							</span>
 							<span v-if="skill.effect">{{ skill.effect }}</span>
 						</li>
@@ -87,7 +106,9 @@
 				<template v-if="book.conditions.length">
 					<h3>{{ t('larpinq', 'Conditions') }}</h3>
 					<dl>
-						<template v-for="condition in book.conditions" :key="condition.id">
+						<template
+							v-for="condition in book.conditions"
+							:key="condition.id">
 							<dt>{{ condition.name }}</dt>
 							<dd>{{ condition.effect || condition.description }}</dd>
 						</template>
@@ -124,7 +145,13 @@ export default {
 		return {
 			loading: true,
 			error: false,
-			book: { chapters: [], abilities: [], lists: [], items: [], conditions: [] },
+			book: {
+				chapters: [],
+				abilities: [],
+				lists: [],
+				items: [],
+				conditions: [],
+			},
 		}
 	},
 
@@ -146,7 +173,11 @@ export default {
 		 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
 		 */
 		empty() {
-			return this.book.chapters.length === 0 && this.book.lists.length === 0 && this.book.abilities.length === 0
+			return (
+				this.book.chapters.length === 0
+				&& this.book.lists.length === 0
+				&& this.book.abilities.length === 0
+			)
 		},
 	},
 
@@ -177,7 +208,10 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				this.book = buildRulebook(await this.load(this.world), { xp: t('larpinq', 'XP'), general: t('larpinq', 'General skills') })
+				this.book = buildRulebook(await this.load(this.world), {
+					xp: t('larpinq', 'XP'),
+					general: t('larpinq', 'General skills'),
+				})
 			} catch {
 				this.error = true
 			} finally {
@@ -202,7 +236,13 @@ export default {
 		 */
 		skillLine(skill) {
 			if (skill.costs.length === 0) return skill.name
-			return skill.name + ', ' + skill.costs.map((cost) => `${cost.amount} ${cost.ability.toLowerCase()}`).join(', ')
+			return (
+				skill.name
+				+ ', '
+				+ skill.costs
+					.map((cost) => `${cost.amount} ${cost.ability.toLowerCase()}`)
+					.join(', ')
+			)
 		},
 
 		/**
@@ -213,7 +253,13 @@ export default {
 		 * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
 		 */
 		kindLabel(kind) {
-			return { skills: t('larpinq', 'Skills'), spells: t('larpinq', 'Spells'), powers: t('larpinq', 'Powers') }[kind] || kind
+			return (
+				{
+					skills: t('larpinq', 'Skills'),
+					spells: t('larpinq', 'Spells'),
+					powers: t('larpinq', 'Powers'),
+				}[kind] || kind
+			)
 		},
 
 		/**

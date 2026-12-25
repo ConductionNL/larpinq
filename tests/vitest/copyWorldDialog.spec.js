@@ -12,10 +12,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import CopyWorldDialog from '../../src/dialogs/CopyWorldDialog.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
+	translate: (app, key, vars = {}) =>
+		key.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue/components/NcDialog')).default,
+}))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcNoteCard', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: {} }))
@@ -31,9 +34,17 @@ const COPY = '/index.php/apps/larpinq/api/worlds/w-1/copy'
 function fakeFetch(answers) {
 	const calls = []
 	globalThis.fetch = async (url, options = {}) => {
-		calls.push({ url, method: options.method ?? 'GET', body: options.body ? JSON.parse(options.body) : undefined })
+		calls.push({
+			url,
+			method: options.method ?? 'GET',
+			body: options.body ? JSON.parse(options.body) : undefined,
+		})
 		const answer = answers.shift()
-		return { ok: answer.status < 400, status: answer.status, json: async () => answer.body }
+		return {
+			ok: answer.status < 400,
+			status: answer.status,
+			json: async () => answer.body,
+		}
 	}
 	return calls
 }
@@ -44,13 +55,24 @@ afterEach(() => {
 
 describe('CopyWorldDialog mounted', () => {
 	it('loads the preview and proposes a copy name', async () => {
-		const calls = fakeFetch([{ status: 200, body: { world: { name: 'Aldmoor' }, counts: { skills: 12 } } }])
+		const calls = fakeFetch([
+			{
+				status: 200,
+				body: { world: { name: 'Aldmoor' }, counts: { skills: 12 } },
+			},
+		])
 		const self = { ...CopyWorldDialog.data(), id: 'w-1' }
 
 		await CopyWorldDialog.mounted.call(self)
 
 		expect(calls).toEqual([{ url: COPY, method: 'GET', body: undefined }])
-		expect(self).toMatchObject({ status: 'ready', worldName: 'Aldmoor', counts: { skills: 12 }, error: '', name: 'Aldmoor (copy)' })
+		expect(self).toMatchObject({
+			status: 'ready',
+			worldName: 'Aldmoor',
+			counts: { skills: 12 },
+			error: '',
+			name: 'Aldmoor (copy)',
+		})
 	})
 
 	it('proposes no name for a world too large to copy', async () => {
@@ -59,7 +81,11 @@ describe('CopyWorldDialog mounted', () => {
 
 		await CopyWorldDialog.mounted.call(self)
 
-		expect(self).toMatchObject({ status: 'too-large', error: 'Too many objects.', name: '' })
+		expect(self).toMatchObject({
+			status: 'too-large',
+			error: 'Too many objects.',
+			name: '',
+		})
 	})
 })
 
@@ -73,7 +99,9 @@ describe('CopyWorldDialog computed', () => {
 	})
 
 	it('lists every kind with its count, zero when absent', () => {
-		const rows = CopyWorldDialog.computed.rows.call({ counts: { skills: 12, lorePages: '3' } })
+		const rows = CopyWorldDialog.computed.rows.call({
+			counts: { skills: 12, lorePages: '3' },
+		})
 
 		expect(rows.map((row) => [row.key, row.count])).toEqual([
 			['abilities', 0],
@@ -100,26 +128,60 @@ describe('CopyWorldDialog computed', () => {
 describe('CopyWorldDialog copy', () => {
 	it('copies under the trimmed name and keeps the new world id', async () => {
 		const calls = fakeFetch([{ status: 201, body: { world: { id: 'w-9' } } }])
-		const self = { ...CopyWorldDialog.data(), copyable: true, id: 'w-1', name: ' New Aldmoor ', copyError: 'old', leftovers: ['x'] }
+		const self = {
+			...CopyWorldDialog.data(),
+			copyable: true,
+			id: 'w-1',
+			name: ' New Aldmoor ',
+			copyError: 'old',
+			leftovers: ['x'],
+		}
 
 		await CopyWorldDialog.methods.copy.call(self)
 
-		expect(calls).toEqual([{ url: COPY, method: 'POST', body: { name: 'New Aldmoor' } }])
-		expect(self).toMatchObject({ busy: false, newWorldId: 'w-9', copyError: '', leftovers: [] })
+		expect(calls).toEqual([
+			{ url: COPY, method: 'POST', body: { name: 'New Aldmoor' } },
+		])
+		expect(self).toMatchObject({
+			busy: false,
+			newWorldId: 'w-9',
+			copyError: '',
+			leftovers: [],
+		})
 	})
 
 	it('shows the error and the leftovers of a failed copy', async () => {
-		fakeFetch([{ status: 500, body: { error: 'Copy stopped.', leftovers: ['skill-3'] } }])
-		const self = { ...CopyWorldDialog.data(), copyable: true, id: 'w-1', name: 'Copy' }
+		fakeFetch([
+			{
+				status: 500,
+				body: { error: 'Copy stopped.', leftovers: ['skill-3'] },
+			},
+		])
+		const self = {
+			...CopyWorldDialog.data(),
+			copyable: true,
+			id: 'w-1',
+			name: 'Copy',
+		}
 
 		await CopyWorldDialog.methods.copy.call(self)
 
-		expect(self).toMatchObject({ busy: false, newWorldId: '', copyError: 'Copy stopped.', leftovers: ['skill-3'] })
+		expect(self).toMatchObject({
+			busy: false,
+			newWorldId: '',
+			copyError: 'Copy stopped.',
+			leftovers: ['skill-3'],
+		})
 	})
 
 	it('falls back to a generic error', async () => {
 		fakeFetch([{ status: 500, body: {} }])
-		const self = { ...CopyWorldDialog.data(), copyable: true, id: 'w-1', name: 'Copy' }
+		const self = {
+			...CopyWorldDialog.data(),
+			copyable: true,
+			id: 'w-1',
+			name: 'Copy',
+		}
 
 		await CopyWorldDialog.methods.copy.call(self)
 
@@ -140,7 +202,11 @@ describe('CopyWorldDialog copy', () => {
 		const push = vi.fn()
 		const emitted = []
 
-		CopyWorldDialog.methods.openNewWorld.call({ newWorldId: 'w 9', $router: { push }, $emit: (...args) => emitted.push(args) })
+		CopyWorldDialog.methods.openNewWorld.call({
+			newWorldId: 'w 9',
+			$router: { push },
+			$emit: (...args) => emitted.push(args),
+		})
 
 		expect(push).toHaveBeenCalledWith('/settings/w%209')
 		expect(emitted).toEqual([['close']])

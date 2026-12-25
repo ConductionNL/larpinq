@@ -3,7 +3,7 @@
   "info": {
     "title": "Larpinq Register",
     "description": "Live Action Role Playing character management register for the Larpinq Nextcloud app. Manages characters, players, abilities, skills, items, conditions, effects, events, and worlds. v1.3.0 renames the `skill` schema slug to `larping_skill`. Pipelinq also ships a `skill`, an agent competence used for routing, and slugs are global on a shared OpenRegister. The prefix follows this register's own `larping_item` and `larping_event`. The object type stays `skill`; only the slug it maps to changes.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "x-openregister": {
     "type": "application",
@@ -40,7 +40,7 @@
         "slug": "character",
         "title": "Character",
         "icon": "BriefcaseAccountOutline",
-        "version": "1.4.0",
+        "version": "1.5.0",
         "summary": "A playable or non-playable character in the LARP game",
         "description": "Represents a character entity with stats, skills, items, conditions, and event participation. Characters can be player characters, NPCs, or other types. Game masters approve characters before play.",
         "type": "object",
@@ -103,6 +103,7 @@
             "description": "Approval status by game master",
             "enum": [
               "no",
+              "rejected",
               "approved"
             ],
             "default": "no",
@@ -225,8 +226,10 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
-            "description": "Optional world (campaign) thischaracter belongs to. Empty means shared across all worlds.",
-            "visible": false,
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
+            "description": "Optional world (campaign) this character belongs to. Empty means shared across all worlds.",
+            "visible": true,
             "title": "World"
           },
           "requirementOverrides": {
@@ -349,6 +352,16 @@
               {
                 "kind": "field",
                 "field": "ownerUid"
+              },
+              {
+                "kind": "object-acl",
+                "permission": "manage"
+              },
+              {
+                "kind": "groups",
+                "groups": [
+                  "gamemasters"
+                ]
               }
             ],
             "subject": {
@@ -396,7 +409,7 @@
         "slug": "ability",
         "title": "Ability",
         "icon": "ShieldSwordOutline",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "summary": "A numeric stat tracked on characters (e.g., XP, Mana, Health)",
         "description": "Represents a numeric ability or stat that characters track. Effects modify abilities by adding or subtracting from the base value. Used for experience points, mana, health, armor, and other quantifiable attributes.",
         "type": "object",
@@ -428,6 +441,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisability belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -438,7 +453,7 @@
         "slug": "larping_skill",
         "title": "Skill",
         "icon": "SwordCross",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "summary": "A learnable ability that characters can acquire",
         "description": "Represents a skill that characters can learn, usually purchased with experience points. Skills provide effects and may have prerequisites (other skills, stats, conditions, or effects).",
         "type": "object",
@@ -540,6 +555,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisskill belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -550,7 +567,7 @@
         "slug": "larping_item",
         "title": "Item",
         "icon": "Sword",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "summary": "A magical or special item that characters can own",
         "description": "Represents a special or magical item in the game. Items provide effects to their holder. Items can be unique artifacts (only one instance exists) or regular items.",
         "type": "object",
@@ -613,6 +630,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisitem belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -623,7 +642,7 @@
         "slug": "condition",
         "title": "Condition",
         "icon": "EmoticonSickOutline",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "summary": "A positive or negative condition affecting characters",
         "description": "Represents a condition that can be applied to characters as a consequence of gameplay. Conditions differ from skills in that they are not purchased but earned through in-game events.",
         "type": "object",
@@ -685,6 +704,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thiscondition belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -695,7 +716,7 @@
         "slug": "effect",
         "title": "Effect",
         "icon": "MagicStaff",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "summary": "A calculated modification to a character ability",
         "description": "Represents a numeric modification to one or more abilities. Effects come from skills, items, conditions, or events and automatically adjust character stats.",
         "type": "object",
@@ -761,6 +782,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thiseffect belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"
@@ -771,7 +794,7 @@
         "slug": "larping_event",
         "title": "Event",
         "icon": "CalendarMonthOutline",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "summary": "A LARP event or gathering where players come together",
         "description": "Represents a LARP event — a gathering where players come with their characters. Can be multi-day events or casual meetups. Characters subscribe to events and receive effects after the event.",
         "type": "object",
@@ -839,6 +862,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "description": "Optional world (campaign) thisevent belongs to. Empty means shared across all worlds.",
             "visible": false,
             "title": "World"

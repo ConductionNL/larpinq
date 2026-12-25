@@ -47,7 +47,8 @@ describe('storage settings payload', () => {
 
 	it('saves through the payload builder, not through an undefined register', () => {
 		const settings = read('src/views/settings/Settings.vue')
-		expect(settings).toContain('buildStorageSettingsPayload(this.configuration)')
+		expect(settings).toContain('buildStorageSettingsPayload(configuration)')
+		expect(settings).toContain('postSettings(this.configuration)')
 		expect(settings).not.toContain('selectedRegister')
 	})
 })
@@ -89,6 +90,11 @@ describe('admin page frame (board LrAdminSettings)', () => {
 		expect(source).toMatch(
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		expect(source).toMatch(/^registerTranslations\(\)/m)
+		expect(source).toMatch(
+			/^const libraryTranslationsReady = registerTranslations\(\{ appId: 'larpinq' \}\)/m,
+		)
+		expect(source).toContain(
+			"whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#settings'))",
+		)
 	})
 })

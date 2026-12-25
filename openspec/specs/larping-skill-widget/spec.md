@@ -112,7 +112,7 @@ The skill usage data MUST be retrieved using a single GraphQL query that leverag
 
 Skill popularity counts MUST be extracted from the GraphQL faceting response, which provides pre-aggregated server-side counts.
 
-@e2e exclude Facet bucket aggregation is pure JS transformation logic tested via Jest unit tests; requires mocked GraphQL response data not available in browser E2E
+@e2e exclude covered by tests/vitest/skillUsageWidget.spec.js (vitest): the SkillUsageChart component was dissolved into the built-in `chart` manifest widget `skill-usage` (ADR-049 Phase 4); bucket grouping, ordering, label resolution and the empty state now run in nextcloud-vue's chart widget from the manifest `aggregate` block (groupBy skills, metric count, topN, labelResolve larping_skill.name, emptyLabel), which the test pins and mutation-checks.
 
 #### Scenario: Process facet buckets into chart data
 - **GIVEN** the GraphQL response contains `data.character.facets.skills.data.buckets` as an array of `{label, value, count}` objects

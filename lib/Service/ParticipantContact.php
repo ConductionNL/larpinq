@@ -71,76 +71,96 @@ class ParticipantContact {
 	public function forRegistration(array $registration): array {
 		$playerId = (string)($registration['player'] ?? '');
 		$player = $this->readPlayer(playerId: $playerId);
-		$uid = (string)($registration['playerUid'] ?? '');
-		if ($uid === '') {
-			$uid = (string)($player['userUid'] ?? '');
-		}
-
+		$uid = $this->uidOf(registration: $registration, player: $player);
 		$user = null;
 		if ($uid !== '') {
 			$user = $this->users->get($uid);
 		}
 
-		$email = (string)($user?->getEMailAddress() ?? '');
-		if ($email === '' && $playerId !== '') {
-			$email = $this->contactEmail(playerId: $playerId);
-		}
+		$email = $this->emailOf(user: $user, playerId: $playerId);
 
 		return [
-			'key'   => $this->personKey(registration: $registration, playerId: $playerId, uid: $uid),
-			'name'  => $this->personName(player: $player, user: $user, uid: $uid, playerId: $playerId),
+			'key'   => $this->personKey(ids: ['uid' => $uid, 'player' => $playerId, 'registration' => (string)($registration['id'] ?? '')]),
+			'name'  => $this->personName(candidates: [(string)($player['name'] ?? ''), (string)($user?->getDisplayName() ?? $uid), $playerId]),
 			'email' => $email,
 		];
 	}//end forRegistration()
 
 	/**
+	 * The player's account: the one the registration names, else the player's.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param array<string, mixed> $player       The player; [] when unreadable.
+	 *
+	 * @return string The user id; '' when there is none.
+	 */
+	private function uidOf(array $registration, array $player): string {
+		$uid = (string)($registration['playerUid'] ?? '');
+		if ($uid === '') {
+			$uid = (string)($player['userUid'] ?? '');
+		}
+
+		return $uid;
+	}//end uidOf()
+
+	/**
+	 * The address to write to: the account's, else the player's contact.
+	 *
+	 * @param IUser|null $user     The player's account, when there is one.
+	 * @param string     $playerId The player's object id; '' when there is none.
+	 *
+	 * @return string The address; '' when there is none.
+	 */
+	private function emailOf(?IUser $user, string $playerId): string {
+		$email = (string)($user?->getEMailAddress() ?? '');
+		if ($email === '' && $playerId !== '') {
+			$email = $this->contactEmail(playerId: $playerId);
+		}
+
+		return $email;
+	}//end emailOf()
+
+	/**
 	 * The key that counts a person once: their account, else their player,
 	 * else the registration itself.
 	 *
-	 * @param array<string, mixed> $registration The registration.
-	 * @param string               $playerId     The player's object id, or ''.
-	 * @param string               $uid          The account's user id, or ''.
+	 * @param array{uid: string, player: string, registration: string} $ids The account's user id, the player's object id and the
+	 *        registration's id; '' when there is none.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
-	private function personKey(array $registration, string $playerId, string $uid): string {
-		if ($uid !== '') {
-			return 'uid:'.$uid;
+	private function personKey(array $ids): string {
+		if ($ids['uid'] !== '') {
+			return 'uid:'.$ids['uid'];
 		}
 
-		if ($playerId !== '') {
-			return 'player:'.$playerId;
+		if ($ids['player'] !== '') {
+			return 'player:'.$ids['player'];
 		}
 
-		return 'registration:'.(string)($registration['id'] ?? '');
+		return 'registration:'.$ids['registration'];
 	}//end personKey()
 
 	/**
-	 * The name to show: the player's name, else the account's display name,
-	 * else the user id, else the player id.
+	 * The name to show: the first of the candidates that is not empty (the
+	 * player's name, the account's display name or user id, the player id).
 	 *
-	 * @param array<string, mixed> $player   The player object, or [].
-	 * @param IUser|null           $user     The account, when there is one.
-	 * @param string               $uid      The account's user id, or ''.
-	 * @param string               $playerId The player's object id, or ''.
+	 * @param list<string> $candidates The names, best first.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
-	private function personName(array $player, ?IUser $user, string $uid, string $playerId): string {
-		$name = (string)($player['name'] ?? '');
-		if ($name === '') {
-			$name = $user?->getDisplayName() ?? $uid;
+	private function personName(array $candidates): string {
+		foreach ($candidates as $name) {
+			if ($name !== '') {
+				return $name;
+			}
 		}
 
-		if ($name === '') {
-			$name = $playerId;
-		}
-
-		return $name;
+		return '';
 	}//end personName()
 
 	/**
@@ -229,7 +249,7 @@ class ParticipantContact {
 	 * @spec openspec/specs/event-messages/spec.md#requirement-the-recipients-are-shown-before-sending-req-cmp-002
 	 */
 	private function activeAddress(mixed $link): string {
-		if (is_array($link) === false || ($link['active'] ?? true) === false) {
+		if (self::isActiveLink(link: $link) === false) {
 			return '';
 		}
 
@@ -240,4 +260,17 @@ class ParticipantContact {
 
 		return $email;
 	}//end activeAddress()
+
+	/**
+	 * Whether a contact link is an active one.
+	 *
+	 * @param mixed $link The stored link.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $link
+	 *
+	 * @return bool True for a link object that is not switched off.
+	 */
+	private static function isActiveLink(mixed $link): bool {
+		return is_array($link) === true && ($link['active'] ?? true) !== false;
+	}//end isActiveLink()
 }//end class

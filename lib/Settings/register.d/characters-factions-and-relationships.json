@@ -14,7 +14,7 @@
 				"slug": "larping_faction",
 				"title": "Faction",
 				"icon": "ShieldAccountOutline",
-				"version": "1.0.0",
+				"version": "1.1.0",
 				"summary": "A faction that game masters run, or a group that players form",
 				"description": "A faction of one world. Game masters run factions; players form groups with one of their characters as leader. A secret faction is read only by game masters and its leader.",
 				"type": "object",
@@ -50,6 +50,8 @@
 						"type": "string",
 						"format": "uuid",
 						"$ref": "setting",
+						"x-relation-filter": { "status": "active" },
+						"onDelete": "RESTRICT",
 						"title": "World",
 						"description": "The world this faction belongs to"
 					},

@@ -132,6 +132,19 @@ class PaymentRequestBuilder {
 		}
 
 		$code = $this->code(event: $event);
+
+		return sprintf('%s-%04d', $code, $this->highestNumber(code: $code, event: $event) + 1);
+	}//end reference()
+
+	/**
+	 * The highest reference number the event's registrations already carry under its code.
+	 *
+	 * @param string               $code  The event's reference code.
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return int The number; 0 when none carries one.
+	 */
+	private function highestNumber(string $code, array $event): int {
 		$highest = 0;
 		$filters = ['event' => (string)($event['id'] ?? '')];
 		$rows = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: $filters, limit: self::MAX_ROWS);
@@ -141,11 +154,12 @@ class PaymentRequestBuilder {
 			}
 		}
 
-		return sprintf('%s-%04d', $code, $highest + 1);
-	}//end reference()
+		return $highest;
+	}//end highestNumber()
 
 	/**
-	 * The leaf payload for a registration.
+	 * The leaf payload for a registration: an event fee, with the transfer
+	 * reference shillinq matches a bank line to the request by.
 	 *
 	 * @param array<string, mixed> $registration The registration.
 	 * @param array<string, mixed> $event The event.
@@ -161,12 +175,13 @@ class PaymentRequestBuilder {
 
 		return [
 			'subjectType' => 'registration',
-			'requestType' => 'other',
+			'requestType' => 'event-fee',
 			'amount' => round($this->cents(registration: $registration) / 100, 2),
 			'currency' => $this->currency(registration: $registration),
 			'description' => sprintf('%s, %s, %s', (string)($event['name'] ?? ''), $debtor['name'], $reference),
 			'debtor' => $debtor,
 			'dueAt' => $payBy,
+			'paymentReference' => $reference,
 			'invoiceRequested' => (($registration['invoiceRequested'] ?? false) === true),
 		];
 	}//end payload()
@@ -233,14 +248,7 @@ class PaymentRequestBuilder {
 	 */
 	public function debtor(array $registration): array {
 		$uid = (string)($registration['playerUid'] ?? '');
-		$debtor = ['name' => $uid];
-		try {
-			$player = $this->fetcher->getObject(objectType: 'player', id: (string)($registration['player'] ?? ''));
-			$debtor['name'] = (string)($player['name'] ?? $uid);
-		} catch (Throwable $e) {
-			$this->logger->debug('Larpinq: the player of a registration could not be read for its payment.', ['exception' => $e]);
-		}
-
+		$debtor = ['name' => $this->debtorName(registration: $registration, uid: $uid)];
 		if ($uid === '') {
 			return $debtor;
 		}
@@ -252,4 +260,22 @@ class PaymentRequestBuilder {
 
 		return $debtor;
 	}//end debtor()
+
+	/**
+	 * The name the request is made out to: the player's, else their user id.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param string               $uid          The player's user id.
+	 *
+	 * @return string The name.
+	 */
+	private function debtorName(array $registration, string $uid): string {
+		try {
+			$player = $this->fetcher->getObject(objectType: 'player', id: (string)($registration['player'] ?? ''));
+			return (string)($player['name'] ?? $uid);
+		} catch (Throwable $e) {
+			$this->logger->debug('Larpinq: the player of a registration could not be read for its payment.', ['exception' => $e]);
+			return $uid;
+		}
+	}//end debtorName()
 }//end class

@@ -12,7 +12,7 @@
         "slug": "larping_lore_page",
         "title": "Lore page",
         "icon": "BookOpenVariantOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "summary": "A page of world lore: a place, a faction, a piece of history or a rules chapter",
         "description": "Lore written by game masters for one world. Players read a page only when it is meant for players and its reveal moment has passed; game masters read every page.",
         "type": "object",
@@ -42,6 +42,8 @@
             "type": "string",
             "format": "uuid",
             "$ref": "setting",
+            "x-relation-filter": { "status": "active" },
+            "onDelete": "RESTRICT",
             "title": "World",
             "description": "The world this page belongs to"
           },

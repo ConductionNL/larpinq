@@ -150,20 +150,8 @@ class MigrateRegisterSlug implements IRepairStep {
 		$existing = $this->existingSlugs();
 		$plan = $this->decisions->plan(map: self::SLUG_MAP, existing: $existing);
 
-		foreach ($plan['refused'] as $old => $why) {
-			$this->logger->warning(
-				'MigrateRegisterSlug: ' . $why . '; renaming neither.',
-				['old' => $old]
-			);
-		}
-
-		$renamed = 0;
-		foreach ($plan['renames'] as $old => $new) {
-			if ($this->renameSlug(old: $old, new: $new) === true) {
-				$renamed++;
-			}
-		}
-
+		$this->logRefused(refused: $plan['refused']);
+		$renamed = $this->renameAll(renames: $plan['renames']);
 		$rekeyed = $this->migrateStoredSlugValues();
 
 		$output->info(
@@ -175,6 +163,40 @@ class MigrateRegisterSlug implements IRepairStep {
 			)
 		);
 	}//end run()
+
+	/**
+	 * Log every rename the plan refused.
+	 *
+	 * @param array<string, string> $refused Old slug => reason.
+	 *
+	 * @return void
+	 */
+	private function logRefused(array $refused): void {
+		foreach ($refused as $old => $why) {
+			$this->logger->warning(
+				'MigrateRegisterSlug: ' . $why . '; renaming neither.',
+				['old' => $old]
+			);
+		}
+	}//end logRefused()
+
+	/**
+	 * Apply every planned rename.
+	 *
+	 * @param array<string, string> $renames Old slug => new slug.
+	 *
+	 * @return int Number of registers renamed.
+	 */
+	private function renameAll(array $renames): int {
+		$renamed = 0;
+		foreach ($renames as $old => $new) {
+			if ($this->renameSlug(old: $old, new: $new) === true) {
+				$renamed++;
+			}
+		}
+
+		return $renamed;
+	}//end renameAll()
 
 	/**
 	 * Re-point app-config values that still name an old register slug.
@@ -191,34 +213,70 @@ class MigrateRegisterSlug implements IRepairStep {
 		$rekeyed = 0;
 
 		foreach (self::APPCONFIG_KEYS as $key) {
-			try {
-				$current = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'MigrateRegisterSlug: could not read app config; leaving it alone.',
-					['key' => $key, 'exception' => $e->getMessage()]
-				);
-				continue;
-			}
-
-			$new = self::SLUG_MAP[$current] ?? null;
-			if ($new === null) {
-				continue;
-			}
-
-			try {
-				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $new);
+			if ($this->repointKey(key: $key) === true) {
 				$rekeyed++;
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'MigrateRegisterSlug: could not re-point app config.',
-					['key' => $key, 'old' => $current, 'new' => $new, 'exception' => $e->getMessage()]
-				);
 			}
 		}
 
 		return $rekeyed;
 	}//end migrateStoredSlugValues()
+
+	/**
+	 * Re-point one app-config key when it still holds an old register slug.
+	 *
+	 * @param string $key The app-config key.
+	 *
+	 * @return bool True when the value was rewritten.
+	 */
+	private function repointKey(string $key): bool {
+		$current = $this->storedValue(key: $key);
+		$new = self::SLUG_MAP[$current] ?? null;
+		if ($new === null) {
+			return false;
+		}
+
+		return $this->storeValue(key: $key, change: ['old' => $current, 'new' => $new]);
+	}//end repointKey()
+
+	/**
+	 * Write a re-pointed app-config value; a failed write is logged.
+	 *
+	 * @param string                           $key    The app-config key.
+	 * @param array{old: string, new: string} $change The old and the new slug.
+	 *
+	 * @return bool True when the value was written.
+	 */
+	private function storeValue(string $key, array $change): bool {
+		try {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $change['new']);
+			return true;
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'MigrateRegisterSlug: could not re-point app config.',
+				['key' => $key] + $change + ['exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end storeValue()
+
+	/**
+	 * Read one app-config value; an unreadable key reads as empty.
+	 *
+	 * @param string $key The app-config key.
+	 *
+	 * @return string The stored value, or '' when it cannot be read.
+	 */
+	private function storedValue(string $key): string {
+		try {
+			return $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'MigrateRegisterSlug: could not read app config; leaving it alone.',
+				['key' => $key, 'exception' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end storedValue()
 
 	/**
 	 * Read the slugs currently held by the registers on both sides of the map.
@@ -230,11 +288,21 @@ class MigrateRegisterSlug implements IRepairStep {
 	 * @return array<int, string>
 	 */
 	private function existingSlugs(): array {
-		$slugs = $this->decisions->slugsToRead(map: self::SLUG_MAP);
-		$placeholders = $this->decisions->placeholders(count: count($slugs));
+		$rows = $this->registerRows(slugs: $this->decisions->slugsToRead(map: self::SLUG_MAP));
+		return $this->decisions->slugsFrom(rows: $rows);
+	}//end existingSlugs()
 
+	/**
+	 * Fetch the register rows holding any of the given slugs.
+	 *
+	 * @param array<int, string> $slugs The slugs to look up.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
+	 */
+	private function registerRows(array $slugs): array {
+		$placeholders = $this->decisions->placeholders(count: count($slugs));
 		try {
-			$rows = $this->db->executeQuery(
+			return $this->db->executeQuery(
 				'SELECT slug FROM `*PREFIX*openregister_registers` WHERE slug IN (' . $placeholders . ')',
 				$slugs
 			)->fetchAll();
@@ -245,9 +313,7 @@ class MigrateRegisterSlug implements IRepairStep {
 			);
 			return [];
 		}
-
-		return $this->decisions->slugsFrom(rows: $rows);
-	}//end existingSlugs()
+	}//end registerRows()
 
 	/**
 	 * Rename one register slug.

@@ -32,6 +32,8 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Unrelated edit is not blocked by a pre-existing violation
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testDiffScopedUnrelatedEditPasses (phpunit)
+
 - GIVEN character "Legacy Hero" already violates a prerequisite (assigned before enforcement shipped)
 - WHEN a GM updates only the character's background text
 - THEN the write MUST succeed
@@ -88,7 +90,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 ### Requirement: Unmet requirements MUST be clearly surfaced in the UI
 
-The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations.
+The Add-Skill/Item/Condition modals MUST pre-check the pending selection and display every unmet requirement (required skills/stats/conditions/effects and XP shortfall) as a human-readable list before save, disabling plain save while unmet entries exist. A server-side rejection MUST be rendered as the same itemised list, never as a generic error. All messages MUST ship in English source keys with nl translations. The pre-check is `POST /api/characters/{id}/requirement-check` with the `skills` the character would hold: read-only, it answers the same validation result as the write-time listener (the stored character is the old state, so only the added skills are checked for prerequisites), and a character the caller cannot read answers 404.
 
 #### Scenario: Modal lists unmet requirements before save
 
@@ -124,6 +126,8 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: Non-GM cannot write overrides
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideRejectedFromNonGm (phpunit)
+
 - GIVEN a user who is not in the GM group
 - WHEN their character write contains a new requirementOverrides entry
 - THEN the write MUST be rejected
@@ -154,6 +158,8 @@ When a skill is removed from a character while other assigned skills list it in 
 All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST consume `CharacterService.calculateCharacter()` output for the candidate state. The change MUST NOT alter the calculation order, audit-entry format, or graceful-skip semantics defined in rpg-system CALC-001..007, and MUST NOT introduce a second effect-application implementation. Orphaned references (deleted prerequisite skills/abilities) MUST be skipped gracefully in validation, mirroring CALC-006: a dangling `requiredSkills[]` UUID is reported as unmet-but-unresolvable in the report, never a crash.
 
 #### Scenario: Validator and engine agree on the persisted value
+
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testValidatorXpAgreesWithEngine (phpunit)
 
 - GIVEN any accepted assignment write
 - WHEN the character is persisted and stats recalculated (CHAR-010)

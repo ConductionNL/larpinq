@@ -631,6 +631,38 @@
       {
         "@self": {
           "register": "larpinq",
+          "schema": "larping_attendance",
+          "slug": "attendance-chancellor-checked-in"
+        },
+        "event": "00000000-0000-4000-8000-000000000000",
+        "character": "00000000-0000-4000-8000-000000000000",
+        "status": "checked-in",
+        "checkedInAt": "2026-03-01T09:15:00+00:00",
+        "checkedInBy": "admin"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_attendance",
+          "slug": "attendance-spy-registered"
+        },
+        "event": "00000000-0000-4000-8000-000000000000",
+        "character": "00000000-0000-4000-8000-000000000000",
+        "status": "registered"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_attendance",
+          "slug": "attendance-heir-no-show"
+        },
+        "event": "00000000-0000-4000-8000-000000000000",
+        "character": "00000000-0000-4000-8000-000000000000",
+        "status": "no-show"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
           "schema": "larping_lore_page",
           "slug": "lore-page-1"
         },
@@ -690,6 +722,30 @@
         "width": 2400,
         "height": 1600,
         "visibility": "players"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_world_map",
+          "slug": "world-map-aldmoor-city"
+        },
+        "title": "The city of Aldmoor",
+        "setting": "00000000-0000-4000-8000-000000000000",
+        "width": 1600,
+        "height": 1600,
+        "visibility": "players"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_world_map",
+          "slug": "world-map-north-gate-ruins"
+        },
+        "title": "The ruins of the north gate",
+        "setting": "00000000-0000-4000-8000-000000000000",
+        "width": 2000,
+        "height": 1200,
+        "visibility": "gamemasters"
       },
       {
         "@self": {
@@ -1751,6 +1807,45 @@
         "visibility": "players",
         "revealFrom": "2026-01-01T00:00:00+00:00",
         "order": 2
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_history_entry",
+          "slug": "history-founding-of-aldmoor"
+        },
+        "setting": "00000000-0000-4000-8000-000000000000",
+        "date": "1012-04-01",
+        "dateLabel": "Spring of the year 1012",
+        "title": "Aldmoor is founded",
+        "text": "Settlers from the coast raise the first walls of Aldmoor at the crossing of the two rivers.",
+        "visibility": "players"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_history_entry",
+          "slug": "history-war-of-the-two-queens"
+        },
+        "setting": "00000000-0000-4000-8000-000000000000",
+        "date": "1187-09-15",
+        "dateLabel": "Autumn of 1187",
+        "title": "The war of the two queens begins",
+        "text": "Both heirs claim the throne after the old king dies without naming one.",
+        "visibility": "players"
+      },
+      {
+        "@self": {
+          "register": "larpinq",
+          "schema": "larping_history_entry",
+          "slug": "history-fall-of-the-north-gate"
+        },
+        "setting": "00000000-0000-4000-8000-000000000000",
+        "date": "1190-01-03",
+        "dateLabel": "Midwinter 1190",
+        "title": "The north gate falls",
+        "text": "The Ash Circle opens the north gate from within. Only the game masters know who gave the order.",
+        "visibility": "gamemasters"
       },
       {
         "@self": {

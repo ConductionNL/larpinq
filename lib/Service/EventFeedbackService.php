@@ -142,17 +142,30 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			}
 
 			$counts['events']++;
-			try {
-				$done = $this->forEvent(run: $run);
-				$counts['invited']  += $done['invited'];
-				$counts['reminded'] += $done['reminded'];
-			} catch (Throwable $e) {
-				$this->logger->error('Larpinq: feedback for event {id} was not sent.', ['id' => (string)($event['id'] ?? ''), 'exception' => $e]);
-			}
+			$done = $this->sendFor(run: $run, event: $event);
+			$counts['invited']  += $done['invited'];
+			$counts['reminded'] += $done['reminded'];
 		}
 
 		return $counts;
 	}//end daily()
+
+	/**
+	 * Send one event's invitations and reminders; a failure is logged and counts nothing.
+	 *
+	 * @param array{event: array, formId: int, remindFrom: DateTimeImmutable, now: DateTimeImmutable} $run   The event's open feedback run.
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return array{invited: int, reminded: int} What was sent.
+	 */
+	private function sendFor(array $run, array $event): array {
+		try {
+			return $this->forEvent(run: $run);
+		} catch (Throwable $e) {
+			$this->logger->error('Larpinq: feedback for event {id} was not sent.', ['id' => (string)($event['id'] ?? ''), 'exception' => $e]);
+			return ['invited' => 0, 'reminded' => 0];
+		}
+	}//end sendFor()
 
 	/**
 	 * Who was invited to give feedback on an event and who answered, for game masters (REQ-EPS-004).
@@ -169,8 +182,25 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 */
 	public function summary(array $event): array {
 		$formId  = (int)($event['feedbackForm'] ?? 0);
-		$window  = self::window(event: $event);
-		$summary = [
+		$summary = self::emptySummary(event: $event, formId: $formId);
+		if ($formId <= 0 || (string)($event['id'] ?? '') === '') {
+			return $summary;
+		}
+
+		return $this->withAnswers(summary: $summary, invited: $this->participants->invitees(eventId: (string)$event['id']));
+	}//end summary()
+
+	/**
+	 * The summary of an event before anyone is counted: its form and feedback window.
+	 *
+	 * @param array<string, mixed> $event  The event.
+	 * @param int                  $formId The feedback form, 0 for none.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function emptySummary(array $event, int $formId): array {
+		$window = self::window(event: $event);
+		return [
 			'formId' => $formId,
 			'opensAt' => $window['opens']?->format(DateTimeInterface::ATOM),
 			'closesAt' => $window['closes']?->format(DateTimeInterface::ATOM),
@@ -178,12 +208,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			'answered' => null,
 			'notAnswered' => null,
 		];
-		if ($formId <= 0 || (string)($event['id'] ?? '') === '') {
-			return $summary;
-		}
-
-		return $this->withAnswers(summary: $summary, invited: $this->participants->invitees(eventId: (string)$event['id']));
-	}//end summary()
+	}//end emptySummary()
 
 	/**
 	 * The summary with how many invitees answered and who has not, when Forms can tell.
@@ -239,7 +264,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-an-event-has-a-feedback-form-req-eps-001
 	 */
 	public static function window(array $event): ?array {
-		$opens = self::moment(value: ($event['feedbackOpensAt'] ?? null)) ?? self::moment(value: ($event['endDate'] ?? null));
+		$opens = self::opensAt(event: $event);
 		if ($opens === null) {
 			return null;
 		}
@@ -248,6 +273,17 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 
 		return ['opens' => $opens, 'closes' => $closes];
 	}//end window()
+
+	/**
+	 * When an event's feedback opens: its own opening moment, else the event's end.
+	 *
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return DateTimeImmutable|null The moment, null when neither is readable.
+	 */
+	private static function opensAt(array $event): ?DateTimeImmutable {
+		return self::moment(value: ($event['feedbackOpensAt'] ?? null)) ?? self::moment(value: ($event['endDate'] ?? null));
+	}//end opensAt()
 
 	/**
 	 * The feedback run of an event whose window is open at $now, or null.
@@ -399,6 +435,24 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	private function step(array $attendance, array $ask): int {
 		$invite = ['event' => $ask['event'], 'formId' => $ask['formId'], 'reminder' => $ask['field'] === self::REMINDED_AT];
 		$sent   = $ask['owner'] !== '' && $this->delivery->send(uid: $ask['owner'], invite: $invite);
+		$this->stamp(attendance: $attendance, ask: $ask);
+
+		if ($sent === true) {
+			return 1;
+		}
+
+		return 0;
+	}//end step()
+
+	/**
+	 * Stamp an attendance with the time its invite or reminder went out.
+	 *
+	 * @param array<string, mixed> $attendance The attendance.
+	 * @param array<string, mixed> $ask        The step, with the stamp `field` and `now`.
+	 *
+	 * @return void
+	 */
+	private function stamp(array $attendance, array $ask): void {
 		// A save replaces the stored object, so the whole record is written back with the stamp.
 		$record = $attendance;
 		unset($record['@self'], $record['id']);
@@ -408,13 +462,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 			data: $record,
 			uuid: (string)($attendance['id'] ?? '')
 		);
-
-		if ($sent === true) {
-			return 1;
-		}
-
-		return 0;
-	}//end step()
+	}//end stamp()
 
 
 

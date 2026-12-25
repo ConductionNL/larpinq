@@ -85,7 +85,6 @@ The system MUST support creating, reading, updating, and deleting LARP events wi
 
 When a character has events in their `events[]` array, the stat calculation engine MUST apply those events' effects to the character's ability scores.
 
-@e2e exclude PHPUnit scope — CharacterService.applyEntityEffects() is PHP stat engine logic; no browser UI surface for effect calculation scenarios
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -347,6 +346,8 @@ and does not duplicate or replace any contacts-leaf field.
   (`character-management` REQ-092 / CHAR-011)
 
 #### Scenario: userUid is independent of the contacts leaf
+
+@e2e exclude a property of the register declaration, no screen of its own; covered by tests/unit/Settings/PlayerContactsLeafFragmentTest.php::testUserUidAndTheContactsLeafAreIndependent (phpunit)
 
 - GIVEN player "Bob" has a linked OR contact with email "bob@example.com"
   (via the `player-to-contacts-leaf` integration)

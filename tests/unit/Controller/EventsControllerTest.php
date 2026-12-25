@@ -235,11 +235,32 @@ class EventsControllerTest extends TestCase {
 		self::assertSame(expected: 2, actual: $captured['castCount']);
 		self::assertSame(expected: 'Borin', actual: $captured['cast'][0]['name']);
 		self::assertSame(expected: 'Zara', actual: $captured['cast'][1]['name']);
-		// Unique items rollup deduplicates i1 across both characters.
-		self::assertEqualsCanonicalizing(expected: ['i1', 'i2'], actual: $captured['uniqueItemsInPlay']);
+		// The unique-items rollup lists only items flagged unique (none readable here;
+		// RunsheetUniqueItemsTest covers the mapping to the carrier).
+		self::assertSame(expected: [], actual: $captured['uniqueItemsInPlay']);
 		// Player name falls back to ocName.
 		self::assertSame(expected: 'Alice', actual: $captured['cast'][1]['playerName']);
+		self::assertSame(expected: '%PDF-1.4 runsheet', actual: $result->render());
+		self::assertStringContainsString(needle: '"Summer LARP_runsheet.pdf"', haystack: self::dispositionOf(response: $result));
 	}
+
+	/**
+	 * The Content-Disposition header of a download, read without the server container.
+	 *
+	 * @param DataDownloadResponse $response The download.
+	 *
+	 * @return string The header, or ''.
+	 */
+	private static function dispositionOf(DataDownloadResponse $response): string {
+		$property = new \ReflectionProperty(\OCP\AppFramework\Http\Response::class, 'headers');
+		$headers = $property->getValue($response);
+
+		if (is_array($headers) === false) {
+			return '';
+		}
+
+		return (string)($headers['Content-Disposition'] ?? '');
+	}//end dispositionOf()
 
 	/**
 	 * Filename fallback when event unnamed.
@@ -257,6 +278,7 @@ class EventsControllerTest extends TestCase {
 
 		$result = $this->controller()->downloadRunsheet(self::EVT, self::TPL);
 		self::assertInstanceOf(expected: DataDownloadResponse::class, actual: $result);
+		self::assertStringContainsString(needle: 'filename=event_runsheet.pdf', haystack: self::dispositionOf(response: $result));
 	}
 
 	/**

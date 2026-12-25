@@ -21,12 +21,14 @@ import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.v
 import AccountHeartOutline from 'vue-material-design-icons/AccountHeartOutline.vue'
 import AccountPlusOutline from 'vue-material-design-icons/AccountPlusOutline.vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
+import BankTransfer from 'vue-material-design-icons/BankTransfer.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import Briefcase from 'vue-material-design-icons/Briefcase.vue'
 import BriefcaseAccountOutline from 'vue-material-design-icons/BriefcaseAccountOutline.vue'
 import Calendar from 'vue-material-design-icons/Calendar.vue'
 import CalendarCheck from 'vue-material-design-icons/CalendarCheck.vue'
 import CalendarMonthOutline from 'vue-material-design-icons/CalendarMonthOutline.vue'
+import CardAccountDetailsOutline from 'vue-material-design-icons/CardAccountDetailsOutline.vue'
 import CartOutline from 'vue-material-design-icons/CartOutline.vue'
 import CashCheck from 'vue-material-design-icons/CashCheck.vue'
 import ChartBar from 'vue-material-design-icons/ChartBar.vue'
@@ -51,6 +53,7 @@ import FilePdfBox from 'vue-material-design-icons/FilePdfBox.vue'
 import FileSign from 'vue-material-design-icons/FileSign.vue'
 import FlashOutline from 'vue-material-design-icons/FlashOutline.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
+import FormatListBulletedType from 'vue-material-design-icons/FormatListBulletedType.vue'
 import FormTextbox from 'vue-material-design-icons/FormTextbox.vue'
 import Gauge from 'vue-material-design-icons/Gauge.vue'
 import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
@@ -65,6 +68,7 @@ import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import MapOutline from 'vue-material-design-icons/MapOutline.vue'
 import MedicalBag from 'vue-material-design-icons/MedicalBag.vue'
 import MessageReplyTextOutline from 'vue-material-design-icons/MessageReplyTextOutline.vue'
+import MinusCircleOutline from 'vue-material-design-icons/MinusCircleOutline.vue'
 import Package from 'vue-material-design-icons/Package.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
@@ -84,6 +88,7 @@ import SwordCross from 'vue-material-design-icons/SwordCross.vue'
 import TicketOutline from 'vue-material-design-icons/TicketOutline.vue'
 import TimelineClockOutline from 'vue-material-design-icons/TimelineClockOutline.vue'
 import ToolboxOutline from 'vue-material-design-icons/ToolboxOutline.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import TrendingUp from 'vue-material-design-icons/TrendingUp.vue'
 import Trophy from 'vue-material-design-icons/Trophy.vue'
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
@@ -99,12 +104,14 @@ export default {
 	AccountHeartOutline,
 	AccountPlusOutline,
 	AlertCircleOutline,
+	BankTransfer,
 	BookOpenVariantOutline,
 	Briefcase,
 	BriefcaseAccountOutline,
 	Calendar,
 	CalendarCheck,
 	CalendarMonthOutline,
+	CardAccountDetailsOutline,
 	CartOutline,
 	CashCheck,
 	ChartBar,
@@ -130,6 +137,7 @@ export default {
 	FlashOutline,
 	FolderOutline,
 	FormTextbox,
+	FormatListBulletedType,
 	Gauge,
 	HelpCircleOutline,
 	History,
@@ -143,6 +151,7 @@ export default {
 	MapOutline,
 	MedicalBag,
 	MessageReplyTextOutline,
+	MinusCircleOutline,
 	Package,
 	PencilOutline,
 	Plus,
@@ -162,6 +171,7 @@ export default {
 	TicketOutline,
 	TimelineClockOutline,
 	ToolboxOutline,
+	TrashCanOutline,
 	TrendingUp,
 	Trophy,
 	ViewDashboard,

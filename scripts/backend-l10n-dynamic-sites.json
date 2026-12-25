@@ -5,7 +5,7 @@
 		"spdx-copyright": "2026 Conduction B.V."
 	},
 	"sites": {
-		"lib/Controller/RegistrationChangesController.php::answer::$e->getMessage()": {
+		"lib/Controller/RegistrationChangesController.php::refused::$refusal->getMessage()": {
 			"source": "tree",
 			"from": "the sentences of the refusal exception, written in lib/Service where it is thrown"
 		},

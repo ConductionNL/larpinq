@@ -109,7 +109,9 @@ function sortName(row) {
 export function skillCosts(skill, lookup) {
 	const costs = []
 	for (const effectId of asList(skill?.effects)) {
-		costs.push(...abilityCosts(lookup.effects.get(String(effectId)), lookup.abilities))
+		costs.push(
+			...abilityCosts(lookup.effects.get(String(effectId)), lookup.abilities),
+		)
 	}
 	return costs
 }
@@ -158,7 +160,11 @@ function effectCost(effect) {
  * @return {{name: string, kind: string, description: string}}
  */
 function listText(list) {
-	return { name: list.name || '', kind: list.kind || 'skills', description: list.description || '' }
+	return {
+		name: list.name || '',
+		kind: list.kind || 'skills',
+		description: list.description || '',
+	}
 }
 
 /**
@@ -181,19 +187,95 @@ function poolName(list, pools) {
  * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
  */
 export function buildRulebook(data, labels = {}) {
-	const xpLabel = labels.xp ?? 'XP'
-	const generalLabel = labels.general ?? 'General skills'
-	const index = (rows) => new Map((rows || []).map((row) => [rowId(row), row]))
-	const abilities = index(data.abilities)
-	const effects = index(data.effects)
-	const allSkills = index(data.skills)
+	return {
+		chapters: chaptersOf(data.chapters),
+		abilities: namedRows(data.abilities),
+		lists: rulebookLists(data, labels),
+		items: namedRows(data.items),
+		conditions: namedRows(data.conditions),
+	}
+}
 
-	const chapters = (data.chapters || [])
+/**
+ * The rulebook's skill lists; the list of skills in no list only when it holds any.
+ *
+ * @param {object} data The rows by role.
+ * @param {{xp?: string, general?: string}} labels The default pool name and the general heading.
+ * @return {Array<object>} The lists.
+ * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
+ */
+function rulebookLists(data, labels) {
+	const abilities = indexRows(data.abilities)
+	const lists = listsOf({
+		data,
+		abilities,
+		xpLabel: labels.xp ?? 'XP',
+		generalLabel: labels.general ?? 'General skills',
+		skillEntry: skillEntryOf({
+			effects: indexRows(data.effects),
+			abilities,
+			allSkills: indexRows(data.skills),
+		}),
+	})
+	return lists.filter((list) => list.skills.length > 0 || list.id !== '')
+}
+
+/**
+ * The rows keyed by their id.
+ *
+ * @param {Array<object>|undefined} rows The rows.
+ * @return {Map<string, object>} The rows by id.
+ */
+function indexRows(rows) {
+	return new Map((rows || []).map((row) => [rowId(row), row]))
+}
+
+/**
+ * The rule chapters, in reading order.
+ *
+ * @param {Array<object>|undefined} pages The help pages.
+ * @return {Array<{id: string, title: string, body: string}>} The chapters.
+ */
+function chaptersOf(pages) {
+	return (pages || [])
 		.filter((page) => page.category === 'rules')
 		.sort(byOrderThenName)
-		.map((page) => ({ id: rowId(page), title: page.title || '', body: page.body || '' }))
+		.map((page) => ({
+			id: rowId(page),
+			title: page.title || '',
+			body: page.body || '',
+		}))
+}
 
-	const skillEntry = (skill) => ({
+/**
+ * The visible rows as name, description and effect, in reading order.
+ *
+ * @param {Array<object>|undefined} rows The rows.
+ * @return {Array<object>} The entries.
+ */
+function namedRows(rows) {
+	return (rows || [])
+		.filter((row) => !isHidden(row))
+		.sort(byOrderThenName)
+		.map((row) => ({
+			id: rowId(row),
+			name: row.name || '',
+			description: row.description || '',
+			effect: row.effect || '',
+		}))
+}
+
+/**
+ * The function that turns a skill row into its rulebook entry.
+ *
+ * @param {object} lookups The row indexes.
+ * @param {Map<string, object>} lookups.effects Effects by id.
+ * @param {Map<string, object>} lookups.abilities Abilities by id.
+ * @param {Map<string, object>} lookups.allSkills Skills by id.
+ * @return {function(object): object} The entry builder.
+ */
+function skillEntryOf({ effects, abilities, allSkills }) {
+	return (skill) => ({
 		id: rowId(skill),
 		name: skill.name || '',
 		effect: skill.effect || '',
@@ -202,40 +284,81 @@ export function buildRulebook(data, labels = {}) {
 			.map((id) => allSkills.get(String(id))?.name)
 			.filter((name) => typeof name === 'string' && name !== ''),
 	})
+}
 
+/**
+ * The skill lists, plus a closing list for the skills that are in none.
+ *
+ * @param {object} inputs The inputs.
+ * @param {object} inputs.data The rows by role.
+ * @param {Map<string, object>} inputs.abilities Abilities by id.
+ * @param {string} inputs.xpLabel The name of the default pool.
+ * @param {string} inputs.generalLabel The heading of the skills in no list.
+ * @param {function(object): object} inputs.skillEntry The skill entry builder.
+ * @return {Array<object>} The lists.
+ */
+function listsOf({ data, abilities, xpLabel, generalLabel, skillEntry }) {
 	const visibleSkills = (data.skills || []).filter((skill) => !isHidden(skill))
-	const listIds = new Set()
 	const lists = (data.lists || [])
 		.filter((list) => !isHidden(list))
 		.sort(byOrderThenName)
-		.map((list) => {
-			const id = rowId(list)
-			listIds.add(id)
-			return {
-				id,
-				...listText(list),
-				pool: poolName(list, { abilities, xp: xpLabel }),
-				skills: visibleSkills.filter((skill) => String(skill.list || '') === id).sort(byOrderThenName).map(skillEntry),
-			}
-		})
+	const entries = lists.map((list) => ({
+		id: rowId(list),
+		...listText(list),
+		pool: poolName(list, { abilities, xp: xpLabel }),
+		skills: visibleSkills
+			.filter((skill) => String(skill.list || '') === rowId(list))
+			.sort(byOrderThenName)
+			.map(skillEntry),
+	}))
+	const listIds = new Set(entries.map((entry) => entry.id))
+	const general = visibleSkills.filter(
+		(skill) => !skill.list || !listIds.has(String(skill.list)),
+	)
+	return general.length > 0
+		? [...entries, generalList({ general, xpLabel, generalLabel, skillEntry })]
+		: entries
+}
 
-	const general = visibleSkills.filter((skill) => !skill.list || !listIds.has(String(skill.list)))
-	if (general.length > 0) {
-		lists.push({ id: '', name: generalLabel, kind: 'skills', description: '', pool: xpLabel, skills: general.sort(byOrderThenName).map(skillEntry) })
-	}
-
-	const named = (rows) => (rows || [])
-		.filter((row) => !isHidden(row))
-		.sort(byOrderThenName)
-		.map((row) => ({ id: rowId(row), name: row.name || '', description: row.description || '', effect: row.effect || '' }))
-
+/**
+ * The closing list of the skills that are in no list.
+ *
+ * @param {object} inputs The inputs.
+ * @param {Array<object>} inputs.general The skills in no list.
+ * @param {string} inputs.xpLabel The name of the default pool.
+ * @param {string} inputs.generalLabel The list's heading.
+ * @param {function(object): object} inputs.skillEntry The skill entry builder.
+ * @return {object} The list.
+ */
+function generalList({ general, xpLabel, generalLabel, skillEntry }) {
 	return {
-		chapters,
-		abilities: named(data.abilities),
-		lists: lists.filter((list) => list.skills.length > 0 || list.id !== ''),
-		items: named(data.items),
-		conditions: named(data.conditions),
+		id: '',
+		name: generalLabel,
+		kind: 'skills',
+		description: '',
+		pool: xpLabel,
+		skills: general.sort(byOrderThenName).map(skillEntry),
 	}
+}
+
+/**
+ * The list URL of one schema, for one world and the shared rows without a
+ * world (`inOrEmpty`, setting-management), or '' for every world.
+ *
+ * @param {string} schema The schema slug.
+ * @param {string} worldId The world uuid, or ''.
+ * @param {object} extra More query parameters.
+ * @return {string} The URL.
+ * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
+ */
+function schemaUrl(schema, worldId, extra) {
+	const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
+	if (worldId) params.set('setting[inOrEmpty][]', worldId)
+	return (
+		generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`)
+		+ '?'
+		+ params.toString()
+	)
 }
 
 /**
@@ -246,21 +369,28 @@ export function buildRulebook(data, labels = {}) {
  * @return {Promise<object>} The rows by role.
  * @spec openspec/changes/rules-rulebook-and-spell-lists/specs/rulebook/spec.md#requirement-players-read-the-rulebook-of-their-world-req-rrs-003
  */
-export async function fetchRulebookData(worldId, fetchImpl = (url, options) => fetch(url, options)) {
+export async function fetchRulebookData(
+	worldId,
+	fetchImpl = (url, options) => fetch(url, options),
+) {
 	const headers = { requesttoken: getRequestToken(), Accept: 'application/json' }
 	const read = async (schema, extra = {}) => {
-		const params = new URLSearchParams({ _limit: String(LIMIT), ...extra })
-		if (worldId) params.set('setting', worldId)
-		const response = await fetchImpl(generateUrl(`/apps/openregister/api/objects/larpinq/${schema}`) + '?' + params.toString(), { headers })
+		const response = await fetchImpl(schemaUrl(schema, worldId, extra), {
+			headers,
+		})
 		if (!response.ok) {
-			throw new Error(`The ${schema} objects could not be read (${response.status})`)
+			throw new Error(
+				`The ${schema} objects could not be read (${response.status})`,
+			)
 		}
 		return rowsOf(await response.json())
 	}
 
-	const entries = await Promise.all(Object.entries(RULEBOOK_SCHEMAS).map(async ([role, schema]) => [
-		role,
-		await read(schema, role === 'chapters' ? { category: 'rules' } : {}),
-	]))
+	const entries = await Promise.all(
+		Object.entries(RULEBOOK_SCHEMAS).map(async ([role, schema]) => [
+			role,
+			await read(schema, role === 'chapters' ? { category: 'rules' } : {}),
+		]),
+	)
 	return Object.fromEntries(entries)
 }

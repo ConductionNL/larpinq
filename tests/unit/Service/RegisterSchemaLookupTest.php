@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -45,6 +46,8 @@ class RegisterSchemaLookupTest extends TestCase {
 
 	/**
 	 * The ids come from the resolver the container serves, not from the app config.
+	 *
+	 * @spec openspec/specs/larpinq-adopt-or-abstractions/spec.md#scenario-registerobjectfetcher-uses-resolver
 	 *
 	 * @return void
 	 */
@@ -93,4 +96,61 @@ class RegisterSchemaLookupTest extends TestCase {
 
 		$this->assertSame(['cfg-event_register', 'cfg-event_schema'], $lookup->resolve(objectTypeLower: 'event'));
 	}//end testAnUnbindableResolverFallsBackToTheAppConfig()
+
+	/**
+	 * The resolver's ids come back as one [register, schema] pair of strings, whatever type it answers in.
+	 *
+	 * @spec openspec/specs/larpinq-adopt-or-abstractions/spec.md#scenario-resolver-returns-typed-pair
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testTheResolverAnswersOneTypedPair(): void {
+		self::declareResolverClass();
+		$resolver = new class {
+			public function resolveRegisterId(string $app, string $key): int {
+				return 5;
+			}
+
+			public function resolveSchemaId(string $app, string $key): int {
+				return 12;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($resolver);
+		$config = $this->createMock(IAppConfig::class);
+		$config->expects($this->never())->method('getValueString');
+
+		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: new NullLogger());
+
+		$this->assertSame(['5', '12'], $lookup->resolve(objectTypeLower: 'character'));
+	}//end testTheResolverAnswersOneTypedPair()
+
+	/**
+	 * Without OpenRegister's resolver class the app config answers, and the fallback is logged once per request.
+	 *
+	 * @spec openspec/specs/larpinq-adopt-or-abstractions/spec.md#scenario-resolver-fallback-when-or-feature-flag-indicates-absence
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce(): void {
+		$this->assertFalse(class_exists('OCA\OpenRegister\Service\RegisterResolverService'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => $app . ':' . $key
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with($this->stringContains('RegisterResolverService is unavailable'), ['app' => 'larpinq']);
+
+		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: $logger);
+
+		$this->assertSame(['larpinq:character_register', 'larpinq:character_schema'], $lookup->resolve(objectTypeLower: 'character'));
+		$this->assertSame(['larpinq:event_register', 'larpinq:event_schema'], $lookup->resolve(objectTypeLower: 'event'));
+	}//end testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce()
 }//end class

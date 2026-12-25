@@ -5,38 +5,146 @@
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "register", "value": "larpinq" },
-		{ "key": "charSchema", "value": "character" },
-		{ "key": "itemSchema", "value": "larping_item" },
-		{ "key": "skillSchema", "value": "larping_skill" },
-		{ "key": "conditionSchema", "value": "condition" },
-		{ "key": "effectSchema", "value": "effect" },
-		{ "key": "eventSchema", "value": "larping_event" },
-		{ "key": "playerSchema", "value": "player" },
-		{ "key": "charId", "value": "" },
-		{ "key": "itemId", "value": "" },
-		{ "key": "skillId", "value": "" },
-		{ "key": "conditionId", "value": "" },
-		{ "key": "effectId", "value": "" },
-		{ "key": "eventId", "value": "" },
-		{ "key": "playerId", "value": "" },
-		{ "key": "setupPlayerId", "value": "" },
-		{ "key": "attendanceSchema", "value": "larping_attendance" },
-		{ "key": "mcpSession", "value": "" },
-		{ "key": "mcpCharacterCreate", "value": "" },
-		{ "key": "mcpAttendanceUpdate", "value": "" },
-		{ "key": "mcpCharId", "value": "" },
-		{ "key": "mcpAttendanceId", "value": "" },
-		{ "key": "mcpAwardTool", "value": "" },
-		{ "key": "mcpSheetTool", "value": "" },
-		{ "key": "mcpAwardIds", "value": "" },
-		{ "key": "mcpAwardId", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "register",
+			"value": "larpinq"
+		},
+		{
+			"key": "charSchema",
+			"value": "character"
+		},
+		{
+			"key": "itemSchema",
+			"value": "larping_item"
+		},
+		{
+			"key": "skillSchema",
+			"value": "larping_skill"
+		},
+		{
+			"key": "conditionSchema",
+			"value": "condition"
+		},
+		{
+			"key": "effectSchema",
+			"value": "effect"
+		},
+		{
+			"key": "eventSchema",
+			"value": "larping_event"
+		},
+		{
+			"key": "playerSchema",
+			"value": "player"
+		},
+		{
+			"key": "charId",
+			"value": ""
+		},
+		{
+			"key": "itemId",
+			"value": ""
+		},
+		{
+			"key": "skillId",
+			"value": ""
+		},
+		{
+			"key": "conditionId",
+			"value": ""
+		},
+		{
+			"key": "effectId",
+			"value": ""
+		},
+		{
+			"key": "eventId",
+			"value": ""
+		},
+		{
+			"key": "playerId",
+			"value": ""
+		},
+		{
+			"key": "setupPlayerId",
+			"value": ""
+		},
+		{
+			"key": "attendanceSchema",
+			"value": "larping_attendance"
+		},
+		{
+			"key": "mcpSession",
+			"value": ""
+		},
+		{
+			"key": "mcpCharacterCreate",
+			"value": ""
+		},
+		{
+			"key": "mcpAttendanceUpdate",
+			"value": ""
+		},
+		{
+			"key": "mcpCharId",
+			"value": ""
+		},
+		{
+			"key": "mcpAttendanceId",
+			"value": ""
+		},
+		{
+			"key": "mcpAwardTool",
+			"value": ""
+		},
+		{
+			"key": "mcpSheetTool",
+			"value": ""
+		},
+		{
+			"key": "mcpAwardIds",
+			"value": ""
+		},
+		{
+			"key": "mcpAwardId",
+			"value": ""
+		},
+		{
+			"key": "rosterEventId",
+			"value": ""
+		},
+		{
+			"key": "rosterCharId",
+			"value": ""
+		},
+		{
+			"key": "rosterOutsiderId",
+			"value": ""
+		},
+		{
+			"key": "rosterAttendanceId",
+			"value": ""
+		}
 	],
-	"auth": { "type": "noauth" },
+	"auth": {
+		"type": "noauth"
+	},
 	"item": [
 		{
 			"name": "0. Setup",
@@ -66,11 +174,55 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN setup player\",\n  \"description\": \"seeded so character.ocName has a player to reference\"\n}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{playerSchema}}" ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN setup player\",\n  \"description\": \"seeded so character.ocName has a player to reference\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{playerSchema}}"
+							]
+						}
 					}
 				}
 			]
@@ -97,11 +249,55 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN character\",\n  \"ocName\": \"{{setupPlayerId}}\",\n  \"description\": \"api-contract probe\"\n}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}" ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN character\",\n  \"ocName\": \"{{setupPlayerId}}\",\n  \"description\": \"api-contract probe\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							]
+						}
 					}
 				},
 				{
@@ -121,10 +317,48 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}", "{{charId}}" ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{charId}}"
+							]
+						}
 					}
 				},
 				{
@@ -143,10 +377,53 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}?_limit=5", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}" ], "query": [ { "key": "_limit", "value": "5" } ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}?_limit=5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							],
+							"query": [
+								{
+									"key": "_limit",
+									"value": "5"
+								}
+							]
+						}
 					}
 				},
 				{
@@ -165,11 +442,56 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "PUT",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN character\",\n  \"ocName\": \"{{setupPlayerId}}\",\n  \"description\": \"updated by newman\"\n}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}", "{{charId}}" ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN character\",\n  \"ocName\": \"{{setupPlayerId}}\",\n  \"description\": \"updated by newman\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{charId}}"
+							]
+						}
 					}
 				},
 				{
@@ -195,11 +517,55 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"description\": \"no name nor ocName provided\"\n}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}" ] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"no name nor ocName provided\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							]
+						}
 					}
 				},
 				{
@@ -217,15 +583,47 @@
 									"// object. We assert that honestly — the data is not leaked to anon, and OR",
 									"// (not larpinq) enforces it. (The unscoped LIST endpoint returns 200 to",
 									"// anon but only exposes the anon-visible subset.)",
-									"pm.test('anonymous single-object read returns 404', () => pm.response.to.have.status(404));"
+									"pm.test('anonymous single-object read returns 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
-						"url": { "raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}", "{{charId}}" ] }
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{charId}}"
+							]
+						}
 					}
 				},
 				{
@@ -273,9 +671,39 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"name\": \"anon\",\n  \"ocName\": \"anon\"\n}" },
-						"url": { "raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}" ] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"anon\",\n  \"ocName\": \"anon\"\n}"
+						},
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							]
+						}
 					}
 				}
 			]
@@ -285,38 +713,475 @@
 			"item": [
 				{
 					"name": "Create item (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('item created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('item id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('itemId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN item\",\n  \"description\": \"probe item\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{itemSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('item created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('item id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('itemId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN item\",\n  \"description\": \"probe item\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{itemSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Create skill (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('skill created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('skill id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('skillId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN skill\",\n  \"description\": \"probe skill\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{skillSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{skillSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('skill created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('skill id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('skillId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN skill\",\n  \"description\": \"probe skill\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{skillSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{skillSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Create condition (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('condition created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('condition id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('conditionId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN condition\",\n  \"description\": \"probe condition\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{conditionSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{conditionSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('condition created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('condition id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('conditionId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN condition\",\n  \"description\": \"probe condition\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{conditionSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{conditionSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Create effect (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('effect created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('effect id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('effectId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN effect\",\n  \"description\": \"probe effect\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{effectSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{effectSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('effect created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('effect id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('effectId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN effect\",\n  \"description\": \"probe effect\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{effectSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{effectSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Create event (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('event created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('event id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('eventId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN event\",\n  \"description\": \"probe event\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{eventSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('event created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('event id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('eventId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN event\",\n  \"description\": \"probe event\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{eventSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Create player (2xx)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('player created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);", "pm.test('player id', () => pm.expect(id).to.be.a('string').and.not.empty);", "pm.collectionVariables.set('playerId', id);" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "POST", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"NEWMAN player\",\n  \"description\": \"probe player\"\n}" }, "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{playerSchema}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('player created (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json(); const id = b.id || (b['@self'] && b['@self'].id);",
+									"pm.test('player id', () => pm.expect(id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('playerId', id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"NEWMAN player\",\n  \"description\": \"probe player\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{playerSchema}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "List items (200)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('item list (200)', () => pm.response.to.have.status(200));", "pm.test('has results array', () => pm.expect(pm.response.json().results).to.be.an('array'));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "GET", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}?_limit=5", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{itemSchema}}" ], "query": [ { "key": "_limit", "value": "5" } ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('item list (200)', () => pm.response.to.have.status(200));",
+									"pm.test('has results array', () => pm.expect(pm.response.json().results).to.be.an('array'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}?_limit=5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{itemSchema}}"
+							],
+							"query": [
+								{
+									"key": "_limit",
+									"value": "5"
+								}
+							]
+						}
+					}
 				}
 			]
 		},
@@ -325,18 +1190,185 @@
 			"item": [
 				{
 					"name": "downloadPdf ERROR: invalid (non-UUID) template -> 400 not 500",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Authenticated admin, but a non-UUID template id is rejected with 400 by", "// the controller's UUID guard (path-traversal/injection defence, #218) —", "// before DocuDesk is touched. Must not 500.", "pm.test('invalid template rejected 400', () => pm.response.to.have.status(400));", "pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "GET", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/larpinq/characters/{{charId}}/download/not-a-uuid", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "larpinq", "characters", "{{charId}}", "download", "not-a-uuid" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Authenticated admin, but a non-UUID template id is rejected with 400 by",
+									"// the controller's UUID guard (path-traversal/injection defence, #218) —",
+									"// before DocuDesk is touched. Must not 500.",
+									"pm.test('invalid template rejected 400', () => pm.response.to.have.status(400));",
+									"pm.test('not a 500', () => pm.expect(pm.response.code).to.not.eql(500));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/characters/{{charId}}/download/not-a-uuid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{charId}}",
+								"download",
+								"not-a-uuid"
+							]
+						}
+					}
 				},
 				{
 					"name": "downloadPdf ERROR: valid-UUID template but DocuDesk template not found -> 4xx not 500",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// A syntactically-valid UUID that does not resolve to a real template.", "// Depending on DocuDesk presence this is 404 (template not found) or 424", "// (DocuDesk not installed). Either way it must be a clean 4xx, never 500.", "pm.test('clean 4xx, not 500', () => { pm.expect(pm.response.code).to.be.within(400, 499); pm.expect(pm.response.code).to.not.eql(500); });" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "GET", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/larpinq/characters/{{charId}}/download/00000000-0000-4000-8000-000000000000", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "larpinq", "characters", "{{charId}}", "download", "00000000-0000-4000-8000-000000000000" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// A syntactically-valid UUID that does not resolve to a real template.",
+									"// Depending on DocuDesk presence this is 404 (template not found) or 424",
+									"// (DocuDesk not installed). Either way it must be a clean 4xx, never 500.",
+									"pm.test('clean 4xx, not 500', () => { pm.expect(pm.response.code).to.be.within(400, 499); pm.expect(pm.response.code).to.not.eql(500); });",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 424) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/characters/{{charId}}/download/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{charId}}",
+								"download",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						}
+					}
 				},
 				{
 					"name": "downloadPdf AUTHZ: anonymous -> 401",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// downloadPdf is #[NoAdminRequired] (a logged-in session is still required);", "// an anonymous request is rejected by NC SecurityMiddleware with 401.", "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));" ] } } ],
-					"request": { "method": "GET", "header": [ { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{noAuthBase}}/index.php/apps/larpinq/characters/{{charId}}/download/00000000-0000-4000-8000-000000000000", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "larpinq", "characters", "{{charId}}", "download", "00000000-0000-4000-8000-000000000000" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// downloadPdf is #[NoAdminRequired] (a logged-in session is still required);",
+									"// an anonymous request is rejected by NC SecurityMiddleware with 401.",
+									"pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/larpinq/characters/{{charId}}/download/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"characters",
+								"{{charId}}",
+								"download",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						}
+					}
 				}
 			]
 		},
@@ -345,18 +1377,165 @@
 			"item": [
 				{
 					"name": "GET /api/settings (200, contract shape)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('settings (200)', () => pm.response.to.have.status(200));", "const b = pm.response.json();", "pm.test('has openRegisters flag', () => pm.expect(b).to.have.property('openRegisters'));", "pm.test('has availableRegisters array', () => pm.expect(b.availableRegisters).to.be.an('array'));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "GET", "header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/larpinq/api/settings", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "larpinq", "api", "settings" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('settings (200)', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('has openRegisters flag', () => pm.expect(b).to.have.property('openRegisters'));",
+									"pm.test('has availableRegisters array', () => pm.expect(b.availableRegisters).to.be.an('array'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						}
+					}
 				},
 				{
 					"name": "GET /api/settings AUTHZ: anonymous -> 401",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));" ] } } ],
-					"request": { "method": "GET", "header": [ { "key": "Accept", "value": "application/json" } ], "url": { "raw": "{{noAuthBase}}/index.php/apps/larpinq/api/settings", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "larpinq", "api", "settings" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anonymous rejected 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						}
+					}
 				},
 				{
 					"name": "POST /api/settings AUTHZ: anonymous -> 401 (admin+CSRF-gated write)",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// settings#create dropped @NoCSRFRequired (closes #206) and is admin-gated;", "// an anonymous POST is rejected before the body is processed.", "pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));" ] } } ],
-					"request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{}" }, "url": { "raw": "{{noAuthBase}}/index.php/apps/larpinq/api/settings", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "larpinq", "api", "settings" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// settings#create dropped @NoCSRFRequired (closes #206) and is admin-gated;",
+									"// an anonymous POST is rejected before the body is processed.",
+									"pm.test('anonymous write rejected 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/larpinq/api/settings",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"settings"
+							]
+						}
+					}
 				}
 			]
 		},
@@ -1212,6 +2391,1131 @@
 			]
 		},
 		{
+			"name": "7. Event check-in roster (event-checkin-roster)",
+			"description": "GM check-in through larpinq's own routes (POST /api/events/{id}/attendance, GET /api/events/{id}/roster): happy path, server-side stamps, one record per pair, error paths. Anonymous and non-admin refusals live in larpinq-api-reach-write.",
+			"item": [
+				{
+					"name": "Seed roster event",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('roster event seeded (201/200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json();",
+									"pm.test('event has an id', () => pm.expect(b.id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('rosterEventId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{eventSchema}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Newman roster event\",\n  \"title\": \"Newman roster event\",\n  \"startDate\": \"2030-01-01T10:00:00Z\",\n  \"endDate\": \"2030-01-02T10:00:00Z\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Seed roster character (participant)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('participant seeded (201/200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json();",
+									"pm.test('participant has an id', () => pm.expect(b.id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('rosterCharId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Newman roster participant\",\n  \"ocName\": \"{{$guid}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Seed roster character (not in the event)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('outsider seeded (201/200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json();",
+									"pm.test('outsider has an id', () => pm.expect(b.id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('rosterOutsiderId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Newman roster outsider\",\n  \"ocName\": \"{{$guid}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cast the participant on the event",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('event updated (200)', () => pm.response.to.have.status(200));",
+									"pm.test('event lists the participant', () => pm.expect(pm.response.json().players).to.include(pm.collectionVariables.get('rosterCharId')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}/{{rosterEventId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{eventSchema}}",
+								"{{rosterEventId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"players\": [\n    \"{{rosterCharId}}\"\n  ]\n}"
+						}
+					}
+				},
+				{
+					"name": "Check a participant in (stamps are server-side)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('check-in recorded (200)', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('record names the event and character', () => { pm.expect(b.event).to.eql(pm.collectionVariables.get('rosterEventId')); pm.expect(b.character).to.eql(pm.collectionVariables.get('rosterCharId')); });",
+									"pm.test('status is checked-in', () => pm.expect(b.status).to.eql('checked-in'));",
+									"pm.test('checkedInBy is the acting user, not the client value', () => pm.expect(b.checkedInBy).to.eql(pm.collectionVariables.get('adminUser')));",
+									"pm.test('checkedInAt is stamped now, not the client value', () => { pm.expect(b.checkedInAt).to.be.a('string'); pm.expect(b.checkedInAt.slice(0, 4)).to.not.eql('2000'); });",
+									"pm.test('record has an id', () => pm.expect(b.id).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('rosterAttendanceId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"character\": \"{{rosterCharId}}\",\n  \"status\": \"checked-in\",\n  \"checkedInBy\": \"newman-forged\",\n  \"checkedInAt\": \"2000-01-01T00:00:00+00:00\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Mark the same participant no-show (one record per event and character)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status change recorded (200)', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('the existing record is updated, not a second one', () => pm.expect(b.id).to.eql(pm.collectionVariables.get('rosterAttendanceId')));",
+									"pm.test('status is no-show', () => pm.expect(b.status).to.eql('no-show'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"character\": \"{{rosterCharId}}\",\n  \"status\": \"no-show\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Roster lists the participant with the current status",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('roster served (200)', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('roster shape', () => { pm.expect(b.participants).to.be.an('array'); pm.expect(b.attendanceAvailable).to.eql(true); pm.expect(b.isGm).to.eql(true); pm.expect(b.canCheckIn).to.eql(true); });",
+									"pm.test('exactly the cast participant is listed', () => pm.expect(b.participants.map(p => p.character)).to.eql([pm.collectionVariables.get('rosterCharId')]));",
+									"pm.test('participant carries name and status no-show', () => { pm.expect(b.participants[0].name).to.eql('Newman roster participant'); pm.expect(b.participants[0].status).to.eql('no-show'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/roster",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"roster"
+							]
+						}
+					}
+				},
+				{
+					"name": "Attendance is readable by register and schema slug",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('slug read served (200): larping_attendance is linked to the larpinq register', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('one record for the event', () => { pm.expect(b.total).to.eql(1); pm.expect(b.results[0].id).to.eql(pm.collectionVariables.get('rosterAttendanceId')); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/larpinq/larping_attendance?event={{rosterEventId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"larpinq",
+								"larping_attendance"
+							],
+							"query": [
+								{
+									"key": "event",
+									"value": "{{rosterEventId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Unknown attendance status is refused (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('refused (400)', () => pm.response.to.have.status(400));",
+									"pm.test('names the invalid status', () => pm.expect(pm.response.json().error).to.eql('Invalid attendance status'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"character\": \"{{rosterCharId}}\",\n  \"status\": \"teleported\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Missing character is refused (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('refused (400)', () => pm.response.to.have.status(400));",
+									"pm.test('names the missing character', () => pm.expect(pm.response.json().error).to.eql('A character is required'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"checked-in\"\n}"
+						}
+					}
+				},
+				{
+					"name": "A character outside the event cannot be checked in (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('refused (422)', () => pm.response.to.have.status(422));",
+									"pm.test('says the character is not a participant', () => pm.expect(pm.response.json().error).to.eql('Character is not a confirmed participant of this event'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/{{rosterEventId}}/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"{{rosterEventId}}",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"character\": \"{{rosterOutsiderId}}\",\n  \"status\": \"checked-in\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Check-in on an unknown event (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('not found (404)', () => pm.response.to.have.status(404));",
+									"pm.test('says the event is not found', () => pm.expect(pm.response.json().error).to.eql('Event not found'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/00000000-0000-4000-8000-000000000000/attendance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"00000000-0000-4000-8000-000000000000",
+								"attendance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"character\": \"{{rosterCharId}}\",\n  \"status\": \"checked-in\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Roster of an unknown event (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('not found (404)', () => pm.response.to.have.status(404));",
+									"pm.test('says the event is not found, no roster', () => { const b = pm.response.json(); pm.expect(b.error).to.eql('Event not found'); pm.expect(b).to.not.have.property('participants'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/larpinq/api/events/00000000-0000-4000-8000-000000000000/roster",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"larpinq",
+								"api",
+								"events",
+								"00000000-0000-4000-8000-000000000000",
+								"roster"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete roster attendance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('attendance deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{attendanceSchema}}/{{rosterAttendanceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{attendanceSchema}}",
+								"{{rosterAttendanceId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete roster participant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('participant deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{rosterCharId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{rosterCharId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete roster outsider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('outsider deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{rosterOutsiderId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{rosterOutsiderId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete roster event",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('event deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}/{{rosterEventId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{eventSchema}}",
+								"{{rosterEventId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
 			"name": "9. Teardown",
 			"item": [
 				{
@@ -1236,7 +3540,19 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('mcp xp award deleted (2xx, or 404 when none was made)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+									"pm.test('mcp xp award deleted (2xx, or 404 when none was made)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1290,7 +3606,19 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('mcp attendance deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('mcp attendance deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1344,7 +3672,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('mcp character deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('mcp character deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -1392,45 +3724,489 @@
 				},
 				{
 					"name": "Delete character",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('character deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{charSchema}}", "{{charId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('character deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{charSchema}}/{{charId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{charSchema}}",
+								"{{charId}}"
+							]
+						}
+					}
 				},
 				{
-						"name": "Delete setup player",
-						"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('setup player deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-						"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}/{{setupPlayerId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{playerSchema}}", "{{setupPlayerId}}" ] } }
-					},
-					{
-						"name": "Delete item",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('item deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}/{{itemId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{itemSchema}}", "{{itemId}}" ] } }
+					"name": "Delete setup player",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('setup player deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}/{{setupPlayerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{playerSchema}}",
+								"{{setupPlayerId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete item",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('item deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{itemSchema}}/{{itemId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{itemSchema}}",
+								"{{itemId}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Delete skill",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('skill deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{skillSchema}}/{{skillId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{skillSchema}}", "{{skillId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('skill deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{skillSchema}}/{{skillId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{skillSchema}}",
+								"{{skillId}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Delete condition",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('condition deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{conditionSchema}}/{{conditionId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{conditionSchema}}", "{{conditionId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('condition deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{conditionSchema}}/{{conditionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{conditionSchema}}",
+								"{{conditionId}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Delete effect",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('effect deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{effectSchema}}/{{effectId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{effectSchema}}", "{{effectId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('effect deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{effectSchema}}/{{effectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{effectSchema}}",
+								"{{effectId}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Delete event",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('event deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}/{{eventId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{eventSchema}}", "{{eventId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('event deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{eventSchema}}/{{eventId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{eventSchema}}",
+								"{{eventId}}"
+							]
+						}
+					}
 				},
 				{
 					"name": "Delete player",
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('player deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));" ] } } ],
-					"request": { "auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] }, "method": "DELETE", "header": [ { "key": "OCS-APIRequest", "value": "true" } ], "url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}/{{playerId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "openregister", "api", "objects", "{{register}}", "{{playerSchema}}", "{{playerId}}" ] } }
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('player deleted (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{playerSchema}}/{{playerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"{{register}}",
+								"{{playerSchema}}",
+								"{{playerId}}"
+							]
+						}
+					}
 				}
 			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if ((!auth || auth.type === 'inherit') && !true) { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }

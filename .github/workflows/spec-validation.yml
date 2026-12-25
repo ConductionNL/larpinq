@@ -15,9 +15,28 @@ name: Spec Validation
 
 on:
   push:
-    branches: [main, 'stable*', 'feature/**', 'bugfix/**', 'hotfix/**', 'chore/**', 'fix/**', 'spec/**']
-  pull_request:
     branches: [main, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +44,7 @@ permissions:
 
 jobs:
   validate:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # Checkout + `npm ci` + `npm run check:specs`. Read-only: no repo write, no
     # PR comment, no artifact upload. `packages: read` is deliberately absent —

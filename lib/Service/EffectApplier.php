@@ -146,22 +146,7 @@ class EffectApplier {
 		// Get current value and modifiers.
 		$currentValue = (int)$ability['value'];
 
-		// Coerce modifier to a non-negative integer. The `modification` enum (positive/negative)
-		// controls the sign. This prevents sign-direction confusion where a GM authors
-		// `{modifier: -3, modification: 'negative'}` and gets +3 instead of -3.
-		// Closes #209.
-		$modifier = abs((int)($effect['modifier'] ?? 0));
-
-		// @var string $modification.
-		$modification = $effect['modification'] ?? 'positive';
-
-		// Apply modification based on type.
-		if ($modification === 'positive') {
-			$ability['value'] = $currentValue + $modifier;
-		} elseif ($modification === 'negative') {
-			$ability['value'] = $currentValue - $modifier;
-		}
-
+		$ability['value'] = $this->modifiedValue(current: $currentValue, effect: $effect);
 		$newValue = $ability['value'];
 
 		// Store a lean audit entry — effect ID + label + delta only.
@@ -175,6 +160,32 @@ class EffectApplier {
 			'new' => $newValue,
 		];
 	}//end applyModifierToAbility()
+
+	/**
+	 * The ability value after the effect's modifier; unchanged for an unknown modification.
+	 *
+	 * @param int $current The value before the effect.
+	 * @param array<string, mixed> $effect Effect data.
+	 *
+	 * @return int The new value.
+	 */
+	private function modifiedValue(int $current, array $effect): int {
+		// Coerce modifier to a non-negative integer. The `modification` enum (positive/negative)
+		// controls the sign. This prevents sign-direction confusion where a GM authors
+		// `{modifier: -3, modification: 'negative'}` and gets +3 instead of -3.
+		// Closes #209.
+		$modifier = abs((int)($effect['modifier'] ?? 0));
+		$modification = $effect['modification'] ?? 'positive';
+		if ($modification === 'positive') {
+			return ($current + $modifier);
+		}
+
+		if ($modification === 'negative') {
+			return ($current - $modifier);
+		}
+
+		return $current;
+	}//end modifiedValue()
 
 	/**
 	 * Calculate and apply a single effect.
