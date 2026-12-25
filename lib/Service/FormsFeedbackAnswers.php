@@ -83,19 +83,32 @@ class FormsFeedbackAnswers implements FeedbackAnswers {
 			return null;
 		}
 
-		try {
-			$submissions = $this->container->get(self::SUBMISSION_MAPPER)->findByForm($formId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Larpinq: the submissions of form {form} could not be read.', ['form' => $formId, 'exception' => $e]);
-			return null;
-		}
-
+		$submissions = $this->submissionsOf(formId: $formId);
 		if (is_iterable($submissions) === false) {
 			return null;
 		}
 
 		return self::submitters(submissions: $submissions);
 	}//end answeredBy()
+
+	/**
+	 * The Forms submissions of a form as its mapper returns them; false
+	 * (logged) when they could not be read.
+	 *
+	 * @param int $formId The form id.
+	 *
+	 * @return mixed The submissions, or false.
+	 *
+	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-those-who-have-not-answered-are-reminded-once-req-eps-003
+	 */
+	private function submissionsOf(int $formId): mixed {
+		try {
+			return $this->container->get(self::SUBMISSION_MAPPER)->findByForm($formId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Larpinq: the submissions of form {form} could not be read.', ['form' => $formId, 'exception' => $e]);
+			return false;
+		}
+	}//end submissionsOf()
 
 	/**
 	 * The named users among submissions, each once.

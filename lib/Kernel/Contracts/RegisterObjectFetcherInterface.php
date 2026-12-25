@@ -75,8 +75,6 @@ interface RegisterObjectFetcherInterface {
 	 * @param int|null $limit Maximum number of objects to retrieve.
 	 * @param int|null $offset Offset for pagination.
 	 * @param array|null $filters Filters to apply.
-	 * @param array|null $sort Sort parameters.
-	 * @param string|null $search Search string.
 	 *
 	 * @return array<int, array<string, mixed>> The objects as arrays.
 	 *
@@ -95,8 +93,6 @@ interface RegisterObjectFetcherInterface {
 		?int $limit = null,
 		?int $offset = null,
 		?array $filters = [],
-		?array $sort = [],
-		?string $search = null,
 	): array;
 
 	/**
