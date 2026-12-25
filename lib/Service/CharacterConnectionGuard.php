@@ -250,7 +250,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 		$faction = $this->reader->read(objectType: 'faction', id: ($membership['faction'] ?? null));
 		// A leader invites characters of other players, which the leader may
 		// not read; whose character it is, is the guard's to check.
-		$character = $this->reader->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
+		$character = $this->reader->readAsApp(objectType: 'character', id: ($membership['character'] ?? null));
 		if ($faction === null || $character === null) {
 			return null;
 		}
