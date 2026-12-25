@@ -42,7 +42,7 @@ final class StoredMoment {
 	 *
 	 * @return DateTimeImmutable|null The moment.
 	 */
-	public static function of(mixed $value): ?DateTimeImmutable {
+	public function parse(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -52,5 +52,5 @@ final class StoredMoment {
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end of()
+	}//end parse()
 }//end class
