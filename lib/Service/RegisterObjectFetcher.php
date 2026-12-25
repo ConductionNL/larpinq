@@ -230,8 +230,6 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @param int|null $limit Maximum number of objects to retrieve.
 	 * @param int|null $offset Offset for pagination.
 	 * @param array|null $filters Filters to apply.
-	 * @param array|null $sort Sort parameters.
-	 * @param string|null $search Search string.
 	 *
 	 * @return array<int, array<string, mixed>> The objects as arrays.
 	 *
@@ -250,10 +248,8 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 		?int $limit = null,
 		?int $offset = null,
 		?array $filters = [],
-		?array $sort = [],
-		?string $search = null,
 	): array {
-		$config = ['limit' => $limit, 'offset' => $offset, 'filters' => $filters ?? [], 'sort' => $sort ?? [], 'search' => $search];
+		$config = ['limit' => $limit, 'offset' => $offset, 'filters' => $filters ?? [], 'sort' => [], 'search' => null];
 
 		return $this->toArrays(objects: $this->getMapper(objectType: $objectType)->findAll($config));
 	}//end getObjects()

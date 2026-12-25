@@ -27,7 +27,7 @@ namespace OCA\Larpinq\Service;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
 use OCA\Larpinq\Support\ReadsRowText;
-use Throwable;
+use OCA\Larpinq\Support\StoredMoment;
 
 /**
  * An event's ticket types, options, codes and accepted registrations, read
@@ -88,20 +88,35 @@ class TicketCatalog {
 			return null;
 		}
 
-		foreach ($this->rows(objectType: 'accesscode', eventId: $eventId) as $row) {
-			if (strcasecmp($this->textOf(row: $row, key: 'code'), $code) !== 0) {
-				continue;
-			}
-
-			if ($this->textOf(row: $row, key: 'id') !== $holder['keptCode']) {
-				$this->checkCode(row: $row, registrationId: $holder['registrationId']);
-			}
-
-			return $row;
+		$row = $this->findCode(eventId: $eventId, code: $code);
+		if ($row === null) {
+			throw new TicketChoiceRefusedException('This code is not known for this event.');
 		}
 
-		throw new TicketChoiceRefusedException('This code is not known for this event.');
+		if ($this->textOf(row: $row, key: 'id') !== $holder['keptCode']) {
+			$this->checkCode(row: $row, registrationId: $holder['registrationId']);
+		}
+
+		return $row;
 	}//end matchCode()
+
+	/**
+	 * The code row of the event that equals what was typed, ignoring case.
+	 *
+	 * @param string $eventId The event.
+	 * @param string $code    What was typed.
+	 *
+	 * @return array<string, mixed>|null The code row, or null when the event has none like it.
+	 */
+	private function findCode(string $eventId, string $code): ?array {
+		foreach ($this->rows(objectType: 'accesscode', eventId: $eventId) as $row) {
+			if (strcasecmp($this->textOf(row: $row, key: 'code'), $code) === 0) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end findCode()
 
 	/**
 	 * Refuse a code outside its window or past its uses.
@@ -242,16 +257,12 @@ class TicketCatalog {
 	 * @return DateTimeImmutable|null The moment.
 	 */
 	private function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
+		$moment = (new StoredMoment())->parse(value: $value);
+		if ($moment === null && is_string($value) === true && $value !== '') {
+			$this->logger->warning('Larpinq: a ticket moment could not be read: {value}', ['value' => $value]);
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			$this->logger->warning('Larpinq: a ticket moment could not be read: {value}', ['value' => $value]);
-			return null;
-		}
+		return $moment;
 	}//end moment()
 
 	/**

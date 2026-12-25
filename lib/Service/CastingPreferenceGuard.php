@@ -72,7 +72,7 @@ class CastingPreferenceGuard {
 	 * @spec openspec/specs/event-casting/spec.md#requirement-players-rank-characters-open-for-casting-req-ecc-001
 	 */
 	public function check(array $candidate, string $uid, DateTimeImmutable $now): ?array {
-		if ($uid === '' || $this->isGameMaster(uid: $uid) === true) {
+		if ($this->mayBypass(uid: $uid) === true) {
 			return null;
 		}
 
@@ -87,6 +87,17 @@ class CastingPreferenceGuard {
 
 		return $this->entryRefusal(candidate: $candidate, uid: $uid);
 	}//end check()
+
+	/**
+	 * Whether the write is exempt from the casting rules: a system write or a game master.
+	 *
+	 * @param string $uid The signed-in account, or '' for a system write.
+	 *
+	 * @return bool True when no check applies.
+	 */
+	private function mayBypass(string $uid): bool {
+		return $uid === '' || $this->isGameMaster(uid: $uid) === true;
+	}//end mayBypass()
 
 	/**
 	 * Why a player may not make this entry: someone else's registration, a

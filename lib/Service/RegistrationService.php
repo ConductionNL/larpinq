@@ -124,11 +124,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	public function beforeCreate(array $registration): array {
-		$changes = [];
-		if ((string)($registration['submittedAt'] ?? '') === '') {
-			$changes['submittedAt'] = date(DATE_ATOM);
-		}
-
+		$changes = self::submittedAtChange(registration: $registration);
 		$event = $this->event(eventId: (string)($registration['event'] ?? ''));
 		if ($event === null || ($event['approvalRequired'] ?? false) === true) {
 			return array_merge($changes, ['status' => self::PENDING]);
@@ -142,6 +138,23 @@ class RegistrationService implements RegistrationServiceInterface {
 			$placement
 		);
 	}//end beforeCreate()
+
+	/**
+	 * The submission time to set: now, when the registration carries none.
+	 *
+	 * @param array<string, mixed> $registration The registration as submitted.
+	 *
+	 * @return array<string, string> The submittedAt change, or none.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private static function submittedAtChange(array $registration): array {
+		if ((string)($registration['submittedAt'] ?? '') === '') {
+			return ['submittedAt' => date(DATE_ATOM)];
+		}
+
+		return [];
+	}//end submittedAtChange()
 
 	/**
 	 * What a changed registration gets before it is stored.
@@ -394,12 +407,24 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
 	private function syncParticipants(array $new, ?array $old): void {
-		$eventId = (string)($new['event'] ?? '');
-		$move    = $this->places->playerMove(new: $new, old: $old);
+		$move = $this->places->playerMove(new: $new, old: $old);
 		if ($move['remove'] === $move['add']) {
 			return;
 		}
 
+		$this->savePlayers(eventId: (string)($new['event'] ?? ''), move: $move);
+	}//end syncParticipants()
+
+	/**
+	 * Write the event's player list after a move, when the move changes it.
+	 *
+	 * @param string                             $eventId The event.
+	 * @param array{remove: string, add: string} $move    The players to remove and add.
+	 *
+	 * @return void
+	 * @spec openspec/specs/event-registration/spec.md
+	 */
+	private function savePlayers(string $eventId, array $move): void {
 		$event = $this->event(eventId: $eventId);
 		if ($event === null) {
 			return;
@@ -411,7 +436,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		}
 
 		$this->fetcher->saveObjectWithAppAuthority(objectType: 'event', data: ['players' => $next], uuid: $eventId);
-	}//end syncParticipants()
+	}//end savePlayers()
 
 	/**
 	 * Accept the oldest waitlisted registration of the event, through the same decision.

@@ -169,12 +169,10 @@ class RegisterObjectFetcherGoldenTest extends TestCase {
 				objectType: 'skill',
 				limit: 5,
 				offset: 10,
-				filters: ['a' => 'b'],
-				sort: ['name' => 'asc'],
-				search: 'q'
+				filters: ['a' => 'b']
 			),
-			'getObjects null filters and sort' => fn (RegisterObjectFetcher $f) => $f->getObjects(objectType: 'item', filters: null, sort: null),
-			'getObjects empty search' => fn (RegisterObjectFetcher $f) => $f->getObjects(objectType: 'item', limit: 0, search: ''),
+			'getObjects null filters and sort' => fn (RegisterObjectFetcher $f) => $f->getObjects(objectType: 'item', filters: null),
+			'getObjects empty search' => fn (RegisterObjectFetcher $f) => $f->getObjects(objectType: 'item', limit: 0),
 			'app authority with limit' => fn (RegisterObjectFetcher $f) => $f->getObjectsWithAppAuthority(
 				objectType: 'xpAward',
 				filters: ['character' => 'c1', 'n' => 3],
