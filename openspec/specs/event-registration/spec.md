@@ -323,6 +323,7 @@ registration. Larpinq MUST NOT hold a credit balance itself.
 A credit that shillinq booked for a player SHALL be applied to the payment request of that player's next accepted registration, up to the amount of the request. The registration MUST show how much was paid from credit and what is still open. Larpinq MUST read the credit from shillinq and MUST NOT keep a balance of its own.
 
 #### Scenario: Mila's credit pays for the spring event
+@e2e exclude covered by tests/unit/Service/RequestCreditShareTest.php::testCreditPaysPartOfTheNextRegistration (phpunit)
 
 - GIVEN Mila has EUR 85 credit in shillinq after cancelling "Winter Court 2026"
 - WHEN her registration for "Spring Moot 2027" is accepted with a line of EUR 95
