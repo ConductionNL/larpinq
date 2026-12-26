@@ -195,6 +195,16 @@
 			"l10n/en.json": "{\n  \"translations\": {\n    \"Save\": \"Save\"\n  }\n}"
 		}
 	},
+	"the library's strings ride along and the app wins on a shared key": {
+		"status": 0,
+		"stdout": "  ✎ l10n/xx.js written (2 keys)\n",
+		"stderr": "",
+		"files": {
+			"appinfo/info.xml": "<id>larpinq</id>",
+			"l10n/xx.js": "OC.L10N.register(\n    \"larpinq\",\n    {\n        \"Cancel\": \"Library cancel\",\n        \"Hello\": \"App hello\"\n    },\n    \"nplurals=2; plural=(n != 1);\"\n)\n",
+			"l10n/xx.json": "{\n  \"translations\": {\n    \"Hello\": \"App hello\"\n  }\n}"
+		}
+	},
 	"two ids, the first wins": {
 		"status": 0,
 		"stdout": "  ✎ l10n/de.js written (1 keys)\n  ✎ l10n/en.js written (1 keys)\n  ✎ l10n/nl.js written (1 keys)\n",
