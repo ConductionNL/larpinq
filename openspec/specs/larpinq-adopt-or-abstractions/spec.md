@@ -280,6 +280,8 @@ warnings in the files it touches (`RegisterObjectFetcher.php`,
 - THEN the exit code MUST be 0
 - AND no new warnings or errors MUST appear in the output
 
+@e2e exclude a code-quality rule with no screen or user behaviour to drive: the required `quality` job of .github/workflows/ci.yml (the shared quality.yml with PHPCS, PHPMD, Psalm and PHPStan enabled) runs the same tools on every pull request and push, and the rulesets block a merge while it is red.
+
 ### Requirement: Larpinq PHPUnit tests MUST run inside the Nextcloud container
 
 Per `feedback_phpunit-must-run-in-container.md` and project
