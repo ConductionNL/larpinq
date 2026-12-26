@@ -95,8 +95,9 @@ Administrators MUST be able to configure each of the 9 object types to use eithe
 - AND their values MUST be cleared
 - WHEN they click "Save All"
 - THEN `character_source` MUST be set to "internal"
-- AND `character_register` MUST be set to ""
-- AND `character_schema` MUST be set to ""
+- AND the request MUST carry no `character_register` or `character_schema` key (settings-management-ui REQ-003: register and schema go along only for OpenRegister)
+
+@e2e exclude covered by tests/vitest/storageSettings.spec.js 'sends register and schema for an OpenRegister type only' (vitest: the payload an internal type sends has its source and nothing else); clearing the selectors on screen is Settings.vue's handleSourceChange
 
 #### Scenario: Save all configuration at once
 
