@@ -176,16 +176,26 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 
 		return $this->fetcher->saveObjectWithAppAuthority(
 			objectType: 'registration',
-			data: [
-				'event' => (string)($registration['event'] ?? ''),
-				'player' => $player,
-				'submitterUid' => $actingUid,
-				'bookedByUid' => $actingUid,
-				'bookingGroup' => $group,
-				'submittedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
-			]
+			data: ['event' => (string)($registration['event'] ?? ''), 'player' => $player] + $this->bookingStamp(actingUid: $actingUid, group: $group)
 		);
 	}//end addParticipant()
+
+	/**
+	 * Who booked, in which group and when: the stamp every booked registration carries.
+	 *
+	 * @param string $actingUid Who books.
+	 * @param string $group The booking group id.
+	 *
+	 * @return array<string, string> The stamp fields.
+	 */
+	private function bookingStamp(string $actingUid, string $group): array {
+		return [
+			'submitterUid' => $actingUid,
+			'bookedByUid' => $actingUid,
+			'bookingGroup' => $group,
+			'submittedAt' => $this->time->now()->format(DateTimeInterface::ATOM),
+		];
+	}//end bookingStamp()
 
 	/**
 	 * Refuse an add to a booking the caller did not sign up for, or that is cancelled.

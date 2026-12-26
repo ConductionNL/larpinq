@@ -76,11 +76,9 @@ class CharacterPurchasesController extends Controller {
 		try {
 			$character = $this->purchases->character(characterId: $id);
 			$refusal   = $this->orderRefusal(character: $character, order: ['uid' => $user->getUID(), 'item' => $itemId]);
-			if ($refusal !== null) {
-				return $refusal;
-			}
 
-			return new JSONResponse(data: $this->purchases->buy(character: $character, itemId: $itemId));
+			// The purchase runs only when there is no refusal.
+			return $refusal ?? new JSONResponse(data: $this->purchases->buy(character: $character, itemId: $itemId));
 		} catch (PurchaseRefusedException $refused) {
 			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: $refused->getStatus());
 		}
