@@ -19,4 +19,4 @@ permissions:
 
 jobs:
   resolve:
-    uses: ConductionNL/.github/.github/workflows/resolve-review-threads.yml@b4ac85d2553fe4d0e106b02ab08e23db4a36a572
+    uses: ConductionNL/.github/.github/workflows/resolve-review-threads.yml@00c461411833093e667b9d3d46e01700f3c7a49e
