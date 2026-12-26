@@ -38,6 +38,7 @@ Only an administrator SHALL see the Install action. Installing SHALL go through 
 - THEN no card offers Install
 
 #### Scenario: Part of a bundle is refused
+@e2e exclude a federated install is applied whole or refused whole by OpenRegister's federated-config type, so larpinq has no partial report to assert; revisit when OpenRegister reports the refused part
 
 - GIVEN a bundle with a skill set and a schema the instance refuses
 - WHEN the administrator installs it
