@@ -50,6 +50,7 @@ A player who uses the portal SHALL be able to ask a question and read their
 questions and answers there.
 
 #### Scenario: Lotte asks through the portal
+@e2e exclude covered by tests/unit/Listener/HelpMessageListenerTest.php::testAPortalQuestionNamesThePlayerItsOwnerRefHolds and tests/unit/Portal/PortalContributionProviderTest.php::testMyQuestionsShowTheStateAndTheAnswers (phpunit)
 
 - GIVEN Lotte uses the portal with a linked player profile
 - WHEN she asks a question through the portal

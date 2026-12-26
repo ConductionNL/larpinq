@@ -224,3 +224,36 @@ test('after approval the record is destroyed and a certificate names the list', 
 		[],
 	)
 })
+
+// @e2e openspec/specs/player-care-details/spec.md#the-organisers-show-what-they-erased
+test('the certificate lists the destroyed records, the date and the approver, not their content', async () => {
+	expect(listId, 'a list from the previous tests').not.toBe('')
+	const res = await admin.get(
+		`${ARCHIVAL}/certificates?destructionList=${listId}`,
+		{ headers: OCS },
+	)
+	expect(res.ok(), await res.text()).toBe(true)
+	const certificate = (await res.json()).results?.[0] ?? {}
+
+	expect(certificate.destructionListUuid, 'the certificate is for this list').toBe(
+		listId,
+	)
+	expect(
+		certificate.totalDestroyed,
+		'it counts the destroyed records',
+	).toBeGreaterThan(0)
+	const grouped = (certificate.groupedBySchema ?? []) as Array<{ count?: number }>
+	const listed = grouped.reduce((sum, group) => sum + (group.count ?? 0), 0)
+	expect(listed, 'it lists the records per schema').toBe(
+		certificate.totalDestroyed,
+	)
+	expect(
+		Number.isNaN(Date.parse(String(certificate.destructionDate))),
+		'it states when they were destroyed',
+	).toBe(false)
+	expect(certificate.approvedBy, 'it names who approved').toContain(ADMIN.username)
+	expect(
+		JSON.stringify(certificate),
+		'it carries none of the erased care details',
+	).not.toContain(`hazelnuts-${RUN}`)
+})
