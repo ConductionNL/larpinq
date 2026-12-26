@@ -32,6 +32,8 @@ Each card SHALL link to its issue, where a user votes with a reaction. A "Functi
 
 #### Scenario: A player asks for a feature
 
+@e2e exclude opening the forge form is nextcloud-vue's CnRoadmapTab, and larpinq keeps no request store; larpinq's part is the page registration, covered by tests/vitest/roadmapColumnsManifest.spec.js (vitest: the roadmap page type on its own route), and the action's presence by tests/e2e/spec-coverage/settings-roadmap.spec.ts 'features & roadmap page exposes roadmap + suggest-feature actions'. The new tab opens on the forge, which the e2e stack does not reach.
+
 - WHEN player Sem chooses Functie aanvragen
 - THEN the larpinq feature-request form opens on the forge in a new tab
 
