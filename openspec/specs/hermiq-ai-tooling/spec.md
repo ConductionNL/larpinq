@@ -54,6 +54,8 @@ enforcement point independent of grants and gates; Larpinq MUST NOT
 implement its own grant or approval mechanism.
 
 #### Scenario: The gate shows the resolved recipients before any write
+
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testOnlyCheckedInCharactersAreAwarded and tests/unit/Mcp/CuratedMcpToolsTest.php::testAnEventWithoutCheckInsIsRefusedAndNothingIsWritten (phpunit); the approval gate itself is rendered by Hermiq, and larpinq's part is that the tool writes nothing until it is invoked
 - GIVEN an agent invoking `awardXpToAttendees` for an event with five checked-in characters
 - WHEN the approval gate renders
 - THEN it MUST present the five character names, the amount, and the reason
@@ -119,6 +121,8 @@ invoking principal) and distinguishable from awards a game master creates in
 the UI or via derived `xpAward.create`.
 
 #### Scenario: Ungranted agent sees no Larpinq curated tool
+
+@e2e exclude covered by tests/unit/Mcp/CuratedMcpToolsTest.php::testExactlyTheTwoToolsAreExposedWithHonestHints (phpunit); which tools an agent is offered is decided by OpenRegister's grants, larpinq only declares the two tools
 - GIVEN an agent whose grants include no Larpinq curated tool
 - WHEN it lists available tools
 - THEN neither `larpinq.awardXpToAttendees` nor `larpinq.getCharacterSheet` MUST be offered

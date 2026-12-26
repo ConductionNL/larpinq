@@ -11,6 +11,8 @@ larpinq SHALL use Nextcloud's own app group restriction to decide who sees the a
 
 #### Scenario: A user outside the group does not see the app
 
+@e2e exclude Nextcloud's own app group restriction decides who sees the app and larpinq keeps no second access list (REQ-PLB-001), so there is no larpinq behaviour to drive; it is checked on a real instance by the administrator who sets the restriction
+
 - GIVEN the administrator restricted larpinq to the group `larpers`
 - WHEN Sem, who is not in `larpers`, signs in
 - THEN the navigation shows no larpinq entry
@@ -21,6 +23,8 @@ larpinq SHALL use Nextcloud's own app group restriction to decide who sees the a
 larpinq SHALL keep no login and no second factor of its own. When the administrator enforces two-factor authentication (an authenticator app, a security key), a user SHALL pass that factor before any larpinq page or API route answers. (adm-two-factor)
 
 #### Scenario: An organiser without the factor is stopped
+
+@e2e exclude Nextcloud enforces two-factor authentication before any app route runs (REQ-PLB-002), so larpinq has no code on this path to test; the behaviour belongs to the instance's two-factor provider
 
 - GIVEN an instance that enforces two-factor authentication for the group `gamemasters`
 - WHEN game master Anna signs in and has not entered her authenticator code
@@ -57,6 +61,8 @@ larpinq SHALL keep its data in its OpenRegister register, so other tools reach i
 larpinq SHALL install as a standard Nextcloud app on any self-hosted Nextcloud within the versions `appinfo/info.xml` declares, with OpenRegister as its only required app. It SHALL store its records only in that instance and need no service the supplier runs. (adm-self-hosted)
 
 #### Scenario: A LARP group installs larpinq on its own server
+
+@e2e exclude an installation and hosting statement checked by the docker evaluation stack and the app store release, not by a browser flow inside a running app
 
 - GIVEN a Nextcloud on the group's own server with OpenRegister installed
 - WHEN the administrator enables larpinq

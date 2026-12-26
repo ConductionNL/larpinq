@@ -362,12 +362,16 @@ All RPG entities MUST support OpenRegister-specific features when backed by Open
 
 #### Scenario: Revert a skill to previous version
 
+@e2e exclude reverting is OpenRegister's object versioning, applied by its own API to every schema; larpinq adds no revert code of its own, so the behaviour is covered by OpenRegister's tests
+
 - GIVEN skill "Healing" had its effects changed incorrectly
 - WHEN the game master reverts to the previous version
 - THEN the effects array MUST be restored
 - AND characters with this skill MUST use the reverted effects on next stat calculation
 
 #### Scenario: Lock an item during editing
+
+@e2e exclude locking is OpenRegister's object lock, applied by its own API to every schema; larpinq adds no lock code of its own, so the behaviour is covered by OpenRegister's tests
 
 - GIVEN game master A is editing item "Excalibur"
 - WHEN A locks the item
