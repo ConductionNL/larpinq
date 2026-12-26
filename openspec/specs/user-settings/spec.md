@@ -22,6 +22,8 @@ A settings dialog MUST be openable from a gear icon in the navigation footer, bu
 
 #### Scenario: Open the settings dialog from the footer
 
+@e2e exclude covered by tests/vitest/configurationSection.spec.js: offers the Configuration section to administrators only (vitest); the footer gear and the dialog shell belong to CnAppRoot in nextcloud-vue, larpinq supplies the sections it shows
+
 - GIVEN the user is in the Larpinq navigation
 - WHEN they click the settings gear icon in the navigation footer
 - THEN the `NcAppSettingsDialog` MUST open with navigation shown
@@ -38,6 +40,8 @@ Clicking re-import MUST invoke `settingsStore.reimportConfiguration()`, show a l
 | USET-006 | Success/failure feedback MUST be displayed after reimport | MUST | Implemented |
 
 #### Scenario: Re-import configuration from the dialog
+
+@e2e exclude covered by tests/vitest/configurationSection.spec.js: calls the store, is busy while it runs, and reports success (vitest) and tests/vitest/settingsStore.spec.js: reimportConfiguration POSTs to the reimport endpoint and returns the payload (vitest)
 
 - GIVEN the Configuration section is open
 - WHEN the user clicks the re-import button
