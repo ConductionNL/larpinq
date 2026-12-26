@@ -55,6 +55,8 @@ The app's walkthrough MUST include the optional step `see-flows`, titled "Where 
 
 #### Scenario: The walkthrough reaches the flows step
 
+@e2e exclude covered by tests/vitest/gettingStartedTour.spec.js: the see-flows step is titled "Where the automation lives", targets the Flows entry and advances on opening Flows or choosing next (vitest)
+
 - GIVEN a new user follows the walkthrough
 - WHEN the tour reaches the step `see-flows`
 - THEN it MUST show "Where the automation lives" next to the Flows navigation entry
