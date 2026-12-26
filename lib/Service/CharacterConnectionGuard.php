@@ -223,9 +223,12 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->checkNewMembership(membership: $membership, caller: $caller);
 		}
 
-		$code = MembershipTransitionRule::refusalCode(membership: $membership, old: $old, caller: $caller);
+		$code = (new MembershipTransitionRule())->refusalCode(membership: $membership, old: $old, caller: $caller);
+		if ($code === null) {
+			return null;
+		}
 
-		return ($code === null) ? null : $this->refuse(code: $code);
+		return $this->refuse(code: $code);
 	}//end checkMembershipFor()
 
 	/**
