@@ -31,6 +31,8 @@ namespace OCA\Larpinq\Service;
  * @author   Ruben Linde <ruben@larpingapp.com>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
+ *
+ * @spec openspec/specs/character-connections/spec.md#requirement-players-run-their-own-groups-req-cfr-003
  */
 final class MembershipTransitionRule {
 	/**
@@ -56,7 +58,7 @@ final class MembershipTransitionRule {
 	 *
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
-	public static function refusalCode(array $membership, array $old, MembershipCaller $caller): ?string {
+	public function refusalCode(array $membership, array $old, MembershipCaller $caller): ?string {
 		$from = (string)($old['status'] ?? 'requested');
 		$target = (string)($membership['status'] ?? $from);
 		$roleChanged = ($membership['role'] ?? 'member') !== ($old['role'] ?? 'member');
@@ -65,7 +67,7 @@ final class MembershipTransitionRule {
 			return 'membership_leader_only';
 		}
 
-		return self::transitionRefusal(from: $from, target: $target, caller: $caller);
+		return $this->transitionRefusal(from: $from, target: $target, caller: $caller);
 	}//end refusalCode()
 
 	/**
@@ -77,7 +79,7 @@ final class MembershipTransitionRule {
 	 *
 	 * @return string|null The refusal code, or null to allow.
 	 */
-	private static function transitionRefusal(string $from, string $target, MembershipCaller $caller): ?string {
+	private function transitionRefusal(string $from, string $target, MembershipCaller $caller): ?string {
 		if ($from === $target) {
 			return null;
 		}
