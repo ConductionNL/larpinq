@@ -159,6 +159,7 @@ scoped by `registration.player` against the `ownerRef` claim and SHALL NOT expos
 transfer bookkeeping. Every block SHALL name a collection or an action of the contribution.
 
 #### Scenario: Sanne sees what she still has to pay
+@e2e exclude covered by tests/unit/Portal/PortalContributionProviderTest.php::testSanneSeesHerPaymentStateAndPayByDate (phpunit)
 
 - **GIVEN** Sanne's player profile is linked to her portal account and she registered for Herfstbijeenkomst with payment open
 - **WHEN** she opens Mijn larp
@@ -170,6 +171,7 @@ The larpinq contribution SHALL give the `player` audience a page "Regelboek" wit
 skills. The chapters SHALL be lore pages of category `rules` that players may read and that have no reveal moment.
 
 #### Scenario: A chapter held back until the event
+@e2e exclude covered by tests/unit/Portal/PortalContributionProviderTest.php::testRulebookPageShowsReadableRulesChapters (phpunit)
 
 - **GIVEN** a rules chapter visible to players with a reveal moment next week
 - **WHEN** a player opens the Regelboek

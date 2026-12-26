@@ -106,6 +106,8 @@ The Add-Skill/Item/Condition modals MUST pre-check the pending selection and dis
 - THEN the modal MUST render the server's itemised unmet-requirements list
 - AND MUST NOT show only a generic "save failed" message
 
+@e2e exclude covered by tests/vitest/skillAssignment.spec.js::'renders a server rejection as the itemised list, and a bare refusal as its message' (vitest): a 400 carrying the validator's requirements fills `unmet` and leaves the generic refusal empty, a bare 403 shows its message; mutation-checked (settle() dropping `outcome.unmet` fails it). The template shows `unmet` as the `add-skill-unmet` list and `refusal` only when set.
+
 ### Requirement: GM override MUST be explicit and audited
 
 A game master MUST be able to override requirement enforcement per assignment via a `requirementOverrides[]` entry on the character (`{skill, reason, overriddenBy, overriddenAt}`) supplied in the write. The reason MUST be non-empty. The validator MUST skip enforcement only for assignments with a matching override entry and MUST report them as "overridden", not "passed". Because overrides are part of the character object, the OpenRegister object audit trail (character-management CHAR-110) MUST record who overrode what, when, and why. Only members of the GM group may add or modify override entries; a non-GM write touching `requirementOverrides[]` MUST be rejected. There MUST be no implicit GM bypass.

@@ -438,6 +438,32 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testMyLarpPageListsCharactersAndRegistrations()
 
 	/**
+	 * Scenario "Sanne sees what she still has to pay": her registration is
+	 * listed with its event, its payment state and its pay-by date, and its
+	 * card adds the reference and the link she pays with.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-has-a-mijn-larp-page-in-the-portal
+	 */
+	public function testSanneSeesHerPaymentStateAndPayByDate(): void {
+		$manifest      = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
+		$registrations = $this->indexById(entries: $manifest['collections'])['myRegistrations'];
+
+		$columns = array_column($registrations['columns'], 'field');
+		foreach (['event', 'paymentState', 'payBy'] as $field) {
+			$this->assertContains(needle: $field, haystack: $columns, message: $field . ' is shown in her list of registrations');
+			$this->assertContains(needle: $field, haystack: $registrations['fields'], message: $field . ' is read for her');
+		}
+
+		$detail = $registrations['detail']['fields'];
+		foreach (['paymentState', 'payBy', 'paymentReference', 'paymentLink'] as $field) {
+			$this->assertContains(needle: $field, haystack: $detail, message: $field . ' is on the registration card');
+		}
+
+	}//end testSanneSeesHerPaymentStateAndPayByDate()
+
+	/**
 	 * Scenario: the rulebook page shows the rules chapters players may read,
 	 * then the skills (board LrPortalRulebook).
 	 *

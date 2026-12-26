@@ -217,6 +217,8 @@ The Registrations list SHALL offer game masters an action to upload a bank state
 - THEN Sanne's registration shows paid by bank transfer
 - AND the transfer without a reference is listed as not matched
 
+@e2e exclude covered by tests/unit/Service/PaymentBankTransferTest.php::testARequestSettledFromABankLineMarksPaidByBankTransfer (phpunit) and tests/vitest/bankStatementAction.spec.js (vitest): larpinq's part is the game masters' header action that opens shillinq's bank statement import, and marking the registration paid by bank transfer once shillinq settles the request from a statement line. Reading the statement, matching a transfer by its reference and listing a line without a match as `unmatched` is shillinq's (lib/Service/Bank/StatementIntakeService.php), tested there.
+
 ### Requirement: Players are reminded before the pay-by date (REQ-RPS-003)
 
 Three days before the pay-by date, larpinq SHALL send a player whose
@@ -321,6 +323,7 @@ registration. Larpinq MUST NOT hold a credit balance itself.
 A credit that shillinq booked for a player SHALL be applied to the payment request of that player's next accepted registration, up to the amount of the request. The registration MUST show how much was paid from credit and what is still open. Larpinq MUST read the credit from shillinq and MUST NOT keep a balance of its own.
 
 #### Scenario: Mila's credit pays for the spring event
+@e2e exclude covered by tests/unit/Service/RequestCreditShareTest.php::testCreditPaysPartOfTheNextRegistration (phpunit)
 
 - GIVEN Mila has EUR 85 credit in shillinq after cancelling "Winter Court 2026"
 - WHEN her registration for "Spring Moot 2027" is accepted with a line of EUR 95
