@@ -14,9 +14,9 @@ on:
     types: [submitted]
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
   resolve:
-    uses: ConductionNL/.github/.github/workflows/resolve-review-threads.yml@9debfb85e8b4295b6691a70bf01fe3aa096a0c26
+    uses: ConductionNL/.github/.github/workflows/resolve-review-threads.yml@b4ac85d2553fe4d0e106b02ab08e23db4a36a572
