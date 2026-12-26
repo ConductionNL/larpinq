@@ -133,13 +133,16 @@ function loadJsonSet(file) {
  * The English browser catalogue completed from en.json: scripts/build-l10n-js.js
  * leaves out of en.js every entry equal to its key, so en.js alone no longer
  * lists every source key. The key set every locale .js must carry is en.json's.
+ * en.js also carries the library's strings (nextcloud-vue#3664); those are the
+ * library's to translate, so only keys en.json holds count as source keys.
  *
  * @spec openspec/specs/platform-baseline/spec.md
  */
 function loadSourceCatalogue(file) {
 	const jsonFile = path.join(path.dirname(file), 'en.json')
 	const full = fs.existsSync(jsonFile) ? loadJsonSet(jsonFile) : {}
-	return { ...full, ...loadJs(file) }
+	const served = Object.entries(loadJs(file)).filter(([key]) => key in full)
+	return { ...full, ...Object.fromEntries(served) }
 }
 
 /** True when a translation value is empty (string) or has an empty plural. */
