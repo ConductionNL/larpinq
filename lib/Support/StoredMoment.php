@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * StoredMoment for Larpinq
+ *
+ * Reads a stored date-time value as a moment, null when it is not one.
+ *
+ * @category  Support
+ * @package   OCA\Larpinq\Support
+ * @author    Ruben Linde <ruben@larpingapp.com>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://larpingapp.com
+ *
+ * @spec openspec/specs/event-registration/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Larpinq\Support;
+
+use DateTimeImmutable;
+use Throwable;
+
+/**
+ * A stored date-time value as a moment.
+ *
+ * @category Support
+ * @package  OCA\Larpinq\Support
+ * @author   Ruben Linde <ruben@larpingapp.com>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://larpingapp.com
+ */
+final class StoredMoment {
+	/**
+	 * A stored moment, or null when it is not one.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	public function parse(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($value);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end parse()
+}//end class

@@ -81,6 +81,13 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	];
 
 	/**
+	 * Reads the faction, character or player a relation value points at.
+	 *
+	 * @var RelationObjectReader
+	 */
+	private readonly RelationObjectReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterObjectFetcher $objectFetcher Reads factions and characters through OpenRegister.
@@ -88,8 +95,9 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
 	 */
 	public function __construct(
-		private readonly RegisterObjectFetcher $objectFetcher,
+		RegisterObjectFetcher $objectFetcher,
 	) {
+		$this->reader = new RelationObjectReader(objectFetcher: $objectFetcher);
 	}//end __construct()
 
 	/**
@@ -123,7 +131,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @return array<string, string>|null The refusal, or null to allow.
 	 */
 	private function characterRefusal(mixed $characterId, array $check): ?array {
-		$character = $this->read(objectType: 'character', id: $characterId);
+		$character = $this->reader->read(objectType: 'character', id: $characterId);
 		if ($character === null) {
 			return $this->refuse(code: $check['missing']);
 		}
@@ -147,11 +155,44 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
 	public function checkMembership(array $membership, ?array $old, string $userId): ?array {
+		$moved = $this->movedRefusal(membership: $membership, old: $old);
+		if ($moved !== null) {
+			return $moved;
+		}
+
+		$pair    = $this->membershipPair(membership: $membership);
+		$unsound = $this->pairRefusal(pair: $pair);
+		if ($unsound !== null) {
+			return $unsound;
+		}
+
+		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $this->callerOf(pair: $pair, userId: $userId));
+	}//end checkMembership()
+
+	/**
+	 * The refusal for a membership that moved to another faction or character.
+	 *
+	 * @param array<string, mixed>      $membership The membership.
+	 * @param array<string, mixed>|null $old        The stored membership, or null on create.
+	 *
+	 * @return array<string, string>|null The refusal, or null to go on.
+	 */
+	private function movedRefusal(array $membership, ?array $old): ?array {
 		if ($old !== null && $this->isMoved(membership: $membership, old: $old) === true) {
 			return $this->refuse(code: 'membership_moved');
 		}
 
-		$pair = $this->membershipPair(membership: $membership);
+		return null;
+	}//end movedRefusal()
+
+	/**
+	 * The refusal for a membership whose faction and character cannot be read, or whose faction is no group.
+	 *
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>}|null $pair The faction and the character, or null when unreadable.
+	 *
+	 * @return array<string, string>|null The refusal, or null to go on.
+	 */
+	private function pairRefusal(?array $pair): ?array {
 		if ($pair === null) {
 			return $this->refuse(code: 'connection_unverifiable');
 		}
@@ -160,8 +201,8 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 			return $this->refuse(code: 'faction_game_masters_only');
 		}
 
-		return $this->checkMembershipFor(membership: $membership, old: $old, caller: $this->callerOf(pair: $pair, userId: $userId));
-	}//end checkMembership()
+		return null;
+	}//end pairRefusal()
 
 	/**
 	 * How the caller stands to a membership's faction and character.
@@ -206,10 +247,10 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}|null The faction and the character.
 	 */
 	private function membershipPair(array $membership): ?array {
-		$faction = $this->read(objectType: 'faction', id: ($membership['faction'] ?? null));
+		$faction = $this->reader->read(objectType: 'faction', id: ($membership['faction'] ?? null));
 		// A leader invites characters of other players, which the leader may
 		// not read; whose character it is, is the guard's to check.
-		$character = $this->readWithAppAuthority(objectType: 'character', id: ($membership['character'] ?? null));
+		$character = $this->reader->readAsApp(objectType: 'character', id: ($membership['character'] ?? null));
 		if ($faction === null || $character === null) {
 			return null;
 		}
@@ -280,7 +321,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	public function owns(string $objectType, mixed $id, string $userId): bool {
 		$field = (self::OWNER_FIELDS[$objectType] ?? '');
 
-		return $userId !== '' && $field !== '' && (($this->read(objectType: $objectType, id: $id)[$field] ?? '') === $userId);
+		return $userId !== '' && $field !== '' && (($this->reader->read(objectType: $objectType, id: $id)[$field] ?? '') === $userId);
 	}//end owns()
 
 	/**
@@ -400,50 +441,6 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 
 		return false;
 	}//end isMoved()
-
-	/**
-	 * Read one object by a relation value, or null when it cannot be read.
-	 *
-	 * @param string $objectType The object type ('faction', 'character' or 'player').
-	 * @param mixed $id The relation value (a UUID, or an object carrying one).
-	 *
-	 * @return array<string, mixed>|null The object.
-	 */
-	private function read(string $objectType, mixed $id): ?array {
-		$uuid = $this->idOf(value: $id);
-		if ($uuid === '') {
-			return null;
-		}
-
-		try {
-			return $this->objectFetcher->getObject(objectType: $objectType, id: $uuid);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end read()
-
-	/**
-	 * Read one object with the app's own authority, or null when it does not exist.
-	 *
-	 * For what the guard itself must know about an object the caller may not
-	 * read, such as whose character a leader invites. Nothing read here is
-	 * returned to the caller.
-	 *
-	 * @param string $objectType The object type.
-	 * @param mixed $id The relation value (a UUID, or an object carrying one).
-	 *
-	 * @return array<string, mixed>|null The object.
-	 *
-	 * @spec openspec/specs/character-connections/spec.md#requirement-players-run-their-own-groups-req-cfr-003
-	 */
-	private function readWithAppAuthority(string $objectType, mixed $id): ?array {
-		try {
-			// The fetcher refuses anything that is not a UUID, an empty id included.
-			return $this->objectFetcher->getObjectWithAppAuthority(objectType: $objectType, id: $this->idOf(value: $id));
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end readWithAppAuthority()
 
 	/**
 	 * The refusal payload for a code.

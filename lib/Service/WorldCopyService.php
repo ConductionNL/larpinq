@@ -401,23 +401,32 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 * @return array<string, mixed> The payload.
 	 */
 	private function payload(string $type, array $source): array {
-		$payload = [];
-		foreach ($source as $key => $value) {
-			$key = (string)$key;
-			$skip = $value === null || in_array($key, ['id', 'uuid'], true) === true || in_array(substr($key, 0, 1), ['@', '_'], true) === true;
-			if ($skip === true) {
-				continue;
-			}
-
-			$payload[$key] = $value;
-		}
-
+		$payload = self::copiedFields(source: $source);
 		foreach (self::HOLDERS[$type] ?? [] as $field) {
 			$payload[$field] = [];
 		}
 
 		return $this->remapAll(type: $type, payload: $payload);
 	}//end payload()
+
+	/**
+	 * The fields of an object a copy carries: not its ids, metadata (`@`, `_`) or nulls.
+	 *
+	 * @param array<string, mixed> $source The original object.
+	 *
+	 * @return array<string, mixed> The copied fields.
+	 */
+	private static function copiedFields(array $source): array {
+		$copied = [];
+		foreach ($source as $key => $value) {
+			$key = (string)$key;
+			if ($value !== null && in_array($key, ['id', 'uuid'], true) === false && in_array(substr($key, 0, 1), ['@', '_'], true) === false) {
+				$copied[$key] = $value;
+			}
+		}
+
+		return $copied;
+	}//end copiedFields()
 
 	/**
 	 * The reference fields that point at objects not all copied yet (the same

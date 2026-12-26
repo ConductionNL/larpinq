@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
 use OCA\Larpinq\Support\ReadsRowText;
+use OCA\Larpinq\Support\StoredMoment;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -289,7 +290,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 			return 'paid';
 		}
 
-		$payBy = $this->moment(value: $registration['payBy'] ?? null);
+		$payBy = (new StoredMoment())->parse(value: $registration['payBy'] ?? null);
 		if ($payBy === null) {
 			return 'none';
 		}
@@ -308,20 +309,47 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @return string What happened.
 	 */
 	private function overdueOutcome(array $registration, ?array $request, DateTimeImmutable $payBy, DateTimeImmutable $now): string {
-		if ($request !== null && $now >= $payBy->add(new DateInterval(self::EXPIRE_AFTER))) {
-			$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
-			$this->save(registration: $registration, fields: $expired);
+		$graceOver = $now >= $payBy->add(new DateInterval(self::EXPIRE_AFTER));
+		if ($graceOver === true && $request !== null) {
+			$this->expire(registration: $registration);
 			return 'expired';
 		}
 
-		if ($this->textOf(row: $registration, key: 'paymentReminderAt') === '' && $now >= $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
-			$this->save(registration: $registration, fields: ['paymentReminderAt' => $now->format(DateTimeInterface::ATOM)]);
-			return 'reminded';
+		if ($now < $payBy->sub(new DateInterval(self::REMIND_BEFORE))) {
+			return 'none';
 		}
 
-		return 'none';
-
+		return $this->remindOnce(registration: $registration, now: $now);
 	}//end overdueOutcome()
+
+	/**
+	 * Cancel a registration whose grace period after the pay-by moment is over.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return void
+	 */
+	private function expire(array $registration): void {
+		$expired = ['status' => 'cancelled', 'cancelReason' => 'unpaid', 'paymentState' => RegistrationPaymentService::EXPIRED];
+		$this->save(registration: $registration, fields: $expired);
+	}//end expire()
+
+	/**
+	 * Record a reminder once the reminder moment has come, unless one was sent.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param DateTimeImmutable    $now          The moment of the run.
+	 *
+	 * @return string 'reminded', or 'none' when a reminder was sent already.
+	 */
+	private function remindOnce(array $registration, DateTimeImmutable $now): string {
+		if ($this->textOf(row: $registration, key: 'paymentReminderAt') !== '') {
+			return 'none';
+		}
+
+		$this->save(registration: $registration, fields: ['paymentReminderAt' => $now->format(DateTimeInterface::ATOM)]);
+		return 'reminded';
+	}//end remindOnce()
 
 	/**
 	 * The registration's request as shillinq holds it, or null when it cannot be read.
@@ -405,25 +433,6 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 
 		return $this->credit->coversAll(request: $request);
 	}//end isPaid()
-
-	/**
-	 * A stored moment, or null when it is not one.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return DateTimeImmutable|null The moment.
-	 */
-	private function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end moment()
 
 	/**
 	 * Write fields onto a registration with the app's authority.

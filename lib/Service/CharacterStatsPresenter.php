@@ -221,15 +221,36 @@ class CharacterStatsPresenter {
 	 * @return array{ability: string, earned: int, spent: int, left: int}|null The XP line.
 	 */
 	private function xpLine(array $abilities, ?string $xpAbilityId): ?array {
+		$ability = [];
+		if ($xpAbilityId !== null) {
+			$ability = self::abilityWithId(abilities: $abilities, id: $xpAbilityId);
+		}
+
+		if ($ability === []) {
+			return null;
+		}
+
+		[$earned, $spent] = $this->earnedAndSpent(ability: $ability);
+		return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
+	}//end xpLine()
+
+	/**
+	 * The presented ability with this id, or the empty array.
+	 *
+	 * @param array<int, array<string, mixed>> $abilities The presented abilities.
+	 * @param string                           $id        The ability id.
+	 *
+	 * @return array<string, mixed> The ability.
+	 */
+	private static function abilityWithId(array $abilities, string $id): array {
 		foreach ($abilities as $ability) {
-			if ($xpAbilityId !== null && $ability['id'] === $xpAbilityId) {
-				[$earned, $spent] = $this->earnedAndSpent(ability: $ability);
-				return ['ability' => $xpAbilityId, 'earned' => $earned, 'spent' => $spent, 'left' => (int)$ability['final']];
+			if ($ability['id'] === $id) {
+				return $ability;
 			}
 		}
 
-		return null;
-	}//end xpLine()
+		return [];
+	}//end abilityWithId()
 
 	/**
 	 * The XP earned (base plus gains) and spent (losses) of the XP ability.
