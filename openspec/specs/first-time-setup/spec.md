@@ -79,6 +79,8 @@ The app SHALL offer the guided tour `larpinq:getting-started` on a user's first 
 
 #### Scenario: A new game master takes the tour
 
+@e2e exclude covered by tests/vitest/gettingStartedTour.spec.js: the manifest leads from Characters to New (object-created character) to Events (vitest); the first two steps of the live tour are driven by tests/e2e/spec-coverage/first-time-tour.spec.ts
+
 - GIVEN game master Anna opens larpinq for the first time
 - WHEN the tour starts
 - THEN it points her at Characters, then at New to save a character
