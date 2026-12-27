@@ -390,12 +390,16 @@ All game mechanics entities MUST support a dual data model with significant diff
 
 #### Scenario: Skill in internal mode lacks effects
 
+@e2e exclude spec drift, no test can hold: `lib/` has no entity or mapper for skills, so there is no internal storage that keeps only name and description; the settings page still offers an Internal source but nothing stores entities that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN skill type is configured for internal storage
 - WHEN a skill is created with name "Healing" and effects ["effect-uuid"]
 - THEN only name and description MUST be stored (internal entity has no `effects` property)
 - AND the effects association MUST be lost
 
 #### Scenario: Effect in internal mode lacks modifier
+
+@e2e exclude spec drift, no test can hold: `lib/` has no entity or mapper for effects, so there is no internal storage that keeps only name and description; the settings page still offers an Internal source but nothing stores entities that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
 
 - GIVEN effect type is configured for internal storage
 - WHEN an effect is created with name "+5 Mana", modifier 5, modification "positive"
@@ -404,6 +408,8 @@ All game mechanics entities MUST support a dual data model with significant diff
 - AND the effect MUST NOT function during stat calculation
 
 #### Scenario: OpenRegister mode provides full functionality
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own; the register file's schemas are checked by tests/unit/Settings/BundledRegisterFileTest.php (phpunit)
 
 - GIVEN all entity types are configured for OpenRegister storage
 - WHEN skills, items, conditions, effects, and abilities are created with full field data

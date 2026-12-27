@@ -391,12 +391,16 @@ The character entity MUST support dual storage modes, with the full data model o
 
 #### Scenario: Character in OpenRegister mode
 
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own; the register file's schemas are checked by tests/unit/Settings/BundledRegisterFileTest.php (phpunit)
+
 - GIVEN character type is configured for OpenRegister with a rich schema
 - WHEN a character is created with all fields (name, background, skills, items, etc.)
 - THEN all fields MUST be stored as JSON in OpenRegister
 - AND the stat calculation engine MUST have access to all association arrays
 
 #### Scenario: Character in internal mode (broken)
+
+@e2e exclude spec drift, no test can hold: `lib/` has no entity or mapper for characters (the `larpingapp_characters` table is no longer created by any migration), so there is no internal storage that keeps only name and description; the settings page still offers an Internal source but nothing stores entities that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
 
 - GIVEN character type is configured for internal storage
 - WHEN any character operation is attempted
