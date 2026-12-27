@@ -411,10 +411,11 @@ Dashboard widgets MUST adapt their layout and content to work on screens from 36
 - **AND** touch targets MUST be at least 44x44px per WCAG 2.5.5
 
 #### Scenario: Widget on desktop viewport (1024px-1800px)
+@e2e exclude the grid positions are manifest data, covered by tests/vitest/skillUsageLayout.spec.js (vitest): the cell is at gridX 0, gridWidth 12 of 12 columns and overlaps no other cell; how the grid scales with the window belongs to nextcloud-vue's CnDashboardPage.
 - **GIVEN** the viewport width is 1440px
 - **WHEN** the dashboard renders
-- **THEN** the CnDashboardPage grid MUST display widgets according to the `DEFAULT_LAYOUT` grid positions
-- **AND** the skill usage chart MUST occupy half the grid width (gridWidth: 6 of 12 columns)
+- **THEN** the CnDashboardPage grid MUST display widgets according to the manifest layout cells
+- **AND** the skill usage chart MUST occupy the full grid width (gridWidth: 12 of 12 columns)
 
 #### Scenario: Widget on ultrawide viewport (above 1800px)
 - **GIVEN** the viewport width is 2560px
