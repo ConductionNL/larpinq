@@ -321,12 +321,14 @@ download every character.
 - AND no admin rights MUST be required
 
 #### Scenario: CSRF not required for download
+@e2e exclude covered by tests/unit/Controller/CharactersControllerPdfAttributesTest.php::testTheDownloadDoesNotAskForACsrfToken (phpunit): the download method carries NoCSRFRequired. Opening the URL in a browser tab is not driven.
 
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
 - THEN the request MUST succeed because `@NoCSRFRequired` is set
 
 #### Scenario: Unauthenticated user denied
+@e2e exclude partly covered by tests/unit/Controller/CharactersControllerPdfAttributesTest.php::testTheDownloadIsNotPublicSoAnAnonymousVisitorMeetsTheLogin (phpunit): the download method is not a public page, so Nextcloud's own authentication answers an anonymous visitor, and it still lets a player call it for their own sheet. The redirect to the login page itself is Nextcloud's and is not driven.
 
 - GIVEN no user is logged in
 - WHEN someone navigates to a character PDF download URL
