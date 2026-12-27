@@ -38,6 +38,8 @@ when two sign-ups arrive at the same moment.
 
 #### Scenario: The last place
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testTheLastPlaceGoesToOneOfTwoSimultaneousSignUps (phpunit)
+
 - GIVEN "Winter Court 2026" has capacity 3 and 2 places taken, without approval
 - WHEN Sanne and Pieter submit the form at the same moment
 - THEN one of them is accepted and the other is waitlisted
@@ -49,6 +51,8 @@ by submission time. When a place frees up, the oldest waitlisted registration
 MUST be accepted.
 
 #### Scenario: A place frees up
+
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testLeavingAcceptedRemovesTheCharacterAndPromotesTheOldestWaitlisted (phpunit)
 
 - GIVEN Pieter is first on the waiting list of "Winter Court 2026"
 - WHEN an accepted registration of the event is cancelled
@@ -63,6 +67,8 @@ otherwise.
 
 #### Scenario: A game master declines a sign-up for a retired character
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testADeclinedRegistrationIsStampedAndTakesNoPlace (phpunit)
+
 - GIVEN "Winter Court 2026" requires approval and Karel's registration is pending
 - WHEN a game master declines it on the registration page
 - THEN Karel's registration shows status declined and takes no place
@@ -75,6 +81,8 @@ remove the character, so the roster, run sheet and check-in follow the
 registrations.
 
 #### Scenario: The roster follows
+
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testAnAcceptedRegistrationPutsItsCharacterInTheEvent (phpunit): the check-in tab reads the event's participants, which this test asserts
 
 - GIVEN Anna's registration with "Mirela the Wanderer" is accepted
 - WHEN a game master opens the Check-in tab of "Winter Court 2026"
