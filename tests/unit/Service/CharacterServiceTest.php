@@ -454,6 +454,49 @@ class CharacterServiceTest extends TestCase {
 	}//end testAnUnconfiguredTypeStopsTheCalculation()
 
 	/**
+	 * A character that still lists a deleted event keeps the reference, and the event's effect is simply not applied.
+	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-event-deletion-does-not-cascade-to-characters
+	 *
+	 * @return void
+	 */
+	public function testADeletedEventIsSkippedWithoutAnError(): void {
+		$abilities = [['id' => 'xp', 'name' => 'XP', 'base' => 5]];
+		$effects = [['id' => 'eff-1', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xp']]];
+		$events = [['id' => 'evt-1', 'name' => 'Summer LARP 2025', 'effects' => ['eff-1']]];
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, events: $events);
+
+		$withEvent = $service->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+		$afterDeletion = $this->createServiceWithData(abilities: $abilities, effects: $effects)
+			->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+
+		self::assertSame(expected: 7, actual: $withEvent['stats']['xp']['value']);
+		self::assertSame(expected: 5, actual: $afterDeletion['stats']['xp']['value']);
+		self::assertSame(expected: ['evt-1'], actual: $afterDeletion['events']);
+	}//end testADeletedEventIsSkippedWithoutAnError()
+
+	/**
+	 * Removing an event from a character takes its effects out of the recalculated stats.
+	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-remove-an-event-from-a-character
+	 *
+	 * @return void
+	 */
+	public function testRemovingAnEventTakesItsEffectsOutOfTheStats(): void {
+		$abilities = [['id' => 'xp', 'name' => 'XP', 'base' => 5]];
+		$effects = [['id' => 'eff-1', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xp']]];
+		$events = [['id' => 'evt-1', 'name' => 'Summer LARP 2025', 'effects' => ['eff-1']]];
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, events: $events);
+
+		$before = $service->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+		$after = $service->calculateCharacter(['id' => 'c', 'events' => []]);
+
+		self::assertSame(expected: 7, actual: $before['stats']['xp']['value']);
+		self::assertSame(expected: 5, actual: $after['stats']['xp']['value']);
+		self::assertSame(expected: [], actual: $after['stats']['xp']['audit']);
+	}//end testRemovingAnEventTakesItsEffectsOutOfTheStats()
+
+	/**
 	 * Calculate all characters.
 	 *
 	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-all-characters
