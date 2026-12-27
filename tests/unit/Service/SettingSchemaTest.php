@@ -60,6 +60,8 @@ class SettingSchemaTest extends TestCase {
 	/**
 	 * Setting schema is campaign entity v 2.
 	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-vestigial-key-value-shape-is-gone
+	 *
 	 * @return void
 	 */
 	public function testSettingSchemaIsCampaignEntityV2(): void {
@@ -84,6 +86,8 @@ class SettingSchemaTest extends TestCase {
 
 	/**
 	 * Scoping property added to game entities.
+	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-scope-a-character-to-a-setting
 	 *
 	 * @return void
 	 */

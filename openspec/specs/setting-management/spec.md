@@ -29,6 +29,8 @@ distinct from the app configuration, which lives on the admin settings page
 
 #### Scenario: Create a setting
 
+@e2e exclude partly covered by tests/unit/Service/SettingSchemaTest.php::testSettingSchemaIsCampaignEntityV2 (phpunit): the setting schema's status is an enum of active and archived that defaults to active, and only the name is required. Creating the setting through the Settings index and seeing it listed is not driven.
+
 - GIVEN a game master opens the Settings index page
 - WHEN they create setting "Summer Realm 2026" with a description and no explicit status
 - THEN the setting MUST be stored with status `active`
@@ -53,6 +55,8 @@ span campaigns). Existing data (no `setting` value) MUST remain fully valid
 and visible without migration.
 
 #### Scenario: Scope a character to a setting
+
+@e2e exclude partly covered by tests/unit/Service/SettingSchemaTest.php::testScopingPropertyAddedToGameEntities (phpunit): the character schema, like the six other game entities, carries an optional `setting` property in the uuid format. Editing a character, storing the chosen setting and seeing the character in the filtered list are not driven.
 
 - GIVEN setting "Summer Realm 2026" exists
 - WHEN a GM edits character "Sir Lancelot" and assigns the setting
