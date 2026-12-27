@@ -47,6 +47,8 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	/**
 	 * Load configuration file throws when file not found.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
+	 *
 	 * @return void
 	 */
 	public function testLoadConfigurationFileThrowsWhenFileNotFound(): void {
@@ -62,6 +64,8 @@ class ConfigFileLoaderServiceTest extends TestCase {
 
 	/**
 	 * A configuration file that is not a JSON object is refused with the parse error.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
 	 *
 	 * @return void
 	 */
@@ -86,6 +90,8 @@ class ConfigFileLoaderServiceTest extends TestCase {
 
 	/**
 	 * Ensure source type sets default source type.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
 	 *
 	 * @return void
 	 */
