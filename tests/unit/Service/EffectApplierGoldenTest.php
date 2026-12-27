@@ -158,6 +158,55 @@ class EffectApplierGoldenTest extends TestCase {
 	}//end testANullBetweenTwoValidEffectsLeavesBothApplied()
 
 	/**
+	 * An effect that targets an ability no longer in the stats creates it at 0 and applies the modifier.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-missing-ability-reference-handling
+	 */
+	public function testAnEffectOnAMissingAbilityCreatesItAtZeroAndAppliesTheModifier(): void {
+		$lookup = ['gone' => ['id' => 'gone', 'name' => 'Gone', 'modifier' => 4, 'modification' => 'positive', 'abilities' => ['deleted-ability-uuid']]];
+		$run = new EffectRun(abilities: self::valued(), effects: $lookup);
+		(new EffectApplier())->applyEffects(run: $run, effectIds: ['gone']);
+
+		self::assertSame(expected: 4, actual: $run->abilities['deleted-ability-uuid']['value']);
+		self::assertSame(expected: 0, actual: $run->abilities['deleted-ability-uuid']['audit'][0]['old']);
+		self::assertSame(expected: 4, actual: $run->abilities['deleted-ability-uuid']['audit'][0]['new']);
+		self::assertSame(expected: 10, actual: $run->abilities['str']['value']);
+	}//end testAnEffectOnAMissingAbilityCreatesItAtZeroAndAppliesTheModifier()
+
+	/**
+	 * Skill, item, condition and event effects on one ability add up, and the audit keeps their order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-multiple-effect-sources-targeting-same-ability
+	 */
+	public function testFourEffectSourcesOnOneAbilityAddUpAndAreAuditedInOrder(): void {
+		$lookup = [
+			'skill' => ['id' => 'skill', 'name' => '+5 HP', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['hp']],
+			'item' => ['id' => 'item', 'name' => '+3 HP', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['hp']],
+			'condition' => ['id' => 'condition', 'name' => '-2 HP', 'modifier' => 2, 'modification' => 'negative', 'abilities' => ['hp']],
+			'event' => ['id' => 'event', 'name' => '+1 HP', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['hp']],
+		];
+		$run = new EffectRun(abilities: ['hp' => ['name' => 'HP', 'base' => 20, 'value' => 20, 'audit' => []]], effects: $lookup);
+		$applier = new EffectApplier();
+		foreach (['skill', 'item', 'condition', 'event'] as $source) {
+			$applier->applyEffects(run: $run, effectIds: [$source]);
+		}
+
+		self::assertSame(expected: 27, actual: $run->abilities['hp']['value']);
+		self::assertSame(
+			expected: ['skill', 'item', 'condition', 'event'],
+			actual: array_column(array: $run->abilities['hp']['audit'], column_key: 'effectId')
+		);
+		self::assertSame(
+			expected: [25, 28, 26, 27],
+			actual: array_column(array: $run->abilities['hp']['audit'], column_key: 'new')
+		);
+	}//end testFourEffectSourcesOnOneAbilityAddUpAndAreAuditedInOrder()
+
+	/**
 	 * Every case matches the recorded outcome.
 	 *
 	 * @return void
