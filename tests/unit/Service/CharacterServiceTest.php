@@ -138,6 +138,8 @@ class CharacterServiceTest extends TestCase {
 	/**
 	 * Calculate character applies positive skill effect.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-calculate-stats-for-character-with-single-skill
+	 *
 	 * @return void
 	 */
 	public function testCalculateCharacterAppliesPositiveSkillEffect(): void {
@@ -372,6 +374,8 @@ class CharacterServiceTest extends TestCase {
 	/**
 	 * Calculate all characters.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-all-characters
+	 *
 	 * @return void
 	 */
 	public function testCalculateAllCharacters(): void {
@@ -405,6 +409,65 @@ class CharacterServiceTest extends TestCase {
 		self::assertArrayHasKey(key: 'stats', array: $results[0]);
 		self::assertArrayHasKey(key: 'stats', array: $results[1]);
 	}
+
+	/**
+	 * A reference to a skill that does not exist is skipped, and the valid skill still counts.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-graceful-handling-of-missing-references
+	 *
+	 * @return void
+	 */
+	public function testAMissingSkillIsSkippedAndTheValidOneStillApplies(): void {
+		$abilities = [['id' => 'abil-1', 'name' => 'Strength', 'base' => 10]];
+		$effects = [['id' => 'eff-1', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['abil-1']]];
+		$skills = [['id' => 'valid-uuid', 'effects' => ['eff-1']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['valid-uuid', 'nonexistent-uuid']]);
+
+		self::assertSame(expected: 15, actual: $result['stats']['abil-1']['value']);
+		self::assertCount(expectedCount: 1, haystack: $result['stats']['abil-1']['audit']);
+	}//end testAMissingSkillIsSkippedAndTheValidOneStillApplies()
+
+	/**
+	 * With no characters in the system the batch recalculation returns an empty array.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-with-no-characters
+	 *
+	 * @return void
+	 */
+	public function testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturn([]);
+
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		self::assertSame(expected: [], actual: $service->calculateAllCharacters());
+	}//end testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray()
+
+	/**
+	 * An effect that names its ability only through the legacy `stat_id` raises it and is audited once.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-effect-with-legacy-stat_id-field
+	 *
+	 * @return void
+	 */
+	public function testALegacyStatIdEffectRaisesTheAbilityAndIsAudited(): void {
+		$abilities = [['id' => 'dex', 'name' => 'Dexterity', 'base' => 10]];
+		$effects = [['id' => 'quick', 'name' => 'Quick Fingers', 'modifier' => 2, 'modification' => 'positive', 'stat_id' => 'dex']];
+		$skills = [['id' => 'skill-1', 'effects' => ['quick']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['skill-1']]);
+
+		self::assertSame(expected: 12, actual: $result['stats']['dex']['value']);
+		self::assertCount(expectedCount: 1, haystack: $result['stats']['dex']['audit']);
+		self::assertSame(expected: 'quick', actual: $result['stats']['dex']['audit'][0]['effectId']);
+	}//end testALegacyStatIdEffectRaisesTheAbilityAndIsAudited()
 
 	// -----------------------------------------------------------------------
 	// #208 — non-cumulative dedup + stat_id double-apply fix
