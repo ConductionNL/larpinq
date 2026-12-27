@@ -146,6 +146,7 @@ describe('Settings — loading', () => {
 					character_source: 'openregister',
 					character_register: '7',
 					character_schema: '11',
+					event_source: 'internal',
 				},
 			}),
 		)
@@ -162,8 +163,9 @@ describe('Settings — loading', () => {
 			register: { label: 'Larpinq', value: '7' },
 			schema: { label: 'Character', value: '11' },
 		})
+		// An old `internal` source reads as OpenRegister.
 		expect(vm.configuration.event).toEqual({
-			source: { label: 'Internal', value: 'internal' },
+			source: { label: 'Open Register', value: 'openregister' },
 			register: null,
 			schema: null,
 		})
@@ -183,28 +185,6 @@ describe('Settings — loading', () => {
 })
 
 describe('Settings — changing a type', () => {
-	it('clears register and schema when the source becomes internal, and keeps them otherwise', () => {
-		const vm = view({
-			configuration: {
-				character: {
-					source: { value: 'internal' },
-					register: { value: '7' },
-					schema: { value: '11' },
-				},
-				event: {
-					source: { value: 'openregister' },
-					register: { value: '7' },
-					schema: { value: '12' },
-				},
-			},
-		})
-		vm.handleSourceChange('character')
-		vm.handleSourceChange('event')
-		expect(vm.configuration.character.register).toBeNull()
-		expect(vm.configuration.character.schema).toBeNull()
-		expect(vm.configuration.event.schema).toEqual({ value: '12' })
-	})
-
 	it('clears the schema when the register changes', () => {
 		const vm = view({
 			configuration: {

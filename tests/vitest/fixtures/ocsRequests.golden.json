@@ -53,14 +53,14 @@
 	},
 	"settings save ok": {
 		"calls": [
-			"[\"/index.php/apps/larpinq/api/settings\",{\"method\":\"POST\",\"headers\":{\"Content-Type\":\"application/json\",\"requesttoken\":\"token-1\",\"OCS-APIREQUEST\":\"true\"},\"body\":\"{\\\"register_source\\\":\\\"internal\\\"}\"}]"
+			"[\"/index.php/apps/larpinq/api/settings\",{\"method\":\"POST\",\"headers\":{\"Content-Type\":\"application/json\",\"requesttoken\":\"token-1\",\"OCS-APIREQUEST\":\"true\"},\"body\":\"{\\\"register_source\\\":\\\"openregister\\\",\\\"register_register\\\":\\\"\\\",\\\"register_schema\\\":\\\"\\\"}\"}]"
 		],
 		"result": null,
 		"state": "{\"configuration\":{\"register\":\"r1\"},\"saving\":false,\"message\":\"Settings saved successfully\",\"messageType\":\"success\"}"
 	},
 	"settings save failing": {
 		"calls": [
-			"[\"/index.php/apps/larpinq/api/settings\",{\"method\":\"POST\",\"headers\":{\"Content-Type\":\"application/json\",\"requesttoken\":\"token-1\",\"OCS-APIREQUEST\":\"true\"},\"body\":\"{\\\"register_source\\\":\\\"internal\\\"}\"}]"
+			"[\"/index.php/apps/larpinq/api/settings\",{\"method\":\"POST\",\"headers\":{\"Content-Type\":\"application/json\",\"requesttoken\":\"token-1\",\"OCS-APIREQUEST\":\"true\"},\"body\":\"{\\\"register_source\\\":\\\"openregister\\\",\\\"register_register\\\":\\\"\\\",\\\"register_schema\\\":\\\"\\\"}\"}]"
 		],
 		"result": null,
 		"state": "{\"configuration\":{\"register\":\"r1\"},\"saving\":false,\"message\":\"Failed to save settings\",\"messageType\":\"error\"}"
