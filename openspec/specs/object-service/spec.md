@@ -64,14 +64,14 @@ The `RegisterObjectFetcher` MUST resolve OpenRegister mappers for each object ty
 
 ### Requirement: OpenRegister Service Resolution
 
-The `RegisterObjectFetcher` MUST resolve and cache the OpenRegister ObjectService from the DI container.
+The `RegisterObjectFetcher` MUST resolve the OpenRegister ObjectService from the DI container afresh on every call, never caching it (OpenRegister's ObjectService keeps the current register and schema, so a cached instance leaks state between object types, #207).
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
 | OBJ-010 | `getOpenRegisterService()` MUST check if OpenRegister app is installed via `IAppManager::getInstalledApps()` | MUST | Implemented |
 | OBJ-011 | `getOpenRegisterService()` MUST resolve `OCA\OpenRegister\Service\ObjectService` from the DI container | MUST | Implemented |
-| OBJ-012 | `getOpenRegisterService()` MUST cache the resolved service in `$openRegisterService` private property | MUST | Implemented |
-| OBJ-013 | `getOpenRegisterService()` MUST return cached instance on subsequent calls | MUST | Implemented |
+| OBJ-012 | `getOpenRegisterService()` MUST NOT cache the resolved service | MUST | Implemented |
+| OBJ-013 | `getOpenRegisterService()` MUST query the DI container again on every call | MUST | Implemented |
 | OBJ-014 | `getOpenRegisterService()` MUST throw an Exception if OpenRegister is not installed | MUST | Implemented |
 
 #### Scenario: First-time service resolution
@@ -80,15 +80,14 @@ The `RegisterObjectFetcher` MUST resolve and cache the OpenRegister ObjectServic
 - AND the DI container can resolve `OCA\OpenRegister\Service\ObjectService`
 - WHEN `getOpenRegisterService()` is called for the first time
 - THEN it MUST resolve the service from the container
-- AND cache it in `$openRegisterService`
 - AND return the service instance
 
 #### Scenario: Cached service returned on second call
 
 - GIVEN `getOpenRegisterService()` was already called successfully
 - WHEN it is called again
-- THEN the cached instance MUST be returned immediately
-- AND the DI container MUST NOT be queried again
+- THEN the DI container MUST be queried again and the service resolved afresh
+- AND no instance MUST be kept between calls
 
 #### Scenario: OpenRegister not installed
 
@@ -126,6 +125,8 @@ The `RegisterObjectFetcher` MUST support retrieving multiple objects with pagina
 - AND up to 10 objects starting from offset 20 MUST be returned
 
 #### Scenario: Retrieve objects with search
+
+@e2e exclude `getObjects()` takes no search argument: it passes `'search' => null` in the `findAll` config array (tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsPassesConfigArrayToFindAll asserts the key is present); searching is the frontend's job through OpenRegister's own list route, so the scenario describes behaviour the service no longer has
 
 - GIVEN abilities "Strength", "Dexterity", and "Mana" exist
 - WHEN `getObjects('ability', search: 'str')` is called
