@@ -491,10 +491,11 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 - **AND** the SkillUsageChart component MUST NOT mount (saving the GraphQL query)
 
 #### Scenario: User restores default layout
+@e2e exclude the default is the manifest layout, covered by tests/vitest/skillUsageLayout.spec.js (vitest): each declared widget has one cell, and the skill usage cell is at gridX 0, gridY 6, gridWidth 12; the drag and reset interaction belongs to nextcloud-vue's CnDashboardPage.
 - **GIVEN** the user has customized their dashboard layout
 - **WHEN** the user resets to the default layout
-- **THEN** the `DEFAULT_LAYOUT` array MUST be restored with all 7 widgets
-- **AND** the skill usage widget MUST appear at position `{ gridX: 0, gridY: 6, gridWidth: 6, gridHeight: 5 }`
+- **THEN** the manifest layout MUST be restored with every declared widget (8 today)
+- **AND** the skill usage widget MUST appear at position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }`
 
 ## Nextcloud Integration Analysis
 

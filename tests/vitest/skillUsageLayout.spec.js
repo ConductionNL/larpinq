@@ -9,6 +9,7 @@
  * and works on whatever cells the manifest gives it.
  *
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-widget-placed-in-dashboard-grid-layout
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-user-restores-default-layout
  */
 
 import fs from 'fs'
@@ -64,12 +65,28 @@ describe('skill usage chart placement (larping-skill-widget)', () => {
 		expect(cell.gridX + cell.gridWidth).toBeLessThanOrEqual(12)
 		const overlapping = config.layout.filter(
 			(other) =>
-				other !== cell &&
-				other.gridX < cell.gridX + cell.gridWidth &&
-				cell.gridX < other.gridX + other.gridWidth &&
-				other.gridY < cell.gridY + cell.gridHeight &&
-				cell.gridY < other.gridY + other.gridHeight,
+				other !== cell
+				&& other.gridX < cell.gridX + cell.gridWidth
+				&& cell.gridX < other.gridX + other.gridWidth
+				&& other.gridY < cell.gridY + cell.gridHeight
+				&& cell.gridY < other.gridY + other.gridHeight,
 		)
 		expect(overlapping).toEqual([])
+	})
+})
+
+describe('the default dashboard layout (larping-skill-widget)', () => {
+	it('places every declared widget once and every cell points at a declared widget', () => {
+		const [config] = pagesWithSkillUsage()
+		const declared = config.widgets.map((widget) => widget.id).sort()
+		const placed = config.layout.map((cell) => cell.widgetId).sort()
+		expect(placed).toEqual(declared)
+		expect(new Set(placed).size).toBe(placed.length)
+	})
+
+	it('has the skill usage chart among the widgets a reset restores', () => {
+		const [config] = pagesWithSkillUsage()
+		expect(config.layout.map((cell) => cell.widgetId)).toContain('skill-usage')
+		expect(config.layout.length).toBeGreaterThanOrEqual(7)
 	})
 })
