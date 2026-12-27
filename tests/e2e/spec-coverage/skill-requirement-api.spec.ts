@@ -68,7 +68,7 @@ test.afterAll(async () => {
 })
 
 test.describe('skill-requirement-enforcement through the object API', () => {
-	// @e2e skill-requirement-enforcement::missing-required-skill-blocks-assignment
+	// The spec keeps an exclusion for this scenario: this test proves the unmet prerequisite is named, not that one payload itemises it together with the score.
 	test('Missing required skill blocks assignment', async () => {
 		let failure = ''
 		try {

@@ -154,7 +154,7 @@ test.describe('skill-requirement-enforcement: budget and threshold', () => {
 		expect(JSON.stringify(stored.skills ?? [])).not.toContain(ids.smithing)
 	})
 
-	// @e2e skill-requirement-enforcement::affordable-assignment-passes
+	// The spec keeps an exclusion for this scenario: this test proves the skill is stored, not that the recalculated XP is 30.
 	test('an affordable skill is stored', async () => {
 		const stored = await assign(ids.veteran, [ids.shield])
 		expect(JSON.stringify(stored.skills ?? [])).toContain(ids.shield)
