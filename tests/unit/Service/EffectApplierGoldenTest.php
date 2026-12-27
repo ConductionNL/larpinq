@@ -207,6 +207,56 @@ class EffectApplierGoldenTest extends TestCase {
 	}//end testFourEffectSourcesOnOneAbilityAddUpAndAreAuditedInOrder()
 
 	/**
+	 * Changing an effect's modifier and recalculating from the base gives the new value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-effect-chain-recalculation-after-modifier-change
+	 */
+	public function testARecalculationAfterAModifierChangeUsesTheNewModifier(): void {
+		$mana = ['name' => 'Mana', 'base' => 0, 'value' => 0, 'audit' => []];
+		$effect = ['id' => 'mana5', 'name' => 'Mana +5', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['mana']];
+
+		$first = new EffectRun(abilities: ['mana' => $mana], effects: ['mana5' => $effect]);
+		(new EffectApplier())->applyEffects(run: $first, effectIds: ['mana5']);
+		self::assertSame(expected: 5, actual: $first->abilities['mana']['value']);
+
+		$effect['modifier'] = 10;
+		$second = new EffectRun(abilities: ['mana' => $mana], effects: ['mana5' => $effect]);
+		(new EffectApplier())->applyEffects(run: $second, effectIds: ['mana5']);
+		self::assertSame(expected: 10, actual: $second->abilities['mana']['value']);
+	}//end testARecalculationAfterAModifierChangeUsesTheNewModifier()
+
+	/**
+	 * An effect removed from a skill no longer applies, and its ability keeps the value without it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-removing-effect-from-skill
+	 */
+	public function testAnEffectRemovedFromASkillNoLongerApplies(): void {
+		$lookup = [
+			'heal-1' => ['id' => 'heal-1', 'name' => 'Heal one', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['hp']],
+			'heal-2' => ['id' => 'heal-2', 'name' => 'Heal two', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['mp']],
+		];
+		$abilities = [
+			'hp' => ['name' => 'HP', 'base' => 10, 'value' => 10, 'audit' => []],
+			'mp' => ['name' => 'MP', 'base' => 5, 'value' => 5, 'audit' => []],
+		];
+
+		$before = new EffectRun(abilities: $abilities, effects: $lookup);
+		(new EffectApplier())->applyEffects(run: $before, effectIds: ['heal-1', 'heal-2']);
+		self::assertSame(expected: 8, actual: $before->abilities['mp']['value']);
+
+		$after = new EffectRun(abilities: $abilities, effects: $lookup);
+		(new EffectApplier())->applyEffects(run: $after, effectIds: ['heal-1']);
+		self::assertSame(expected: ['heal-1' => true], actual: $after->applied);
+		self::assertSame(expected: 12, actual: $after->abilities['hp']['value']);
+		self::assertSame(expected: 5, actual: $after->abilities['mp']['value']);
+		self::assertSame(expected: [], actual: $after->abilities['mp']['audit']);
+	}//end testAnEffectRemovedFromASkillNoLongerApplies()
+
+	/**
 	 * Every case matches the recorded outcome.
 	 *
 	 * @return void
