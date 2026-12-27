@@ -108,6 +108,8 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
+@e2e exclude partly covered by tests/vitest/characterPdf.spec.js 'reports unavailable when the document app is missing' and 'reports unavailable on any other failure' (vitest): the template probe answers unavailable, which is what hides the action. The character detail page without the action in its menu is not driven.
+
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
@@ -119,6 +121,8 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
+
+@e2e exclude covered by tests/vitest/characterPdf.spec.js 'returns the templates when the document app is available', 'reports unavailable when the document app is missing' and 'reports unavailable on any other failure' (vitest): a success answer gives the templates and any failure or a missing document app reads as unavailable. Whether the page then shows or hides the action is not driven.
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
@@ -222,11 +226,15 @@ everyone who could not download.
 
 #### Scenario: DocuDesk not installed hides the action entirely
 
+@e2e exclude partly covered by tests/vitest/characterPdf.spec.js 'reports unavailable when the document app is missing' (vitest): the probe reads unavailable, the input of the rule that removes the action. The rendered character page, nowhere on it, is not driven.
+
 - GIVEN DocuDesk is not installed or not enabled
 - WHEN a user opens any character's detail page
 - THEN no "Download as PDF" action MUST be rendered anywhere on the page
 
 #### Scenario: Download disabled until a template is chosen
+
+@e2e exclude partly covered by tests/vitest/characterPdf.spec.js 'is false until a template is chosen' and 'is true once a template is chosen' (vitest): the rule behind the confirm button is false until a template is chosen and also while the list loads. The rendered dialog button is not driven.
 
 - GIVEN the "Download as PDF" dialog is open and templates have loaded
 - WHEN no template is yet selected
@@ -304,6 +312,8 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
+@e2e exclude partly covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes and ::testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides (phpunit): the owner gets the PDF as a download response and the route needs no admin right. The render is a stub, so the real DocuDesk output is not asserted.
+
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -335,6 +345,8 @@ whether the character id exists.
 
 #### Scenario: Owner downloads their own character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit): the owner, who is neither admin nor game master, gets a download response with the rendered PDF and the character's name.
+
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "alice" is authenticated and is neither admin nor in `gamemasters`
 - AND DocuDesk is installed
@@ -342,6 +354,8 @@ whether the character id exists.
 - THEN the PDF MUST be generated and returned as a `DataDownloadResponse`
 
 #### Scenario: Non-owner player is denied without id disclosure
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAnotherPlayerIsDeniedForAnExistingCharacter and ::testAnotherPlayerGetsTheSameAnswerForAMissingCharacter (phpunit): a non-owner gets 403 with `Access denied`, nothing is rendered, and the answer is identical for an existing and a missing character.
 
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "bob" is authenticated and is neither admin nor in `gamemasters`
@@ -351,11 +365,15 @@ whether the character id exists.
 
 #### Scenario: GM-group member downloads any character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAGameMasterGetsTheSheetWithTheGmPrivateNotes (phpunit): a game master who is not an admin gets the sheet, with the GM-private notes, and ::testAGameMasterStillGetsNotFoundForAMissingCharacter keeps 404 for a character that does not exist.
+
 - GIVEN user "gm-carol" is a member of the `gamemasters` group and is not an NC admin
 - WHEN "gm-carol" requests the character sheet download for any character
 - THEN the PDF MUST be generated and returned
 
 #### Scenario: Character without ownerUid grants no player access
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testACharacterWithoutAnOwnerGrantsNoPlayerAccess (phpunit): an empty, absent or null ownerUid gives 403 to an anonymous caller and to an ordinary player, and nothing is rendered.
 
 - GIVEN a character whose `ownerUid` is empty or absent
 - AND an authenticated non-admin, non-GM user

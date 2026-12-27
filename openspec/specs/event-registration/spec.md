@@ -38,6 +38,8 @@ when two sign-ups arrive at the same moment.
 
 #### Scenario: The last place
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testTheLastPlaceGoesToOneOfTwoSimultaneousSignUps (phpunit): with capacity 3 and two hand-added participants, two sign-ups handled before either is stored give one accepted and one waitlisted, and every capacity lock is released afterwards. tests/unit/Service/EventCapacityLockTest.php covers the lock itself being held, retried and given up. Two real parallel requests are not driven.
+
 - GIVEN "Winter Court 2026" has capacity 3 and 2 places taken, without approval
 - WHEN Sanne and Pieter submit the form at the same moment
 - THEN one of them is accepted and the other is waitlisted
@@ -49,6 +51,8 @@ by submission time. When a place frees up, the oldest waitlisted registration
 MUST be accepted.
 
 #### Scenario: A place frees up
+
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testLeavingAcceptedRemovesTheCharacterAndPromotesTheOldestWaitlisted (phpunit): cancelling the accepted registration gives the place to the oldest waitlisted one by submission time, a younger waitlisted registration stays waitlisted, and the character moves in the event's participants.
 
 - GIVEN Pieter is first on the waiting list of "Winter Court 2026"
 - WHEN an accepted registration of the event is cancelled
@@ -62,6 +66,8 @@ give a place when one is free and put the registration on the waiting list
 otherwise.
 
 #### Scenario: A game master declines a sign-up for a retired character
+
+@e2e exclude partly covered by tests/unit/Service/RegistrationServiceTest.php::testADeclinedRegistrationIsStampedAndTakesNoPlace (phpunit): on an event with approval a pending registration that a game master declines reads declined, is stamped with who decided, and the place is still free for the next sign-up. The registration page showing the declined status is not driven, and the test does not use a retired character.
 
 - GIVEN "Winter Court 2026" requires approval and Karel's registration is pending
 - WHEN a game master declines it on the registration page
