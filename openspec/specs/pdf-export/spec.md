@@ -501,6 +501,8 @@ modal pattern and graceful degradation as the character sheet.
 
 #### Scenario: DocuDesk absent degrades gracefully
 
+@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testRunsheetAccessIsFalseWhenDocuDeskIsAbsent and ::testReturns424WhenDocuDeskAbsent (phpunit)
+
 - GIVEN DocuDesk is not enabled
 - WHEN a GM opens the event detail page
 - THEN the "Download run-sheet" action MUST be hidden
