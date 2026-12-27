@@ -75,16 +75,16 @@ The dashboard MUST be accessible as the default view from the app's navigation s
 @e2e exclude the default is manifest data, covered by tests/vitest/dashboardNavigation.spec.js (vitest): the Dashboard page is the only page on route `/` and the first sidebar entry; the navigation store is no longer separate state.
 
 - GIVEN a user opens Larpinq for the first time in a session
-- THEN the navigation store MUST have `selected` set to `dashboard`
-- AND the dashboard view component MUST be rendered
+- THEN the app MUST open on the root route `/`, which only the manifest's Dashboard page (type `dashboard`) serves
+- AND the Dashboard MUST be the first entry of the sidebar
 
 #### Scenario: Navigate to dashboard from another view
 @e2e exclude the sidebar entry's target is manifest data, covered by tests/vitest/dashboardNavigation.spec.js (vitest): the Dashboard entry links to the Dashboard page; the click itself is the router's.
 
 - GIVEN the user is viewing the Characters list
 - WHEN they click "Dashboard" in the navigation sidebar
-- THEN the navigation store MUST set `selected` to `dashboard`
-- AND the DashboardIndex component MUST render
+- THEN the router MUST open the Dashboard page, the page the sidebar entry's route names
+- AND the dashboard page MUST render
 
 #### Scenario: Navigation state persistence
 
