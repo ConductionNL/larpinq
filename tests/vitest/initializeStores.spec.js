@@ -29,6 +29,7 @@ describe('initializeStores', () => {
 		settingsStore.fetchSettings.mockReset()
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-configured-types-are-registered
 	it('registers each configured schema and returns both stores', async () => {
 		settingsStore.fetchSettings.mockResolvedValue({
 			register: '36',
@@ -57,6 +58,7 @@ describe('initializeStores', () => {
 		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-configured-types-are-registered
 	it('skips a schema without any register', async () => {
 		settingsStore.fetchSettings.mockResolvedValue({ character_schema: '1228' })
 
