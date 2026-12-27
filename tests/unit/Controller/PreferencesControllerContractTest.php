@@ -138,6 +138,8 @@ class PreferencesControllerContractTest extends TestCase {
 	/**
 	 * An anonymous read is 401 with a message, and must never touch IConfig.
 	 *
+	 * @spec openspec/specs/preferences-api/spec.md#scenario-unauthenticated-read-rejected
+	 *
 	 * @return void
 	 */
 	public function testGetPreferenceRejectsAnonymousCallers(): void {
@@ -281,6 +283,8 @@ class PreferencesControllerContractTest extends TestCase {
 	/**
 	 * An empty value CLEARS the preference — it must delete, not store an empty
 	 * string, or the next read could not tell "cleared" from "set to empty".
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#scenario-empty-value-clears-the-preference
 	 *
 	 * @return void
 	 */
