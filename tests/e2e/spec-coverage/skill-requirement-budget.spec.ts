@@ -16,6 +16,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { BASE_URL } from '../_base-url.ts'
 import {
 	cleanupLedger,
 	createObject,
@@ -160,6 +161,18 @@ test.describe('skill-requirement-enforcement: budget and threshold', () => {
 		expect(JSON.stringify(stored.skills ?? [])).toContain(ids.shield)
 		const again = await getObject(api, 'character', ids.veteran)
 		expect(JSON.stringify(again.skills ?? [])).toContain(ids.shield)
+		// The character's recalculated XP is what the validator computed: 10 earned minus the skill's 10.
+		const sheet = await api.get(
+			`${BASE_URL}/index.php/apps/larpinq/api/characters/${ids.veteran}/stats`,
+			{ headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } },
+		)
+		expect(sheet.status(), await sheet.text()).toBe(200)
+		const { abilities, xp } = (await sheet.json()) as {
+			abilities: Array<{ id: string; final: number }>
+			xp: { earned: number; spent: number; left: number }
+		}
+		expect(xp).toMatchObject({ earned: 10, spent: 10, left: 0 })
+		expect(abilities.find((a) => a.id === ids.xp)?.final).toBe(0)
 	})
 
 	// @e2e skill-requirement-enforcement::required-stat-threshold-met-by-candidate-stats
