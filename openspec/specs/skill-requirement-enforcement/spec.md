@@ -23,7 +23,6 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Direct API write bypassing the UI is rejected
 
-@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testRejectsCreateWithUnmetPrerequisite (phpunit): the write is stopped before persistence and the error lists the unmet skill by name. The test drives a create; the scenario's PUT goes through the same listener on the updating event
 
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" does not have "Basic Swordplay"
@@ -47,7 +46,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Assignment rejected when XP budget is exceeded
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetRejectsOverspend (phpunit)
 
 - GIVEN ability "XP" with base 0 and character "Novice" with earned XP totalling 10
 - AND skill "Master Smithing" carries effect "XP Cost -15" (negative, targeting XP)
@@ -82,7 +80,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Prerequisite satisfied within the same write
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testSamePrerequisiteSatisfiedInOneWrite (phpunit)
 
 - GIVEN skill "Advanced Swordplay" requires "Basic Swordplay"
 - AND character "Recruit" has neither skill
@@ -92,7 +89,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Required stat threshold met by candidate stats
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatThresholdUsesTheCandidateStats (phpunit)
 
 - GIVEN skill "Heavy Armor" with requiredStats=["strength-uuid"] and requiredScore=12
 - AND character "Knight" whose candidate computed Strength is 14 (base 10 + skill effects in the same write)
@@ -136,7 +132,6 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: Override without a reason is rejected
 
-@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testEmptyReasonOverrideRejected and tests/unit/Service/SkillRequirementServiceTest.php::testEmptyReasonOverrideDoesNotApply (phpunit)
 
 - GIVEN a GM assigns a skill with an override entry whose reason is empty
 - WHEN the write is validated
@@ -185,7 +180,6 @@ All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST co
 
 #### Scenario: Dangling prerequisite reference does not crash validation
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testDanglingPrerequisiteIsUnresolvable (phpunit)
 
 - GIVEN skill "Relic Lore" has requiredSkills=["deleted-skill-uuid"] for a skill that no longer exists
 - WHEN "Relic Lore" is assigned to a character
