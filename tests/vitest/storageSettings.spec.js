@@ -22,7 +22,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 
 describe('storage settings payload', () => {
-	it('sends register and schema for an OpenRegister type only', () => {
+	it('sends source, register and schema for every type', () => {
 		const payload = buildStorageSettingsPayload({
 			character: {
 				source: { value: 'openregister' },
@@ -35,14 +35,26 @@ describe('storage settings payload', () => {
 			character_source: 'openregister',
 			character_register: '4',
 			character_schema: '17',
-			item_source: 'internal',
+			item_source: 'openregister',
+			item_register: '',
+			item_schema: '',
 		})
 	})
 
-	it('treats a type without a source as internal', () => {
+	it('treats a type without a source as OpenRegister', () => {
 		expect(buildStorageSettingsPayload({ skill: {} })).toEqual({
-			skill_source: 'internal',
+			skill_source: 'openregister',
+			skill_register: '',
+			skill_schema: '',
 		})
+	})
+
+	it('offers OpenRegister as the only source and reads an old internal value as it', () => {
+		const settings = read('src/views/settings/Settings.vue')
+		expect(settings).not.toContain("value: 'internal'")
+		expect(settings).not.toContain("'Internal'")
+		expect(settings).toContain("value: 'openregister'")
+		expect(settings).toContain("const source = 'openregister'")
 	})
 
 	it('saves through the payload builder, not through an undefined register', () => {
