@@ -138,6 +138,8 @@ class CharacterServiceTest extends TestCase {
 	/**
 	 * Calculate character applies positive skill effect.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-calculate-stats-for-character-with-single-skill
+	 *
 	 * @return void
 	 */
 	public function testCalculateCharacterAppliesPositiveSkillEffect(): void {
@@ -370,7 +372,134 @@ class CharacterServiceTest extends TestCase {
 	}
 
 	/**
+	 * Skill, item, condition and event effects all count, and the audit lists them in that order.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-calculate-stats-with-multiple-effect-sources
+	 * @spec openspec/specs/character-management/spec.md#scenario-stat-engine-works-with-any-storage-backend
+	 *
+	 * @return void
+	 */
+	public function testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder(): void {
+		$abilities = [['id' => 'hp', 'name' => 'HP', 'base' => 20]];
+		$effects = [
+			['id' => 'e-skill', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-item', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-cond', 'modifier' => 2, 'modification' => 'negative', 'abilities' => ['hp']],
+			['id' => 'e-event', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['hp']],
+		];
+
+		$service = $this->createServiceWithData(
+			abilities: $abilities,
+			effects: $effects,
+			skills: [['id' => 's1', 'effects' => ['e-skill']]],
+			items: [['id' => 'i1', 'effects' => ['e-item']]],
+			conditions: [['id' => 'c1', 'effects' => ['e-cond']]],
+			events: [['id' => 'v1', 'effects' => ['e-event']]]
+		);
+		$result = $service->calculateCharacter(['id' => 'tank', 'skills' => ['s1'], 'items' => ['i1'], 'conditions' => ['c1'], 'events' => ['v1']]);
+
+		self::assertSame(expected: 27, actual: $result['stats']['hp']['value']);
+		self::assertSame(
+			expected: ['e-skill', 'e-item', 'e-cond', 'e-event'],
+			actual: array_column($result['stats']['hp']['audit'], 'effectId')
+		);
+	}//end testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder()
+
+	/**
+	 * Every entity type is read once, on first use, and kept for the next character.
+	 *
+	 * @return void
+	 */
+	public function testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$asked = [];
+		$fetcher->method('getObjects')->willReturnCallback(
+			function (string $type) use (&$asked): array {
+				$asked[] = $type;
+				return [];
+			}
+		);
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		$service->calculateCharacter(['id' => 'a']);
+		$service->calculateCharacter(['id' => 'b']);
+
+		foreach (['ability', 'condition', 'effect', 'event', 'item', 'skill'] as $type) {
+			self::assertContains(needle: $type, haystack: $asked);
+			self::assertCount(expectedCount: 1, haystack: array_keys($asked, $type, true), message: $type . ' is read once');
+		}
+	}//end testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter()
+
+	/**
+	 * A type that has no register or schema configured stops the calculation with the fetcher's exception.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredTypeStopsTheCalculation(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willThrowException(new \RuntimeException('skill is not configured'));
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'skill is not configured');
+		$service->calculateCharacter(['id' => 'a']);
+	}//end testAnUnconfiguredTypeStopsTheCalculation()
+
+	/**
+	 * A character that still lists a deleted event keeps the reference, and the event's effect is simply not applied.
+	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-event-deletion-does-not-cascade-to-characters
+	 *
+	 * @return void
+	 */
+	public function testADeletedEventIsSkippedWithoutAnError(): void {
+		$abilities = [['id' => 'xp', 'name' => 'XP', 'base' => 5]];
+		$effects = [['id' => 'eff-1', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xp']]];
+		$events = [['id' => 'evt-1', 'name' => 'Summer LARP 2025', 'effects' => ['eff-1']]];
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, events: $events);
+
+		$withEvent = $service->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+		$afterDeletion = $this->createServiceWithData(abilities: $abilities, effects: $effects)
+			->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+
+		self::assertSame(expected: 7, actual: $withEvent['stats']['xp']['value']);
+		self::assertSame(expected: 5, actual: $afterDeletion['stats']['xp']['value']);
+		self::assertSame(expected: ['evt-1'], actual: $afterDeletion['events']);
+	}//end testADeletedEventIsSkippedWithoutAnError()
+
+	/**
+	 * Removing an event from a character takes its effects out of the recalculated stats.
+	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-remove-an-event-from-a-character
+	 *
+	 * @return void
+	 */
+	public function testRemovingAnEventTakesItsEffectsOutOfTheStats(): void {
+		$abilities = [['id' => 'xp', 'name' => 'XP', 'base' => 5]];
+		$effects = [['id' => 'eff-1', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xp']]];
+		$events = [['id' => 'evt-1', 'name' => 'Summer LARP 2025', 'effects' => ['eff-1']]];
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, events: $events);
+
+		$before = $service->calculateCharacter(['id' => 'c', 'events' => ['evt-1']]);
+		$after = $service->calculateCharacter(['id' => 'c', 'events' => []]);
+
+		self::assertSame(expected: 7, actual: $before['stats']['xp']['value']);
+		self::assertSame(expected: 5, actual: $after['stats']['xp']['value']);
+		self::assertSame(expected: [], actual: $after['stats']['xp']['audit']);
+	}//end testRemovingAnEventTakesItsEffectsOutOfTheStats()
+
+	/**
 	 * Calculate all characters.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-all-characters
 	 *
 	 * @return void
 	 */
@@ -405,6 +534,65 @@ class CharacterServiceTest extends TestCase {
 		self::assertArrayHasKey(key: 'stats', array: $results[0]);
 		self::assertArrayHasKey(key: 'stats', array: $results[1]);
 	}
+
+	/**
+	 * A reference to a skill that does not exist is skipped, and the valid skill still counts.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-graceful-handling-of-missing-references
+	 *
+	 * @return void
+	 */
+	public function testAMissingSkillIsSkippedAndTheValidOneStillApplies(): void {
+		$abilities = [['id' => 'abil-1', 'name' => 'Strength', 'base' => 10]];
+		$effects = [['id' => 'eff-1', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['abil-1']]];
+		$skills = [['id' => 'valid-uuid', 'effects' => ['eff-1']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['valid-uuid', 'nonexistent-uuid']]);
+
+		self::assertSame(expected: 15, actual: $result['stats']['abil-1']['value']);
+		self::assertCount(expectedCount: 1, haystack: $result['stats']['abil-1']['audit']);
+	}//end testAMissingSkillIsSkippedAndTheValidOneStillApplies()
+
+	/**
+	 * With no characters in the system the batch recalculation returns an empty array.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-with-no-characters
+	 *
+	 * @return void
+	 */
+	public function testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willReturn([]);
+
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		self::assertSame(expected: [], actual: $service->calculateAllCharacters());
+	}//end testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray()
+
+	/**
+	 * An effect that names its ability only through the legacy `stat_id` raises it and is audited once.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-effect-with-legacy-stat_id-field
+	 *
+	 * @return void
+	 */
+	public function testALegacyStatIdEffectRaisesTheAbilityAndIsAudited(): void {
+		$abilities = [['id' => 'dex', 'name' => 'Dexterity', 'base' => 10]];
+		$effects = [['id' => 'quick', 'name' => 'Quick Fingers', 'modifier' => 2, 'modification' => 'positive', 'stat_id' => 'dex']];
+		$skills = [['id' => 'skill-1', 'effects' => ['quick']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['skill-1']]);
+
+		self::assertSame(expected: 12, actual: $result['stats']['dex']['value']);
+		self::assertCount(expectedCount: 1, haystack: $result['stats']['dex']['audit']);
+		self::assertSame(expected: 'quick', actual: $result['stats']['dex']['audit'][0]['effectId']);
+	}//end testALegacyStatIdEffectRaisesTheAbilityAndIsAudited()
 
 	// -----------------------------------------------------------------------
 	// #208 — non-cumulative dedup + stat_id double-apply fix
