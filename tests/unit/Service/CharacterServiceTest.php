@@ -705,7 +705,8 @@ class CharacterServiceTest extends TestCase {
 			events: [['id' => 'evt-1', 'name' => 'Feast', 'effects' => ['e-event']]],
 		);
 
-		$hp = $service->calculateCharacter(['id' => 'tank', 'skills' => ['skill-1'], 'items' => ['item-1'], 'conditions' => ['cond-1'], 'events' => ['evt-1']])['stats']['hp'];
+		$character = ['id' => 'tank', 'skills' => ['skill-1'], 'items' => ['item-1'], 'conditions' => ['cond-1'], 'events' => ['evt-1']];
+		$hp = $service->calculateCharacter($character)['stats']['hp'];
 
 		self::assertSame(expected: 27, actual: $hp['value']);
 		self::assertSame(expected: ['skill', 'item', 'condition', 'event'], actual: array_column(array: $hp['audit'], column_key: 'source'));
