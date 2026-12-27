@@ -680,4 +680,36 @@ class CharacterServiceTest extends TestCase {
 			actual: $service->calculateCharacter(['id' => 'char-1', 'skills' => ['skill-1'], 'items' => ['item-1']])['stats']['abil-1']['value']
 		);
 	}
+
+	/**
+	 * Skill, item, condition and event effects on one ability add up, and its audit trail lists the four in that order.
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-multiple-effect-sources-targeting-same-ability
+	 *
+	 * @return void
+	 */
+	public function testFourEffectSourcesOnOneAbilityAddUpAndAreAuditedInOrder(): void {
+		$abilities = [['id' => 'hp', 'name' => 'HP', 'base' => 20]];
+		$effects = [
+			['id' => 'e-skill', 'name' => '+5 HP', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-item', 'name' => '+3 HP', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-condition', 'name' => '-2 HP', 'modifier' => 2, 'modification' => 'negative', 'abilities' => ['hp']],
+			['id' => 'e-event', 'name' => '+1 HP', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['hp']],
+		];
+		$service = $this->createServiceWithData(
+			abilities: $abilities,
+			effects: $effects,
+			skills: [['id' => 'skill-1', 'name' => 'Toughness', 'effects' => ['e-skill']]],
+			items: [['id' => 'item-1', 'name' => 'Amulet', 'effects' => ['e-item']]],
+			conditions: [['id' => 'cond-1', 'name' => 'Poisoned', 'effects' => ['e-condition']]],
+			events: [['id' => 'evt-1', 'name' => 'Feast', 'effects' => ['e-event']]],
+		);
+
+		$character = ['id' => 'tank', 'skills' => ['skill-1'], 'items' => ['item-1'], 'conditions' => ['cond-1'], 'events' => ['evt-1']];
+		$hp = $service->calculateCharacter($character)['stats']['hp'];
+
+		self::assertSame(expected: 27, actual: $hp['value']);
+		self::assertSame(expected: ['skill', 'item', 'condition', 'event'], actual: array_column(array: $hp['audit'], column_key: 'source'));
+		self::assertSame(expected: ['e-skill', 'e-item', 'e-condition', 'e-event'], actual: array_column(array: $hp['audit'], column_key: 'effectId'));
+	}
 }
