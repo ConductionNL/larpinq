@@ -62,6 +62,8 @@ class InitializeRegisterBehaviourTest extends TestCase {
 	/**
 	 * A successful import says so, and warns about nothing.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-import-runs-on-boot-when-openregister-is-present
+	 *
 	 * @return void
 	 */
 	public function testASuccessfulImportIsReported(): void {
@@ -76,6 +78,8 @@ class InitializeRegisterBehaviourTest extends TestCase {
 
 	/**
 	 * Without OpenRegister the step is skipped with a warning, not failed.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-import-runs-on-boot-when-openregister-is-present
 	 *
 	 * @return void
 	 */

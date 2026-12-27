@@ -192,6 +192,8 @@ class ApplicationAppHostGenericsTest extends TestCase {
 	 * boot() does no work: initialisation runs in the repair step, so a boot
 	 * on every request must not touch the boot context.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-import-runs-on-boot-when-openregister-is-present
+	 *
 	 * @return void
 	 */
 	public function testBootDoesNoWork(): void {
