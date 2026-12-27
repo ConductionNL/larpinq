@@ -389,6 +389,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * Test that getObject handles JSON-serializable objects.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-convert-jsonserialize-objects-to-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-convert-entity-object
 	 *
 	 * @return void
 	 */
@@ -886,4 +887,171 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$this->service->getObjectWithAppAuthority(objectType: 'player', id: 'https://example.com/api/objects/abc');
 	}//end testAnAppAuthorityReadRefusesANonUuidId()
+
+	/**
+	 * Wire OpenRegister so the type's register and schema resolve to a mapper.
+	 *
+	 * @param object $mapper     The mapper OpenRegister hands out.
+	 * @param string $objectType The object type that is configured.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The ObjectService mock.
+	 */
+	private function wireMapper(object $mapper, string $objectType): MockObject {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getMapper'])
+			->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+
+		$this->container->method('get')->willReturn($objectService);
+		$this->config->method('getValueString')
+			->willReturnCallback(
+				function (string $app, string $key, string $default) use ($objectType): string {
+					return match ($key) {
+						$objectType.'_register' => 'reg-123',
+						$objectType.'_schema' => 'sch-456',
+						default => $default,
+					};
+				}
+			);
+
+		return $objectService;
+	}//end wireMapper()
+
+	/**
+	 * A mapper double that answers find() and findAll().
+	 *
+	 * @return MockObject The mapper.
+	 */
+	private function mapperDouble(): MockObject {
+		return $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['find', 'findAll'])
+			->getMock();
+	}//end mapperDouble()
+
+	/**
+	 * The mapper is asked for the register and schema configured for the type.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-for-configured-type
+	 *
+	 * @return void
+	 */
+	public function testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([['id' => 'c-1']]);
+		$objectService = $this->wireMapper(mapper: $mapper, objectType: 'character');
+		$objectService->expects($this->once())->method('getMapper')->with('reg-123', 'sch-456');
+
+		self::assertSame(expected: [['id' => 'c-1']], actual: $this->service->getObjects('character'));
+	}//end testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema()
+
+	/**
+	 * The ObjectService comes from the container the first time it is needed.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-first-time-service-resolution
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceIsResolvedFromTheContainer(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([]);
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturn('x');
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+		$this->container->expects($this->once())
+			->method('get')
+			->with('OCA\OpenRegister\Service\ObjectService')
+			->willReturn($objectService);
+
+		self::assertSame(expected: [], actual: $this->service->getObjects('skill'));
+	}//end testTheObjectServiceIsResolvedFromTheContainer()
+
+	/**
+	 * The ObjectService is resolved fresh on every call, never cached.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-cached-service-returned-on-second-call
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceIsResolvedFreshOnEveryCall(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([]);
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturn('x');
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+		$this->container->expects($this->exactly(count: 2))->method('get')->willReturn($objectService);
+
+		$this->service->getObjects('skill');
+		$this->service->getObjects('skill');
+	}//end testTheObjectServiceIsResolvedFreshOnEveryCall()
+
+	/**
+	 * Plain arrays from the mapper come back unchanged.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-plain-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-array
+	 *
+	 * @return void
+	 */
+	public function testPlainArraysPassThroughUnchanged(): void {
+		$row = ['id' => 'uuid', 'name' => 'Healing', 'nested' => ['a' => 1]];
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([$row]);
+		$this->wireMapper(mapper: $mapper, objectType: 'ability');
+
+		self::assertSame(expected: [$row], actual: $this->service->getObjects('ability'));
+	}//end testPlainArraysPassThroughUnchanged()
+
+	/**
+	 * A simple UUID goes to the mapper's find() and the result comes back as an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-object-by-simple-id
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsFoundByItsUuid(): void {
+		$uuid = '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f';
+		$mapper = $this->mapperDouble();
+		$mapper->expects($this->once())->method('find')->with($uuid)->willReturn(['id' => $uuid, 'name' => 'Aldric']);
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['id' => $uuid, 'name' => 'Aldric'], actual: $this->service->getObject('character', $uuid));
+	}//end testAnObjectIsFoundByItsUuid()
+
+	/**
+	 * A missing object's DoesNotExistException reaches the caller.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-non-existent-object
+	 *
+	 * @return void
+	 */
+	public function testAMissingObjectPropagatesDoesNotExist(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		$this->expectException(exception: DoesNotExistException::class);
+
+		$this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f');
+	}//end testAMissingObjectPropagatesDoesNotExist()
+
+	/**
+	 * A value that is neither an object with jsonSerialize() nor an array is cast to an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-cast-scalar-to-array
+	 *
+	 * @return void
+	 */
+	public function testAScalarFromTheMapperIsCastToAnArray(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willReturn('test');
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['test'], actual: $this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
+	}//end testAScalarFromTheMapperIsCastToAnArray()
 }//end class
