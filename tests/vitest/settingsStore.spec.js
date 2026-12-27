@@ -44,6 +44,7 @@ describe('larpinq settings store', () => {
 		expect(store.isInitialized).toBe(false)
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-fetch-hydrates-store-state
 	it('fetchSettings stores config, derives flags and marks initialized', async () => {
 		mockFetchOnce({
 			json: {
@@ -87,6 +88,7 @@ describe('larpinq settings store', () => {
 		expect(config).toEqual({ raw: 'value' })
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-fetch-hydrates-store-state
 	it('fetchSettings records the error and returns null on a non-ok response', async () => {
 		mockFetchOnce({ ok: false, statusText: 'Forbidden' })
 		vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -98,6 +100,7 @@ describe('larpinq settings store', () => {
 		expect(store.initialized).toBe(false)
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-fetch-hydrates-store-state
 	it('fetchSettings records a network error and returns null', async () => {
 		globalThis.fetch = vi.fn().mockRejectedValueOnce(new Error('offline'))
 		vi.spyOn(console, 'error').mockImplementation(() => {})
