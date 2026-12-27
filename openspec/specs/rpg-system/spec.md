@@ -418,6 +418,8 @@ All RPG entities have a dual data model. Internal storage is skeletal; full func
 
 #### Scenario: RPG system in internal mode (broken)
 
+@e2e exclude spec drift, no test can hold: `lib/` has no entity or mapper for the RPG entities, so there is no internal storage that keeps only name and description; the settings page still offers an Internal source but nothing stores entities that way. The requirements RPG-010 to RPG-014 need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN all entity types are configured for internal storage
 - WHEN a game master creates an effect with modifier=5, modification="positive"
 - THEN only name and description MUST be stored
