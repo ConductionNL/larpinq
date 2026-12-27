@@ -168,6 +168,13 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - AND saves the character
 - THEN the character MUST be updated with the new currency values
 
+#### Scenario: Negative currency is refused
+
+- GIVEN a character with gold=5
+- WHEN the game master saves it with gold=-1
+- THEN the save MUST be refused with a validation error naming gold
+- AND the stored value MUST stay 5
+
 #### Scenario: View currency on character sheet
 
 - GIVEN character "Sir Lancelot" has gold=5, silver=12, copper=30
