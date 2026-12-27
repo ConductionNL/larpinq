@@ -54,8 +54,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Affordable assignment passes
 
-@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetAcceptsAffordable (phpunit): an affordable skill validates and the computed budget is what remains. Not asserted: that the persisted character's recalculated XP equals the value the validator computed
-
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
 - WHEN "Shield Mastery" is assigned
@@ -67,8 +65,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 For each skill newly added to a character, the validator MUST check: `requiredSkills[]` are all present in the candidate `skills[]`; `requiredStats[]` with `requiredScore` are met by the candidate computed stats; `requiredConditions[]` are present in the candidate `conditions[]`; and `requiredEffects[]` are satisfied by the candidate's active effects. All checks MUST evaluate the candidate (post-write) state, so prerequisites satisfied by other entries in the same write count. Any unmet entry MUST reject the write (absent an override) and be itemised in the error payload.
 
 #### Scenario: Missing required skill blocks assignment
-
-@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testMissingPrerequisiteSkillIsUnmet and tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatScoreEnforced (phpunit): a missing required skill and a score below the threshold are each reported as unmet, in separate tests. Not asserted: one payload itemising both entries for the same skill
 
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"], requiredScore=5
 - AND character "Page" has no skills and Strength 3
