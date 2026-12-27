@@ -45,6 +45,7 @@ describe('larpinq settings store', () => {
 	})
 
 	// @spec openspec/specs/settings-management-ui/spec.md#scenario-fetch-hydrates-store-state
+	// @spec openspec/specs/object-service/spec.md#scenario-load-settings-on-app-mount
 	it('fetchSettings stores config, derives flags and marks initialized', async () => {
 		mockFetchOnce({
 			json: {
@@ -111,6 +112,7 @@ describe('larpinq settings store', () => {
 		expect(store.loading).toBe(false)
 	})
 
+	// @spec openspec/specs/object-service/spec.md#scenario-save-settings
 	it('saveSettings POSTs the body and stores the returned config', async () => {
 		globalThis.fetch = vi.fn().mockResolvedValueOnce({
 			ok: true,
@@ -126,6 +128,7 @@ describe('larpinq settings store', () => {
 		expect(store.config).toEqual({ saved: true })
 	})
 
+	// @spec openspec/specs/object-service/spec.md#scenario-reimport-configuration
 	it('reimportConfiguration POSTs to the reimport endpoint and returns the payload', async () => {
 		globalThis.fetch = vi.fn().mockResolvedValueOnce({
 			ok: true,
