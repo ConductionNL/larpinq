@@ -352,6 +352,7 @@ The `CharacterService` MUST preload all entity data on construction for efficien
 | CHAR-083 | Preloading ALL entities into memory at service construction time could be a performance concern for large datasets | SHOULD | Planned |
 
 #### Scenario: Preload entities on construction
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter (phpunit: every type is read once and reused); the spec differs from the code, which loads on the first calculation and not in the constructor
 
 - GIVEN the system has 50 skills, 30 items, 20 conditions, 10 events, 80 effects, and 15 abilities
 - WHEN `CharacterService` is constructed
@@ -359,6 +360,7 @@ The `CharacterService` MUST preload all entity data on construction for efficien
 - AND each MUST be indexed by its ID for instant lookup
 
 #### Scenario: Preload with missing OpenRegister configuration
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testAnUnconfiguredTypeStopsTheCalculation (phpunit: the fetcher's exception stops the calculation); the spec differs from the code, where construction succeeds and the first calculation fails
 
 - GIVEN the skill type has no register/schema configured in IAppConfig
 - WHEN `CharacterService` is constructed and `loadAllEntities()` calls `getObjects('skill')`
