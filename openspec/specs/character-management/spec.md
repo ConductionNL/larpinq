@@ -122,7 +122,6 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND the list view MUST show "Approved" badge for Merlin
 
 #### Scenario: Filter characters by approval status
-@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the list has an `approved` column and the schema's `approved` values include `no` and `approved`; the badge itself is nextcloud-vue's list.
 
 - GIVEN 5 approved and 3 unapproved characters exist
 - WHEN the user views the character list
@@ -130,7 +129,6 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND the user MUST be able to distinguish approved from unapproved characters
 
 #### Scenario: Create NPC character
-@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the schema's `type` accepts `npc` and defaults to `player`, and requires a name; the dialog itself is nextcloud-vue's form.
 
 - GIVEN a game master opens the character creation modal
 - WHEN they set type to "npc" and fill in name "Goblin Guard"
@@ -139,7 +137,6 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND MUST appear in the character list
 
 #### Scenario: View character type in list
-@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the list declares the `type` and `approved` columns on the larpinq character schema.
 
 - GIVEN characters of types "player", "npc", and "other" exist
 - WHEN the user views the character list
@@ -159,7 +156,6 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 | CHAR-033 | Currency MUST be editable via the character edit modal | MUST | Implemented |
 
 #### Scenario: Set initial currency
-@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): gold, silver and copper are integers that default to 0 in the schema, which OpenRegister applies on save.
 
 - GIVEN a new character is created
 - WHEN no currency values are specified
@@ -609,8 +605,6 @@ source name, change, old and new value), and the final value, as computed by
 
 #### Scenario: A negative modifier stands out
 
-@e2e exclude partly covered by tests/vitest/characterStats.spec.js 'marks a negative change so it stands out' (vitest): a change of -2 prints as "-2" and is toned negative. That agility 8 and a Cursed condition give final 6 with the modifier "-2 from Cursed (condition)" is not asserted by name; tests/vitest/characterStatSheetView.spec.js 'CharacterStatSheet modifier text' labels a condition source as "condition" and reads a modifier as "from <name> (<type>)".
-
 - GIVEN "Mirela the Wanderer" has condition "Cursed" with -2 agility and agility base 8
 - WHEN the Stats tab renders
 - THEN "Agility" shows final 6 and the modifier "-2 from Cursed (condition)" marked as negative
@@ -621,8 +615,6 @@ An ability that no modifier changed SHALL show its base as its final value and
 the text "No modifiers".
 
 #### Scenario: A new character
-
-@e2e exclude partly covered by tests/unit/Controller/CharacterStatsControllerTest.php::testAnUntouchedAbilityHasNoModifiers (phpunit): an ability no modifier touched answers its base as its final value with an empty modifier list, and tests/vitest/characterStats.spec.js 'treats an ability without modifiers as untouched' (vitest). A character with nothing at all and the words "No modifiers" on the rendered tab are not driven.
 
 - GIVEN a character with no skills, items, conditions, events or awards
 - WHEN a game master opens its Stats tab

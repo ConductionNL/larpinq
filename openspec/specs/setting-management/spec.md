@@ -29,8 +29,6 @@ distinct from the app configuration, which lives on the admin settings page
 
 #### Scenario: Create a setting
 
-@e2e exclude partly covered by tests/unit/Service/SettingSchemaTest.php::testSettingSchemaIsCampaignEntityV2 (phpunit): the setting schema's status is an enum of active and archived that defaults to active, and only the name is required. Creating the setting through the Settings index and seeing it listed is not driven.
-
 - GIVEN a game master opens the Settings index page
 - WHEN they create setting "Summer Realm 2026" with a description and no explicit status
 - THEN the setting MUST be stored with status `active`
@@ -55,8 +53,6 @@ span campaigns). Existing data (no `setting` value) MUST remain fully valid
 and visible without migration.
 
 #### Scenario: Scope a character to a setting
-
-@e2e exclude partly covered by tests/unit/Service/SettingSchemaTest.php::testScopingPropertyAddedToGameEntities (phpunit): the character schema, like the six other game entities, carries an optional `setting` property in the uuid format. Editing a character, storing the chosen setting and seeing the character in the filtered list are not driven.
 
 - GIVEN setting "Summer Realm 2026" exists
 - WHEN a GM edits character "Sir Lancelot" and assigns the setting
@@ -170,8 +166,6 @@ by treating the stranded references as shared.
 
 #### Scenario: Delete blocked while populated
 
-@e2e exclude covered by tests/vitest/worldDeletion.spec.js 'blocks a populated world and names its counts' (vitest): a world holding 3 characters and 1 event is blocked, the dialog lists Characters: 3 and Events: 1, and confirming sends no DELETE. The dialog's suggestion to reassign or archive is wording and is not asserted, and tests/unit/Settings/SettingReferencesRestrictDeleteTest.php::testEveryWorldReferenceRestrictsTheWorldsDeletion keeps the server refusing it.
-
 - GIVEN setting "Summer Realm 2026" has 3 characters and 1 event scoped to it
 - WHEN the GM attempts to delete it
 - THEN the deletion MUST be blocked
@@ -186,8 +180,6 @@ by treating the stranded references as shared.
 
 #### Scenario: Empty setting can be deleted
 
-@e2e exclude covered by tests/vitest/worldDeletion.spec.js 'deletes an empty world after the confirmation and closes with true' (vitest): an empty world is deleted with one DELETE after the confirmation and the dialog closes with true.
-
 - GIVEN setting "Test World" with no scoped entities
 - WHEN the GM deletes it and confirms
 - THEN the setting MUST be removed
@@ -200,8 +192,6 @@ world, and, when those schemas exist, its character field definitions and lore
 pages. Characters, players, events, XP awards and attendance MUST NOT be copied.
 
 #### Scenario: A new season on the same rules
-
-@e2e exclude partly covered by tests/unit/Service/WorldCopyServiceTest.php::testANewSeasonOnTheSameRules (phpunit): the copy exists under the new name and is active, every rule object of the world is copied (the test world's two abilities, two effects, two skills, one item and one condition, plus lore pages and character fields), no character or event is created in it, and it is created archived first so a half copy is never active. The scenario's counts of 6, 40, 55, 30 and 12 are the story's, not the test's. The Copy world dialog is not driven.
 
 - GIVEN world Aldmoor with 6 abilities, 40 effects, 55 skills, 30 items and 12 conditions
 - WHEN a game master chooses "Copy world" on the Aldmoor page and names it "Aldmoor season 2"
@@ -216,8 +206,6 @@ condition holders MUST be empty.
 
 #### Scenario: A prerequisite follows the copy
 
-@e2e exclude covered by tests/unit/Service/WorldCopyServiceTest.php::testCopiedRulesPointAtEachOther (phpunit): the copy of 'Master swordsman' requires the copy of 'Swordsmanship', a shared effect stays shared, and item and condition holders start empty.
-
 - GIVEN skill "Master swordsman" requires skill "Swordsmanship" in Aldmoor
 - WHEN Aldmoor is copied
 - THEN the copy of "Master swordsman" requires the copy of "Swordsmanship", not the original
@@ -228,8 +216,6 @@ condition holders MUST be empty.
 fails MUST NOT leave an active half-copied world.
 
 #### Scenario: A player tries to copy
-
-@e2e exclude covered by tests/unit/Controller/WorldsControllerTest.php::testAPlayerTriesToCopy (phpunit): a player who is not a game master gets 403 and nothing is saved.
 
 - GIVEN player Anna, who is not a game master
 - WHEN Anna calls `POST /api/worlds/<uuid>/copy` for Aldmoor

@@ -97,8 +97,6 @@ Administrators MUST be able to configure each of the 9 object types to use eithe
 - THEN `character_source` MUST be set to "internal"
 - AND the request MUST carry no `character_register` or `character_schema` key (settings-management-ui REQ-003: register and schema go along only for OpenRegister)
 
-@e2e exclude covered by tests/vitest/storageSettings.spec.js 'sends register and schema for an OpenRegister type only' (vitest: the payload an internal type sends has its source and nothing else); clearing the selectors on screen is Settings.vue's handleSourceChange
-
 #### Scenario: Save all configuration at once
 
 - GIVEN the administrator has changed sources for 3 object types

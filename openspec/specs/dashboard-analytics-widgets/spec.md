@@ -37,8 +37,6 @@ whatever the index pages have already fetched.
 
 #### Scenario: KPI reflects store pagination total
 
-@e2e exclude the tile is a built-in `stat` manifest widget, covered by tests/vitest/dashboardKpiRecent.spec.js (vitest): each tile counts its schema in the larpinq register, formats it as a number and opens an existing page; the count itself is computed by nextcloud-vue's stat widget.
-
 - WHEN the dashboard shows the tile for the `character` schema
 - THEN the tile MUST count the objects of that schema in the larpinq register and show the number
 - AND WHEN there are none
@@ -52,8 +50,6 @@ the total exceeds the display limit, and navigate to the configured index route
 when an item or the view-all control is activated.
 
 #### Scenario: Recent list renders and navigates
-
-@e2e exclude the list is a built-in `object-table` manifest widget, covered by tests/vitest/dashboardKpiRecent.spec.js (vitest): the `limit`, the sort, the row route and the view-all route are pinned; rendering the rows is nextcloud-vue's.
 
 - GIVEN the upcoming events widget is configured with `limit: 6`, `rowRoute: 'EventDetail'` and `viewAllRoute: 'Events'`
 - WHEN the widget renders
