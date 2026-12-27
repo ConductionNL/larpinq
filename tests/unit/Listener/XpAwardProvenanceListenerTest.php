@@ -83,6 +83,8 @@ class XpAwardProvenanceListenerTest extends TestCase {
 	/**
 	 * A client that sends its own provenance gets the server's.
 	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-a-client-sends-its-own-provenance
+	 *
 	 * @return void
 	 */
 	public function testACreatedAwardGetsTheActingUserAndTheTime(): void {
