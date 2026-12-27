@@ -372,6 +372,39 @@ class CharacterServiceTest extends TestCase {
 	}
 
 	/**
+	 * Skill, item, condition and event effects all count, and the audit lists them in that order.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-calculate-stats-with-multiple-effect-sources
+	 *
+	 * @return void
+	 */
+	public function testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder(): void {
+		$abilities = [['id' => 'hp', 'name' => 'HP', 'base' => 20]];
+		$effects = [
+			['id' => 'e-skill', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-item', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['hp']],
+			['id' => 'e-cond', 'modifier' => 2, 'modification' => 'negative', 'abilities' => ['hp']],
+			['id' => 'e-event', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['hp']],
+		];
+
+		$service = $this->createServiceWithData(
+			abilities: $abilities,
+			effects: $effects,
+			skills: [['id' => 's1', 'effects' => ['e-skill']]],
+			items: [['id' => 'i1', 'effects' => ['e-item']]],
+			conditions: [['id' => 'c1', 'effects' => ['e-cond']]],
+			events: [['id' => 'v1', 'effects' => ['e-event']]]
+		);
+		$result = $service->calculateCharacter(['id' => 'tank', 'skills' => ['s1'], 'items' => ['i1'], 'conditions' => ['c1'], 'events' => ['v1']]);
+
+		self::assertSame(expected: 27, actual: $result['stats']['hp']['value']);
+		self::assertSame(
+			expected: ['e-skill', 'e-item', 'e-cond', 'e-event'],
+			actual: array_column($result['stats']['hp']['audit'], 'effectId')
+		);
+	}//end testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder()
+
+	/**
 	 * Calculate all characters.
 	 *
 	 * @spec openspec/specs/character-management/spec.md#scenario-batch-recalculate-all-characters
