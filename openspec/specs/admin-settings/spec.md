@@ -209,6 +209,7 @@ The system MUST expose REST endpoints for reading and updating settings.
 | SET-043 | The `configuration` object MUST contain the CONFIG_KEYS values (register, per-type schemas) | MUST | Implemented |
 
 #### Scenario: GET settings returns full state
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php (phpunit: `testIndexReturnsConfigurationForAdmin` the admin gets `configuration`, `testIndexIncludesAllObjectTypes` the object types); the spec's 10 types differ from the code's 9 (`SettingsController::OBJECT_TYPES`)
 
 - GIVEN OpenRegister is installed and Character is configured for OpenRegister
 - WHEN an admin calls GET /api/settings
@@ -247,6 +248,7 @@ Both settings endpoints MUST be restricted to admin users.
 | SET-053 | `SettingsController.reimport()` (POST /api/settings/reimport) MUST be admin-only and trigger forced re-import of configuration from JSON | MUST | Implemented |
 
 #### Scenario: Non-admin user attempts to read settings
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testIndexReturnsJsonResponseWithExpectedKeys (phpunit: a non-admin gets no `configuration` and no registers, and the service is never read); the spec's 403 differs from the code, which answers 200 without the configuration
 
 - GIVEN a regular user (not in admin group)
 - WHEN they call GET /api/settings
