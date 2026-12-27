@@ -72,7 +72,7 @@ invites, and MUST let them revoke an invite and remove a member from a role.
 
 #### Scenario: A treasurer steps down
 
-@e2e exclude partly covered by tests/unit/Service/StaffInviteServiceTest.php::testRemoveMember (phpunit): removing Lotte from the treasurers takes her out of that group, and a name that is not a member removes nobody. That the group's loss stops her reading payment fields is the register's authorization rule and the Staff page click are not driven here.
+@e2e exclude partly covered by tests/unit/Service/StaffInviteServiceTest.php::testRemoveMember (phpunit): removing Lotte from the treasurers takes her out of that group, and a name that is not a member removes nobody. Not driven here: that losing the group stops her reading payment fields (the register's authorization rule) and the click on the Staff page.
 
 - GIVEN Lotte is a treasurer
 - WHEN a game master removes her from the role on the Staff page
