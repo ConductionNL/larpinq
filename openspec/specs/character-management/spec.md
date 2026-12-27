@@ -601,6 +601,8 @@ source name, change, old and new value), and the final value, as computed by
 
 #### Scenario: A negative modifier stands out
 
+@e2e exclude partly covered by tests/vitest/characterStats.spec.js 'marks a negative change so it stands out' (vitest): a change of -2 prints as "-2" and is toned negative. That agility 8 and a Cursed condition give final 6 with the modifier "-2 from Cursed (condition)" is not asserted by name; tests/vitest/characterStatSheetView.spec.js 'CharacterStatSheet modifier text' labels a condition source as "condition" and reads a modifier as "from <name> (<type>)".
+
 - GIVEN "Mirela the Wanderer" has condition "Cursed" with -2 agility and agility base 8
 - WHEN the Stats tab renders
 - THEN "Agility" shows final 6 and the modifier "-2 from Cursed (condition)" marked as negative
@@ -611,6 +613,8 @@ An ability that no modifier changed SHALL show its base as its final value and
 the text "No modifiers".
 
 #### Scenario: A new character
+
+@e2e exclude partly covered by tests/unit/Controller/CharacterStatsControllerTest.php::testAnUntouchedAbilityHasNoModifiers (phpunit): an ability no modifier touched answers its base as its final value with an empty modifier list, and tests/vitest/characterStats.spec.js 'treats an ability without modifiers as untouched' (vitest). A character with nothing at all and the words "No modifiers" on the rendered tab are not driven.
 
 - GIVEN a character with no skills, items, conditions, events or awards
 - WHEN a game master opens its Stats tab
