@@ -984,7 +984,7 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
 		$objectService->method('getMapper')->willReturn($mapper);
-		$this->container->expects($this->exactly(2))->method('get')->willReturn($objectService);
+		$this->container->expects($this->exactly(count: 2))->method('get')->willReturn($objectService);
 
 		$this->service->getObjects('skill');
 		$this->service->getObjects('skill');
