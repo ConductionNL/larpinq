@@ -536,6 +536,43 @@ class CharacterServiceTest extends TestCase {
 	}
 
 	/**
+	 * A roster with a loaded character and a bare one: each is derived on its own, with no bleed between them.
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-characters-are-computed-independently-across-the-roster
+	 *
+	 * @return void
+	 */
+	public function testALoadedAndABareCharacterAreComputedIndependently(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')
+			->willReturnCallback(static function (string $type): array {
+				return match ($type) {
+					'ability' => [['id' => 'abil-1', 'name' => 'Strength', 'base' => 10]],
+					'effect'  => [['id' => 'eff-1', 'modifier' => 5, 'modification' => 'positive', 'abilities' => ['abil-1']]],
+					'skill'   => [['id' => 'skill-1', 'effects' => ['eff-1']]],
+					'character' => [
+						['id' => 'loaded', 'name' => 'Loaded', 'skills' => ['skill-1']],
+						['id' => 'bare', 'name' => 'Bare'],
+					],
+					default   => [],
+				};
+			});
+
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+		$results = $service->calculateAllCharacters();
+
+		self::assertCount(expectedCount: 2, haystack: $results);
+		self::assertSame(expected: 15, actual: $results[0]['stats']['abil-1']['value']);
+		self::assertCount(expectedCount: 1, haystack: $results[0]['stats']['abil-1']['audit']);
+		self::assertSame(expected: 10, actual: $results[1]['stats']['abil-1']['value'], message: 'The bare character keeps its base score.');
+		self::assertSame(expected: [], actual: $results[1]['stats']['abil-1']['audit'], message: 'The bare character has no audit entries.');
+	}//end testALoadedAndABareCharacterAreComputedIndependently()
+
+	/**
 	 * A reference to a skill that does not exist is skipped, and the valid skill still counts.
 	 *
 	 * @spec openspec/specs/character-management/spec.md#scenario-graceful-handling-of-missing-references
@@ -638,6 +675,8 @@ class CharacterServiceTest extends TestCase {
 	/**
 	 * Non cumulative effect applied only once.
 	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-cumulative-and-non-cumulative-effects-behave-correctly-in-the-chain
+	 *
 	 * @return void
 	 */
 	public function testNonCumulativeEffectAppliedOnlyOnce(): void {
@@ -674,6 +713,8 @@ class CharacterServiceTest extends TestCase {
 
 	/**
 	 * Cumulative effect applied multiple times.
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-cumulative-and-non-cumulative-effects-behave-correctly-in-the-chain
 	 *
 	 * @return void
 	 */
