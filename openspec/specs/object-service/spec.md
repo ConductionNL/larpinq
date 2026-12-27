@@ -118,6 +118,7 @@ The `RegisterObjectFetcher` MUST support retrieving multiple objects with pagina
 - AND each array MUST contain the skill's full data
 
 #### Scenario: Retrieve objects with pagination
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsPassesConfigArrayToFindAll (phpunit: `findAll` gets one config array holding limit, offset, filters, sort and search); the spec's positional `findAll(10, 20, [], [], null)` differs from the code, which passes a config array to match OpenRegister's signature
 
 - GIVEN 50 characters exist
 - WHEN `getObjects('character', limit: 10, offset: 20)` is called
@@ -165,6 +166,7 @@ The `RegisterObjectFetcher` MUST support retrieving a single object by type and 
 - AND the character data MUST be returned as an array
 
 #### Scenario: Retrieve object by URI-format ID
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectRejectsUriFormatId (phpunit: a URI-format id is refused with 'Invalid object ID: expected a UUID'); the spec differs from the code, which no longer slices a URL into an id because that was an IDOR primitive (#212)
 
 - GIVEN a skill with ID "skill-uuid" exists
 - WHEN `getObject('skill', 'https://example.com/api/objects/skill/skill-uuid')` is called

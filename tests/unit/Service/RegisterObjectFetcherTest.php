@@ -276,6 +276,8 @@ class RegisterObjectFetcherTest extends TestCase {
 	/**
 	 * Test that getObjects returns arrays of arrays.
 	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-all-objects-of-a-type
+	 *
 	 * @return void
 	 */
 	public function testGetObjectsReturnsArrayOfArrays(): void {
@@ -385,6 +387,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObject handles JSON-serializable objects.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-convert-jsonserialize-objects-to-arrays
 	 *
 	 * @return void
 	 */
