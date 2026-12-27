@@ -137,12 +137,13 @@ Skill popularity counts MUST be extracted from the GraphQL faceting response, wh
 ### Requirement: The widget MUST integrate with the CnDashboardPage layout system
 The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@conduction/nextcloud-vue`, using the grid-based layout system with configurable widget positions.
 
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the placement is manifest data, so the test reads the layout cell and the widget declaration; the browser adds nothing the manifest does not say.
+
 #### Scenario: Widget placed in dashboard grid layout
-- **GIVEN** the DashboardIndex component defines a `DEFAULT_LAYOUT` array
+- **GIVEN** the dashboard page's manifest layout lists a cell for the widget `skill-usage`
 - **WHEN** the skill usage chart renders
-- **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 6, gridHeight: 5 }` by default (widget ID 7)
-- **AND** it MUST be rendered via the `#widget-skill-usage` scoped slot
-- **AND** the widget definition MUST have `id: 'skill-usage'` in the `widgetDefs` array
+- **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }` by default (layout cell id 7), full width
+- **AND** the widget definition MUST have `id: 'skill-usage'` in the page's `widgets` array, declared on one page only
 
 #### Scenario: Widget layout is user-customizable
 - **GIVEN** the CnDashboardPage emits a `layout-change` event when the user drags/resizes widgets
