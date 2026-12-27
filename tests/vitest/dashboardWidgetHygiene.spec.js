@@ -55,6 +55,7 @@ describe('dashboard widget hygiene', () => {
 		expect(dashboard.config.widgets.length).toBeGreaterThan(0)
 	})
 
+	// @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-dashboard-widgets-are-all-built-in-manifest-widget-types
 	it('renders the dashboard with built-in manifest widget types only', () => {
 		const custom = dashboard.config.widgets
 			.filter((w) => !BUILT_IN.includes(w.type))
@@ -62,6 +63,7 @@ describe('dashboard widget hygiene', () => {
 		expect(custom).toEqual([])
 	})
 
+	// @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-dashboard-widgets-are-all-built-in-manifest-widget-types
 	it('ships no bespoke dashboard widget components', () => {
 		expect(fs.existsSync(path.join(ROOT, 'src/views/dashboard'))).toBe(false)
 		for (const name of [
@@ -81,6 +83,7 @@ describe('dashboard widget hygiene', () => {
 		expect(hits).toEqual([['.widgets[0].content.valueColor', '#0082c9']])
 	})
 
+	// @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-dashboard-pages-carry-no-hex-colors
 	it('carries no hex colour literal on any dashboard page', () => {
 		expect(dashboardPages.length).toBeGreaterThan(0)
 		const hits = dashboardPages.flatMap((p) =>
