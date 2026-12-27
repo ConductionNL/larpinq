@@ -129,6 +129,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Update settings only updates known keys.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-post-settings-with-unknown-keys
+	 *
 	 * @return void
 	 */
 	public function testUpdateSettingsOnlyUpdatesKnownKeys(): void {
@@ -146,6 +148,28 @@ class SettingsServiceTest extends TestCase {
 			'unknown_key' => 'should-be-ignored',
 		]);
 	}
+
+	/**
+	 * A key outside the known set is never stored, and a known key is stored under its own name.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-post-settings-with-unknown-keys
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownKeyIsNeverStoredAndAKnownKeyIs(): void {
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$this->service->updateSettings(['malicious_key' => 'evil', 'character_schema' => 'valid-id']);
+
+		$this->assertSame(expected: ['character_schema' => 'valid-id'], actual: $stored);
+	}//end testAnUnknownKeyIsNeverStoredAndAKnownKeyIs()
 
 	/**
 	 * Update settings logs update.

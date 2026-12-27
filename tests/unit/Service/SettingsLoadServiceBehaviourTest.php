@@ -116,6 +116,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 	 * Loading imports the configuration without forcing, at the app version, and records
 	 * the register and each known schema with its source and register.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-first-time-configuration-import
+	 *
 	 * @return void
 	 */
 	public function testLoadingRecordsTheRegisterAndKnownSchemas(): void {
@@ -147,6 +149,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 	/**
 	 * Reloading forces the import, and the fragment signature joins the version.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-force-re-import-overwriting-existing-configuration
+	 *
 	 * @return void
 	 */
 	public function testReloadingForcesWithTheFragmentSignature(): void {
@@ -170,6 +174,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 
 	/**
 	 * Without OpenRegister installed nothing is imported or written.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-import-fails-when-openregister-unavailable
 	 *
 	 * @return void
 	 */

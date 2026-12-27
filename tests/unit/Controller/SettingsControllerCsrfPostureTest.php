@@ -105,6 +105,8 @@ class SettingsControllerCsrfPostureTest extends TestCase {
 	 * /var/www/html/custom_apps rather than this working tree (then the suite
 	 * grades somebody else's file). Both are checked here first.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-csrf-token-not-required
+	 *
 	 * @return void
 	 */
 	public function testTheParserAndTheClassUnderTestAreReal(): void {
