@@ -23,7 +23,7 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Direct API write bypassing the UI is rejected
 
-@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testRejectsCreateWithUnmetPrerequisite (phpunit)
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testRejectsCreateWithUnmetPrerequisite (phpunit): the write is stopped before persistence and the error lists the unmet skill by name. The test drives a create; the scenario's PUT goes through the same listener on the updating event
 
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" does not have "Basic Swordplay"
@@ -58,7 +58,7 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Affordable assignment passes
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetAcceptsAffordable (phpunit)
+@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testXpBudgetAcceptsAffordable (phpunit): an affordable skill validates and the computed budget is what remains. Not asserted: that the persisted character's recalculated XP equals the value the validator computed
 
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
@@ -72,7 +72,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Missing required skill blocks assignment
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testMissingPrerequisiteSkillIsUnmet and tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatScoreEnforced (phpunit)
+@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testMissingPrerequisiteSkillIsUnmet and tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatScoreEnforced (phpunit): a missing required skill and a score below the threshold are each reported as unmet, in separate tests. Not asserted: one payload itemising both entries for the same skill
 
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"], requiredScore=5
 - AND character "Page" has no skills and Strength 3
@@ -126,7 +126,7 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: GM override allows an exceptional assignment
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testOverrideMarksAsOverriddenAndValid and tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideAcceptedFromGm (phpunit)
+@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testOverrideMarksAsOverriddenAndValid and tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideAcceptedFromGm (phpunit): a GM's override with a reason marks the requirement overridden and the write goes through. Not asserted: the stored override entry carrying `overriddenBy` and `overriddenAt`, and the audit trail showing it
 
 - GIVEN character "Chosen One" lacks the prerequisites for skill "Dragon Speech"
 - WHEN a GM assigns "Dragon Speech" with requirementOverrides containing {skill: "dragon-speech", reason: "Plot reward from Summer LARP finale"}
