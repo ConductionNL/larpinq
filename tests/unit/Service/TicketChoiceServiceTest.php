@@ -263,6 +263,8 @@ class TicketChoiceServiceTest extends TestCase {
 	/**
 	 * Anna picks "Player": the registration records the ticket type with a line of EUR 110.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-picks-a-player-ticket
+	 *
 	 * @return void
 	 */
 	public function testAnnaPicksAPlayerTicketAndItsListedPriceIsRecorded(): void {
@@ -290,6 +292,8 @@ class TicketChoiceServiceTest extends TestCase {
 
 	/**
 	 * A client that sends its own price line gets the listed price, on create and on update.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-client-tries-its-own-price
 	 *
 	 * @return void
 	 */
@@ -320,6 +324,8 @@ class TicketChoiceServiceTest extends TestCase {
 	/**
 	 * Outside its sale window a ticket type is refused, and not offered.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-too-late-for-the-early-bird
+	 *
 	 * @return void
 	 */
 	public function testTooLateForTheEarlyBird(): void {
@@ -344,6 +350,8 @@ class TicketChoiceServiceTest extends TestCase {
 
 	/**
 	 * A hidden ticket type needs a valid code; "LANTERN" unlocks "Crew friends" and is recorded.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-crew-friend-uses-the-code
 	 *
 	 * @return void
 	 */
@@ -417,6 +425,8 @@ class TicketChoiceServiceTest extends TestCase {
 	/**
 	 * With all 20 crew places taken, Joris's crew registration is waitlisted although the event has room.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-crew-is-full
+	 *
 	 * @return void
 	 */
 	public function testCrewIsFull(): void {
@@ -454,6 +464,8 @@ class TicketChoiceServiceTest extends TestCase {
 
 	/**
 	 * The kitchen plans: counts per ticket type and option over accepted registrations, no money total.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-the-kitchen-plans
 	 *
 	 * @return void
 	 */
