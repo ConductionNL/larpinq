@@ -210,6 +210,8 @@ class PreferencesControllerContractTest extends TestCase {
 	 * Keys are sanitised and namespaced before they reach IConfig, so a caller
 	 * cannot address a config key outside the `pref_` space.
 	 *
+	 * @spec openspec/specs/preferences-api/spec.md#scenario-key-is-sanitized
+	 *
 	 * @return void
 	 */
 	public function testGetPreferenceNamespacesAndSanitisesTheKey(): void {
