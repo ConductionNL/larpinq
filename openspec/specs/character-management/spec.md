@@ -168,6 +168,15 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - AND saves the character
 - THEN the character MUST be updated with the new currency values
 
+#### Scenario: Negative currency is refused
+
+- GIVEN a character with gold=5
+- WHEN the game master saves it with gold=-1
+- THEN the save MUST be refused with a validation error naming gold
+- AND the stored value MUST stay 5
+
+@e2e exclude Refusal is OpenRegister's schema validation of `minimum: 0` on gold, silver and copper; tests/vitest/characterCurrencyMinimum.spec.js pins the minimum, and no browser surface adds to it.
+
 #### Scenario: View currency on character sheet
 
 - GIVEN character "Sir Lancelot" has gold=5, silver=12, copper=30
