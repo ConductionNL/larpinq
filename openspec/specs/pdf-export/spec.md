@@ -463,6 +463,8 @@ GM-group members only, as presentation over the server check.
 
 #### Scenario: Non-GM does not see the action
 
+@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testRunsheetAccessRefusesPlayers (phpunit): a player gets `allowed: false` from the run-sheet access answer, and tests/vitest/runsheetDownload.spec.js 'opens the dialog from the event page, shown when the run-sheet access answer allows it' (vitest): the Download run sheet action is shown only when that answer is true. testReturns403ForNonGm keeps the server refusing the download itself.
+
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
 - THEN the "Download run-sheet" action MUST NOT be offered
@@ -520,6 +522,8 @@ modal pattern and graceful degradation as the character sheet.
 | RUN-022 | When no runsheet-category template exists, the modal MUST explain this and point to DocuDesk template management instead of failing | MUST | Planned |
 
 #### Scenario: DocuDesk absent degrades gracefully
+
+@e2e exclude partly covered by tests/unit/Controller/EventsControllerTest.php::testReturns424WhenDocuDeskAbsent (phpunit): a game master's direct download answers 424 when DocuDesk is absent. The hiding half is not met by the code: the action's `visibleWhen` reads only the run-sheet access answer, which depends on the game master group and not on DocuDesk.
 
 - GIVEN DocuDesk is not enabled
 - WHEN a GM opens the event detail page

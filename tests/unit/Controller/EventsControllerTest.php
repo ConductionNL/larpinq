@@ -120,6 +120,8 @@ class EventsControllerTest extends TestCase {
 	/**
 	 * Returns424 when docu desk absent.
 	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-docudesk-absent-degrades-gracefully
+	 *
 	 * @return void
 	 */
 	public function testReturns424WhenDocuDeskAbsent(): void {
@@ -339,6 +341,8 @@ class EventsControllerTest extends TestCase {
 
 	/**
 	 * A player gets no action.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-gm-does-not-see-the-action
 	 *
 	 * @return void
 	 */
