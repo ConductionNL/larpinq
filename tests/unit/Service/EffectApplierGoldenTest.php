@@ -146,6 +146,8 @@ class EffectApplierGoldenTest extends TestCase {
 	 * A null between two valid effect ids is skipped and both valid effects apply.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-null-effect-reference-handling
 	 */
 	public function testANullBetweenTwoValidEffectsLeavesBothApplied(): void {
 		$lookup = self::lookup();
