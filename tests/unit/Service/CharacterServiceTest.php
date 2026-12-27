@@ -375,6 +375,7 @@ class CharacterServiceTest extends TestCase {
 	 * Skill, item, condition and event effects all count, and the audit lists them in that order.
 	 *
 	 * @spec openspec/specs/character-management/spec.md#scenario-calculate-stats-with-multiple-effect-sources
+	 * @spec openspec/specs/character-management/spec.md#scenario-stat-engine-works-with-any-storage-backend
 	 *
 	 * @return void
 	 */
@@ -403,6 +404,54 @@ class CharacterServiceTest extends TestCase {
 			actual: array_column($result['stats']['hp']['audit'], 'effectId')
 		);
 	}//end testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder()
+
+	/**
+	 * Every entity type is read once, on first use, and kept for the next character.
+	 *
+	 * @return void
+	 */
+	public function testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$asked = [];
+		$fetcher->method('getObjects')->willReturnCallback(
+			function (string $type) use (&$asked): array {
+				$asked[] = $type;
+				return [];
+			}
+		);
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		$service->calculateCharacter(['id' => 'a']);
+		$service->calculateCharacter(['id' => 'b']);
+
+		foreach (['ability', 'condition', 'effect', 'event', 'item', 'skill'] as $type) {
+			self::assertContains(needle: $type, haystack: $asked);
+			self::assertCount(expectedCount: 1, haystack: array_keys($asked, $type, true), message: $type . ' is read once');
+		}
+	}//end testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter()
+
+	/**
+	 * A type that has no register or schema configured stops the calculation with the fetcher's exception.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredTypeStopsTheCalculation(): void {
+		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObjects')->willThrowException(new \RuntimeException('skill is not configured'));
+		$service = new CharacterService(
+			objectFetcher: $fetcher,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			effectApplier: new EffectApplier()
+		);
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'skill is not configured');
+		$service->calculateCharacter(['id' => 'a']);
+	}//end testAnUnconfiguredTypeStopsTheCalculation()
 
 	/**
 	 * Calculate all characters.
