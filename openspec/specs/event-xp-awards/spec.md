@@ -30,6 +30,8 @@ standard OpenRegister object audit trail.
 
 #### Scenario: Award carries the full provenance
 
+@e2e exclude partly covered by tests/unit/Listener/XpAwardProvenanceListenerTest.php::testACreatedAwardGetsTheActingUserAndTheTime (phpunit): an award sent with another user and an old time is stored with the acting user and the time of the write. That the record keeps its event, character, amount and reason is the schema's own storage and is not asserted here.
+
 - GIVEN event "Summer LARP 2026" and participating character "Sir Lancelot"
 - WHEN GM "alice" awards 3 XP with reason "Full attendance"
 - THEN an xpAward MUST be stored with event, character, amount 3, reason "Full attendance"
@@ -43,6 +45,8 @@ standard OpenRegister object audit trail.
 - THEN the write MUST be rejected by schema validation
 
 #### Scenario: Multiple awards per character per event
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects (phpunit): two awards for one character and event both count and each is its own audit entry. That the second write creates a separate record is the register's behaviour, which has no uniqueness rule here.
 
 - GIVEN "Sir Lancelot" already has a 3 XP attendance award for "Summer LARP 2026"
 - WHEN the GM grants an additional 1 XP award with reason "Carried the finale plot"
@@ -61,6 +65,8 @@ the entity-preloading pattern (CHAR-080..082). Existing four-stage
 arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards raise the computed XP
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects and ::testAwardsSumOntoXpAbility (phpunit): the awards sum onto XP and give two xpAward audit entries after the effect entry. The test uses a base of 0 with a +1 effect rather than 3 and 2 with none.
 
 - GIVEN ability "XP" with base 0 and character "Novice" with no XP-affecting effects
 - AND xpAwards of 3 ("Summer LARP") and 2 ("Autumn LARP") for "Novice"
