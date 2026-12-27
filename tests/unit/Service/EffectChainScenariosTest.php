@@ -61,11 +61,13 @@ class EffectChainScenariosTest extends TestCase {
 	public function testARecalculationAfterAModifierChangeUsesTheNewModifier(): void {
 		$skillEffects = ['mana-plus'];
 
-		$before = new EffectRun(abilities: self::mana(), effects: ['mana-plus' => self::effect('mana-plus', 5, 'positive', 'mana')]);
+		$beforeEffects = ['mana-plus' => self::effect(id: 'mana-plus', modifier: 5, modification: 'positive', ability: 'mana')];
+		$before        = new EffectRun(abilities: self::mana(), effects: $beforeEffects);
 		(new EffectApplier())->applyEffects(run: $before, effectIds: $skillEffects);
 		self::assertSame(expected: 5, actual: $before->abilities['mana']['value']);
 
-		$after = new EffectRun(abilities: self::mana(), effects: ['mana-plus' => self::effect('mana-plus', 10, 'positive', 'mana')]);
+		$afterEffects = ['mana-plus' => self::effect(id: 'mana-plus', modifier: 10, modification: 'positive', ability: 'mana')];
+		$after        = new EffectRun(abilities: self::mana(), effects: $afterEffects);
 		(new EffectApplier())->applyEffects(run: $after, effectIds: $skillEffects);
 		self::assertSame(expected: 10, actual: $after->abilities['mana']['value']);
 	}//end testARecalculationAfterAModifierChangeUsesTheNewModifier()
@@ -79,8 +81,8 @@ class EffectChainScenariosTest extends TestCase {
 	 */
 	public function testARemovedSkillEffectNoLongerContributes(): void {
 		$effects   = [
-			'heal-1' => self::effect('heal-1', 4, 'positive', 'health'),
-			'heal-2' => self::effect('heal-2', 6, 'positive', 'mana'),
+			'heal-1' => self::effect(id: 'heal-1', modifier: 4, modification: 'positive', ability: 'health'),
+			'heal-2' => self::effect(id: 'heal-2', modifier: 6, modification: 'positive', ability: 'mana'),
 		];
 		$abilities = [
 			'health' => ['name' => 'Health', 'base' => 10, 'value' => 10, 'audit' => []],
@@ -108,10 +110,10 @@ class EffectChainScenariosTest extends TestCase {
 	 */
 	public function testFourSourcesOnOneAbilityAddUpAndAuditInOrder(): void {
 		$effects = [
-			'skill-hp'     => self::effect('skill-hp', 5, 'positive', 'hp'),
-			'item-hp'      => self::effect('item-hp', 3, 'positive', 'hp'),
-			'condition-hp' => self::effect('condition-hp', 2, 'negative', 'hp'),
-			'event-hp'     => self::effect('event-hp', 1, 'positive', 'hp'),
+			'skill-hp'     => self::effect(id: 'skill-hp', modifier: 5, modification: 'positive', ability: 'hp'),
+			'item-hp'      => self::effect(id: 'item-hp', modifier: 3, modification: 'positive', ability: 'hp'),
+			'condition-hp' => self::effect(id: 'condition-hp', modifier: 2, modification: 'negative', ability: 'hp'),
+			'event-hp'     => self::effect(id: 'event-hp', modifier: 1, modification: 'positive', ability: 'hp'),
 		];
 		$run     = new EffectRun(abilities: ['hp' => ['name' => 'HP', 'base' => 20, 'value' => 20, 'audit' => []]], effects: $effects);
 		$applier = new EffectApplier();
@@ -136,7 +138,7 @@ class EffectChainScenariosTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEffectOnAMissingAbilityCreatesItFromZero(): void {
-		$effects = ['ghost' => self::effect('ghost', 3, 'positive', 'deleted-ability-uuid')];
+		$effects = ['ghost' => self::effect(id: 'ghost', modifier: 3, modification: 'positive', ability: 'deleted-ability-uuid')];
 		$run     = new EffectRun(abilities: self::mana(), effects: $effects);
 
 		(new EffectApplier())->applyEffects(run: $run, effectIds: ['ghost']);
