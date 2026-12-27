@@ -99,6 +99,8 @@ class RegisterObjectFetcherTest extends TestCase {
 	/**
 	 * Test that getObjects throws when OpenRegister is not installed.
 	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-openregister-not-installed
+	 *
 	 * @return void
 	 */
 	public function testGetObjectsThrowsWhenOpenRegisterNotInstalled(): void {
@@ -113,6 +115,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObjects throws when the register is not configured.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-register
 	 *
 	 * @return void
 	 */
@@ -141,6 +145,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObjects throws when the schema is not configured.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-schema
 	 *
 	 * @return void
 	 */
@@ -172,6 +178,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObject converts an uppercase object type to lowercase.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-with-case-insensitive-type
 	 *
 	 * @return void
 	 */
