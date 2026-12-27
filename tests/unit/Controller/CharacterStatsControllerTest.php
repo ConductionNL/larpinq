@@ -141,6 +141,8 @@ class CharacterStatsControllerTest extends TestCase {
 	/**
 	 * A game master sees why strength is 14.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-game-master-sees-why-strength-is-14
+	 *
 	 * @return void
 	 */
 	public function testStrengthIsFourteenWithBothSources(): void {
@@ -168,6 +170,8 @@ class CharacterStatsControllerTest extends TestCase {
 	/**
 	 * XP 40 earned, 10 spent, 30 left, and left is what the budget check reads.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-game-master-checks-xp-before-a-purchase
+	 *
 	 * @return void
 	 */
 	public function testXpMatchesTheBudgetCheck(): void {
@@ -182,6 +186,8 @@ class CharacterStatsControllerTest extends TestCase {
 
 	/**
 	 * Someone without access gets 404, not the sheet.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-someone-without-access-asks-for-stats
 	 *
 	 * @return void
 	 */
