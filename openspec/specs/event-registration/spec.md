@@ -52,8 +52,6 @@ MUST be accepted.
 
 #### Scenario: A place frees up
 
-@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testLeavingAcceptedRemovesTheCharacterAndPromotesTheOldestWaitlisted (phpunit)
-
 - GIVEN Pieter is first on the waiting list of "Winter Court 2026"
 - WHEN an accepted registration of the event is cancelled
 - THEN Pieter's registration becomes accepted
