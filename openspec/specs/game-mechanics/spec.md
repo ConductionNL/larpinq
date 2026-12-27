@@ -59,7 +59,7 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 - GIVEN ability "Mana" is targeted by 3 effects
 - AND those effects are assigned to skills on characters
 - WHEN "Mana" is deleted
-- THEN the stat engine MUST skip the missing ability during calculation
+- THEN the effects MUST still apply to the missing ability, which starts from zero (as in "Missing ability reference handling")
 - AND no errors MUST be thrown
 - AND the effects MUST still exist but target a non-existent ability
 
