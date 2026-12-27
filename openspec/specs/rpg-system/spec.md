@@ -88,6 +88,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Positive effect application
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterAppliesPositiveSkillEffect (phpunit): a positive effect of 5 on a base of 10 gives 15 with one audit entry old 10, new 15. The test uses Strength rather than HP, and its audit entry names the effect by id and name instead of holding the whole effect.
+
 - GIVEN ability "HP" with base 20
 - AND effect "Vitality Boost" with modifier 5, modification "positive", abilities ["hp-uuid"]
 - WHEN the effect is applied to a character's stats
@@ -95,6 +97,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 - AND audit MUST record `{old: 20, new: 25, effect: {name: "Vitality Boost", ...}}`
 
 #### Scenario: Negative effect application
+
+@e2e exclude partly covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterAppliesNegativeEffect (phpunit): a negative effect of 3 on HP 20 gives 17, applied through a condition. The audit entry of old 20, new 17 is not asserted in that test.
 
 - GIVEN ability "HP" with base 20
 - AND effect "Poison" with modifier 3, modification "negative", abilities ["hp-uuid"]
@@ -260,6 +264,8 @@ Conditions represent positive or negative states applied to characters during ga
 
 #### Scenario: Condition with negative effects
 
+@e2e exclude partly covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterAppliesNegativeEffect (phpunit): a condition whose effect is negative lowers HP when it is on a character (by 3, not 2). Creating the condition through the form is not driven.
+
 - GIVEN effect "-2 HP (Curse)" exists
 - WHEN creating condition "Vampiric Demeanor" with effects=["curse-effect"]
 - THEN when assigned to a character, HP MUST decrease by 2
@@ -306,6 +312,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: Full stat calculation with all entity types
 
+@e2e exclude partly covered by tests/unit/Service/CharacterStatStagesTest.php::testSkillItemAndConditionEffectsChainOnOneStat (phpunit): a skill +5, an item +3 and a condition -2 on HP 20 give 26 with audit entries in that order (old 20, 25, 28 and new 25, 28, 26), and ::testSkillEffectEventEffectAndAwardCombineInOrder covers the event stage and the awards on top. The four stages in one case, giving 27, are not asserted together.
+
 - GIVEN ability "HP" (base 20)
 - AND character has: skill with effect +5 HP, item with effect +3 HP, condition with effect -2 HP, event with effect +1 HP
 - WHEN stats are calculated
@@ -318,6 +326,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: Character with no associations
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterInitializesAbilityScores (phpunit): a character with no skills, items, conditions or events gets every ability at its base value with an empty audit.
+
 - GIVEN abilities "Strength" (base 10) and "Mana" (base 5)
 - AND a character with no skills, items, conditions, or events
 - WHEN stats are calculated
@@ -326,6 +336,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: Character with missing entity reference
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterSkipsOrphanedEntityReferences (phpunit): a character referencing a skill and an item that do not exist is calculated without error and keeps its base value.
+
 - GIVEN character has skills=["valid-skill-uuid", "deleted-skill-uuid"]
 - AND "deleted-skill-uuid" is not in the preloaded skills map
 - WHEN `applyEntityEffects()` processes the skills
@@ -333,6 +345,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 - AND "deleted-skill-uuid" MUST be skipped (entity lookup returns null)
 
 #### Scenario: XP awards applied as the fifth stage
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testAwardsSumOntoXpAbility, ::testAuditEntriesRecordedInOrder and ::testSkillEffectEventEffectAndAwardCombineInOrder (phpunit): awards sum onto the XP ability, each is an audit entry of type xpAward with its old and new value, and they come after the event effect. That other abilities are unaffected by awards is not asserted by name.
 
 - GIVEN ability "XP" (base 0)
 - AND character has an event effect "+2 XP" and xpAwards of 3 and 1
