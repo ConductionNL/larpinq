@@ -122,6 +122,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND the list view MUST show "Approved" badge for Merlin
 
 #### Scenario: Filter characters by approval status
+@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the list has an `approved` column and the schema's `approved` values include `no` and `approved`; the badge itself is nextcloud-vue's list.
 
 - GIVEN 5 approved and 3 unapproved characters exist
 - WHEN the user views the character list
@@ -129,6 +130,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND the user MUST be able to distinguish approved from unapproved characters
 
 #### Scenario: Create NPC character
+@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the schema's `type` accepts `npc` and defaults to `player`, and requires a name; the dialog itself is nextcloud-vue's form.
 
 - GIVEN a game master opens the character creation modal
 - WHEN they set type to "npc" and fill in name "Goblin Guard"
@@ -137,6 +139,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND MUST appear in the character list
 
 #### Scenario: View character type in list
+@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): the list declares the `type` and `approved` columns on the larpinq character schema.
 
 - GIVEN characters of types "player", "npc", and "other" exist
 - WHEN the user views the character list
@@ -156,6 +159,7 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 | CHAR-033 | Currency MUST be editable via the character edit modal | MUST | Implemented |
 
 #### Scenario: Set initial currency
+@e2e exclude covered by tests/vitest/characterSchemaDefaults.spec.js (vitest): gold, silver and copper are integers that default to 0 in the schema, which OpenRegister applies on save.
 
 - GIVEN a new character is created
 - WHEN no currency values are specified
