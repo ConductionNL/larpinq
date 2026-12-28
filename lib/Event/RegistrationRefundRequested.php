@@ -38,6 +38,7 @@ class RegistrationRefundRequested extends RegistrationSettlementRequested {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return 'refund';
 	}//end getKind()

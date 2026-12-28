@@ -159,6 +159,7 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 *
 	 * @spec openspec/specs/setting-management/spec.md
 	 */
+	#[\Override]
 	public function preview(string $worldId): array {
 		$world = $this->readWorld(worldId: $worldId);
 		return ['world' => $world, 'counts' => $this->counts(objects: $this->readRules(worldId: $worldId))];
@@ -181,6 +182,7 @@ class WorldCopyService implements WorldCopyServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WorldCopyNames holds pure rules.
 	 */
+	#[\Override]
 	public function copy(string $worldId, string $name): array {
 		$name = WorldCopyNames::valid(name: $name);
 		$world = $this->readWorld(worldId: $worldId);

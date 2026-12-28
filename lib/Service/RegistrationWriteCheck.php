@@ -64,6 +64,7 @@ class RegistrationWriteCheck implements RegistrationWriteCheckInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function check(array $new, ?array $stored): array {
 		$refusal = $this->characterRefusal(new: $new, stored: $stored);
 		if ($refusal !== null) {

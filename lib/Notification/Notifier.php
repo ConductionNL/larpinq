@@ -56,6 +56,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-participants-who-were-there-are-invited-once-req-eps-002
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -67,6 +68,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-participants-who-were-there-are-invited-once-req-eps-002
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Larpinq');
 	}//end getName()
@@ -85,6 +87,7 @@ class Notifier implements INotifier {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FeedbackDelivery::subjectText() is a pure text helper.
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		$subject = $this->ownSubject(notification: $notification);
 		$l      = $this->l10nFactory->get(AppIdentity::APP_ID, $languageCode);

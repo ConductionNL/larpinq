@@ -76,6 +76,7 @@ class CharacterStatusListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		[$entity, $old] = $this->entitiesOf(event: $event);
 		if ($entity === null) {

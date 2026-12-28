@@ -98,6 +98,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 *
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
+	#[\Override]
 	public function checkFaction(array $faction, string $userId): ?array {
 		if (($faction['kind'] ?? 'group') !== 'group') {
 			return $this->refuse(code: 'faction_game_masters_only');
@@ -142,6 +143,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 *
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
+	#[\Override]
 	public function checkMembership(array $membership, ?array $old, string $userId): ?array {
 		$moved = $this->movedRefusal(membership: $membership, old: $old);
 		if ($moved !== null) {
@@ -260,6 +262,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 *
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
+	#[\Override]
 	public function checkRelationship(array $relationship, string $userId): ?array {
 		if (($relationship['knownTo'] ?? 'gamemasters') !== 'owners') {
 			return $this->refuse(code: 'relationship_game_masters_only');
@@ -283,6 +286,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 *
 	 * @spec openspec/specs/character-builds/spec.md
 	 */
+	#[\Override]
 	public function checkBuild(array $build, ?array $old, string $userId): ?array {
 		if ($old !== null && $this->idOf(value: ($build['character'] ?? null)) !== $this->idOf(value: ($old['character'] ?? null))) {
 			return $this->refuse(code: 'build_moved');
@@ -310,6 +314,7 @@ class CharacterConnectionGuard implements CharacterConnectionGuardInterface {
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 * @spec openspec/specs/events-players/spec.md
 	 */
+	#[\Override]
 	public function owns(string $objectType, mixed $id, string $userId): bool {
 		$field = (self::OWNER_FIELDS[$objectType] ?? '');
 

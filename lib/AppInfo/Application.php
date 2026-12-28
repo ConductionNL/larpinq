@@ -123,6 +123,7 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-2
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-3
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		// ADR-040 load-order prelude — MUST come before every class_exists()
 		// probe below.
@@ -309,6 +310,7 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-4
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-5
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		// Register/schema initialization is handled by the repair step.
 		// See lib/Repair/InitializeRegister.php.

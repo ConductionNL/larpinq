@@ -101,6 +101,7 @@ class FormSubmissionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$payload = $this->submittedPayload(event: $event);
 		$formId = self::formIdOf(payload: $payload);
