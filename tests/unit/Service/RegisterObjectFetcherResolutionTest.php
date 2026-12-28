@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use OCA\Larpinq\Tests\Unit\Support\OpenRegisterMapperDouble;
+use OCA\Larpinq\Tests\Unit\Support\OpenRegisterObjectServiceDouble;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -21,6 +23,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../Support/ServiceDoubles.php';
 
 class RegisterObjectFetcherResolutionTest extends TestCase {
 	private const UUID = '00000000-0000-0000-0000-0000000000aa';
@@ -39,10 +43,10 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => match ($key) {
 				'character_register' => 'reg-123',
@@ -51,12 +55,12 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 			}
 		);
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->service = new RegisterObjectFetcher(
 			container: $this->container,
 			appManager: $appManager,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -68,7 +72,7 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	 * @return object The mapper double.
 	 */
 	private function mapperAnswering(mixed $answer): object {
-		$mapper = $this->getMockBuilder(className: \stdClass::class)->addMethods(['find', 'findAll'])->getMock();
+		$mapper = $this->createMock(type: OpenRegisterMapperDouble::class);
 		if ($answer instanceof \Throwable) {
 			$mapper->method('find')->willThrowException($answer);
 			return $mapper;
@@ -87,7 +91,7 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	 * @return MockObject The ObjectService double.
 	 */
 	private function objectServiceHolding(object $mapper): MockObject {
-		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService = $this->createMock(type: OpenRegisterObjectServiceDouble::class);
 		$objectService->method('getMapper')->willReturn($mapper);
 
 		return $objectService;
@@ -101,7 +105,7 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema(): void {
-		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService = $this->createMock(type: OpenRegisterObjectServiceDouble::class);
 		$objectService->expects($this->once())->method('getMapper')->with('reg-123', 'sch-456')
 			->willReturn($this->mapperAnswering(['id' => self::UUID]));
 		$this->container->method('get')->willReturn($objectService);
@@ -146,7 +150,7 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectIsFoundByItsPlainId(): void {
-		$mapper = $this->getMockBuilder(className: \stdClass::class)->addMethods(['find'])->getMock();
+		$mapper = $this->createMock(type: OpenRegisterMapperDouble::class);
 		$mapper->expects($this->once())->method('find')->with(self::UUID)->willReturn(['id' => self::UUID, 'name' => 'Lancelot']);
 		$this->container->method('get')->willReturn($this->objectServiceHolding($mapper));
 
