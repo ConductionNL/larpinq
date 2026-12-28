@@ -32,6 +32,8 @@ class CreateStaffRoleGroupsTest extends TestCase {
 	 * On a fresh install the four groups are created, and no game master group.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-fresh-install
 	 */
 	public function testAFreshInstallGetsTheFourGroups(): void {
 		$created = [];
