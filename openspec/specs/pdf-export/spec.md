@@ -335,6 +335,8 @@ whether the character id exists.
 
 #### Scenario: Owner downloads their own character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
+
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "alice" is authenticated and is neither admin nor in `gamemasters`
 - AND DocuDesk is installed
@@ -342,6 +344,8 @@ whether the character id exists.
 - THEN the PDF MUST be generated and returned as a `DataDownloadResponse`
 
 #### Scenario: Non-owner player is denied without id disclosure
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAnotherPlayerIsDeniedForAnExistingCharacter and tests/unit/Controller/CharacterSheetAccessTest.php::testAnotherPlayerGetsTheSameAnswerForAMissingCharacter (phpunit)
 
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "bob" is authenticated and is neither admin nor in `gamemasters`
@@ -351,11 +355,15 @@ whether the character id exists.
 
 #### Scenario: GM-group member downloads any character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAGameMasterGetsTheSheetWithTheGmPrivateNotes (phpunit)
+
 - GIVEN user "gm-carol" is a member of the `gamemasters` group and is not an NC admin
 - WHEN "gm-carol" requests the character sheet download for any character
 - THEN the PDF MUST be generated and returned
 
 #### Scenario: Character without ownerUid grants no player access
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testACharacterWithoutAnOwnerGrantsNoPlayerAccess (phpunit)
 
 - GIVEN a character whose `ownerUid` is empty or absent
 - AND an authenticated non-admin, non-GM user
