@@ -889,9 +889,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	private function wireMapper(object $mapper, string $objectType): MockObject {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$objectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$objectService->method('getMapper')->willReturn($mapper);
 
 		$this->container->method('get')->willReturn($objectService);
@@ -915,9 +913,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * @return MockObject The mapper.
 	 */
 	private function mapperDouble(): MockObject {
-		return $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['find', 'findAll'])
-			->getMock();
+		return $this->createMock(OpenRegisterMapperDouble::class);
 	}//end mapperDouble()
 
 	/**
@@ -950,7 +946,7 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 		$this->config->method('getValueString')->willReturn('x');
 
-		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$objectService->method('getMapper')->willReturn($mapper);
 		$this->container->expects($this->once())
 			->method('get')
@@ -973,7 +969,7 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 		$this->config->method('getValueString')->willReturn('x');
 
-		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$objectService->method('getMapper')->willReturn($mapper);
 		$this->container->expects($this->exactly(count: 2))->method('get')->willReturn($objectService);
 
