@@ -290,6 +290,8 @@ class EventMessageServiceTest extends TestCase {
 	 * Scenario "A player with no address": three accepted players, one without
 	 * an address, give 2 recipients and 1 without an address.
 	 *
+	 * @spec openspec/specs/event-messages/spec.md#scenario-a-player-with-no-address
+	 *
 	 * @return void
 	 */
 	public function testThePreviewCountsAcceptedPlayersAndListsTheOneWithoutAnAddress(): void {
@@ -411,6 +413,8 @@ class EventMessageServiceTest extends TestCase {
 	 * Scenario "Sending": each recipient gets one mail addressed to them only,
 	 * with the event's name and date filled in, and the message shows 2 sent,
 	 * 0 failed.
+	 *
+	 * @spec openspec/specs/event-messages/spec.md#scenario-sending
 	 *
 	 * @return void
 	 */
