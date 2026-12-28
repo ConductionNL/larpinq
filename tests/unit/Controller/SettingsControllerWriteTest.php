@@ -80,22 +80,22 @@ class SettingsControllerWriteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
 		$this->controller = new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			appManager: $appManager,
 			settingsService: $this->settingsService,
-			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $this->createMock(IGroupManager::class)),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 	}//end setUp()

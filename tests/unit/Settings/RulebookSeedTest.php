@@ -148,7 +148,7 @@ class RulebookSeedTest extends TestCase {
 				$this->assertSame(expected: $schema, actual: $objects[$slug]['@self']['schema'], message: $value);
 			}
 		);
-		$this->assertGreaterThanOrEqual(expected: 20, actual: $refs);
+		$this->assertGreaterThanOrEqual(20, actual: $refs);
 	}//end testEveryReferenceNamesASeededObjectOfThatSchema()
 
 	public function testTheSeedValidatesAgainstTheMergedSchemas(): void {

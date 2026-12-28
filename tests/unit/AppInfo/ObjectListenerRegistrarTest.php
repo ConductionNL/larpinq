@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Tests\Unit\AppInfo;
 
+use OCA\Larpinq\AppInfo\Application;
 use OCA\Larpinq\AppInfo\ObjectListenerRegistrar;
 use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
@@ -31,17 +32,16 @@ use OCA\Larpinq\Listener\RegistrationListener;
 use OCA\Larpinq\Listener\SignupFormBindingListener;
 use OCA\Larpinq\Listener\UniqueHolderListener;
 use OCA\Larpinq\Listener\XpAwardProvenanceListener;
-use OCA\Larpinq\AppInfo\Application;
 use OCA\Larpinq\Mcp\LarpinqScannableServices;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The OpenRegister and Forms event stubs are on the test autoloader, so every
  * guarded block registers.
- *
- * @covers \OCA\Larpinq\AppInfo\ObjectListenerRegistrar
  */
+#[CoversClass(ObjectListenerRegistrar::class)]
 class ObjectListenerRegistrarTest extends TestCase {
 
 	private const CREATING = 'OCA\OpenRegister\Event\ObjectCreatingEvent';
@@ -57,7 +57,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	private function registrations(): array {
 		require_once __DIR__ . '/fixtures/openregister-events.php';
 		$pairs = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = [$event, $listener];
@@ -149,7 +149,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheMcpToolListingIsAliased(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

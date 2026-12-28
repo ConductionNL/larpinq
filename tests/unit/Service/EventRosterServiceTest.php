@@ -18,15 +18,16 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\EventRosterService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A failing save or character read answers null / false.
- *
- * @covers \OCA\Larpinq\Service\EventRosterService
- * @uses   \OCA\Larpinq\Service\AttendanceTransition
  */
+#[CoversClass(EventRosterService::class)]
+#[UsesClass(\OCA\Larpinq\Service\AttendanceTransition::class)]
 class EventRosterServiceTest extends TestCase {
 
 	private const EVENT = '11111111-1111-4111-8111-111111111111';
@@ -39,7 +40,7 @@ class EventRosterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordAttendanceAnswersNullWhenTheSaveFails(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturn([]);
 		$fetcher->expects($this->once())->method('saveObject')
 			->with('attendance', $this->callback(
@@ -58,7 +59,7 @@ class EventRosterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCharacterIsNotAParticipant(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())->method('getObject')
 			->with('character', self::CHARACTER)
 			->willThrowException(new RuntimeException(message: 'not found'));

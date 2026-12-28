@@ -34,14 +34,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The character sheet download, case by case.
- *
- * @covers \OCA\Larpinq\Controller\CharactersController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
  */
+#[CoversClass(CharactersController::class)]
+#[UsesClass(CallerAccess::class)]
 class CharactersPdfGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/characters-pdf.golden.json';
@@ -121,11 +122,11 @@ class CharactersPdfGoldenTest extends TestCase {
 		$calls = [];
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->fetcher(case: $case, calls: $calls),
 			pdfRenderer: $this->renderer(case: $case, calls: $calls),
 			callerAccess: $this->callerAccess(uid: $case['uid']),
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class)
+			requirementService: $this->createMock(SkillRequirementService::class)
 		);
 
 		$response = $controller->downloadPdf(id: 'c1', template: $case['template']);
@@ -151,7 +152,7 @@ class CharactersPdfGoldenTest extends TestCase {
 	 * @return RegisterObjectFetcher The double.
 	 */
 	private function fetcher(array $case, array &$calls): RegisterObjectFetcher {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(
 			function (string $objectType, string $id) use ($case, &$calls): array {
 				$calls[] = ['getObject', $objectType, $id];
@@ -179,7 +180,7 @@ class CharactersPdfGoldenTest extends TestCase {
 	 * @return DocuDeskPdfRenderer The double.
 	 */
 	private function renderer(array $case, array &$calls): DocuDeskPdfRenderer {
-		$renderer = $this->createMock(originalClassName: DocuDeskPdfRenderer::class);
+		$renderer = $this->createMock(DocuDeskPdfRenderer::class);
 		$renderer->method('normaliseTemplateId')->willReturnCallback(
 			function (string $template) use (&$calls): ?string {
 				$calls[] = ['normaliseTemplateId', $template];
@@ -220,15 +221,15 @@ class CharactersPdfGoldenTest extends TestCase {
 	 * @return CallerAccess The caller access.
 	 */
 	private function callerAccess(?string $uid): CallerAccess {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $who): bool => $who === 'admin1');
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $who, string $group): bool => $who === 'gm1' && $group === 'gamemasters'

@@ -27,6 +27,8 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\EffectApplier;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Random\Engine\Mt19937;
@@ -34,10 +36,9 @@ use Random\Randomizer;
 
 /**
  * Pins the stats calculateCharacter() produces.
- *
- * @covers \OCA\Larpinq\Service\CharacterService
- * @uses   \OCA\Larpinq\Service\EffectApplier
  */
+#[CoversClass(CharacterService::class)]
+#[UsesClass(EffectApplier::class)]
 class CharacterServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/character-service.golden.json';
@@ -103,14 +104,14 @@ class CharacterServiceGoldenTest extends TestCase {
 	 * @return CharacterService
 	 */
 	private function serviceFor(array $data): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => $data[$type] ?? []
 		);
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}//end serviceFor()

@@ -17,11 +17,10 @@ namespace OCA\Larpinq\Tests\Unit\Listener;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Listener\WriteStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Larpinq\Listener\WriteStamp
- */
+#[CoversClass(WriteStamp::class)]
 class WriteStampTest extends TestCase {
 
 	/**
@@ -38,8 +37,8 @@ class WriteStampTest extends TestCase {
 		$this->assertSame(expected: 'joris', actual: $stamp['reviewedBy']);
 		$at = DateTimeImmutable::createFromFormat(format: DateTimeInterface::ATOM, datetime: $stamp['reviewedAt']);
 		$this->assertNotFalse(condition: $at);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $at->getTimestamp());
-		$this->assertLessThanOrEqual(expected: $after, actual: $at->getTimestamp());
+		$this->assertGreaterThanOrEqual($before, actual: $at->getTimestamp());
+		$this->assertLessThanOrEqual($after, actual: $at->getTimestamp());
 	}
 
 	/**

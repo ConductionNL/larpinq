@@ -206,7 +206,7 @@ class TicketChoicesFragmentTest extends TestCase {
 
 		// ADR-111 rule 1 (gate-101): at least three demo objects per schema.
 		foreach ($seen as $slug => $count) {
-			$this->assertGreaterThanOrEqual(expected: 3, actual: $count, message: "three or more {$slug} seeds");
+			$this->assertGreaterThanOrEqual(3, actual: $count, message: "three or more {$slug} seeds");
 		}
 	}//end testTheSeedsValidate()
 

@@ -13,14 +13,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CharacterConnectionGuard;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Larpinq\Service\CharacterConnectionGuard
  *
  * @spec openspec/specs/character-connections/spec.md#requirement-players-run-their-own-groups-req-cfr-003
  */
+#[CoversClass(CharacterConnectionGuard::class)]
 class CharacterConnectionGuardTest extends TestCase {
 
 	private const MISSING = '00000000-0000-4000-8000-0000000000d1';
@@ -31,7 +32,7 @@ class CharacterConnectionGuardTest extends TestCase {
 	 * @return CharacterConnectionGuard The guard.
 	 */
 	private function guard(): CharacterConnectionGuard {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())->method('getObject')
 			->with('character', self::MISSING)
 			->willThrowException(new RuntimeException(message: 'not found'));

@@ -25,15 +25,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Larpinq\Service\CheckinByCode
- * @covers \OCA\Larpinq\Service\CheckinCode
- * @covers \OCA\Larpinq\Controller\EventsController::checkinByCode
- * @uses \OCA\Larpinq\Controller\CallerAccess
- */
+#[CoversClass(CheckinByCode::class)]
+#[CoversClass(CheckinCode::class)]
+#[CoversMethod(EventsController::class, 'checkinByCode')]
+#[UsesClass(CallerAccess::class)]
 class CheckinByCodeTest extends TestCase {
 
 	private const EVENT = '11111111-1111-4111-8111-111111111111';

@@ -45,7 +45,7 @@ class ApplicationStoreRouteTest extends TestCase {
 		require_once __DIR__ . '/fixtures/openregister-apphost-bootstrap.php';
 
 		$services = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')
 			->willReturnCallback(
 				static function (string $name) use (&$services): void {

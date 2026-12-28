@@ -23,15 +23,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\DemoDataService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The shipped dataset, case by case.
- *
- * @covers \OCA\Larpinq\Service\DemoDataService
  */
+#[CoversClass(DemoDataService::class)]
 class DemoDataGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/demo-data.golden.json';
@@ -140,7 +140,7 @@ class DemoDataGoldenTest extends TestCase {
 	 * @return DemoDataService The service.
 	 */
 	private function service(array $case, string $app, \ArrayObject $log): DemoDataService {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($app);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 		$appManager->method('getInstalledApps')->willReturn($case['apps']);
@@ -177,10 +177,10 @@ class DemoDataGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context = []) use ($log): void {
 				$logs = $log['logs'];

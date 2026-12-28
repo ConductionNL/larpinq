@@ -19,15 +19,16 @@ namespace OCA\Larpinq\Tests\Unit\Settings;
 
 use OCA\Larpinq\Service\ConfigFileLoaderService;
 use OCA\Larpinq\Service\EventCareRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The register as OpenRegister imports it, monolith plus fragments.
- *
- * @covers \OCA\Larpinq\Service\ConfigFileLoaderService
- * @uses \OCA\Larpinq\Service\EventCareRecords
  */
+#[CoversClass(ConfigFileLoaderService::class)]
+#[UsesClass(EventCareRecords::class)]
 class CareDetailsFragmentTest extends TestCase {
 
 	/**

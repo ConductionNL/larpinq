@@ -40,9 +40,9 @@ class StaffInviteLinkTest extends TestCase {
 	 * @return void
 	 */
 	public function testUrl(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->with('larpinq.dashboard.page')->willReturn('https://cloud.example/apps/larpinq/');
-		$link = new StaffInviteLink(urlGenerator: $urls, lockingProvider: $this->createMock(originalClassName: ILockingProvider::class));
+		$link = new StaffInviteLink(urlGenerator: $urls, lockingProvider: $this->createMock(ILockingProvider::class));
 
 		$this->assertSame(expected: 'https://cloud.example/apps/larpinq/staff-invite/' . self::CODE, actual: $link->url(token: self::CODE));
 	}//end testUrl()
@@ -56,19 +56,19 @@ class StaffInviteLinkTest extends TestCase {
 		$key = 'larpinq/staff-invite/' . substr(hash('sha256', self::CODE), 0, 40);
 		$this->assertSame(expected: $key, actual: StaffInviteLink::lockKey(token: self::CODE));
 		// oc_file_locks.key is a varchar(64): a longer key fails every redeem on the database locking provider.
-		$this->assertLessThanOrEqual(expected: 64, actual: strlen($key));
+		$this->assertLessThanOrEqual(64, actual: strlen($key));
 		$this->assertStringNotContainsString(needle: self::CODE, haystack: $key);
 
-		$locks = $this->createMock(originalClassName: ILockingProvider::class);
+		$locks = $this->createMock(ILockingProvider::class);
 		$locks->expects($this->once())->method('acquireLock')->with($key, ILockingProvider::LOCK_EXCLUSIVE);
 		$locks->expects($this->once())->method('releaseLock')->with($key, ILockingProvider::LOCK_EXCLUSIVE);
-		$link = new StaffInviteLink(urlGenerator: $this->createMock(originalClassName: IURLGenerator::class), lockingProvider: $locks);
+		$link = new StaffInviteLink(urlGenerator: $this->createMock(IURLGenerator::class), lockingProvider: $locks);
 		$this->assertTrue(condition: $link->lock(token: self::CODE));
 		$link->unlock(token: self::CODE);
 
-		$held = $this->createMock(originalClassName: ILockingProvider::class);
+		$held = $this->createMock(ILockingProvider::class);
 		$held->method('acquireLock')->willThrowException(new LockedException($key));
-		$busy = new StaffInviteLink(urlGenerator: $this->createMock(originalClassName: IURLGenerator::class), lockingProvider: $held);
+		$busy = new StaffInviteLink(urlGenerator: $this->createMock(IURLGenerator::class), lockingProvider: $held);
 		$this->assertFalse(condition: $busy->lock(token: self::CODE));
 	}//end testLockKeyedByHash()
 }//end class

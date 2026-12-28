@@ -26,11 +26,13 @@ use OCA\Larpinq\Service\UniqueHolderConflictFinder;
 use OCA\Larpinq\Service\UniqueHolderService;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the bounded holder lookup and the conflict listing.
  */
+#[CoversClass(UniqueHolderService::class)]
 class UniqueHolderServiceTest extends TestCase {
 
 	private const CROWN = '11111111-1111-4111-8111-111111111111';
@@ -49,7 +51,7 @@ class UniqueHolderServiceTest extends TestCase {
 	 * @return UniqueHolderService The service.
 	 */
 	private function service(callable $objects, array $byId = [], array &$calls = []): UniqueHolderService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []) use ($objects, &$calls): array {
 				$calls[] = ['type' => $objectType, 'limit' => $limit, 'offset' => $offset, 'filters' => $filters];
@@ -235,7 +237,7 @@ class UniqueHolderServiceTest extends TestCase {
 	 * @return UniqueHolderService The service.
 	 */
 	private function reader(\Throwable|array $answer): UniqueHolderService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectOfType')->willReturnCallback(
 			function (string $objectType, string $id) use ($answer): array {
 				if ($answer instanceof \Throwable) {
@@ -295,8 +297,6 @@ class UniqueHolderServiceTest extends TestCase {
 
 	/**
 	 * The id comes from `id`, else from `@self.id`; an `@self.id` that is no scalar is no id.
-	 *
-	 * @covers \OCA\Larpinq\Service\UniqueHolderService
 	 *
 	 * @return void
 	 */

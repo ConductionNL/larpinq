@@ -23,14 +23,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\EffectApplier;
 use OCA\Larpinq\Service\EffectRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The effect arithmetic, case by case.
- *
- * @covers \OCA\Larpinq\Service\EffectApplier
- * @uses   \OCA\Larpinq\Service\EffectRun
  */
+#[CoversClass(EffectApplier::class)]
+#[UsesClass(EffectRun::class)]
 class EffectApplierGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/effect-applier.golden.json';

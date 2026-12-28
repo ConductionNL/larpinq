@@ -28,6 +28,8 @@ use OCA\Shillinq\Event\PaymentRefundRequestedEvent;
 use OCA\Shillinq\Event\PaymentSettlementCommandEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use RuntimeException;
 /**
  * Larpinq hands the money of a cancelled registration to shillinq with
  * shillinq's own typed commands, and fails closed without shillinq.
- *
- * @covers \OCA\Larpinq\Service\PaymentSettlementCommand
- * @uses   \OCA\Larpinq\Event\RegistrationSettlementRequested
  */
+#[CoversClass(PaymentSettlementCommand::class)]
+#[UsesClass(RegistrationSettlementRequested::class)]
 class PaymentSettlementCommandTest extends TestCase {
 
 	/** @var IEventDispatcher&MockObject */
@@ -54,8 +55,8 @@ class PaymentSettlementCommandTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
 	/**

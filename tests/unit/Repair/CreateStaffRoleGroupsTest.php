@@ -18,15 +18,15 @@ use OCA\Larpinq\Support\AppIdentity;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The four role groups are created when missing, and nothing else happens.
- *
- * @covers \OCA\Larpinq\Repair\CreateStaffRoleGroups
  */
+#[CoversClass(CreateStaffRoleGroups::class)]
 class CreateStaffRoleGroupsTest extends TestCase {
 	/**
 	 * On a fresh install the four groups are created, and no game master group.
