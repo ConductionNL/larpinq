@@ -324,6 +324,7 @@ class EventsControllerTest extends TestCase {
 	 */
 	public function testRunsheetAccessAllowsGameMasters(): void {
 		$this->asUser(uid: 'joris', isGm: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(true);
 		$response = $this->controller()->runsheetAccess();
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: ['allowed' => true], actual: $response->getData());
@@ -336,7 +337,21 @@ class EventsControllerTest extends TestCase {
 	 */
 	public function testRunsheetAccessAllowsAdministrators(): void {
 		$this->asUser(uid: 'admin', isGm: false, isAdmin: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(true);
 		self::assertSame(expected: ['allowed' => true], actual: $this->controller()->runsheetAccess()->getData());
+	}
+
+	/**
+	 * DocuDesk absent hides the Download run sheet action, even from a game master.
+	 *
+	 * @return void
+	 */
+	public function testRunsheetAccessIsFalseWhenDocuDeskIsAbsent(): void {
+		$this->asUser(uid: 'joris', isGm: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(false);
+		$response = $this->controller()->runsheetAccess();
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: ['allowed' => false], actual: $response->getData());
 	}
 
 	/**
