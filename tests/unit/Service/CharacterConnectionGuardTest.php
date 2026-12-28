@@ -75,4 +75,40 @@ class CharacterConnectionGuardTest extends TestCase {
 			$refusal
 		);
 	}//end testABuildForAnUnreadableCharacterIsRefused()
+
+	/**
+	 * A character is owned by its `ownerUid`, a player by its `userUid`, and by nobody else.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsOwnedByTheUserNamedInItsOwnerField(): void {
+		$fetcher = $this->createStub(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObject')->willReturnCallback(
+			static fn (string $objectType, string $id): array => match ($objectType) {
+				'character' => ['ownerUid' => 'tom'],
+				default     => ['userUid' => 'ann', 'ownerUid' => 'tom'],
+			}
+		);
+		$guard = new CharacterConnectionGuard(objectFetcher: $fetcher);
+
+		$this->assertTrue(condition: $guard->owns(objectType: 'character', id: self::MISSING, userId: 'tom'));
+		$this->assertFalse(condition: $guard->owns(objectType: 'character', id: self::MISSING, userId: 'ann'));
+		$this->assertTrue(condition: $guard->owns(objectType: 'player', id: self::MISSING, userId: 'ann'));
+		$this->assertFalse(condition: $guard->owns(objectType: 'player', id: self::MISSING, userId: 'tom'));
+	}//end testAnObjectIsOwnedByTheUserNamedInItsOwnerField()
+
+	/**
+	 * An empty user, an unknown object type and an unreadable object are nobody's.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUserAnUnknownTypeAndAnUnreadableObjectAreNobodys(): void {
+		$fetcher = $this->createStub(originalClassName: RegisterObjectFetcher::class);
+		$fetcher->method('getObject')->willThrowException(new RuntimeException(message: 'not found'));
+		$guard = new CharacterConnectionGuard(objectFetcher: $fetcher);
+
+		$this->assertFalse(condition: $guard->owns(objectType: 'character', id: self::MISSING, userId: 'tom'));
+		$this->assertFalse(condition: $guard->owns(objectType: 'event', id: self::MISSING, userId: 'tom'));
+		$this->assertFalse(condition: $guard->owns(objectType: 'character', id: self::MISSING, userId: ''));
+	}//end testAnEmptyUserAnUnknownTypeAndAnUnreadableObjectAreNobodys()
 }//end class
