@@ -152,6 +152,7 @@ describe('admin storage form: lookups', () => {
 })
 
 describe('admin storage form: change handlers', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-cascading-clears
 	it('clears register and schema when a type falls back to internal storage', () => {
 		const self = component({
 			configuration: {
@@ -178,6 +179,7 @@ describe('admin storage form: change handlers', () => {
 		expect(self.configuration.skill.schema).toEqual({ value: '17' })
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-cascading-clears
 	it('drops the schema when the register changes', () => {
 		const self = component({
 			configuration: {
@@ -193,6 +195,7 @@ describe('admin storage form: change handlers', () => {
 })
 
 describe('admin storage form: load', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-panel-loads-then-saves-all-types
 	it('fills the form from the stored configuration', async () => {
 		const calls = mockFetch({
 			ok: true,
@@ -236,6 +239,7 @@ describe('admin storage form: load', () => {
 })
 
 describe('admin storage form: save', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-panel-loads-then-saves-all-types
 	it('posts the payload with the request token and reports success', async () => {
 		const calls = mockFetch({ ok: true, body: {} })
 		const self = component({
@@ -290,6 +294,7 @@ describe('admin storage form: save', () => {
 })
 
 describe('admin storage form: re-import', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-re-import-reports-outcome
 	it('reports success and reloads the settings', async () => {
 		const self = component()
 		self.loadSettings = vi.fn(async () => {})
@@ -301,6 +306,7 @@ describe('admin storage form: re-import', () => {
 		expect(self.loadSettings).toHaveBeenCalledTimes(1)
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-re-import-reports-outcome
 	it('shows the shell error, or a fallback without one', () => {
 		const self = component()
 		self.onReimportError(new Error('Bad file'))
