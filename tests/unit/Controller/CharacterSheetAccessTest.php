@@ -30,6 +30,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -218,4 +219,34 @@ class CharacterSheetAccessTest extends TestCase {
 
 		self::assertCount(expectedCount: 1, haystack: $attributes);
 	}
+
+	/**
+	 * A sheet opened by URL in a new tab carries no CSRF token, so the route skips the check.
+	 *
+	 * @return void
+	 */
+	public function testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess(): void {
+		$method = new \ReflectionMethod(objectOrMethod: CharactersController::class, method: 'downloadPdf');
+		$attributes = $method->getAttributes(name: NoCSRFRequired::class);
+
+		self::assertCount(expectedCount: 1, haystack: $attributes);
+	}//end testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess()
+
+	/**
+	 * The download is a GET route that maps to characters#downloadPdf.
+	 *
+	 * @return void
+	 */
+	public function testTheDownloadRouteIsAGetThatMapsToTheControllerMethod(): void {
+		$routes = require dirname(path: __DIR__, levels: 3).'/appinfo/routes.php';
+		$matches = array_filter(
+			array: $routes['routes'],
+			callback: static fn (array $route): bool => ($route['name'] ?? '') === 'characters#downloadPdf'
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $matches);
+		$route = array_values(array: $matches)[0];
+		self::assertSame(expected: 'GET', actual: $route['verb']);
+		self::assertSame(expected: '/characters/{id}/download/{template}', actual: $route['url']);
+	}//end testTheDownloadRouteIsAGetThatMapsToTheControllerMethod()
 }
