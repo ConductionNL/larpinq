@@ -31,6 +31,7 @@ use OCA\Larpinq\Service\RegistrationChangeRefusedException;
 use OCA\Larpinq\Tests\Unit\Support\PaymentWorld;
 use OCA\Shillinq\Event\PaymentCreditRequestedEvent;
 use OCA\Shillinq\Event\PaymentRefundRequestedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * paid cancellation (REQ-RCT-001, REQ-RCT-002, REQ-RCT-003), with the real
  * registration and payment listeners in the write path.
  */
+#[CoversClass(\OCA\Larpinq\Service\RegistrationChangeService::class)]
 class RegistrationChangeServiceTest extends TestCase {
 
 	private const ANNA_REG = 'e0000000-0000-4000-8000-000000000001';
@@ -213,8 +215,6 @@ class RegistrationChangeServiceTest extends TestCase {
 
 	/**
 	 * A player the booker booked before is added again by id, without a new player.
-	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationChangeService
 	 *
 	 * @return void
 	 */

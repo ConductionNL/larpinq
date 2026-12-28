@@ -31,7 +31,9 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -78,11 +80,10 @@ class UnreadableCharacterEntity extends ObjectEntity {
 
 /**
  * Overrides stay game-master-only when a check throws.
- *
- * @covers \OCA\Larpinq\Listener\CharacterRequirementListener
- * @uses   \OCA\Larpinq\Tests\Unit\Listener\OverrideCharacterEntity
- * @uses   \OCA\Larpinq\Tests\Unit\Listener\UnreadableCharacterEntity
  */
+#[CoversClass(CharacterRequirementListener::class)]
+#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\OverrideCharacterEntity::class)]
+#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\UnreadableCharacterEntity::class)]
 class CharacterOverrideFailsClosedTest extends TestCase {
 
 	private const BASE = ['name' => 'Mirela', 'skills' => ['s1']];
@@ -291,13 +292,13 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 */
 	#[DataProvider('lookalikeSchemas')]
 	public function testALookalikeSchemaIdIsNotACharacter(string $configured, string $written): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', $configured]]);
 		$event = new ObjectUpdatingEvent(
 			new OverrideCharacterEntity($written, self::WITH_OVERRIDE),
 			new OverrideCharacterEntity($written, self::BASE)
 		);
-		$this->listener(config: $config, groups: $this->createMock(originalClassName: IGroupManager::class))->handle(event: $event);
+		$this->listener(config: $config, groups: $this->createMock(IGroupManager::class))->handle(event: $event);
 
 		self::assertFalse(condition: $event->isPropagationStopped());
 		self::assertSame(expected: [], actual: $event->getErrors());
@@ -309,13 +310,13 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExactNumericSchemaIdIsACharacter(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', '17']]);
 		$event = new ObjectUpdatingEvent(
 			new OverrideCharacterEntity('17', self::WITH_OVERRIDE),
 			new OverrideCharacterEntity('17', self::BASE)
 		);
-		$this->listener(config: $config, groups: $this->createMock(originalClassName: IGroupManager::class))->handle(event: $event);
+		$this->listener(config: $config, groups: $this->createMock(IGroupManager::class))->handle(event: $event);
 
 		self::assertTrue(condition: $event->isPropagationStopped());
 		self::assertSame(expected: 'override_forbidden', actual: $event->getErrors()['requirementOverrides'][0]['code'] ?? null);
@@ -328,7 +329,7 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 */
 	public function testAnUnreadableCharacterIsRefusedAndLogged(): void {
 		$event = new ObjectUpdatingEvent(new UnreadableCharacterEntity('char-schema'), new OverrideCharacterEntity('char-schema', self::BASE));
-		$this->listener(config: $this->characterConfig(), groups: $this->createMock(originalClassName: IGroupManager::class))->handle(event: $event);
+		$this->listener(config: $this->characterConfig(), groups: $this->createMock(IGroupManager::class))->handle(event: $event);
 
 		self::assertTrue(condition: $event->isPropagationStopped());
 		self::assertSame(expected: 'override_unverifiable', actual: $event->getErrors()['requirementOverrides'][0]['code'] ?? null);
@@ -341,11 +342,11 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorInTheGameMasterCheckRefusesAndIsLogged(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('gm1');
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willThrowException(new \TypeError('group backend returned garbage'));
 		$event = new ObjectUpdatingEvent(
 			new OverrideCharacterEntity('char-schema', self::WITH_OVERRIDE),
@@ -367,13 +368,13 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 * @return ObjectUpdatingEvent The event after the listener ran.
 	 */
 	private function sendWithThrowingConfig(array $new, array $old = self::BASE): ObjectUpdatingEvent {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willThrowException(new \RuntimeException('config store down'));
 		$event = new ObjectUpdatingEvent(
 			new OverrideCharacterEntity('char-schema', $new),
 			new OverrideCharacterEntity('char-schema', $old)
 		);
-		$this->listener(config: $config, groups: $this->createMock(originalClassName: IGroupManager::class))->handle(event: $event);
+		$this->listener(config: $config, groups: $this->createMock(IGroupManager::class))->handle(event: $event);
 
 		return $event;
 	}//end sendWithThrowingConfig()
@@ -384,7 +385,7 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	private function characterConfig(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', 'char-schema']]);
 
 		return $config;
@@ -400,22 +401,22 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 	 * @return CharacterRequirementListener The listener.
 	 */
 	private function listener(IAppConfig $config, IGroupManager $groups, ?IUserSession $session = null): CharacterRequirementListener {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
 				$this->logged[] = $message;
 			}
 		);
-		$requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$requirements = $this->createMock(SkillRequirementService::class);
 		$requirements->method('validate')->willReturn(['valid' => true]);
 
 		return new CharacterRequirementListener(
 			requirementService: $requirements,
 			config: $config,
-			userSession: ($session ?? $this->createMock(originalClassName: IUserSession::class)),
+			userSession: ($session ?? $this->createMock(IUserSession::class)),
 			groupManager: $groups,
 			logger: $logger,
-			customFields: $this->createMock(originalClassName: CustomFieldGuard::class)
+			customFields: $this->createMock(CustomFieldGuard::class)
 		);
 	}//end listener()
 
@@ -439,31 +440,31 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 		array $new = self::WITH_OVERRIDE,
 		string $schema = 'char-schema',
 	): ObjectUpdatingEvent {
-		$fields = $this->createMock(originalClassName: CustomFieldGuard::class);
+		$fields = $this->createMock(CustomFieldGuard::class);
 		if ($fieldsThrow === true) {
 			$fields->method('check')->willThrowException(new \RuntimeException('field definitions unreadable'));
 		}
 
-		$requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$requirements = $this->createMock(SkillRequirementService::class);
 		if ($validatorThrows === true) {
 			$requirements->method('validate')->willThrowException(new \RuntimeException('validator broke'));
 		} else {
 			$requirements->method('validate')->willReturn(['valid' => true]);
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', 'char-schema']]);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		if ($groupsThrow === true) {
 			$groups->method('isInGroup')->willThrowException(new \RuntimeException('group backend down'));
 		} else {
@@ -477,7 +478,7 @@ class CharacterOverrideFailsClosedTest extends TestCase {
 			config: $config,
 			userSession: $session,
 			groupManager: $groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			customFields: $fields
 		);
 

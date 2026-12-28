@@ -21,14 +21,14 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\RegistrationPlaces;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Place limits per ticket type, per option and for the event as a whole.
- *
- * @covers \OCA\Larpinq\Service\RegistrationPlaces
  */
+#[CoversClass(RegistrationPlaces::class)]
 class RegistrationPlacesTest extends TestCase {
 
 	/** @var RegisterObjectFetcher&MockObject */
@@ -61,7 +61,7 @@ class RegistrationPlacesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $filters, ?int $limit = null): array {
 				$this->reads[] = [$objectType, $filters, $limit];

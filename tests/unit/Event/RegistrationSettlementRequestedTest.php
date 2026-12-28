@@ -23,17 +23,17 @@ use OCA\Larpinq\Event\RegistrationCreditRequested;
 use OCA\Larpinq\Event\RegistrationRefundRequested;
 use OCA\Larpinq\Event\RegistrationSettlementRequested;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refund and credit commands larpinq sends to shillinq, as a listener reads them.
  *
- * @covers \OCA\Larpinq\Event\RegistrationSettlementRequested
- * @covers \OCA\Larpinq\Event\RegistrationRefundRequested
- * @covers \OCA\Larpinq\Event\RegistrationCreditRequested
- *
  * @spec openspec/specs/event-registration/spec.md
  */
+#[CoversClass(RegistrationSettlementRequested::class)]
+#[CoversClass(RegistrationRefundRequested::class)]
+#[CoversClass(RegistrationCreditRequested::class)]
 class RegistrationSettlementRequestedTest extends TestCase {
 
 	private const SUBJECT = ['register' => 'larpinq', 'schema' => 'registration', 'id' => 'reg-1'];

@@ -22,15 +22,16 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ECC-002 and REQ-ECC-003: game masters only.
- *
- * @covers \OCA\Larpinq\Controller\CastingController
- * @uses \OCA\Larpinq\Controller\CallerAccess
  */
+#[CoversClass(CastingController::class)]
+#[UsesClass(CallerAccess::class)]
 class CastingControllerTest extends TestCase {
 
 	private CastingService&MockObject $casting;

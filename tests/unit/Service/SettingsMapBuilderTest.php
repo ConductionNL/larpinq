@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\SettingsMapBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsMapBuilder.
- *
- * @covers \OCA\Larpinq\Service\SettingsMapBuilder
  */
+#[CoversClass(SettingsMapBuilder::class)]
 class SettingsMapBuilderTest extends TestCase {
 
 	/** @var SettingsMapBuilder The builder. */

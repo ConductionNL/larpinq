@@ -28,7 +28,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -50,10 +52,9 @@ class RequirementCharacterEntity extends ObjectEntity {
 
 /**
  * The requirement result decides only when it says so.
- *
- * @covers \OCA\Larpinq\Listener\CharacterRequirementListener
- * @uses   \OCA\Larpinq\Tests\Unit\Listener\RequirementCharacterEntity
  */
+#[CoversClass(CharacterRequirementListener::class)]
+#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\RequirementCharacterEntity::class)]
 class RequirementResultFailsClosedTest extends TestCase {
 
 	/**
@@ -85,19 +86,19 @@ class RequirementResultFailsClosedTest extends TestCase {
 	 */
 	#[DataProvider('results')]
 	public function testOnlyAnExplicitValidResultPasses(array $result, bool $refused): void {
-		$requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$requirements = $this->createMock(SkillRequirementService::class);
 		$requirements->method('validate')->willReturn($result);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', 'char-schema']]);
 
 		$listener = new CharacterRequirementListener(
 			requirementService: $requirements,
 			config: $config,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			customFields: $this->createMock(originalClassName: CustomFieldGuard::class)
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			customFields: $this->createMock(CustomFieldGuard::class)
 		);
 
 		$event = new ObjectUpdatingEvent(

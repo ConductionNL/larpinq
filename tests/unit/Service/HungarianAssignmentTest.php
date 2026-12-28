@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\HungarianAssignment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ECC-002: the minimal-cost assignment on a square matrix.
- *
- * @covers \OCA\Larpinq\Service\HungarianAssignment
  */
+#[CoversClass(HungarianAssignment::class)]
 class HungarianAssignmentTest extends TestCase {
 
 	public function testEveryRowGetsTheCheapestFreeColumn(): void {

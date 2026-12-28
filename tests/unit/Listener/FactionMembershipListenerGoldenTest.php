@@ -33,6 +33,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -54,10 +56,9 @@ class GoldenConnectionEntity extends ObjectEntity {
 
 /**
  * The connection veto, case by case.
- *
- * @covers \OCA\Larpinq\Listener\FactionMembershipListener
- * @uses   \OCA\Larpinq\Tests\Unit\Listener\GoldenConnectionEntity
  */
+#[CoversClass(FactionMembershipListener::class)]
+#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\GoldenConnectionEntity::class)]
 class FactionMembershipListenerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/faction-membership-listener.golden.json';
@@ -153,7 +154,7 @@ class FactionMembershipListenerGoldenTest extends TestCase {
 	private function outcome(array $case): array {
 		$trace = ['guard' => [], 'groupChecks' => [], 'loggedErrors' => 0];
 
-		$guard = $this->createMock(originalClassName: CharacterConnectionGuard::class);
+		$guard = $this->createMock(CharacterConnectionGuard::class);
 		foreach (['checkFaction', 'checkMembership', 'checkRelationship', 'checkBuild'] as $method) {
 			$guard->method($method)->willReturnCallback(
 				function (...$args) use ($method, $case, &$trace): ?array {
@@ -167,7 +168,7 @@ class FactionMembershipListenerGoldenTest extends TestCase {
 			);
 		}
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$map = [];
 		foreach (self::SCHEMAS as $kind => $schema) {
 			if ($kind === $case['unconfigured']) {
@@ -179,16 +180,16 @@ class FactionMembershipListenerGoldenTest extends TestCase {
 
 		$config->method('getValueString')->willReturnMap($map);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($case['uid'] !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($case['uid']);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(
 			function (string $uid) use (&$trace): bool {
 				$trace['groupChecks'][] = $uid.'@admin';
@@ -202,7 +203,7 @@ class FactionMembershipListenerGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function () use (&$trace): void {
 				$trace['loggedErrors']++;

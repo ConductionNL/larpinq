@@ -116,7 +116,7 @@ class CharacterBuildsControllerTest extends TestCase {
 	 * @return CharacterBuildsController The controller.
 	 */
 	private function controller(bool $gameMaster = false): CharacterBuildsController {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObject')->willReturnCallback(
 			function (string $type, string $id): array {
 				if (isset($this->readable[$id]) === false) {
@@ -153,7 +153,7 @@ class CharacterBuildsControllerTest extends TestCase {
 		$this->fetcher->expects($this->never())->method('saveObject');
 		$this->fetcher->expects($this->never())->method('deleteObject');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$engine = new CharacterService(objectFetcher: $this->fetcher, logger: $logger, effectApplier: new EffectApplier());
 		$this->requirements = new SkillRequirementService(
 			characterService: $engine,
@@ -163,16 +163,16 @@ class CharacterBuildsControllerTest extends TestCase {
 			idList: new IdListNormaliser()
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => $gameMaster === true && $group === 'gamemasters');
 		$groups->method('isAdmin')->willReturn(false);
 
 		return new CharacterBuildsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->fetcher,
 			statSheet: new CharacterStatSheet(characterService: $engine, requirementService: $this->requirements, presenter: new CharacterStatsPresenter()),
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups)

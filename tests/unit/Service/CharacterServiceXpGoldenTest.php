@@ -27,16 +27,17 @@ use OCA\Larpinq\Service\EffectApplier;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The XP stage and the ability bases, case by case.
- *
- * @covers \OCA\Larpinq\Service\CharacterService
- * @uses   \OCA\Larpinq\Service\EffectApplier
- * @uses   \OCA\Larpinq\Service\EffectRun
  */
+#[CoversClass(CharacterService::class)]
+#[UsesClass(EffectApplier::class)]
+#[UsesClass(\OCA\Larpinq\Service\EffectRun::class)]
 class CharacterServiceXpGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/character-service-xp.golden.json';
@@ -146,7 +147,7 @@ class CharacterServiceXpGoldenTest extends TestCase {
 	 */
 	private function outcome(array $case): array {
 		$trace = ['warnings' => [], 'debug' => 0, 'ownReads' => [], 'ownsAsked' => []];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $type) use ($case): array {
 				if ($type === 'xpAward' && $case['awardsThrow'] === true) {
@@ -171,7 +172,7 @@ class CharacterServiceXpGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context) use (&$trace): void {
 				$trace['warnings'][] = [$message, $context];
@@ -186,17 +187,17 @@ class CharacterServiceXpGoldenTest extends TestCase {
 		$guard = null;
 		$session = null;
 		if ($case['owns'] !== null) {
-			$guard = $this->createMock(originalClassName: CharacterConnectionGuard::class);
+			$guard = $this->createMock(CharacterConnectionGuard::class);
 			$guard->method('owns')->willReturnCallback(
 				function (string $objectType, string $id, string $userId) use ($case, &$trace): bool {
 					$trace['ownsAsked'][] = [$objectType, $id, $userId];
 					return $case['owns'] === true && $userId === 'player1';
 				}
 			);
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$user = null;
 			if ($case['uid'] !== null) {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($case['uid']);
 			}
 

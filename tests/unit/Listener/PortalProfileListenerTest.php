@@ -29,6 +29,9 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -54,6 +57,7 @@ class PortalObjectEntity extends ObjectEntity {
 /**
  * The listener over the real OpenRegister events and the real portaliq claim event.
  */
+#[CoversClass(PortalProfileListener::class)]
 class PortalProfileListenerTest extends TestCase {
 
 	private const PLAYER_SCHEMA = 'player-schema-id';
@@ -122,7 +126,7 @@ class PortalProfileListenerTest extends TestCase {
 	 * @return PortalProfileListener The listener.
 	 */
 	private function listener(): PortalProfileListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'player_schema' => self::PLAYER_SCHEMA,
@@ -130,7 +134,7 @@ class PortalProfileListenerTest extends TestCase {
 				default => $default,
 			}
 		);
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $type, array $filters, ?int $limit = null): array {
 				$this->assertSame(expected: 'player', actual: $type);
@@ -143,7 +147,7 @@ class PortalProfileListenerTest extends TestCase {
 				return $this->existing;
 			}
 		);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->dispatched[] = $event;
@@ -152,9 +156,9 @@ class PortalProfileListenerTest extends TestCase {
 				}
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -336,13 +340,10 @@ class PortalProfileListenerTest extends TestCase {
 	 * unlinked, nothing is dispatched, and that is logged. Runs in its own
 	 * process, where the portaliq stub is taken off the autoloader.
 	 *
-	 * @covers \OCA\Larpinq\Listener\PortalProfileListener
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithoutPortaliqTheProfileStaysUnlinked(): void {
 		foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $loader) {
 			$loader->setPsr4('OCA\\Portaliq\\', []);

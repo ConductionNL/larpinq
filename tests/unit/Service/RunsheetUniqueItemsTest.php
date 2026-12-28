@@ -41,7 +41,7 @@ class RunsheetUniqueItemsTest extends TestCase {
 	 * @return array<string,mixed> The context.
 	 */
 	private function context(array $characters, array $items, array $conditions = []): array {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static function (string $objectType) use ($characters): array {
 				if ($objectType === 'character') {
@@ -174,7 +174,7 @@ class RunsheetUniqueItemsTest extends TestCase {
 			['id' => 'c1', 'name' => 'Lancelot', 'events' => [self::EVENT], 'player' => $alice, 'stats' => ['hp' => 27], 'conditions' => ['k-blessed']],
 		];
 		$players = [$alice => ['id' => $alice, 'name' => 'Alice'], $bob => ['id' => $bob, 'name' => 'Bob']];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static function (string $objectType) use ($characters): array {
 				if ($objectType === 'character') {

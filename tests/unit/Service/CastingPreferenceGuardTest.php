@@ -19,15 +19,15 @@ use OCA\Larpinq\Service\CastingPreferenceGuard;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ECC-001: Anna ranks until the casting deadline, on her own registration,
  * only characters open on the event, at most five.
- *
- * @covers \OCA\Larpinq\Service\CastingPreferenceGuard
  */
+#[CoversClass(CastingPreferenceGuard::class)]
 class CastingPreferenceGuardTest extends TestCase {
 
 	private const EVENT = 'e-winter-court';
@@ -62,7 +62,7 @@ class CastingPreferenceGuardTest extends TestCase {
 			],
 		];
 
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObjectOfType')->willReturnCallback(
 			function (string $objectType, string $id): array {
 				if (isset($this->objects[$objectType][$id]) === false) {
@@ -83,7 +83,7 @@ class CastingPreferenceGuardTest extends TestCase {
 			}
 		);
 
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
+		$this->groups = $this->createMock(IGroupManager::class);
 		$this->groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => $uid === 'gm' && $group === 'gamemasters');
 		$this->groups->method('isAdmin')->willReturn(false);
 	}

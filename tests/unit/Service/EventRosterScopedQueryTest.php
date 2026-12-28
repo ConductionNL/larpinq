@@ -50,7 +50,7 @@ class EventRosterScopedQueryTest extends TestCase {
 	 * @return EventRosterService
 	 */
 	private function service(array $characters): EventRosterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []) use ($characters): array {
 				$this->reads[] = ['getObjects', $objectType, $limit, $filters];

@@ -29,14 +29,15 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The invitation and the reminder render with the event name and the form link.
- *
- * @covers \OCA\Larpinq\Notification\Notifier
- * @uses   \OCA\Larpinq\Service\FeedbackDelivery
  */
+#[CoversClass(Notifier::class)]
+#[UsesClass(FeedbackDelivery::class)]
 class NotifierTest extends TestCase {
 
 	/**

@@ -34,6 +34,8 @@ use OCA\Shillinq\Event\PaymentRefundRequestedEvent;
 use OCA\Shillinq\Event\PaymentSettlementCommandEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,14 +43,13 @@ use RuntimeException;
 
 /**
  * A paid registration that is cancelled asks for a refund or credit once, under the event's policy.
- *
- * @covers \OCA\Larpinq\Service\RegistrationSettlement
- * @uses   \OCA\Larpinq\Service\CancellationPolicy
- * @uses   \OCA\Larpinq\Event\RegistrationSettlementRequested
- * @uses   \OCA\Larpinq\Event\RegistrationRefundRequested
- * @uses   \OCA\Larpinq\Event\RegistrationCreditRequested
- * @uses   \OCA\Larpinq\Service\PaymentSettlementCommand
  */
+#[CoversClass(RegistrationSettlement::class)]
+#[UsesClass(CancellationPolicy::class)]
+#[UsesClass(RegistrationSettlementRequested::class)]
+#[UsesClass(RegistrationRefundRequested::class)]
+#[UsesClass(RegistrationCreditRequested::class)]
+#[UsesClass(PaymentSettlementCommand::class)]
 class RegistrationSettlementTest extends TestCase {
 
 	/** @var RegisterObjectFetcher&MockObject */
@@ -79,11 +80,11 @@ class RegistrationSettlementTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->builder = $this->createMock(originalClassName: PaymentRequestBuilder::class);
-		$this->leaf = $this->createMock(originalClassName: PaymentLeaf::class);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->builder = $this->createMock(PaymentRequestBuilder::class);
+		$this->leaf = $this->createMock(PaymentLeaf::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->builder->method('now')->willReturn(new DateTimeImmutable(datetime: '2026-03-04T05:06:07+00:00'));
 		$this->builder->method('debtor')->willReturn(['name' => 'Alice']);
@@ -93,7 +94,7 @@ class RegistrationSettlementTest extends TestCase {
 
 		$this->settlement = new RegistrationSettlement(
 			fetcher: $this->fetcher,
-			policy: new CancellationPolicy(groups: $this->createMock(originalClassName: IGroupManager::class)),
+			policy: new CancellationPolicy(groups: $this->createMock(IGroupManager::class)),
 			builder: $this->builder,
 			leaf: $this->leaf,
 			logger: $this->logger,
@@ -119,7 +120,7 @@ class RegistrationSettlementTest extends TestCase {
 
 		return new RegistrationSettlement(
 			fetcher: $this->fetcher,
-			policy: new CancellationPolicy(groups: $this->createMock(originalClassName: IGroupManager::class)),
+			policy: new CancellationPolicy(groups: $this->createMock(IGroupManager::class)),
 			builder: $this->builder,
 			leaf: $this->leaf,
 			logger: $this->logger,

@@ -171,7 +171,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return UniqueHolderListener The listener.
 	 */
 	private function listener(?LoggerInterface $logger = null, bool $fetcherThrows = false, bool $holdersThrow = false): UniqueHolderListener {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []) use ($fetcherThrows, $holdersThrow): array {
 				$this->fetches++;
@@ -230,7 +230,7 @@ class UniqueHolderListenerTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => [
 				'character_schema' => 'schema-character',
@@ -239,7 +239,7 @@ class UniqueHolderListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, $params = []): string => vsprintf($text, (array)$params));
 
 		$normaliser = new IdListNormaliser();
@@ -250,7 +250,7 @@ class UniqueHolderListenerTest extends TestCase {
 			veto: new UniqueHolderVeto(holders: $holders, idNormaliser: $normaliser, l10n: $l10n),
 			holders: $holders,
 			config: $config,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -453,7 +453,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableWriteIsLoggedAndAllowed(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')
 			->with('Larpinq: unique-holder check could not read the write; allowing it.', self::callback(
 				static fn (array $context): bool => ($context['exception'] ?? null) instanceof \RuntimeException
@@ -472,7 +472,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testALookupErrorRefusesACreateOfAUniqueItem(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$event = new ObjectCreatingEvent(new HeldObjectEntity('schema-item', self::CROWN, ['unique' => true, 'characters' => [self::QUEEN]]));
 		$logger->expects(self::once())->method('error');
 
@@ -492,7 +492,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingItemReadRefusesWithTryAgain(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
 		$event = $this->update(uuid: self::BERTRAM, new: ['items' => [self::CROWN]], old: ['items' => []]);
 
@@ -512,7 +512,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnItemThatDoesNotExistIsRefusedAsUnknown(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('error');
 		$event = $this->update(uuid: self::BERTRAM, new: ['items' => [self::NOWHERE]], old: ['items' => []]);
 
@@ -642,7 +642,7 @@ class UniqueHolderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingHolderLookupRefusesAGainedCondition(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
 		$event = $this->update(uuid: self::TOMAS, new: ['conditions' => [self::CURSE]], old: ['conditions' => []]);
 

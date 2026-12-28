@@ -17,13 +17,14 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Support;
 
 use OCA\Larpinq\Support\ReadsRelationId;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The UUID of each shape of relation value.
- *
- * @covers \OCA\Larpinq\Support\ReadsRelationId
  */
+#[CoversClass(ReadsRelationId::class)]
 class ReadsRelationIdTest extends TestCase {
 
 	/**
@@ -55,10 +56,9 @@ class ReadsRelationIdTest extends TestCase {
 	 * @param mixed  $value    The relation value.
 	 * @param string $expected The UUID.
 	 *
-	 * @dataProvider values
-	 *
 	 * @return void
 	 */
+	#[DataProvider('values')]
 	public function testReadsTheUuid(mixed $value, string $expected): void {
 		$reader = new class {
 			use ReadsRelationId;

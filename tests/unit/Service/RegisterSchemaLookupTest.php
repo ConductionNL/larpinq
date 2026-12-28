@@ -16,6 +16,7 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\RegisterSchemaLookup;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -28,9 +29,8 @@ use RuntimeException;
  * The resolver class only exists where OpenRegister is installed, so each test
  * declares it in its own process: declaring it in the shared run would make
  * every later test see a resolver.
- *
- * @covers \OCA\Larpinq\Service\RegisterSchemaLookup
  */
+#[CoversClass(RegisterSchemaLookup::class)]
 class RegisterSchemaLookupTest extends TestCase {
 
 	/**
