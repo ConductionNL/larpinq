@@ -36,6 +36,8 @@ distinct from the app configuration, which lives on the admin settings page
 
 #### Scenario: Vestigial key-value shape is gone
 
+@e2e exclude covered by tests/unit/Service/SettingSchemaTest.php::testSettingSchemaIsCampaignEntityV2 (phpunit)
+
 - GIVEN the register configuration has been re-imported
 - WHEN the `setting` schema is inspected
 - THEN it MUST be version 2.0.0 with properties name, description, and status
@@ -94,6 +96,8 @@ deleted, the lens MUST fall back to "All settings".
 - AND the filter MUST be applied in the OpenRegister list query, not by trimming a fetched page
 
 #### Scenario: Active setting persists across sessions
+
+@e2e exclude covered by tests/vitest/activeWorld.spec.js 'saves the choice through the preferences API' and 'keeps an active world' (vitest)
 
 - GIVEN the user selected "Summer Realm" as active setting
 - WHEN they log in again later (any device)
@@ -165,6 +169,8 @@ remain readable. Consumers MUST tolerate a setting deleted via the raw API
 by treating the stranded references as shared.
 
 #### Scenario: Delete blocked while populated
+
+@e2e exclude covered by tests/vitest/worldDeletion.spec.js 'blocks a populated world and names its counts' (vitest)
 
 - GIVEN setting "Summer Realm 2026" has 3 characters and 1 event scoped to it
 - WHEN the GM attempts to delete it
