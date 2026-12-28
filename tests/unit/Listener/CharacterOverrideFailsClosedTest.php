@@ -33,7 +33,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -82,8 +81,6 @@ class UnreadableCharacterEntity extends ObjectEntity {
  * Overrides stay game-master-only when a check throws.
  */
 #[CoversClass(CharacterRequirementListener::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\OverrideCharacterEntity::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\UnreadableCharacterEntity::class)]
 class CharacterOverrideFailsClosedTest extends TestCase {
 
 	private const BASE = ['name' => 'Mirela', 'skills' => ['s1']];

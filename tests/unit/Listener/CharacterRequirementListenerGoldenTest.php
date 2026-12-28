@@ -36,7 +36,6 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -60,7 +59,6 @@ class GoldenCharacterEntity extends ObjectEntity {
  * The character-write veto, case by case.
  */
 #[CoversClass(CharacterRequirementListener::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\GoldenCharacterEntity::class)]
 class CharacterRequirementListenerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/character-requirement-listener.golden.json';

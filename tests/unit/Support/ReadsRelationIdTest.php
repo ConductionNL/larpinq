@@ -17,14 +17,15 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Support;
 
 use OCA\Larpinq\Support\ReadsRelationId;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The UUID of each shape of relation value.
+ *
+ * No CoversClass: ReadsRelationId is a trait, and PHPUnit 12 and later take
+ * no trait as a coverage target; its lines count through the classes that use it.
  */
-#[CoversClass(ReadsRelationId::class)]
 class ReadsRelationIdTest extends TestCase {
 
 	/**

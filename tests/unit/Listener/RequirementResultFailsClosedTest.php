@@ -30,7 +30,6 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -54,7 +53,6 @@ class RequirementCharacterEntity extends ObjectEntity {
  * The requirement result decides only when it says so.
  */
 #[CoversClass(CharacterRequirementListener::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\RequirementCharacterEntity::class)]
 class RequirementResultFailsClosedTest extends TestCase {
 
 	/**

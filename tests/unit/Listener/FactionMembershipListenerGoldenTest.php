@@ -34,7 +34,6 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -58,7 +57,6 @@ class GoldenConnectionEntity extends ObjectEntity {
  * The connection veto, case by case.
  */
 #[CoversClass(FactionMembershipListener::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Listener\GoldenConnectionEntity::class)]
 class FactionMembershipListenerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/faction-membership-listener.golden.json';

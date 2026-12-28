@@ -123,9 +123,6 @@ class GoldenSchemaMapper {
  */
 #[CoversClass(SettingsController::class)]
 #[UsesClass(CallerAccess::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Controller\GoldenSerialisable::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Controller\GoldenRegisterMapper::class)]
-#[UsesClass(\OCA\Larpinq\Tests\Unit\Controller\GoldenSchemaMapper::class)]
 class SettingsIndexGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/settings-index.golden.json';
