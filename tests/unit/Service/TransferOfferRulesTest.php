@@ -232,7 +232,7 @@ class TransferOfferRulesTest extends TestCase {
 	}
 
 	public function testOpenOffersPastSevenDaysLapse(): void {
-		$this->fetcher->method('getObjectsWithAppAuthority')
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjectsWithAppAuthority')
 			->with('registration', ['transferStatus' => 'offered'], 500)
 			->willReturn([
 				['id' => 'r-old', 'event' => 'e-1', 'transferOfferedAt' => '2026-11-01T10:00:00+00:00'],

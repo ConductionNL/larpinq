@@ -41,7 +41,7 @@ class StaffInviteLinkTest extends TestCase {
 	 */
 	public function testUrl(): void {
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->with('larpinq.dashboard.page')->willReturn('https://cloud.example/apps/larpinq/');
+		$urls->expects($this->atLeastOnce())->method('linkToRouteAbsolute')->with('larpinq.dashboard.page')->willReturn('https://cloud.example/apps/larpinq/');
 		$link = new StaffInviteLink(urlGenerator: $urls, lockingProvider: $this->createMock(ILockingProvider::class));
 
 		$this->assertSame(expected: 'https://cloud.example/apps/larpinq/staff-invite/' . self::CODE, actual: $link->url(token: self::CODE));

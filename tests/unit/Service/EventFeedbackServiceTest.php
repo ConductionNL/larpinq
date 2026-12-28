@@ -109,7 +109,10 @@ class EventFeedbackServiceTest extends TestCase {
 			}
 		);
 		$answers = $this->createMock(FeedbackAnswers::class);
-		$answers->method('answeredBy')->with(42)->willReturn($answered);
+		$answers->method('answeredBy')->willReturnCallback(function (mixed ...$args) use ($answered): mixed {
+			self::assertSame([42], array_slice($args, 0, 1));
+			return $answered;
+		});
 
 		return new EventFeedbackService($fetcher, $delivery, $answers, $this->createMock(LoggerInterface::class));
 	}//end service()
