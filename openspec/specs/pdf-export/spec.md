@@ -314,6 +314,8 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes and tests/unit/Controller/CharacterSheetAccessTest.php::testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides (phpunit)
+
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -321,6 +323,8 @@ download every character.
 - AND no admin rights MUST be required
 
 #### Scenario: CSRF not required for download
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess (phpunit)
 
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
