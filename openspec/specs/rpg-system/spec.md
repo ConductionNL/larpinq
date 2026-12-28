@@ -33,6 +33,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Create an ability and verify stat initialization
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testAbilitiesStartAtTheirBaseValues (phpunit)
+
 - GIVEN no abilities exist
 - WHEN a game master creates ability "Strength" with base 10
 - AND creates ability "Mana" with base 0
@@ -41,6 +43,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Update ability base value propagates to characters
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testANewBaseReachesTheCharacterOnRecalculation (phpunit)
+
 - GIVEN ability "XP" exists with base 0
 - AND character "Fighter" has been calculated with XP=0 (no effects)
 - WHEN the game master updates XP base to 100 (starting XP)
@@ -48,6 +52,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 - THEN XP MUST equal 100 (new base + any effects)
 
 #### Scenario: Delete an ability referenced by effects
+
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testAnEffectOnADeletedAbilityDoesNotBreakTheCalculation (phpunit)
 
 - GIVEN ability "Old Stat" is targeted by 2 effects
 - AND those effects are on skills assigned to characters
