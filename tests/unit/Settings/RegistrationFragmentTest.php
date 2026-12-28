@@ -209,7 +209,7 @@ class RegistrationFragmentTest extends TestCase {
 		}
 
 		// ADR-111 rule 1 (gate-101): at least three demo objects per schema.
-		$this->assertGreaterThanOrEqual(expected: 3, actual: $seen);
+		$this->assertGreaterThanOrEqual(3, actual: $seen);
 	}//end testTheSeedRegistrationsValidate()
 
 	/**

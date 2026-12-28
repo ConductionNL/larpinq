@@ -108,12 +108,12 @@ class RegistrationPaymentsControllerTest extends TestCase {
 	 * @return RegistrationPaymentsController The controller.
 	 */
 	private function controller(): RegistrationPaymentsController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new RegistrationPaymentsController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			payments: $this->world->payments(),
 			userSession: $this->world->session(),
 			l10n: $l10n

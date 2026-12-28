@@ -35,6 +35,8 @@ use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Service\PortalAssertionVerifier;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,11 +45,10 @@ use RuntimeException;
 /**
  * Tests for PortalCharacterController.
  *
- * @covers \OCA\Larpinq\Controller\PortalCharacterController
- * @uses   \OCA\Larpinq\Service\PortalAssertionVerifier
- *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+#[CoversClass(PortalCharacterController::class)]
+#[UsesClass(PortalAssertionVerifier::class)]
 class PortalCharacterControllerTest extends TestCase {
 
 	/**
@@ -225,8 +226,6 @@ class PortalCharacterControllerTest extends TestCase {
 
 	/**
 	 * A throttler that fails does not turn the refusal into an error: still 401, nothing written.
-	 *
-	 * @covers \OCA\Larpinq\Controller\PortalCharacterController
 	 *
 	 * @return void
 	 */

@@ -16,11 +16,10 @@ namespace OCA\Larpinq\Tests\Unit\Listener;
 
 use OCA\Larpinq\Listener\ConfiguredSchema;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Larpinq\Listener\ConfiguredSchema
- */
+#[CoversClass(ConfiguredSchema::class)]
 class ConfiguredSchemaTest extends TestCase {
 
 	/**
@@ -31,7 +30,7 @@ class ConfiguredSchemaTest extends TestCase {
 	 * @return ConfiguredSchema
 	 */
 	private function check(string $schema): ConfiguredSchema {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->once())->method('getValueString')
 			->with('larpinq', 'player_schema', '')
 			->willReturn($schema);

@@ -27,14 +27,14 @@ use OCA\Larpinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The dataset steps, case by case.
- *
- * @covers \OCA\Larpinq\Controller\SetupController
  */
+#[CoversClass(SetupController::class)]
 class SetupDatasetGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/setup-dataset.golden.json';
@@ -115,7 +115,7 @@ class SetupDatasetGoldenTest extends TestCase {
 	private function outcome(array $case): array {
 		$calls = [];
 		$params = $case['params'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			function (string $key, mixed $default = null) use ($params): mixed {
 				if (array_key_exists($key, $params) === true) {
@@ -127,7 +127,7 @@ class SetupDatasetGoldenTest extends TestCase {
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($case): string {
 				if ($key === 'demo_dataset') {
@@ -144,7 +144,7 @@ class SetupDatasetGoldenTest extends TestCase {
 			}
 		);
 
-		$demo = $this->createMock(originalClassName: DemoDataService::class);
+		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('listChoices')->willReturn([['id' => 'demo', 'title' => 'Demo'], ['id' => 'none', 'title' => 'None']]);
 		$demo->method('install')->willReturnCallback(
 			function () use ($case, &$calls): array {
@@ -161,7 +161,7 @@ class SetupDatasetGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message) use (&$calls): void {
 				$calls[] = ['log', $message];
@@ -172,8 +172,8 @@ class SetupDatasetGoldenTest extends TestCase {
 			request: $request,
 			appConfig: $config,
 			demoDataService: $demo,
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			settingsService: $this->createMock(SettingsService::class),
+			appManager: $this->createMock(IAppManager::class),
 			logger: $logger
 		);
 

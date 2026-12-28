@@ -23,15 +23,15 @@ use OCA\Larpinq\Service\CastingSolver;
 use OCA\Larpinq\Service\ConfigFileLoaderService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * The Winter Court 2026 casting seed.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CastingSeedTest extends TestCase {
 
 	/** Seed schema slug => merged schema key. */
@@ -154,7 +154,7 @@ class CastingSeedTest extends TestCase {
 			}
 		}
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			static function (string $objectType, array $filters) use ($rows): array {
 				return array_values(

@@ -37,7 +37,7 @@ class FeedbackParticipantsTest extends TestCase {
 	 * @return FeedbackParticipants
 	 */
 	private function participants(array $rows, array $characters): FeedbackParticipants {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			static function (string $objectType, array $filters) use ($rows): array {
 				self::assertSame(expected: 'attendance', actual: $objectType);

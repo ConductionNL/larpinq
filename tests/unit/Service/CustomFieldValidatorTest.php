@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CustomFieldValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A field without a visibility is an owner field.
- *
- * @covers \OCA\Larpinq\Service\CustomFieldValidator
  */
+#[CoversClass(CustomFieldValidator::class)]
 class CustomFieldValidatorTest extends TestCase {
 
 	private const SCARS = ['scars' => ['key' => 'scars', 'fieldType' => 'number']];

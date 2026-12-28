@@ -16,6 +16,7 @@ namespace OCA\Larpinq\Tests\Unit\Support;
 
 use OCA\Larpinq\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -23,9 +24,8 @@ use RuntimeException;
 /**
  * Pins how FleetAppId resolves an installed app id, its enabled state, its
  * route path and a class name.
- *
- * @covers \OCA\Larpinq\Support\FleetAppId
  */
+#[CoversClass(FleetAppId::class)]
 final class FleetAppIdResolveTest extends TestCase {
 
 	/**
@@ -36,7 +36,7 @@ final class FleetAppIdResolveTest extends TestCase {
 	 * @return IAppManager&MockObject The app manager.
 	 */
 	private function managerWith(array $installed): IAppManager {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->method('isInstalled')->willReturnCallback(
 			static fn (string $id): bool => in_array($id, $installed, true)
 		);
@@ -73,7 +73,7 @@ final class FleetAppIdResolveTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownCanonicalIsLookedUpAsItself(): void {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->expects($this->once())->method('isInstalled')->with('openregister')->willReturn(true);
 
 		$this->assertSame(expected: 'openregister', actual: FleetAppId::resolve(appManager: $manager, canonical: 'openregister'));
@@ -97,7 +97,7 @@ final class FleetAppIdResolveTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingCandidateDoesNotAbortTheSearch(): void {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->method('isInstalled')->willReturnCallback(
 			static function (string $id): bool {
 				if ($id === 'integriq') {

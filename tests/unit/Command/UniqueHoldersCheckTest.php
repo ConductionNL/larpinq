@@ -24,17 +24,18 @@ use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\UniqueHolderConflictFinder;
 use OCA\Larpinq\Service\UniqueHolderService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * REQ-UHE-005: an administrator finds an old conflict.
- *
- * @covers \OCA\Larpinq\Command\UniqueHoldersCheck
- * @uses   \OCA\Larpinq\Service\UniqueHolderConflictFinder
- * @uses   \OCA\Larpinq\Service\UniqueHolderService
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
  */
+#[CoversClass(UniqueHoldersCheck::class)]
+#[UsesClass(UniqueHolderConflictFinder::class)]
+#[UsesClass(UniqueHolderService::class)]
+#[UsesClass(IdListNormaliser::class)]
 class UniqueHoldersCheckTest extends TestCase {
 
 	/**
@@ -46,7 +47,7 @@ class UniqueHoldersCheckTest extends TestCase {
 	 * @return CommandTester The tester.
 	 */
 	private function tester(array $characters, array $items): CommandTester {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			fn (string $type, ?int $limit = null, ?int $offset = null): array => match (true) {
 				($offset ?? 0) > 0 => [],
@@ -107,7 +108,7 @@ class UniqueHoldersCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameAndDescription(): void {
-		$command = new UniqueHoldersCheck(finder: $this->createMock(originalClassName: UniqueHolderConflictFinder::class));
+		$command = new UniqueHoldersCheck(finder: $this->createMock(UniqueHolderConflictFinder::class));
 
 		self::assertSame(expected: 'larpinq:unique-holders:check', actual: $command->getName());
 		self::assertSame(
@@ -122,7 +123,7 @@ class UniqueHoldersCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryConflictIsListedWithTheCount(): void {
-		$finder = $this->createMock(originalClassName: UniqueHolderConflictFinder::class);
+		$finder = $this->createMock(UniqueHolderConflictFinder::class);
 		$finder->expects($this->once())->method('findConflicts')->willReturn(
 			[
 				['kind' => 'item', 'id' => 'crown', 'name' => 'Crown', 'holders' => ['Isolde', 'Bertram']],
@@ -148,7 +149,7 @@ class UniqueHoldersCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoConflictWritesOnlyTheAllClearLine(): void {
-		$finder = $this->createMock(originalClassName: UniqueHolderConflictFinder::class);
+		$finder = $this->createMock(UniqueHolderConflictFinder::class);
 		$finder->method('findConflicts')->willReturn([]);
 		$tester = new CommandTester(command: new UniqueHoldersCheck(finder: $finder));
 

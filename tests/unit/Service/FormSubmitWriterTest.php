@@ -40,7 +40,7 @@ class FormSubmitWriterTest extends TestCase {
 	private IUser $anna;
 
 	protected function setUp(): void {
-		$this->anna = $this->createMock(originalClassName: IUser::class);
+		$this->anna = $this->createMock(IUser::class);
 		$this->anna->method('getUID')->willReturn('anna');
 	}//end setUp()
 
@@ -65,7 +65,7 @@ class FormSubmitWriterTest extends TestCase {
 				return ['id' => 'reg-1', 'reference' => 'R-1'];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $bound && $id === FormSubmitServiceInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service, $bound): object {
@@ -76,9 +76,9 @@ class FormSubmitWriterTest extends TestCase {
 				return $service;
 			}
 		);
-		$schemas = $this->createMock(originalClassName: RegisterSchemaLookup::class);
+		$schemas = $this->createMock(RegisterSchemaLookup::class);
 		$schemas->method('resolve')->willReturnCallback(static fn (string $objectTypeLower): array => ['3', $objectTypeLower . '-schema']);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'anna' ? $this->anna : null);
 
 		return new FormSubmitWriter(container: $container, schemas: $schemas, users: $users);

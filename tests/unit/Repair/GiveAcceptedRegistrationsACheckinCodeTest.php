@@ -16,14 +16,14 @@ namespace OCA\Larpinq\Tests\Unit\Repair;
 use OCA\Larpinq\Repair\GiveAcceptedRegistrationsACheckinCode;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Larpinq\Repair\GiveAcceptedRegistrationsACheckinCode
- * @uses \OCA\Larpinq\Service\CheckinCode
- */
+#[CoversClass(GiveAcceptedRegistrationsACheckinCode::class)]
+#[UsesClass(\OCA\Larpinq\Service\CheckinCode::class)]
 class GiveAcceptedRegistrationsACheckinCodeTest extends TestCase {
 
 	public function testOnlyAcceptedRegistrationsWithoutACodeGetOneAndTheCountIsLogged(): void {

@@ -39,16 +39,16 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\PortalAssertionVerifier;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for PortalAssertionVerifier.
  *
- * @covers \OCA\Larpinq\Service\PortalAssertionVerifier
- *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+#[CoversClass(PortalAssertionVerifier::class)]
 class PortalAssertionVerifierTest extends TestCase {
 
 	/**

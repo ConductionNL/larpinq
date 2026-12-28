@@ -30,6 +30,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,12 +50,11 @@ class CastingObjectEntity extends ObjectEntity {
 
 /**
  * The casting deadline holds on every write of a ranking.
- *
- * @covers \OCA\Larpinq\Listener\CastingPreferenceListener
- * @uses \OCA\Larpinq\Service\CastingPreferenceGuard
- * @uses \OCA\Larpinq\Listener\ConfiguredSchema
- * @uses \OCA\Larpinq\Listener\PreWriteEvent
  */
+#[CoversClass(CastingPreferenceListener::class)]
+#[UsesClass(CastingPreferenceGuard::class)]
+#[UsesClass(\OCA\Larpinq\Listener\ConfiguredSchema::class)]
+#[UsesClass(\OCA\Larpinq\Listener\PreWriteEvent::class)]
 class CastingPreferenceListenerTest extends TestCase {
 
 	private const SCHEMA_ID = 'pref-schema-uuid';
@@ -74,29 +75,29 @@ class CastingPreferenceListenerTest extends TestCase {
 			'registration' => ['r-anna' => ['event' => 'e-winter', 'playerUid' => 'anna']],
 			'character' => ['heir' => ['castingEvent' => 'e-winter']],
 		];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectOfType')->willReturnCallback(static fn (string $type, string $id): array => $objects[$type][$id]);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturn([]);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturn(false);
 		$groups->method('isAdmin')->willReturn(false);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key): string => $key === 'castingpreference_schema' ? self::SCHEMA_ID : ''
 		);
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable($now));
 
 		return new CastingPreferenceListener(

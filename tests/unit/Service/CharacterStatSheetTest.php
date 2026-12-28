@@ -23,13 +23,13 @@ use OCA\Larpinq\Service\CharacterStatSheet;
 use OCA\Larpinq\Service\CharacterStatsPresenter;
 use OCA\Larpinq\Service\CharacterXpHistory;
 use OCA\Larpinq\Service\SkillRequirementService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The XP history passes through to CharacterXpHistory, or is empty without one.
- *
- * @covers \OCA\Larpinq\Service\CharacterStatSheet
  */
+#[CoversClass(CharacterStatSheet::class)]
 class CharacterStatSheetTest extends TestCase {
 
 	/**
@@ -41,9 +41,9 @@ class CharacterStatSheetTest extends TestCase {
 	 */
 	private function sheet(?CharacterXpHistory $history): CharacterStatSheet {
 		return new CharacterStatSheet(
-			characterService: $this->createMock(originalClassName: CharacterService::class),
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
-			presenter: $this->createMock(originalClassName: CharacterStatsPresenter::class),
+			characterService: $this->createMock(CharacterService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
+			presenter: $this->createMock(CharacterStatsPresenter::class),
 			xpHistory: $history
 		);
 	}//end sheet()
@@ -64,7 +64,7 @@ class CharacterStatSheetTest extends TestCase {
 	 */
 	public function testTheXpHistoryIsTheRefundLines(): void {
 		$line = ['type' => 'refund', 'skillId' => 'sk-sword', 'xp' => 10];
-		$history = $this->createMock(originalClassName: CharacterXpHistory::class);
+		$history = $this->createMock(CharacterXpHistory::class);
 		$history->expects($this->once())->method('refunds')->with(['id' => 'char-1'])->willReturn([$line]);
 
 		$this->assertSame(expected: [$line], actual: $this->sheet(history: $history)->xpHistory(character: ['id' => 'char-1']));
@@ -79,19 +79,19 @@ class CharacterStatSheetTest extends TestCase {
 	 * @return CharacterStatSheet
 	 */
 	private function sheetOver(array $stats, array $worlds): CharacterStatSheet {
-		$engine = $this->createMock(originalClassName: CharacterService::class);
+		$engine = $this->createMock(CharacterService::class);
 		$engine->method('calculateCharacter')->willReturnCallback(static fn (array $character): array => $character + ['stats' => $stats]);
 		$rows = [['name' => 'A row without an id']];
 		foreach ($worlds as $abilityId => $world) {
 			$rows[] = array_filter(['id' => $abilityId, 'setting' => $world]);
 		}
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
 		$fetcher->method('getObjects')->with('ability')->willReturn($rows);
 
 		return new CharacterStatSheet(
 			characterService: $engine,
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
 			presenter: new CharacterStatsPresenter(objectFetcher: $fetcher)
 		);
 	}//end sheetOver()
@@ -143,13 +143,13 @@ class CharacterStatSheetTest extends TestCase {
 	 * @return void
 	 */
 	public function testACharacterWithoutAWorldKeepsEveryAbility(): void {
-		$engine = $this->createMock(originalClassName: CharacterService::class);
+		$engine = $this->createMock(CharacterService::class);
 		$engine->method('calculateCharacter')->willReturn(['stats' => self::threeAbilities()]);
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
 		$fetcher->expects($this->never())->method('getObjects');
 		$sheet = new CharacterStatSheet(
 			characterService: $engine,
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
 			presenter: new CharacterStatsPresenter(objectFetcher: $fetcher)
 		);
 

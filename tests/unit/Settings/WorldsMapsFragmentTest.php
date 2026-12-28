@@ -103,8 +103,8 @@ class WorldsMapsFragmentTest extends TestCase {
 		$pins = [];
 		foreach ($this->seed(schema: 'larping_map_pin') as $pin) {
 			$pins[$pin['label']] = [$pin['kind'], $pin['visibility'], array_key_exists('lorePage', $pin)];
-			$this->assertLessThanOrEqual(expected: 2400, actual: $pin['x'], message: $pin['label'] . ' must lie on the map');
-			$this->assertLessThanOrEqual(expected: 1600, actual: $pin['y'], message: $pin['label'] . ' must lie on the map');
+			$this->assertLessThanOrEqual(2400, actual: $pin['x'], message: $pin['label'] . ' must lie on the map');
+			$this->assertLessThanOrEqual(1600, actual: $pin['y'], message: $pin['label'] . ' must lie on the map');
 		}
 
 		$this->assertSame(

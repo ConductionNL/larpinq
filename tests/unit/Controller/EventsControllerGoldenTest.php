@@ -35,14 +35,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The run-sheet and attendance endpoints, case by case.
- *
- * @covers \OCA\Larpinq\Controller\EventsController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
  */
+#[CoversClass(EventsController::class)]
+#[UsesClass(CallerAccess::class)]
 class EventsControllerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/events-controller.golden.json';
@@ -180,7 +181,7 @@ class EventsControllerGoldenTest extends TestCase {
 	 */
 	private function request(array $params): IRequest {
 		$params += ['checkedInBy' => 'forged', 'checkedInAt' => '1999-01-01', 'actingUid' => 'forged', 'userId' => 'forged'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -197,7 +198,7 @@ class EventsControllerGoldenTest extends TestCase {
 	 * @return EventRosterService The double.
 	 */
 	private function roster(array $case, array &$calls): EventRosterService {
-		$roster = $this->createMock(originalClassName: EventRosterService::class);
+		$roster = $this->createMock(EventRosterService::class);
 		$roster->method('getEvent')->willReturnCallback(
 			function (string $eventId) use ($case, &$calls): ?array {
 				$calls[] = ['getEvent', $eventId];
@@ -237,7 +238,7 @@ class EventsControllerGoldenTest extends TestCase {
 	 * @return DocuDeskPdfRenderer The double.
 	 */
 	private function renderer(array $case, array &$calls): DocuDeskPdfRenderer {
-		$renderer = $this->createMock(originalClassName: DocuDeskPdfRenderer::class);
+		$renderer = $this->createMock(DocuDeskPdfRenderer::class);
 		$renderer->method('normaliseTemplateId')->willReturnCallback(
 			function (string $template) use (&$calls): ?string {
 				$calls[] = ['normaliseTemplateId', $template];
@@ -278,15 +279,15 @@ class EventsControllerGoldenTest extends TestCase {
 	 * @return CallerAccess The caller access.
 	 */
 	private function callerAccess(?string $uid): CallerAccess {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $who): bool => $who === 'admin1');
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $who, string $group): bool => $who === 'gm1' && $group === 'gamemasters'

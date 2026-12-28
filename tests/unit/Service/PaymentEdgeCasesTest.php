@@ -119,7 +119,7 @@ class PaymentEdgeCasesTest extends TestCase {
 		$this->assertSame(expected: 'paid', actual: $this->world->registration(id: self::REG)['paymentState']);
 		$this->assertSame(expected: 'https://pay.example.org/r/f1', actual: $this->world->registration(id: self::REG)['paymentLink']);
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturn([['id' => self::REG, 'paymentState' => 'open', 'payBy' => '2026-10-16T00:00:00+00:00']]);
 		$fetcher->method('saveObjectWithAppAuthority')->willThrowException(new RuntimeException('database gone'));
 		$counts = (new PaymentFollowUp(fetcher: $fetcher, leaf: $this->world->paymentLeaf(), logger: new NullLogger(), invoice: $this->world->invoice()))->daily(
@@ -149,11 +149,11 @@ class PaymentEdgeCasesTest extends TestCase {
 			$this->assertSame(expected: 409, actual: $e->getStatus());
 		}
 
-		$absent = $this->createMock(originalClassName: ContainerInterface::class);
+		$absent = $this->createMock(ContainerInterface::class);
 		$absent->method('has')->willReturn(false);
 		$this->assertFalse(condition: (new PaymentLeaf(container: $absent, config: $this->world->config(), logger: new NullLogger()))->available());
 
-		$broken = $this->createMock(originalClassName: ContainerInterface::class);
+		$broken = $this->createMock(ContainerInterface::class);
 		$broken->method('has')->willReturn(true);
 		$broken->method('get')->willThrowException(new RuntimeException('registry failed'));
 		$this->assertFalse(condition: (new PaymentLeaf(container: $broken, config: $this->world->config(), logger: new NullLogger()))->available());
@@ -255,7 +255,7 @@ class PaymentEdgeCasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASettlementAlreadyShownIsNotWrittenAgain(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturn([['id' => self::REG, 'settlement' => 'refunded']]);
 		$fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
 

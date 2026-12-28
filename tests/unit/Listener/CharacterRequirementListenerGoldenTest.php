@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -56,10 +57,8 @@ class GoldenCharacterEntity extends ObjectEntity {
 
 /**
  * The character-write veto, case by case.
- *
- * @covers \OCA\Larpinq\Listener\CharacterRequirementListener
- * @uses   \OCA\Larpinq\Tests\Unit\Listener\GoldenCharacterEntity
  */
+#[CoversClass(CharacterRequirementListener::class)]
 class CharacterRequirementListenerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/character-requirement-listener.golden.json';
@@ -189,7 +188,7 @@ class CharacterRequirementListenerGoldenTest extends TestCase {
 	private function outcome(array $case): array {
 		$trace = ['groupChecks' => [], 'validated' => 0, 'fieldChecks' => 0, 'loggedErrors' => 0];
 
-		$fields = $this->createMock(originalClassName: CustomFieldGuard::class);
+		$fields = $this->createMock(CustomFieldGuard::class);
 		$fields->method('check')->willReturnCallback(
 			function () use ($case, &$trace): ?array {
 				$trace['fieldChecks']++;
@@ -197,7 +196,7 @@ class CharacterRequirementListenerGoldenTest extends TestCase {
 			}
 		);
 
-		$requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$requirements = $this->createMock(SkillRequirementService::class);
 		$requirements->method('validate')->willReturnCallback(
 			function (array $candidate, array $oldCharacter) use ($case, &$trace): array {
 				$trace['validated']++;
@@ -210,19 +209,19 @@ class CharacterRequirementListenerGoldenTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'character_schema', '', $case['schema']]]);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($case['uid'] !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($case['uid']);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			function (string $uid, string $group) use (&$trace): bool {
 				$trace['groupChecks'][] = $uid.'@'.$group;
@@ -230,7 +229,7 @@ class CharacterRequirementListenerGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function () use (&$trace): void {
 				$trace['loggedErrors']++;
