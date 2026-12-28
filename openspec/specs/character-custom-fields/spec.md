@@ -66,7 +66,6 @@ the character's world, or sits in the property that does not match its
 visibility.
 
 #### Scenario: Text in a number field
-@e2e exclude covered by tests/unit/Service/CustomFieldGuardTest.php::testTextInANumberFieldIsRefused (phpunit)
 
 - GIVEN field "Scars" is a number field
 - WHEN a client sets scars to "many" on "Mirela the Wanderer" through the objects API

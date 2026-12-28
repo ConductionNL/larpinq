@@ -47,16 +47,12 @@ the leader's invitation or approval.
 
 #### Scenario: A leader invites and the invitee accepts
 
-@e2e exclude covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testALeaderInvitesAndTheInviteeAccepts and ::testOnlyTheLeaderInvitesAndOnlyTheOwnerAccepts (phpunit)
-
 - GIVEN Tomas leads group "The Lantern Bearers"
 - WHEN Tomas invites "Lady Venn" on the group page
 - AND the owner of "Lady Venn" accepts the invitation on her character page
 - THEN "Lady Venn" is an active member of "The Lantern Bearers"
 
 #### Scenario: A player cannot join without asking
-
-@e2e exclude covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAPlayerCannotJoinWithoutAsking (phpunit)
 
 - GIVEN player Karel owns "Old Captain Harrow"
 - WHEN Karel creates an active membership of "Old Captain Harrow" in "The Lantern Bearers" through the API
@@ -69,8 +65,6 @@ membership (requested, invited, active, left, removed), not as deletions, and a
 game master MUST be able to see a character's past memberships.
 
 #### Scenario: A member leaves
-
-@e2e exclude covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAMemberLeavesByStatusNotByDeletion and ::testALeftMembershipStaysLeft (phpunit)
 
 - GIVEN "Lady Venn" is an active member of "The Lantern Bearers"
 - WHEN her owner chooses to leave the group
