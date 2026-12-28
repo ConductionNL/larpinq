@@ -631,6 +631,30 @@ class CharacterServiceTest extends TestCase {
 		self::assertSame(expected: 'quick', actual: $result['stats']['dex']['audit'][0]['effectId']);
 	}//end testALegacyStatIdEffectRaisesTheAbilityAndIsAudited()
 
+	/**
+	 * A skill's effect that targets two abilities raises both and audits the effect on each.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-effect-targeting-multiple-abilities
+	 *
+	 * @return void
+	 */
+	public function testAnEffectTargetingTwoAbilitiesRaisesBothAndAuditsEach(): void {
+		$abilities = [
+			['id' => 'arcane', 'name' => 'Arcane Mana', 'base' => 0],
+			['id' => 'spiritual', 'name' => 'Spiritual Mana', 'base' => 0],
+		];
+		$effects = [['id' => 'boost', 'name' => 'Universal Boost', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['arcane', 'spiritual']]];
+		$skills = [['id' => 'meditation', 'name' => 'Meditation', 'effects' => ['boost']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$stats = $service->calculateCharacter(['id' => 'sage', 'name' => 'Sage', 'skills' => ['meditation']])['stats'];
+
+		self::assertSame(expected: 3, actual: $stats['arcane']['value']);
+		self::assertSame(expected: 3, actual: $stats['spiritual']['value']);
+		self::assertSame(expected: ['boost'], actual: array_column($stats['arcane']['audit'], 'effectId'));
+		self::assertSame(expected: ['boost'], actual: array_column($stats['spiritual']['audit'], 'effectId'));
+	}//end testAnEffectTargetingTwoAbilitiesRaisesBothAndAuditsEach()
+
 	// -----------------------------------------------------------------------
 	// #208 — non-cumulative dedup + stat_id double-apply fix
 	// -----------------------------------------------------------------------
