@@ -1,19 +1,21 @@
 <?php
 
 /**
- * The membership transition rule: who may change a stored faction membership, and how.
+ * Tests for the group-membership transition rule.
+ *
+ * @category Test
+ * @package  OCA\Larpinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/larpinq
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @category  Test
- * @package   OCA\Larpinq\Tests\Unit\Service
- * @author    Conduction B.V. <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link      https://larpingapp.com
- *
- * @spec openspec/specs/character-connections/spec.md
  */
 
 declare(strict_types=1);
@@ -26,122 +28,128 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The role stays with the leader, and a status moves only along a known step taken by the party who may take it.
+ * Who may move a membership from one status to another, and who may change its role.
  *
  * @covers \OCA\Larpinq\Service\MembershipTransitionRule
+ * @uses   \OCA\Larpinq\Service\MembershipCaller
  */
 class MembershipTransitionRuleTest extends TestCase {
 
 	/**
-	 * The refusal for an update, with the caller standing as given.
+	 * The refusal for a caller who is the group's leader, the membership's owner, both or neither.
 	 *
-	 * @param string      $from    The stored status.
-	 * @param string|null $target  The status after the write, null to leave it.
-	 * @param bool        $leader  Whether the caller leads the group.
-	 * @param bool        $owner   Whether the caller owns the member character.
-	 * @param array       $changes Further fields of the saved membership.
+	 * @param bool                 $leader Whether the caller leads the group.
+	 * @param bool                 $owner  Whether the caller owns the membership.
+	 * @param array<string, mixed> $new    The membership as it would be saved.
+	 * @param array<string, mixed> $old    The stored membership.
 	 *
-	 * @return string|null The refusal code, or null when allowed.
+	 * @return string|null
 	 */
-	private function refusal(string $from, ?string $target, bool $leader, bool $owner, array $changes = []): ?string {
-		$rule     = new MembershipTransitionRule(caller: new MembershipCaller(isLeader: $leader, isOwner: $owner));
-		$new      = $changes;
-		if ($target !== null) {
-			$new['status'] = $target;
-		}
-
-		return $rule->refusalCode(membership: $new, old: ['status' => $from]);
+	private function refusal(bool $leader, bool $owner, array $new, array $old): ?string {
+		$rule = new MembershipTransitionRule(caller: new MembershipCaller(isLeader: $leader, isOwner: $owner));
+		return $rule->refusalCode(membership: $new, old: $old);
 	}//end refusal()
 
 	/**
-	 * Every step of the table is allowed for the party it names and refused for the other.
+	 * Every allowed step, the party that must take it, and the refusal for the other party.
 	 *
-	 * @return array<string, array{string, string, string}>
+	 * @return array<string, array{string, string, string, string}>
 	 */
 	public static function steps(): array {
 		return [
-			'requested to active'   => ['requested', 'active', 'leader'],
-			'requested to declined' => ['requested', 'declined', 'leader'],
-			'requested to left'     => ['requested', 'left', 'owner'],
-			'invited to active'     => ['invited', 'active', 'owner'],
-			'invited to declined'   => ['invited', 'declined', 'owner'],
-			'invited to removed'    => ['invited', 'removed', 'leader'],
-			'active to left'        => ['active', 'left', 'owner'],
-			'active to removed'     => ['active', 'removed', 'leader'],
+			'leader accepts a request'       => ['requested', 'active', 'leader', 'membership_leader_only'],
+			'leader declines a request'      => ['requested', 'declined', 'leader', 'membership_leader_only'],
+			'member withdraws a request'     => ['requested', 'left', 'owner', 'membership_member_only'],
+			'member accepts an invitation'   => ['invited', 'active', 'owner', 'membership_member_only'],
+			'member declines an invitation'  => ['invited', 'declined', 'owner', 'membership_member_only'],
+			'leader withdraws an invitation' => ['invited', 'removed', 'leader', 'membership_leader_only'],
+			'member leaves'                  => ['active', 'left', 'owner', 'membership_member_only'],
+			'leader removes a member'        => ['active', 'removed', 'leader', 'membership_leader_only'],
 		];
 	}//end steps()
 
 	/**
-	 * The named party takes the step; the other party is refused with their own code.
+	 * Each step is allowed for the party that must take it and refused for the other.
 	 *
-	 * @param string $from   The stored status.
-	 * @param string $target The new status.
-	 * @param string $who    The party who may take it.
+	 * @param string $from    The stored status.
+	 * @param string $to      The status asked for.
+	 * @param string $who     The party that must take the step: leader or owner.
+	 * @param string $refused The refusal code for the other party.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('steps')]
-	public function testTheNamedPartyTakesTheStepAndTheOtherIsRefused(string $from, string $target, string $who): void {
-		$leaderMay = ($who === 'leader');
-		$refusal   = 'membership_member_only';
-		if ($leaderMay === true) {
-			$refusal = 'membership_leader_only';
+	public function testOnlyThePartyThatMustTakeAStepMayTakeIt(string $from, string $to, string $who, string $refused): void {
+		$new = ['status' => $to];
+		$old = ['status' => $from];
+
+		$this->assertNull(actual: $this->refusal(leader: $who === 'leader', owner: $who === 'owner', new: $new, old: $old));
+		$this->assertSame(expected: $refused, actual: $this->refusal(leader: $who !== 'leader', owner: $who !== 'owner', new: $new, old: $old));
+		$this->assertSame(expected: $refused, actual: $this->refusal(leader: false, owner: false, new: $new, old: $old));
+		$this->assertNull(actual: $this->refusal(leader: true, owner: true, new: $new, old: $old));
+	}//end testOnlyThePartyThatMustTakeAStepMayTakeIt()
+
+	/**
+	 * A step that is not in the table is refused, whoever asks.
+	 *
+	 * @return void
+	 */
+	public function testAStepOutsideTheTableIsRefusedForEveryone(): void {
+		$outside = [
+			['declined', 'active'],
+			['left', 'active'],
+			['removed', 'active'],
+			['active', 'requested'],
+			['active', 'invited'],
+			['requested', 'removed'],
+		];
+		foreach ($outside as [$from, $to]) {
+			$this->assertSame(
+				expected: 'membership_status_not_allowed',
+				actual: $this->refusal(leader: true, owner: true, new: ['status' => $to], old: ['status' => $from]),
+				message: "$from to $to"
+			);
 		}
-
-		$this->assertNull(actual: $this->refusal(from: $from, target: $target, leader: $leaderMay, owner: ($leaderMay === false)));
-		$this->assertSame(
-			expected: $refusal,
-			actual: $this->refusal(from: $from, target: $target, leader: ($leaderMay === false), owner: $leaderMay)
-		);
-	}//end testTheNamedPartyTakesTheStepAndTheOtherIsRefused()
+	}//end testAStepOutsideTheTableIsRefusedForEveryone()
 
 	/**
-	 * A step missing from the table is refused for everyone, a leader who owns the character included.
+	 * An unchanged status is no step: anyone may save it.
 	 *
 	 * @return void
 	 */
-	public function testAnUnknownStepIsRefusedForEveryone(): void {
-		$this->assertSame(expected: 'membership_status_not_allowed', actual: $this->refusal(from: 'active', target: 'declined', leader: true, owner: true));
-		$this->assertSame(expected: 'membership_status_not_allowed', actual: $this->refusal(from: 'left', target: 'active', leader: true, owner: true));
-		$this->assertSame(
-			expected: 'membership_status_not_allowed',
-			actual: $this->refusal(from: 'requested', target: 'invited', leader: true, owner: true)
-		);
-	}//end testAnUnknownStepIsRefusedForEveryone()
+	public function testAnUnchangedStatusIsNoStep(): void {
+		$this->assertNull(actual: $this->refusal(leader: false, owner: false, new: ['status' => 'active', 'note' => 'x'], old: ['status' => 'active']));
+		$this->assertNull(actual: $this->refusal(leader: false, owner: false, new: [], old: ['status' => 'invited']));
+	}//end testAnUnchangedStatusIsNoStep()
 
 	/**
-	 * Leaving the status alone is allowed without being leader or owner, and an unset status counts as unchanged.
+	 * A stored membership without a status counts as requested.
 	 *
 	 * @return void
 	 */
-	public function testAnUnchangedStatusIsAllowed(): void {
-		$this->assertNull(actual: $this->refusal(from: 'active', target: 'active', leader: false, owner: false));
-		$this->assertNull(actual: $this->refusal(from: 'active', target: null, leader: false, owner: false));
-	}//end testAnUnchangedStatusIsAllowed()
+	public function testAMissingStoredStatusCountsAsRequested(): void {
+		$this->assertNull(actual: $this->refusal(leader: true, owner: false, new: ['status' => 'active'], old: []));
+		$this->assertSame(expected: 'membership_leader_only', actual: $this->refusal(leader: false, owner: true, new: ['status' => 'active'], old: []));
+		$removed = $this->refusal(leader: true, owner: true, new: ['status' => 'removed'], old: []);
+		$this->assertSame(expected: 'membership_status_not_allowed', actual: $removed);
+	}//end testAMissingStoredStatusCountsAsRequested()
 
 	/**
-	 * A stored membership without a status is a request.
+	 * Only a leader changes a role, also without a status step; a missing role is member.
 	 *
 	 * @return void
 	 */
-	public function testAStoredMembershipWithoutStatusIsARequest(): void {
-		$rule = new MembershipTransitionRule(caller: new MembershipCaller(isLeader: true, isOwner: false));
+	public function testOnlyALeaderChangesTheRole(): void {
+		$old = ['status' => 'active', 'role' => 'member'];
 
-		$this->assertNull(actual: $rule->refusalCode(membership: ['status' => 'active'], old: []));
-		$this->assertSame(expected: 'membership_status_not_allowed', actual: $rule->refusalCode(membership: ['status' => 'removed'], old: []));
-	}//end testAStoredMembershipWithoutStatusIsARequest()
-
-	/**
-	 * Only the leader changes the role, whatever the status does.
-	 *
-	 * @return void
-	 */
-	public function testOnlyTheLeaderChangesTheRole(): void {
+		$promoted = ['status' => 'active', 'role' => 'officer'];
+		$this->assertSame(expected: 'membership_leader_only', actual: $this->refusal(leader: false, owner: true, new: $promoted, old: $old));
+		$this->assertNull(actual: $this->refusal(leader: true, owner: false, new: ['status' => 'active', 'role' => 'officer'], old: $old));
+		$this->assertNull(actual: $this->refusal(leader: false, owner: true, new: ['status' => 'active'], old: $old), message: 'a missing role is member');
 		$this->assertSame(
 			expected: 'membership_leader_only',
-			actual: $this->refusal(from: 'active', target: 'active', leader: false, owner: true, changes: ['role' => 'officer'])
+			actual: $this->refusal(leader: false, owner: true, new: ['status' => 'left', 'role' => 'officer'], old: $old),
+			message: 'the role check comes before the step the owner may take'
 		);
-		$this->assertNull(actual: $this->refusal(from: 'active', target: 'active', leader: true, owner: false, changes: ['role' => 'officer']));
-		$this->assertNull(actual: $this->refusal(from: 'active', target: 'active', leader: false, owner: true, changes: ['role' => 'member']));
-	}//end testOnlyTheLeaderChangesTheRole()
+	}//end testOnlyALeaderChangesTheRole()
 }//end class
