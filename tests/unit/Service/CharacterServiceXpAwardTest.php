@@ -131,7 +131,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 	 * A skill effect, an event effect and an award land on XP in that order,
 	 * and the total is base - 10 + 2 + 5.
 	 *
-	 * @spec openspec/specs/event-xp-awards/spec.md
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-and-effects-combine-in-deterministic-order
 	 *
 	 * @return void
 	 */
@@ -217,6 +217,8 @@ class CharacterServiceXpAwardTest extends TestCase {
 
 	/**
 	 * An award whose event is gone still counts; one whose character is gone is ignored.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-dangling-award-references-are-skipped-gracefully
 	 *
 	 * @return void
 	 */
