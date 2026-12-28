@@ -35,11 +35,9 @@ class RequirementOverrideStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewEntryIsStamped(): void {
-		$result = RequirementOverrideStamp::apply(
+		$result = (new RequirementOverrideStamp(uid: 'gm1', time: self::AT))->apply(
 			candidate: ['requirementOverrides' => [['skill' => 'dragon', 'reason' => 'Plot reward']]],
-			old: [],
-			uid: 'gm1',
-			time: self::AT
+			old: []
 		);
 
 		$this->assertSame(
@@ -54,13 +52,11 @@ class RequirementOverrideStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuppliedStampIsReplaced(): void {
-		$result = RequirementOverrideStamp::apply(
+		$result = (new RequirementOverrideStamp(uid: 'gm1', time: self::AT))->apply(
 			candidate: ['requirementOverrides' => [
 				['skill' => 'dragon', 'reason' => 'r', 'overriddenBy' => 'someone-else', 'overriddenAt' => '2000-01-01T00:00:00+00:00'],
 			]],
-			old: [],
-			uid: 'gm1',
-			time: self::AT
+			old: []
 		);
 
 		$this->assertSame(expected: 'gm1', actual: $result[0]['overriddenBy']);
@@ -80,11 +76,9 @@ class RequirementOverrideStampTest extends TestCase {
 			'overriddenAt' => '2026-12-01T10:00:00+00:00',
 		];
 
-		$result = RequirementOverrideStamp::apply(
+		$result = (new RequirementOverrideStamp(uid: 'gm2', time: self::AT))->apply(
 			candidate: ['requirementOverrides' => [['skill' => 'dragon', 'reason' => 'Plot reward'], ['skill' => 'fire', 'reason' => 'Event']]],
-			old: ['requirementOverrides' => [$stored]],
-			uid: 'gm2',
-			time: self::AT
+			old: ['requirementOverrides' => [$stored]]
 		);
 
 		$this->assertSame(expected: $stored, actual: $result[0]);
@@ -97,7 +91,9 @@ class RequirementOverrideStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonListGivesNoEntries(): void {
-		$this->assertSame(expected: [], actual: RequirementOverrideStamp::apply(candidate: ['requirementOverrides' => 'x'], old: [], uid: 'gm1', time: self::AT));
+		$stamp = new RequirementOverrideStamp(uid: 'gm1', time: self::AT);
+
+		$this->assertSame(expected: [], actual: $stamp->apply(candidate: ['requirementOverrides' => 'x'], old: []));
 	}
 
 	/**
@@ -109,9 +105,9 @@ class RequirementOverrideStampTest extends TestCase {
 		$entry = ['skill' => 'dragon', 'reason' => 'r', 'overriddenBy' => 'gm1', 'overriddenAt' => self::AT];
 		$same = ['requirementOverrides' => [$entry]];
 
-		$this->assertSame(expected: [], actual: RequirementOverrideStamp::fields(candidate: $same, old: $same, uid: 'gm2'));
+		$this->assertSame(expected: [], actual: (new RequirementOverrideStamp(uid: 'gm2', time: self::AT))->fields(candidate: $same, old: $same));
 		$added = ['requirementOverrides' => [['skill' => 'fire', 'reason' => 'r']]];
-		$fields = RequirementOverrideStamp::fields(candidate: $added, old: [], uid: 'gm2');
+		$fields = (new RequirementOverrideStamp(uid: 'gm2', time: self::AT))->fields(candidate: $added, old: []);
 		$this->assertSame(expected: 'gm2', actual: $fields['requirementOverrides'][0]['overriddenBy']);
 	}
 }

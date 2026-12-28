@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Listener;
 
+use DateTimeImmutable;
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -66,10 +67,7 @@ class RequirementOverrideStampListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-gm-override-must-be-explicit-and-audited
 	 *
-	 * @psalm-suppress MixedMethodCall  OpenRegister event/entity classes are optional dependencies.
-	 * @psalm-suppress MixedAssignment  OpenRegister event/entity classes are optional dependencies.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent and RequirementOverrideStamp are pure helpers.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -78,23 +76,49 @@ class RequirementOverrideStampListener implements IEventListener {
 		}
 
 		try {
-			$uid = $this->userSession->getUser()?->getUID();
-			[$newEntity, $oldEntity] = PreWriteEvent::entitiesOf(event: $event);
-			$schema = (string)$this->config->getValueString(AppIdentity::APP_ID, 'character_schema', '');
-			if ($uid === null || $schema === '' || (string)$newEntity->getSchema() !== $schema) {
-				return;
-			}
-
-			PreWriteEvent::mergeModified(
-				event: $event,
-				data: RequirementOverrideStamp::fields(
-					candidate: (array)$newEntity->getObject(),
-					old: (array)($oldEntity?->getObject() ?? []),
-					uid: $uid
-				)
-			);
+			$this->stamp(event: $event);
 		} catch (\Throwable $e) {
 			$this->logger->error('Larpinq: stamping the requirement overrides failed; the write goes on unstamped.', ['exception' => $e]);
 		}
 	}//end handle()
+
+	/**
+	 * Merge the stamped overrides into a character write by a signed-in user.
+	 *
+	 * @param Event $event The accepted pre-write event.
+	 *
+	 * @return void
+	 *
+	 * @psalm-suppress MixedMethodCall  OpenRegister event/entity classes are optional dependencies.
+	 * @psalm-suppress MixedAssignment  OpenRegister event/entity classes are optional dependencies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
+	 */
+	private function stamp(Event $event): void {
+		$uid = $this->userSession->getUser()?->getUID();
+		[$newEntity, $oldEntity] = PreWriteEvent::entitiesOf(event: $event);
+		if ($uid === null || $this->isCharacter(entity: $newEntity) === false) {
+			return;
+		}
+
+		$stamp = new RequirementOverrideStamp(uid: $uid, time: (new DateTimeImmutable())->format(DATE_ATOM));
+		PreWriteEvent::mergeModified(
+			event: $event,
+			data: $stamp->fields(candidate: (array)$newEntity->getObject(), old: (array)($oldEntity?->getObject() ?? []))
+		);
+	}//end stamp()
+
+	/**
+	 * Whether the entity belongs to the configured character schema.
+	 *
+	 * @param object $entity The OpenRegister object.
+	 *
+	 * @return bool True for a character.
+	 *
+	 * @psalm-suppress MixedMethodCall OpenRegister entity is an optional dependency.
+	 */
+	private function isCharacter(object $entity): bool {
+		$schema = $this->config->getValueString(AppIdentity::APP_ID, 'character_schema', '');
+		return $schema !== '' && (string)$entity->getSchema() === $schema;
+	}//end isCharacter()
 }//end class
