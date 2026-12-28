@@ -191,6 +191,7 @@ every tick before saving.
 - THEN the Award XP surface MUST NOT be offered to him
 
 #### Scenario: Attendance decides the default ticks
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit)
 
 - GIVEN at event "Summer Siege 2025" "Mirela the Wanderer" and "Sir Bertram" are checked in and "Old Captain Harrow" is a no-show
 - WHEN the GM opens Award XP on the event page
