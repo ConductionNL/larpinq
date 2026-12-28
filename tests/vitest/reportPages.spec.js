@@ -29,8 +29,9 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 )
 const page = (id) => manifest.pages.find((entry) => entry.id === id)
-const widget = (pageId, id) =>
-	page(pageId).config.widgets.find((entry) => entry.id === id).content
+function widget(pageId, id) {
+	return page(pageId).config.widgets.find((entry) => entry.id === id).content
+}
 
 describe('the reports landing page cards (reports)', () => {
 	const cards = page('Reports').config.cards
