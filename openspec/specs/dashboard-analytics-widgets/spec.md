@@ -107,6 +107,8 @@ HTTP and GraphQL error responses into thrown Errors.
 
 #### Scenario: Query posts with auth and maps errors
 
+@e2e exclude covered by tests/vitest/graphql.spec.js (vitest): it asserts the POST to the OpenRegister GraphQL endpoint with the `requesttoken` header and `same-origin` credentials, the authentication error on a 401, the rate-limit error naming Retry-After on a 429, and the first error message when `errors` comes without `data`
+
 - WHEN `queryGraphQL(query, variables)` is called
 - THEN it MUST POST to the OpenRegister GraphQL endpoint with the `requesttoken` header and `same-origin` credentials
 - AND a 401 response MUST throw an authentication error

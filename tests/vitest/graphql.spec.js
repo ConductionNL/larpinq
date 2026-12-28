@@ -16,6 +16,7 @@
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-rate-limiting
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-authentication-failure
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-errors-gracefully
+ * @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-query-posts-with-auth-and-maps-errors
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
