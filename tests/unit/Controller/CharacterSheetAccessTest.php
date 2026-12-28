@@ -213,6 +213,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * The route is open to non-admins, so the guard in the body decides.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-admin-owner-download-succeeds
 	 */
 	public function testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides(): void {
 		$method = new \ReflectionMethod(objectOrMethod: CharactersController::class, method: 'downloadPdf');
@@ -225,6 +227,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * A sheet opened by URL in a new tab carries no CSRF token, so the route skips the check.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-csrf-not-required-for-download
 	 */
 	public function testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess(): void {
 		$method = new \ReflectionMethod(objectOrMethod: CharactersController::class, method: 'downloadPdf');
@@ -255,6 +259,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * The download is not a public page, so Nextcloud sends an anonymous visitor to the login page.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-unauthenticated-user-denied
 	 */
 	public function testTheDownloadRouteIsNotAPublicPage(): void {
 		$method = new \ReflectionMethod(objectOrMethod: CharactersController::class, method: 'downloadPdf');
