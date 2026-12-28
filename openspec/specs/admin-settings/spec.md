@@ -325,7 +325,7 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 #### Scenario: Mapper dispatch for configured type
 
-@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
 
 - GIVEN `character_register` is set to "reg-123" and `character_schema` is set to "sch-456"
 - WHEN `RegisterObjectFetcher.getMapper('character')` is called
@@ -343,7 +343,7 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 #### Scenario: OpenRegister service is resolved fresh on every call
 
-@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testTheObjectServiceIsResolvedFreshOnEveryCall (phpunit)
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheObjectServiceIsResolvedAfreshOnEveryCall (phpunit)
 
 - GIVEN the first call to `getOpenRegisterService()` succeeds
 - WHEN a second call is made

@@ -918,67 +918,6 @@ class RegisterObjectFetcherTest extends TestCase {
 	}//end mapperDouble()
 
 	/**
-	 * The mapper is asked for the register and schema configured for the type.
-	 *
-	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-for-configured-type
-	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-configured-type
-	 *
-	 * @return void
-	 */
-	public function testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema(): void {
-		$mapper = $this->mapperDouble();
-		$mapper->method('findAll')->willReturn([['id' => 'c-1']]);
-		$objectService = $this->wireMapper(mapper: $mapper, objectType: 'character');
-		$objectService->expects($this->once())->method('getMapper')->with('reg-123', 'sch-456');
-
-		self::assertSame(expected: [['id' => 'c-1']], actual: $this->service->getObjects('character'));
-	}//end testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema()
-
-	/**
-	 * The ObjectService comes from the container the first time it is needed.
-	 *
-	 * @spec openspec/specs/object-service/spec.md#scenario-first-time-service-resolution
-	 *
-	 * @return void
-	 */
-	public function testTheObjectServiceIsResolvedFromTheContainer(): void {
-		$mapper = $this->mapperDouble();
-		$mapper->method('findAll')->willReturn([]);
-		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$this->config->method('getValueString')->willReturn('x');
-
-		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
-		$objectService->method('getMapper')->willReturn($mapper);
-		$this->container->expects($this->once())
-			->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($objectService);
-
-		self::assertSame(expected: [], actual: $this->service->getObjects('skill'));
-	}//end testTheObjectServiceIsResolvedFromTheContainer()
-
-	/**
-	 * The ObjectService is resolved fresh on every call, never cached.
-	 *
-	 * @spec openspec/specs/object-service/spec.md#scenario-cached-service-returned-on-second-call
-	 *
-	 * @return void
-	 */
-	public function testTheObjectServiceIsResolvedFreshOnEveryCall(): void {
-		$mapper = $this->mapperDouble();
-		$mapper->method('findAll')->willReturn([]);
-		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$this->config->method('getValueString')->willReturn('x');
-
-		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
-		$objectService->method('getMapper')->willReturn($mapper);
-		$this->container->expects($this->exactly(count: 2))->method('get')->willReturn($objectService);
-
-		$this->service->getObjects('skill');
-		$this->service->getObjects('skill');
-	}//end testTheObjectServiceIsResolvedFreshOnEveryCall()
-
-	/**
 	 * Plain arrays from the mapper come back unchanged.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-plain-arrays

@@ -101,6 +101,7 @@ class RegisterObjectFetcherResolutionTest extends TestCase {
 	 * The mapper is asked for with the configured register and schema ids.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-for-configured-type
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-configured-type
 	 *
 	 * @return void
 	 */
