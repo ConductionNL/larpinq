@@ -19,13 +19,13 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
 use OCA\Larpinq\Service\CharacterStatsPresenter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The stat sheet's abilities with their modifiers, and the experience line.
- *
- * @covers \OCA\Larpinq\Service\CharacterStatsPresenter
  */
+#[CoversClass(CharacterStatsPresenter::class)]
 class CharacterStatsPresenterTest extends TestCase {
 
 	/**
@@ -198,7 +198,7 @@ class CharacterStatsPresenterTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnSheetKeepsTheAbilitiesOfTheCharactersWorld(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
 		$fetcher->method('getObjects')->with('ability')->willReturn([
 			['id' => 'mana', 'setting' => 'aldoria'],
 			['id' => 'faith', 'setting' => 'kethra'],
@@ -227,7 +227,7 @@ class CharacterStatsPresenterTest extends TestCase {
 	 */
 	public function testOnSheetKeepsEverythingWithoutAWorldOrAFetcher(): void {
 		$stats = ['mana' => ['audit' => []]];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
 		$fetcher->expects($this->never())->method('getObjects');
 
 		$this->assertSame(expected: $stats, actual: (new CharacterStatsPresenter(objectFetcher: $fetcher))->onSheet(stats: $stats, world: ''));

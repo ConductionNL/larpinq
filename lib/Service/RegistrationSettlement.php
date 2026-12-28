@@ -91,6 +91,7 @@ class RegistrationSettlement implements RegistrationSettlementInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-paid-cancellation-is-refunded-or-credited-through-shillinq-req-rct-003
 	 */
+	#[\Override]
 	public function afterWrite(array $new, ?array $old): void {
 		if ($this->needsSettlement(new: $new, old: $old) === false) {
 			return;

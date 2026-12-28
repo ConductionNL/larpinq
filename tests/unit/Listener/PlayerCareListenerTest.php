@@ -25,14 +25,15 @@ use OCA\Larpinq\Tests\Unit\Support\InMemoryObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The player schema is "player"; the copies are a double.
- *
- * @covers \OCA\Larpinq\Listener\PlayerCareListener
- * @uses \OCA\Larpinq\Service\EventCareRecords
  */
+#[CoversClass(PlayerCareListener::class)]
+#[UsesClass(EventCareRecords::class)]
 class PlayerCareListenerTest extends TestCase {
 
 	/**

@@ -117,12 +117,12 @@ class PlayerAttendanceControllerTest extends TestCase {
 		);
 
 		$fetcher = $this->fetcherOver(openRegister: $this->store);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturn($gameMaster);
 		$groupManager->method('isAdmin')->willReturn(false);
 
 		return new PlayerAttendanceController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			history: new PlayerAttendanceService(objectFetcher: $fetcher),
 			guard: new CharacterConnectionGuard(objectFetcher: $fetcher),
 			callerAccess: new CallerAccess(userSession: $this->sessionOf(uid: $uid), groupManager: $groupManager),
@@ -156,6 +156,8 @@ class PlayerAttendanceControllerTest extends TestCase {
 	/**
 	 * Anna sees her own two seasons, newest first, each with its character.
 	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-anna-sees-her-own-history
+	 *
 	 * @return void
 	 */
 	public function testAPlayerSeesHerOwnHistoryNewestFirst(): void {
@@ -175,6 +177,8 @@ class PlayerAttendanceControllerTest extends TestCase {
 	/**
 	 * A game master opening Anna's page sees the same list.
 	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-annas-two-seasons
+	 *
 	 * @return void
 	 */
 	public function testAGameMasterSeesAPlayersHistory(): void {
@@ -187,6 +191,8 @@ class PlayerAttendanceControllerTest extends TestCase {
 	/**
 	 * Karel is refused Anna's history, and nothing is read with the app's
 	 * authority on his behalf.
+	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-karel-looks-at-anna
 	 *
 	 * @return void
 	 */

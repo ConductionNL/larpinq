@@ -1116,7 +1116,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-placed-in-dashboard-grid-layout
 	test('widget is placed within the dashboard grid', async ({ page }) => {
 		await openApp(page)
 		await expect(
@@ -1127,7 +1126,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-layout-is-user-customizable
 	test('dashboard hosts multiple customizable widget cards', async ({ page }) => {
 		await openApp(page)
 		await expect(page.getByText(/Skill usage/i).first()).toBeVisible({
@@ -1138,7 +1136,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-has-consistent-card-styling-with-other-dashboard-widgets
 	test('widgets share consistent dashboard card styling', async ({ page }) => {
 		await openApp(page)
 		await expect(page.getByText(/Skill usage/i).first()).toBeVisible({

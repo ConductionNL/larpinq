@@ -243,6 +243,8 @@ class StaffInviteServiceTest extends TestCase {
 	/**
 	 * Pieter redeems a steward invite: he joins the stewards and larpers and the use is recorded.
 	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-new-steward-joins
+	 *
 	 * @return void
 	 */
 	public function testRedeemAddsTheUserAndRecordsTheUse(): void {
@@ -269,6 +271,8 @@ class StaffInviteServiceTest extends TestCase {
 
 	/**
 	 * Karel opens the used-up invite and joins nothing.
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-the-link-is-shared-further
 	 *
 	 * @return void
 	 */

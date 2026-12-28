@@ -46,7 +46,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 		array $xpAwards = [],
 		array $events = [],
 	): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $type) use ($abilities, $effects, $skills, $xpAwards, $events): array {
 				return match ($type) {
@@ -62,7 +62,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}
@@ -131,7 +131,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 	 * A skill effect, an event effect and an award land on XP in that order,
 	 * and the total is base - 10 + 2 + 5.
 	 *
-	 * @spec openspec/specs/event-xp-awards/spec.md
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-and-effects-combine-in-deterministic-order
 	 *
 	 * @return void
 	 */
@@ -155,6 +155,33 @@ class CharacterServiceXpAwardTest extends TestCase {
 			actual: array_map(static fn (array $entry): array => [$entry['type'], $entry['source'] ?? null], $audit)
 		);
 	}
+
+	/**
+	 * Two awards for one character and event stay two records: both count, and each is its own audit entry after the effect entries.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-multiple-awards-per-character-per-event
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-raise-the-computed-xp
+	 *
+	 * @return void
+	 */
+	public function testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 0]];
+		$effects   = [['id' => 'e1', 'name' => 'Bonus', 'modifier' => 1, 'modification' => 'positive', 'abilities' => ['xpid']]];
+		$skills    = [['id' => 's1', 'name' => 'S1', 'effects' => ['e1']]];
+		$xpAwards  = [
+			['id' => 'a1', 'character' => 'char-1', 'event' => 'ev-1', 'amount' => 3, 'reason' => 'Full attendance'],
+			['id' => 'a2', 'character' => 'char-1', 'event' => 'ev-1', 'amount' => 1, 'reason' => 'Carried the finale plot'],
+		];
+		$service   = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills, xpAwards: $xpAwards);
+
+		$result = $service->calculateCharacter(['id' => 'char-1', 'skills' => ['s1']]);
+
+		self::assertSame(expected: 5, actual: $result['stats']['xpid']['value']);
+		$audit = $result['stats']['xpid']['audit'];
+		self::assertSame(expected: ['effect', 'xpAward', 'xpAward'], actual: array_column($audit, 'type'));
+		self::assertSame(expected: ['a1', 'a2'], actual: [$audit[1]['award']['id'], $audit[2]['award']['id']]);
+		self::assertSame(expected: [4, 5], actual: [$audit[2]['old'], $audit[2]['new']]);
+	}//end testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects()
 
 	/**
 	 * Four stage regression unchanged when no awards.
@@ -190,6 +217,8 @@ class CharacterServiceXpAwardTest extends TestCase {
 
 	/**
 	 * An award whose event is gone still counts; one whose character is gone is ignored.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-dangling-award-references-are-skipped-gracefully
 	 *
 	 * @return void
 	 */

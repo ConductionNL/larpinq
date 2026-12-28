@@ -123,6 +123,7 @@ class DeepLinkRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-14
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-15
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Only handle DeepLinkRegistrationEvent from OpenRegister.
 		//

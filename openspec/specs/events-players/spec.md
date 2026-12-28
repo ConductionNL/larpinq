@@ -228,6 +228,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 
 #### Scenario: Internal storage event name mismatch
 
+@e2e exclude spec drift, no test can hold: `lib/` has no internal Event entity or mapper, so no internal storage exists to hold this; the settings page still offers an Internal source but nothing stores events that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN events are configured for internal storage
 - WHEN a game master creates an event via the API with `{"name": "Summer LARP"}`
 - THEN the internal Event entity MUST store it as `title` (not `name`)
@@ -236,6 +238,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 
 #### Scenario: Event with userId scoping in internal mode
 
+@e2e exclude spec drift, no test can hold: `lib/` has no internal Event entity or mapper, so no internal storage exists to hold this; the settings page still offers an Internal source but nothing stores events that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN events are configured for internal storage
 - AND user "admin" creates event "Admin Event"
 - AND user "player1" creates event "Player Event"
@@ -243,6 +247,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 - THEN only "Admin Event" MUST be returned (events are user-scoped in internal mode)
 
 #### Scenario: OpenRegister event with full fields
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own; the event schema and its properties are in the register file
 
 - GIVEN events are configured for OpenRegister storage
 - WHEN a game master creates event "Summer LARP 2025" with name, location "Forest", players ["player-uuid"], effects ["effect-uuid"]

@@ -164,16 +164,12 @@ every tick before saving.
 
 #### Scenario: Batch award after the event
 
-@e2e exclude partly covered by tests/unit/Service/XpAwardBatchServiceTest.php::testABatchCreatesOneAwardPerRow (phpunit): one save creates an award per row with the default or overridden amount and the trimmed reason, and stamps the acting user. That each character's XP follows after recalculation, and the Award XP dialog itself, are not driven here.
-
 - GIVEN event "Summer LARP 2026" with participating characters "Lancelot", "Merlin", and "Morgana"
 - WHEN the GM opens Award XP, sets default amount 3, overrides Morgana to 2 with reason "Saturday only", and saves
 - THEN three xpAward records MUST be created: Lancelot 3, Merlin 3, Morgana 2 ("Saturday only")
 - AND each character's XP MUST reflect the award after recalculation
 
 #### Scenario: Re-opening does not double-award by default
-
-@e2e exclude partly covered by tests/unit/Service/XpAwardBatchServiceTest.php::testReopeningDoesNotDoubleAward (phpunit): a character who already has an award for the event comes back unticked with that award listed, and an award for another event does not count. The rendered inline list is not driven.
 
 - GIVEN all three characters already received awards for "Summer LARP 2026"
 - WHEN the GM re-opens the Award XP surface
@@ -190,15 +186,11 @@ every tick before saving.
 
 #### Scenario: Non-GM does not see the awarding surface
 
-@e2e exclude partly covered by tests/vitest/xpAwardBatch.spec.js 'sits on the event page for game masters only' (vitest): the Award XP action on the event page is shown only when the xp-awards access endpoint answers allowed, and a user outside the GM group is not offered it by that rule. A rendered event page for a non-GM user is not driven.
-
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
 - THEN the Award XP surface MUST NOT be offered to him
 
 #### Scenario: Attendance decides the default ticks
-
-@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit): checked-in characters are ticked, a no-show and a character without a recorded check-in are not, and tests/vitest/xpAwardBatch.spec.js 'keeps the server ticks and marks who needs a hint' (vitest): the dialog keeps those ticks and flags the row with no check-in. The rendered dialog is not driven.
 
 - GIVEN at event "Summer Siege 2025" "Mirela the Wanderer" and "Sir Bertram" are checked in and "Old Captain Harrow" is a no-show
 - WHEN the GM opens Award XP on the event page
@@ -228,8 +220,6 @@ rows were created and which were refused. Only game masters SHALL call it.
 
 #### Scenario: One duplicate in the batch
 
-@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testADuplicateIsRefusedAndTheRestIsCreated (phpunit): a character who already has an award for the event is refused as a duplicate, the other row is still created, and the same character repeated in one batch is refused too.
-
 - GIVEN "Sir Bertram" already has an award for "Summer Siege 2025"
 - WHEN a game master saves a batch with "Mirela the Wanderer" and "Sir Bertram"
 - THEN an award for "Mirela the Wanderer" is created
@@ -242,8 +232,6 @@ On every created award larpinq SHALL set `awardedBy` to the acting user and
 client; an update MUST keep the original values.
 
 #### Scenario: A client sends its own provenance
-
-@e2e exclude covered by tests/unit/Listener/XpAwardProvenanceListenerTest.php::testACreatedAwardGetsTheActingUserAndTheTime (phpunit): an award created with a client-supplied awardedBy and awardedAt gets the acting user and the time of the write, and an update keeps the original values (::testAnUpdateKeepsTheOriginalProvenance).
 
 - GIVEN game master Joris creates an award through the API with `awardedBy` set to "anna"
 - WHEN the award is saved

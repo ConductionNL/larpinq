@@ -46,15 +46,15 @@ class CharactersControllerGameMasterAccessTest extends TestCase {
 	 * @return CharactersController
 	 */
 	private function controller(?string $uid, bool $gm = false, bool $admin = false): CharactersController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $who, string $group): bool => $gm === true && $who === $uid && $group === 'gamemasters'
 		);
@@ -62,11 +62,11 @@ class CharactersControllerGameMasterAccessTest extends TestCase {
 
 		return new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			objectFetcher: $this->createMock(originalClassName: RegisterObjectFetcher::class),
-			pdfRenderer: $this->createMock(originalClassName: DocuDeskPdfRenderer::class),
+			request: $this->createMock(IRequest::class),
+			objectFetcher: $this->createMock(RegisterObjectFetcher::class),
+			pdfRenderer: $this->createMock(DocuDeskPdfRenderer::class),
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups),
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
 		);
 	}//end controller()
 

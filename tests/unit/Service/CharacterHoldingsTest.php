@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CharacterHoldings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests reading the holdings per kind.
- *
- * @covers \OCA\Larpinq\Service\CharacterHoldings
  */
+#[CoversClass(CharacterHoldings::class)]
 class CharacterHoldingsTest extends TestCase {
 
 	/**

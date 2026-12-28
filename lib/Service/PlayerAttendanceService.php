@@ -74,6 +74,7 @@ class PlayerAttendanceService implements PlayerAttendanceServiceInterface {
 	 *
 	 * @spec openspec/specs/events-players/spec.md
 	 */
+	#[\Override]
 	public function history(string $playerId): array {
 		if ($playerId === '') {
 			return ['count' => 0, 'events' => []];

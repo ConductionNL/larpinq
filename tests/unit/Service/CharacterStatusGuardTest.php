@@ -19,14 +19,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CharacterStatusGuard;
 use OCA\Larpinq\Service\IdListNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A character that is not active cannot join new events.
- *
- * @covers \OCA\Larpinq\Service\CharacterStatusGuard
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
  */
+#[CoversClass(CharacterStatusGuard::class)]
+#[UsesClass(IdListNormaliser::class)]
 class CharacterStatusGuardTest extends TestCase {
 
 	/**

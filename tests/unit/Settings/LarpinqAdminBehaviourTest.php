@@ -23,12 +23,11 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Larpinq\Settings\LarpinqAdmin
- * @covers \OCA\Larpinq\Sections\LarpinqAdmin
- */
+#[CoversClass(LarpinqAdmin::class)]
+#[CoversClass(LarpinqAdminSection::class)]
 class LarpinqAdminBehaviourTest extends TestCase {
 
 	/**
@@ -37,9 +36,9 @@ class LarpinqAdminBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormProvidesTheVersion(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppVersion')->with('larpinq')->willReturn('2.1.0');
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(IInitialState::class);
 		$state->expects($this->once())->method('provideInitialState')->with('version', '2.1.0');
 
 		$response = (new LarpinqAdmin(appManager: $apps, initialState: $state))->getForm();
@@ -56,12 +55,12 @@ class LarpinqAdminBehaviourTest extends TestCase {
 	 */
 	public function testThePageSitsInTheAppsOwnSection(): void {
 		$page = new LarpinqAdmin(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			initialState: $this->createMock(originalClassName: IInitialState::class)
+			appManager: $this->createMock(IAppManager::class),
+			initialState: $this->createMock(IInitialState::class)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->expects($this->once())->method('imagePath')->with('larpinq', 'app-dark.svg')->willReturn('/apps/larpinq/img/app-dark.svg');
 		$section = new LarpinqAdminSection(l10n: $l10n, urlGenerator: $urls);
 

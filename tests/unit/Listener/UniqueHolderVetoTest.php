@@ -25,17 +25,18 @@ use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\UniqueHolderService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-UHE-006: the try-again refusal applies only to writes that add a holder.
- *
- * @covers \OCA\Larpinq\Listener\UniqueHolderVeto
- * @uses   \OCA\Larpinq\Listener\ObjectWrite
- * @uses   \OCA\Larpinq\Service\HolderQuery
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
- * @uses   \OCA\Larpinq\Service\UniqueHolderService
  */
+#[CoversClass(UniqueHolderVeto::class)]
+#[UsesClass(ObjectWrite::class)]
+#[UsesClass(\OCA\Larpinq\Service\HolderQuery::class)]
+#[UsesClass(IdListNormaliser::class)]
+#[UsesClass(UniqueHolderService::class)]
 class UniqueHolderVetoTest extends TestCase {
 
 	/**
@@ -44,9 +45,9 @@ class UniqueHolderVetoTest extends TestCase {
 	 * @return UniqueHolderVeto The veto.
 	 */
 	private function veto(): UniqueHolderVeto {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects(self::never())->method(self::anything());
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$normaliser = new IdListNormaliser();
 

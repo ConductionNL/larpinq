@@ -22,15 +22,15 @@ use OCA\Larpinq\Service\SettingsLoadService;
 use OCA\Larpinq\Service\SettingsMapBuilder;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Larpinq\Service\SettingsLoadService
- * @uses   \OCA\Larpinq\Service\SettingsMapBuilder
- */
+#[CoversClass(SettingsLoadService::class)]
+#[UsesClass(SettingsMapBuilder::class)]
 class SettingsLoadServiceBehaviourTest extends TestCase {
 
 	/**
@@ -57,7 +57,7 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 	 * @return SettingsLoadService
 	 */
 	private function service(array $result, string $signature = '', array $installed = ['openregister']): SettingsLoadService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
 				$this->assertSame(expected: 'larpinq', actual: $app);
@@ -65,7 +65,7 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 				return true;
 			}
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn($installed);
 		$apps->method('getAppVersion')->willReturn('1.4.0');
 
@@ -95,10 +95,10 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 				return $this->result;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ConfigurationService')->willReturn($configuration);
 
-		$files = $this->createMock(originalClassName: ConfigFileLoaderService::class);
+		$files = $this->createMock(ConfigFileLoaderService::class);
 		$files->method('loadConfigurationFile')->willReturn(['components' => []]);
 		$files->method('ensureSourceType')->willReturnCallback(static fn (array $data): array => $data + ['sourceType' => 'local']);
 		$files->method('getFragmentSignature')->willReturn($signature);
@@ -115,6 +115,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 	/**
 	 * Loading imports the configuration without forcing, at the app version, and records
 	 * the register and each known schema with its source and register.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-first-time-configuration-import
 	 *
 	 * @return void
 	 */
@@ -147,6 +149,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 	/**
 	 * Reloading forces the import, and the fragment signature joins the version.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-force-re-import-overwriting-existing-configuration
+	 *
 	 * @return void
 	 */
 	public function testReloadingForcesWithTheFragmentSignature(): void {
@@ -170,6 +174,8 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 
 	/**
 	 * Without OpenRegister installed nothing is imported or written.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-import-fails-when-openregister-unavailable
 	 *
 	 * @return void
 	 */

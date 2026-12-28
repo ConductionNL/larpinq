@@ -38,6 +38,7 @@ class RegistrationCreditRequested extends RegistrationSettlementRequested {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return 'credit';
 	}//end getKind()

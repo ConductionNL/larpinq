@@ -16,15 +16,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Larpinq\Service\CastingSolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ECC-002: the best overall casting.
- *
- * @covers \OCA\Larpinq\Service\CastingSolver
- * @covers \OCA\Larpinq\Service\CastingCostMatrix
- * @covers \OCA\Larpinq\Service\HungarianAssignment
  */
+#[CoversClass(CastingSolver::class)]
+#[CoversClass(\OCA\Larpinq\Service\CastingCostMatrix::class)]
+#[CoversClass(\OCA\Larpinq\Service\HungarianAssignment::class)]
 class CastingSolverTest extends TestCase {
 
 	public function testTheSeedGivesEveryPlayerARankedCharacter(): void {

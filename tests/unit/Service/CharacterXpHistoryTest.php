@@ -24,6 +24,7 @@ use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\CharacterXpHistory;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\SkillRequirementService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * The refund lines read from a character's audit trail.
- *
- * @covers \OCA\Larpinq\Service\CharacterXpHistory
  */
+#[CoversClass(CharacterXpHistory::class)]
 class CharacterXpHistoryTest extends TestCase {
 
 	/**
@@ -80,7 +80,7 @@ class CharacterXpHistoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObject')->willReturnCallback(
 			static function (string $objectType, string $id): array {
 				if ($id === 'sk-gone') {
@@ -90,8 +90,8 @@ class CharacterXpHistoryTest extends TestCase {
 				return ['id' => $id, 'name' => ['sk-sword' => 'Swordsmanship', 'sk-herb' => 'Kruidenkunde', 'sk-free' => 'Dancing'][$id] ?? ''];
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->engine = $this->createMock(originalClassName: CharacterService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->engine = $this->createMock(CharacterService::class);
 		$this->engine->method('calculateCharacter')->willReturnCallback(
 			static function (array $character): array {
 				$left = self::EARNED;
@@ -102,7 +102,7 @@ class CharacterXpHistoryTest extends TestCase {
 				return ['stats' => ['xp' => ['value' => $left]]];
 			}
 		);
-		$this->requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$this->requirements = $this->createMock(SkillRequirementService::class);
 		$this->requirements->method('resolveXpAbility')->willReturn('xp');
 	}//end setUp()
 
@@ -234,7 +234,7 @@ class CharacterXpHistoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoXpAbilityMeansARefundOfZero(): void {
-		$this->requirements = $this->createMock(originalClassName: SkillRequirementService::class);
+		$this->requirements = $this->createMock(SkillRequirementService::class);
 		$this->requirements->method('resolveXpAbility')->willReturn(null);
 		$this->fetcher->method('getObjectLogs')->willReturn([
 			['changed' => ['skills' => ['old' => ['sk-sword'], 'new' => []]], 'created' => '2026-02-01'],

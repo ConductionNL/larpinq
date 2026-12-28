@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Support;
 
 use OCA\Larpinq\Support\FleetAppId;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -23,9 +24,8 @@ use stdClass;
 /**
  * Pins how FleetAppId fetches another fleet app's service whichever namespace
  * that app ships under, and how it finds an interface by name.
- *
- * @covers \OCA\Larpinq\Support\FleetAppId
  */
+#[CoversClass(FleetAppId::class)]
 final class FleetAppIdServiceTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ final class FleetAppIdServiceTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function containerWith(array $services, array &$asked): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services, &$asked): mixed {
 				$asked[] = $id;
@@ -156,7 +156,7 @@ final class FleetAppIdServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetServiceNeverAsksTheContainerForAnUnknownApp(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$this->assertNull(

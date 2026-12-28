@@ -20,15 +20,15 @@ use OCA\Larpinq\Service\PurchaseRefusedException;
 use OCA\Larpinq\Service\PurchaseService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RPG-001: a purchase adds the item and takes the money in one write, or changes nothing.
- *
- * @covers \OCA\Larpinq\Service\PurchaseService
- * @covers \OCA\Larpinq\Service\PurchaseRefusedException
  */
+#[CoversClass(PurchaseService::class)]
+#[CoversClass(PurchaseRefusedException::class)]
 class PurchaseServiceTest extends TestCase {
 
 	private const MIRELA = 'c1000000-0000-4000-8000-000000000001';

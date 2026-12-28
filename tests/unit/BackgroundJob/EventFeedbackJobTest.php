@@ -26,15 +26,15 @@ use DateTimeImmutable;
 use OCA\Larpinq\BackgroundJob\EventFeedbackJob;
 use OCA\Larpinq\Service\EventFeedbackService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The job runs the daily round at the clock's now, logs the counts, and is listed in info.xml.
- *
- * @covers \OCA\Larpinq\BackgroundJob\EventFeedbackJob
  */
+#[CoversClass(EventFeedbackJob::class)]
 class EventFeedbackJobTest extends TestCase {
 
 	public function testARunPassesTheClockAndLogsTheCounts(): void {

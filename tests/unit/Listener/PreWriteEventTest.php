@@ -18,6 +18,7 @@ use OCA\Larpinq\Listener\PreWriteEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,9 +37,7 @@ class PreWriteEntity extends ObjectEntity {
 	}
 }
 
-/**
- * @covers \OCA\Larpinq\Listener\PreWriteEvent
- */
+#[CoversClass(PreWriteEvent::class)]
 class PreWriteEventTest extends TestCase {
 
 	/**

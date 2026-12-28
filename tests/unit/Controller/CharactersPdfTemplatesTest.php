@@ -49,10 +49,10 @@ class CharactersPdfTemplatesTest extends TestCase {
 	 * @return CharactersController The controller.
 	 */
 	private function controller(bool $installed, ?object $templateService = null): CharactersController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn($installed);
 		$appManager->method('isEnabledForUser')->willReturn($installed);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $class): ?object => match (str_ends_with($class, '\\Service\\TemplateService')) {
 				true => $templateService,
@@ -62,18 +62,18 @@ class CharactersPdfTemplatesTest extends TestCase {
 
 		return new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
-			objectFetcher: $this->createMock(originalClassName: RegisterObjectFetcher::class),
+			request: $this->createMock(IRequest::class),
+			objectFetcher: $this->createMock(RegisterObjectFetcher::class),
 			pdfRenderer: new DocuDeskPdfRenderer(
 				appManager: $appManager,
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			callerAccess: new CallerAccess(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
 		);
 	}//end controller()
 

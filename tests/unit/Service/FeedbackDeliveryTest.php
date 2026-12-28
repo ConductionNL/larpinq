@@ -32,6 +32,7 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 
 /**
  * Anna gets a notification and an email with the form link.
- *
- * @covers \OCA\Larpinq\Service\FeedbackDelivery
  */
+#[CoversClass(FeedbackDelivery::class)]
 class FeedbackDeliveryTest extends TestCase {
 
 	/** @var array<string, mixed> What the notification was given. */

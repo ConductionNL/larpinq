@@ -20,13 +20,19 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use Exception;
 use InvalidArgumentException;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use OCA\Larpinq\Tests\Unit\Support\OpenRegisterMapperDouble;
+use OCA\Larpinq\Tests\Unit\Support\OpenRegisterObjectServiceDouble;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../Support/ServiceDoubles.php';
 
 /**
  * Tests for RegisterObjectFetcher service.
@@ -37,6 +43,9 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
  */
+#[CoversClass(RegisterObjectFetcher::class)]
+#[UsesClass(\OCA\Larpinq\Service\RegisterSchemaLookup::class)]
+#[UsesClass(\OCA\Larpinq\Service\RegisterCallOptions::class)]
 class RegisterObjectFetcherTest extends TestCase {
 
 	/**
@@ -82,10 +91,10 @@ class RegisterObjectFetcherTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->config = $this->createMock(IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new RegisterObjectFetcher(
 			container: $this->container,
@@ -117,6 +126,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * Test that getObjects throws when the register is not configured.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-register
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
 	 *
 	 * @return void
 	 */
@@ -142,6 +152,32 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->service->getObjects('character');
 
 	}//end testGetObjectsThrowsWhenRegisterNotConfigured()
+
+	/**
+	 * An ability type with an empty register setting is refused by name.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
+	 *
+	 * @return void
+	 */
+	public function testAnAbilityWithoutAConfiguredRegisterIsRefusedByName(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->container->method('get')
+			->with('OCA\OpenRegister\Service\ObjectService')
+			->willReturn(new \stdClass());
+		$this->config->method('getValueString')
+			->willReturnCallback(
+				static function (string $app, string $key, string $default): string {
+					return $default;
+				}
+			);
+
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: 'Register not configured for ability');
+
+		$this->service->getObjects('ability');
+
+	}//end testAnAbilityWithoutAConfiguredRegisterIsRefusedByName()
 
 	/**
 	 * Test that getObjects throws when the schema is not configured.
@@ -188,14 +224,10 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$testUuid = '00000000-0000-0000-0000-000000000001';
 
-		$mockMapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['find'])
-			->getMock();
+		$mockMapper = $this->createMock(OpenRegisterMapperDouble::class);
 		$mockMapper->method('find')->willReturn(['id' => $testUuid, 'name' => 'Test']);
 
-		$mockObjectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$mockObjectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$mockObjectService->method('getMapper')->willReturn($mockMapper);
 
 		$this->container->method('get')->willReturn($mockObjectService);
@@ -283,9 +315,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	public function testGetObjectsReturnsArrayOfArrays(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$mockMapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['findAll'])
-			->getMock();
+		$mockMapper = $this->createMock(OpenRegisterMapperDouble::class);
 		$mockMapper->method('findAll')->willReturn(
 			[
 				['id' => 'obj-1', 'name' => 'First'],
@@ -293,9 +323,7 @@ class RegisterObjectFetcherTest extends TestCase {
 			]
 		);
 
-		$mockObjectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$mockObjectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$mockObjectService->method('getMapper')->willReturn($mockMapper);
 
 		$this->container->method('get')->willReturn($mockObjectService);
@@ -335,9 +363,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	public function testGetObjectsPassesConfigArrayToFindAll(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$mockMapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['findAll'])
-			->getMock();
+		$mockMapper = $this->createMock(OpenRegisterMapperDouble::class);
 
 		// Verify that findAll is called with a config array as the first positional argument,
 		// not with positional scalar/null args (which would fail against OR's real signature).
@@ -357,9 +383,7 @@ class RegisterObjectFetcherTest extends TestCase {
 			)
 			->willReturn([]);
 
-		$mockObjectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$mockObjectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$mockObjectService->method('getMapper')->willReturn($mockMapper);
 
 		$this->container->method('get')->willReturn($mockObjectService);
@@ -389,6 +413,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * Test that getObject handles JSON-serializable objects.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-convert-jsonserialize-objects-to-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-convert-entity-object
 	 *
 	 * @return void
 	 */
@@ -418,14 +443,10 @@ class RegisterObjectFetcherTest extends TestCase {
 			}//end jsonSerialize()
 		};
 
-		$mockMapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['find'])
-			->getMock();
+		$mockMapper = $this->createMock(OpenRegisterMapperDouble::class);
 		$mockMapper->method('find')->willReturn($mockObj);
 
-		$mockObjectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$mockObjectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$mockObjectService->method('getMapper')->willReturn($mockMapper);
 
 		$this->container->method('get')->willReturn($mockObjectService);
@@ -470,14 +491,10 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$testUuid = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
-		$mockMapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['find'])
-			->getMock();
+		$mockMapper = $this->createMock(OpenRegisterMapperDouble::class);
 		$mockMapper->method('find')->willReturn(['id' => $testUuid, 'name' => 'Fallback']);
 
-		$mockObjectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$mockObjectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$mockObjectService->method('getMapper')->willReturn($mockMapper);
 
 		$this->container->method('get')->willReturn($mockObjectService);
@@ -523,14 +540,10 @@ class RegisterObjectFetcherTest extends TestCase {
 	private function findAnswers(array $row, string $itemSchema = 'schema-item'): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$mapper = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['find'])
-			->getMock();
+		$mapper = $this->createMock(OpenRegisterMapperDouble::class);
 		$mapper->method('find')->willReturn($row);
 
-		$objectService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getMapper'])
-			->getMock();
+		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
 		$objectService->method('getMapper')->willReturn($mapper);
 
 		$this->container->method('get')->willReturn($objectService);
@@ -716,7 +729,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 */
 	public function testAnUpdateKeepsTheFieldsItDoesNotName(): void {
 		$uuid = '00000000-0000-4000-8000-000000000002';
-		$fetcher = $this->createPartialMock(originalClassName: RegisterObjectFetcher::class, methods: ['getObject', 'saveObject']);
+		$fetcher = $this->createPartialMock(RegisterObjectFetcher::class, methods: ['getObject', 'saveObject']);
 		$fetcher->expects($this->once())
 			->method('getObject')
 			->with('character', $uuid)
@@ -734,10 +747,6 @@ class RegisterObjectFetcherTest extends TestCase {
 	/**
 	 * A reveal service without a trusted scope (an older OpenRegister) is
 	 * ignored: the read runs plainly with the app's authority.
-	 *
-	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
-	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
-	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
 	 *
 	 * @return void
 	 */
@@ -776,10 +785,6 @@ class RegisterObjectFetcherTest extends TestCase {
 	/**
 	 * Reading by id returns the readable objects in the order asked, once
 	 * each, and skips blank, non-uuid and missing ids.
-	 *
-	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
-	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
-	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
 	 *
 	 * @return void
 	 */
@@ -827,10 +832,6 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * The audit trail of an object is read by its lower-cased uuid and
 	 * returned as arrays; a non-uuid id is refused before OpenRegister is asked.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
-	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
-	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
-	 *
 	 * @return void
 	 */
 	public function testGetObjectLogsReadsTheAuditTrailByUuid(): void {
@@ -871,10 +872,6 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * A read with the app's authority refuses a non-uuid id before
 	 * OpenRegister is asked.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
-	 * @uses   \OCA\Larpinq\Service\RegisterSchemaLookup
-	 * @uses   \OCA\Larpinq\Service\RegisterCallOptions
-	 *
 	 * @return void
 	 */
 	public function testAnAppAuthorityReadRefusesANonUuidId(): void {
@@ -886,4 +883,172 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$this->service->getObjectWithAppAuthority(objectType: 'player', id: 'https://example.com/api/objects/abc');
 	}//end testAnAppAuthorityReadRefusesANonUuidId()
+
+	/**
+	 * Wire OpenRegister so the type's register and schema resolve to a mapper.
+	 *
+	 * @param object $mapper     The mapper OpenRegister hands out.
+	 * @param string $objectType The object type that is configured.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The ObjectService mock.
+	 */
+	private function wireMapper(object $mapper, string $objectType): MockObject {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['getMapper'])
+			->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+
+		$this->container->method('get')->willReturn($objectService);
+		$this->config->method('getValueString')
+			->willReturnCallback(
+				function (string $app, string $key, string $default) use ($objectType): string {
+					return match ($key) {
+						$objectType.'_register' => 'reg-123',
+						$objectType.'_schema' => 'sch-456',
+						default => $default,
+					};
+				}
+			);
+
+		return $objectService;
+	}//end wireMapper()
+
+	/**
+	 * A mapper double that answers find() and findAll().
+	 *
+	 * @return MockObject The mapper.
+	 */
+	private function mapperDouble(): MockObject {
+		return $this->getMockBuilder(className: \stdClass::class)
+			->addMethods(['find', 'findAll'])
+			->getMock();
+	}//end mapperDouble()
+
+	/**
+	 * The mapper is asked for the register and schema configured for the type.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-for-configured-type
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-configured-type
+	 *
+	 * @return void
+	 */
+	public function testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([['id' => 'c-1']]);
+		$objectService = $this->wireMapper(mapper: $mapper, objectType: 'character');
+		$objectService->expects($this->once())->method('getMapper')->with('reg-123', 'sch-456');
+
+		self::assertSame(expected: [['id' => 'c-1']], actual: $this->service->getObjects('character'));
+	}//end testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema()
+
+	/**
+	 * The ObjectService comes from the container the first time it is needed.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-first-time-service-resolution
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceIsResolvedFromTheContainer(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([]);
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturn('x');
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+		$this->container->expects($this->once())
+			->method('get')
+			->with('OCA\OpenRegister\Service\ObjectService')
+			->willReturn($objectService);
+
+		self::assertSame(expected: [], actual: $this->service->getObjects('skill'));
+	}//end testTheObjectServiceIsResolvedFromTheContainer()
+
+	/**
+	 * The ObjectService is resolved fresh on every call, never cached.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-cached-service-returned-on-second-call
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceIsResolvedFreshOnEveryCall(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([]);
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturn('x');
+
+		$objectService = $this->getMockBuilder(className: \stdClass::class)->addMethods(['getMapper'])->getMock();
+		$objectService->method('getMapper')->willReturn($mapper);
+		$this->container->expects($this->exactly(count: 2))->method('get')->willReturn($objectService);
+
+		$this->service->getObjects('skill');
+		$this->service->getObjects('skill');
+	}//end testTheObjectServiceIsResolvedFreshOnEveryCall()
+
+	/**
+	 * Plain arrays from the mapper come back unchanged.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-plain-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-array
+	 *
+	 * @return void
+	 */
+	public function testPlainArraysPassThroughUnchanged(): void {
+		$row = ['id' => 'uuid', 'name' => 'Healing', 'nested' => ['a' => 1]];
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([$row]);
+		$this->wireMapper(mapper: $mapper, objectType: 'ability');
+
+		self::assertSame(expected: [$row], actual: $this->service->getObjects('ability'));
+	}//end testPlainArraysPassThroughUnchanged()
+
+	/**
+	 * A simple UUID goes to the mapper's find() and the result comes back as an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-object-by-simple-id
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsFoundByItsUuid(): void {
+		$uuid = '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f';
+		$mapper = $this->mapperDouble();
+		$mapper->expects($this->once())->method('find')->with($uuid)->willReturn(['id' => $uuid, 'name' => 'Aldric']);
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['id' => $uuid, 'name' => 'Aldric'], actual: $this->service->getObject('character', $uuid));
+	}//end testAnObjectIsFoundByItsUuid()
+
+	/**
+	 * A missing object's DoesNotExistException reaches the caller.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-non-existent-object
+	 *
+	 * @return void
+	 */
+	public function testAMissingObjectPropagatesDoesNotExist(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		$this->expectException(exception: DoesNotExistException::class);
+
+		$this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f');
+	}//end testAMissingObjectPropagatesDoesNotExist()
+
+	/**
+	 * A value that is neither an object with jsonSerialize() nor an array is cast to an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-cast-scalar-to-array
+	 *
+	 * @return void
+	 */
+	public function testAScalarFromTheMapperIsCastToAnArray(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willReturn('test');
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['test'], actual: $this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
+	}//end testAScalarFromTheMapperIsCastToAnArray()
 }//end class

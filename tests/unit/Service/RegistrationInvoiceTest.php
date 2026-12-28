@@ -27,17 +27,17 @@ require_once __DIR__ . '/../Support/PaymentWorld.php';
 use OCA\Larpinq\Service\RegistrationInvoice;
 use OCA\Larpinq\Tests\Unit\Support\PaymentWorld;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The invoice shillinq issued on request lands on the registration once
  * (REQ-RPS-006): with the request when shillinq issued it at create, else
  * when shillinq reports it on a later change of the request.
- *
- * @covers \OCA\Larpinq\Service\RegistrationInvoice
- * @covers \OCA\Larpinq\Service\PaymentFollowUp
- * @covers \OCA\Larpinq\Service\RegistrationPaymentService
  */
+#[CoversClass(RegistrationInvoice::class)]
+#[CoversClass(\OCA\Larpinq\Service\PaymentFollowUp::class)]
+#[CoversClass(\OCA\Larpinq\Service\RegistrationPaymentService::class)]
 class RegistrationInvoiceTest extends TestCase {
 
 	private const REG = 'e0000000-0000-4000-8000-000000000002';

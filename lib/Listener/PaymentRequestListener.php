@@ -90,6 +90,7 @@ class PaymentRequestListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatedEvent) {
 			$this->changed(entity: $event->getObject(), old: null);

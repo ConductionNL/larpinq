@@ -170,6 +170,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-23
 	 */
+	#[\Override]
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
@@ -188,6 +189,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-24
 	 */
+	#[\Override]
 	public function updateSettings(array $data): array {
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true
@@ -213,6 +215,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-4
 	 */
+	#[\Override]
 	public function loadSettings(): array {
 		return $this->settingsLoadService->loadSettings();
 	}//end loadSettings()
@@ -225,6 +228,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-4
 	 */
+	#[\Override]
 	public function reloadSettings(): array {
 		return $this->settingsLoadService->reloadSettings();
 	}//end reloadSettings()

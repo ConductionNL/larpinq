@@ -57,7 +57,7 @@ class CharacterStatsControllerTest extends TestCase {
 	 * @return CharacterStatsController The controller.
 	 */
 	private function controller(?array $character, ?array $logs = []): CharacterStatsController {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(
 			static function (string $objectType, string $id) use ($character): array {
 				if ($objectType === 'skill') {
@@ -105,7 +105,7 @@ class CharacterStatsControllerTest extends TestCase {
 				default => [],
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$engine = new CharacterService(objectFetcher: $fetcher, logger: $logger, effectApplier: new EffectApplier());
 		$requirements = new SkillRequirementService(
 			characterService: $engine,
@@ -118,7 +118,7 @@ class CharacterStatsControllerTest extends TestCase {
 
 		return new CharacterStatsController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $fetcher,
 			statSheet: new CharacterStatSheet(
 				characterService: $engine,
@@ -140,6 +140,8 @@ class CharacterStatsControllerTest extends TestCase {
 
 	/**
 	 * A game master sees why strength is 14.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-game-master-sees-why-strength-is-14
 	 *
 	 * @return void
 	 */
@@ -168,6 +170,8 @@ class CharacterStatsControllerTest extends TestCase {
 	/**
 	 * XP 40 earned, 10 spent, 30 left, and left is what the budget check reads.
 	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-game-master-checks-xp-before-a-purchase
+	 *
 	 * @return void
 	 */
 	public function testXpMatchesTheBudgetCheck(): void {
@@ -182,6 +186,8 @@ class CharacterStatsControllerTest extends TestCase {
 
 	/**
 	 * Someone without access gets 404, not the sheet.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-someone-without-access-asks-for-stats
 	 *
 	 * @return void
 	 */
@@ -285,9 +291,9 @@ class CharacterStatsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHistoryComesThroughTheSheetContract(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcherInterface::class);
+		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
 		$fetcher->method('getObject')->willReturn(['id' => self::MIRELA]);
-		$sheet = $this->createMock(originalClassName: CharacterStatSheetInterface::class);
+		$sheet = $this->createMock(CharacterStatSheetInterface::class);
 		$sheet->method('stats')->willReturn([]);
 		$sheet->method('present')->willReturn(['xp' => ['left' => 5]]);
 		$line = ['skillId' => 'sk-herb', 'skillName' => 'Herb lore', 'xp' => 6];
@@ -295,7 +301,7 @@ class CharacterStatsControllerTest extends TestCase {
 
 		$controller = new CharacterStatsController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $fetcher,
 			statSheet: $sheet,
 		);

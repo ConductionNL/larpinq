@@ -44,6 +44,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -158,6 +160,10 @@ class SharedLocks {
 /**
  * REQ-RIC-002 to REQ-RIC-006.
  */
+#[CoversClass(RegistrationService::class)]
+#[UsesClass(\OCA\Larpinq\Service\RegistrationPlaces::class)]
+#[UsesClass(\OCA\Larpinq\Service\EventCapacityLock::class)]
+#[UsesClass(\OCA\Larpinq\Service\CheckinCode::class)]
 class RegistrationServiceTest extends TestCase {
 
 	private const EVENT = 'a0000000-0000-4000-8000-000000000001';
@@ -239,11 +245,11 @@ class RegistrationServiceTest extends TestCase {
 	 */
 	private function fetcher(): RegisterObjectFetcher {
 		$store = $this->store;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: 'OCA\OpenRegister\Service\ObjectService', service: $store)
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new RegisterObjectFetcher(container: $container, appManager: $apps, config: $this->config(), logger: new NullLogger());
@@ -255,7 +261,7 @@ class RegistrationServiceTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	private function config(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => RegisterAnswers::registerConfig(key: $key, default: $default)
 		);
@@ -271,15 +277,15 @@ class RegistrationServiceTest extends TestCase {
 	 * @return RegistrationListener The listener.
 	 */
 	private function listener(string $request, int $lockAttempts = 30): RegistrationListener {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): IUser {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$service = new RegistrationService(
 			fetcher: $this->fetcher(),
@@ -534,17 +540,12 @@ class RegistrationServiceTest extends TestCase {
 	 * read the event still gets a place and a check-in code, and the character
 	 * still goes into the event.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationService
-	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
-	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
-	 * @uses   \OCA\Larpinq\Service\CheckinCode
-	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 *
 	 * @return void
 	 */
 	public function testTheEventIsReadWithTheAppsOwnAuthority(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->never())->method('getObject');
 		$fetcher->expects($this->exactly(count: 2))
 			->method('getObjectWithAppAuthority')
@@ -629,7 +630,7 @@ class RegistrationServiceTest extends TestCase {
 	private function serviceOver(RegisterObjectFetcher $fetcher, LoggerInterface $logger): RegistrationService {
 		return new RegistrationService(
 			fetcher: $fetcher,
-			locking: $this->createMock(originalClassName: ILockingProvider::class),
+			locking: $this->createMock(ILockingProvider::class),
 			logger: $logger,
 			lockAttempts: 1,
 			lockWaitMicros: 0
@@ -641,19 +642,15 @@ class RegistrationServiceTest extends TestCase {
 	 * decision: no place is decided and no check-in code is issued, and the
 	 * failed read is logged.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationService
-	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
-	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
-	 *
 	 * @return void
 	 */
 	public function testAcceptingWithAnUnreadableEventOnlyStampsTheDecision(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())
 			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
 			->willThrowException(new \RuntimeException('gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -675,21 +672,17 @@ class RegistrationServiceTest extends TestCase {
 	 * When the participants cannot be updated the failure is logged and the
 	 * registration's write is not failed.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationService
-	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
-	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
-	 *
 	 * @return void
 	 */
 	public function testAFailingParticipantsUpdateIsLoggedNotThrown(): void {
 		$failure = new \RuntimeException('write refused');
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectWithAppAuthority')->willReturn(['id' => self::EVENT, 'players' => [self::HARROW]]);
 		$fetcher->expects($this->once())
 			->method('saveObjectWithAppAuthority')
 			->with('event', ['players' => [self::HARROW, self::MIRELA]], self::EVENT)
 			->willThrowException($failure);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(
@@ -707,16 +700,12 @@ class RegistrationServiceTest extends TestCase {
 	 * The event is not written when it cannot be read, nor when its
 	 * participants already are what the registration asks.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationService
-	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
-	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
-	 *
 	 * @return void
 	 */
 	public function testTheEventIsNotWrittenWhenUnreadableOrUnchanged(): void {
 		$accepted = ['id' => 'r-1', 'event' => self::EVENT, 'status' => 'accepted', 'character' => self::MIRELA];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->exactly(2))
 			->method('getObjectWithAppAuthority')
 			->with('event', self::EVENT)
@@ -725,7 +714,7 @@ class RegistrationServiceTest extends TestCase {
 				['id' => self::EVENT, 'players' => [self::MIRELA]]
 			);
 		$fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$logger->expects($this->never())->method('error');
 
@@ -738,15 +727,11 @@ class RegistrationServiceTest extends TestCase {
 	 * When moving the waiting list up fails, the failure is logged and the
 	 * registration that freed the place is not failed.
 	 *
-	 * @covers \OCA\Larpinq\Service\RegistrationService
-	 * @uses   \OCA\Larpinq\Service\RegistrationPlaces
-	 * @uses   \OCA\Larpinq\Service\EventCapacityLock
-	 *
 	 * @return void
 	 */
 	public function testAFailingPromotionIsLoggedNotThrown(): void {
 		$failure = new \RuntimeException('write refused');
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects($this->once())
 			->method('getObjectsWithAppAuthority')
 			->with('registration', ['event' => self::EVENT, 'status' => 'waitlisted'], 2000)
@@ -755,7 +740,7 @@ class RegistrationServiceTest extends TestCase {
 			->method('saveObjectWithAppAuthority')
 			->with('registration', ['status' => 'accepted'], 'r-early')
 			->willThrowException($failure);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(

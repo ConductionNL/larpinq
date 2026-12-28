@@ -63,6 +63,7 @@ class PlayerCareListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/player-care-details/spec.md#requirement-each-accepted-registration-carries-a-copy-for-the-event-req-pce-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof \OCA\OpenRegister\Event\ObjectUpdatedEvent) === false) {
 			return;

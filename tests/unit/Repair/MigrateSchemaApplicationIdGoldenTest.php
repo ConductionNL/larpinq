@@ -26,14 +26,14 @@ use OCA\Larpinq\Repair\MigrateSchemaApplicationId;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The repair step, case by case.
- *
- * @covers \OCA\Larpinq\Repair\MigrateSchemaApplicationId
  */
+#[CoversClass(MigrateSchemaApplicationId::class)]
 class MigrateSchemaApplicationIdGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/migrate-schema-application-id.golden.json';
@@ -91,7 +91,7 @@ class MigrateSchemaApplicationIdGoldenTest extends TestCase {
 	private function outcome(array $case): array {
 		$trace = new \ArrayObject(['output' => [], 'log' => [], 'updates' => []]);
 		$reads = [$case['new'], $case['old']];
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			function () use (&$reads): IResult {
 				$slugs = array_shift($reads);
@@ -99,7 +99,7 @@ class MigrateSchemaApplicationIdGoldenTest extends TestCase {
 					throw new \OCP\DB\Exception('read failed');
 				}
 
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn(array_map(static fn (string $s): array => ['slug' => $s], $slugs));
 				return $result;
 			}
@@ -115,7 +115,7 @@ class MigrateSchemaApplicationIdGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'error', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level, $trace): void {
@@ -125,7 +125,7 @@ class MigrateSchemaApplicationIdGoldenTest extends TestCase {
 			);
 		}
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use ($trace): void {
 				$this->append(trace: $trace, entry: ['output', $message]);

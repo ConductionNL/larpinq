@@ -37,7 +37,7 @@ class CharacterConnectionGuardLeaderSeatTest extends TestCase {
 			self::TOMAS => ['id' => self::TOMAS, 'ownerUid' => 'tom'],
 			self::VENN => ['id' => self::VENN, 'ownerUid' => 'vera'],
 		];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(
 			static function (string $objectType, string $id) use ($stored): array {
 				if ($id === self::VENN || isset($stored[$id]) === false) {

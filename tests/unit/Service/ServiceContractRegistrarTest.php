@@ -25,14 +25,14 @@ use OCA\Larpinq\Service\EventFeedbackService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\ServiceContractRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Kernel contract is aliased once, to a Service class that implements it.
- *
- * @covers \OCA\Larpinq\Service\ServiceContractRegistrar
  */
+#[CoversClass(ServiceContractRegistrar::class)]
 final class ServiceContractRegistrarTest extends TestCase {
 
 	/**

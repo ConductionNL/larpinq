@@ -32,8 +32,8 @@ use OCA\Larpinq\AppInfo\Application;
 use OCA\Larpinq\Controller\CharacterBuildsController;
 use OCA\Larpinq\Controller\CharactersController;
 use OCA\Larpinq\Controller\SettingsController;
-use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Kernel\Contracts\CharacterStatSheetInterface;
+use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\CharacterStatSheet;
 use OCA\Larpinq\Service\CharacterStatsPresenter;
 use OCA\Larpinq\Service\SkillRequirementService;
@@ -42,6 +42,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\Invocation;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub\Stub;
@@ -49,14 +51,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins who may call what on three controllers, and what each call reads first.
- *
- * @covers \OCA\Larpinq\Controller\CharacterBuildsController
- * @covers \OCA\Larpinq\Controller\CharactersController
- * @covers \OCA\Larpinq\Controller\SettingsController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
- * @uses   \OCA\Larpinq\Service\CharacterStatSheet
- * @uses   \OCA\Larpinq\Service\DocuDeskPdfRenderer
  */
+#[CoversClass(CharacterBuildsController::class)]
+#[CoversClass(CharactersController::class)]
+#[CoversClass(SettingsController::class)]
+#[UsesClass(\OCA\Larpinq\Controller\CallerAccess::class)]
+#[UsesClass(CharacterStatSheet::class)]
+#[UsesClass(\OCA\Larpinq\Service\DocuDeskPdfRenderer::class)]
 class CallerAccessGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/caller-access.golden.json';
@@ -160,7 +161,7 @@ class CallerAccessGoldenTest extends TestCase {
 	 * @return MockObject The stub.
 	 */
 	private function recording(string $type): MockObject {
-		$mock = $this->createMock(originalClassName: $type);
+		$mock = $this->createMock($type);
 		$short = substr((string)strrchr('\\'.$type, '\\'), 1);
 		if (str_starts_with($type, 'OCA\\Larpinq\\Kernel\\Contracts\\') === true) {
 			// A Kernel contract records under the name of the class that implements it.
@@ -182,7 +183,7 @@ class CallerAccessGoldenTest extends TestCase {
 		[$uid, $isGm, $isAdmin] = $caller;
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturnCallback(
 				function () use ($uid): string {
 					$this->log[] = 'IUser::getUID()';
@@ -191,14 +192,14 @@ class CallerAccessGoldenTest extends TestCase {
 			);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function () use ($user): ?IUser {
 				$this->log[] = 'IUserSession::getUser()';
 				return $user;
 			}
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(
 			function (string $who) use ($isAdmin): bool {
 				$this->log[] = 'IGroupManager::isAdmin('.$who.')';

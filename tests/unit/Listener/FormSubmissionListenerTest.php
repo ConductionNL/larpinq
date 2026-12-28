@@ -31,13 +31,14 @@ use OCA\Forms\Events\FormSubmittedEvent;
 use OCA\Larpinq\Listener\FormSubmissionListener;
 use OCA\Larpinq\Service\FormSubmitWriter;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
-use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\Larpinq\Tests\Unit\Support\InMemoryOpenRegister;
 use OCA\Larpinq\Tests\Unit\Support\RegisterAnswers;
+use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * REQ-RIC-001.
  */
+#[CoversClass(FormSubmissionListener::class)]
 class FormSubmissionListenerTest extends TestCase {
 
 	private const EVENT = 'a0000000-0000-4000-8000-000000000001';
@@ -76,20 +78,20 @@ class FormSubmissionListenerTest extends TestCase {
 	 */
 	private function listener(?FormSubmitWriter $writer = null): FormSubmissionListener {
 		$store = $this->store;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: 'OCA\OpenRegister\Service\ObjectService', service: $store)
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => RegisterAnswers::registerConfig(key: $key, default: $default)
 		);
 		$fetcher = new RegisterObjectFetcher(container: $container, appManager: $apps, config: $config, logger: new \Psr\Log\NullLogger());
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, ['anna', 'nieuw'], true));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message): void {
@@ -149,13 +151,13 @@ class FormSubmissionListenerTest extends TestCase {
 				return ['id' => 'r-' . count($this->submits)];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($bound);
 		$container->method('get')->willReturn($service);
-		$schemas = $this->createMock(originalClassName: \OCA\Larpinq\Service\RegisterSchemaLookup::class);
+		$schemas = $this->createMock(\OCA\Larpinq\Service\RegisterSchemaLookup::class);
 		$schemas->method('resolve')->willReturn(['3', 'registration']);
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(originalClassName: \OCP\IUser::class));
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(\OCP\IUser::class));
 
 		return new FormSubmitWriter(container: $container, schemas: $schemas, users: $users);
 	}//end writer()
@@ -267,8 +269,6 @@ class FormSubmissionListenerTest extends TestCase {
 	/**
 	 * A submission Forms gives no moment for is stamped with the time of the intake.
 	 *
-	 * @covers \OCA\Larpinq\Listener\FormSubmissionListener
-	 *
 	 * @return void
 	 */
 	public function testASubmissionWithoutAMomentIsStampedNow(): void {
@@ -279,7 +279,7 @@ class FormSubmissionListenerTest extends TestCase {
 		$rows = array_values($this->store->objects['registration'] ?? []);
 		$this->assertCount(expectedCount: 1, haystack: $rows);
 		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', string: $rows[0]['submittedAt']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($rows[0]['submittedAt']));
+		$this->assertGreaterThanOrEqual($before, actual: strtotime($rows[0]['submittedAt']));
 	}//end testASubmissionWithoutAMomentIsStampedNow()
 
 	/**
@@ -341,13 +341,13 @@ class FormSubmissionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASubmissionWithoutAFormIdIsIgnored(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects(self::never())->method('getObjectsWithAppAuthority');
 		$fetcher->expects(self::never())->method('saveObjectWithAppAuthority');
 		$listener = new FormSubmissionListener(
 			fetcher: $fetcher,
-			users: $this->createMock(originalClassName: IUserManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			users: $this->createMock(IUserManager::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$listener->handle($this->submitted(form: 0, uid: 'anna'));
@@ -359,17 +359,17 @@ class FormSubmissionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingIntakeIsLoggedNotThrown(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willThrowException(new \RuntimeException('register offline'));
 		$fetcher->expects(self::never())->method('saveObjectWithAppAuthority');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with(
 			'Larpinq: a sign-up on form {form} did not become a registration.',
 			self::callback(static fn (array $context): bool => $context['form'] === 12 && $context['exception'] instanceof \RuntimeException)
 		);
 		$listener = new FormSubmissionListener(
 			fetcher: $fetcher,
-			users: $this->createMock(originalClassName: IUserManager::class),
+			users: $this->createMock(IUserManager::class),
 			logger: $logger
 		);
 

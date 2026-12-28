@@ -63,6 +63,7 @@ class CustomFieldGuard implements CustomFieldGuardInterface {
 	 *
 	 * @spec openspec/specs/character-custom-fields/spec.md
 	 */
+	#[\Override]
 	public function check(array $candidate, array $old): ?array {
 		$changed = $this->changedByProperty(candidate: $candidate, old: $old);
 		if (array_filter($changed) === []) {
