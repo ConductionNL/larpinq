@@ -108,17 +108,23 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::is hidden when the document app is not installed or not enabled (vitest: the action's visibleWhen against the probe's answer)
+
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
 
 #### Scenario: DocuDesk installed -- UI
 
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::is shown when the document app answers available (vitest: the action's visibleWhen against the probe's answer)
+
 - GIVEN DocuDesk is installed and enabled
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
+
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::is shown when the document app answers available and ::is hidden when the probe fails (vitest)
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
@@ -222,11 +228,15 @@ everyone who could not download.
 
 #### Scenario: DocuDesk not installed hides the action entirely
 
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::is declared once, on the templates endpoint, and opens the download dialog and ::is hidden when the document app is not installed or not enabled (vitest)
+
 - GIVEN DocuDesk is not installed or not enabled
 - WHEN a user opens any character's detail page
 - THEN no "Download as PDF" action MUST be rendered anywhere on the page
 
 #### Scenario: Download disabled until a template is chosen
+
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::keeps Download PDF disabled until a template is chosen, once the templates have loaded (vitest)
 
 - GIVEN the "Download as PDF" dialog is open and templates have loaded
 - WHEN no template is yet selected
