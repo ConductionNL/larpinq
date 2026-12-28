@@ -25,6 +25,7 @@ use OCA\Larpinq\Tests\Unit\Support\OpenRegisterObjectServiceDouble;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -1045,4 +1046,83 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		self::assertSame(expected: ['test'], actual: $this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
 	}//end testAScalarFromTheMapperIsCastToAnArray()
+
+	/**
+	 * Deleting an object asks OpenRegister to delete that uuid in the register and schema configured for its type.
+	 *
+	 * @spec openspec/specs/object-service/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsDeletedInTheRegisterAndSchemaOfItsType(): void {
+		$uuid = '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f';
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => match ($key) {
+				'character_register' => 'reg-123',
+				'character_schema'   => 'sch-456',
+				default              => $default,
+			}
+		);
+
+		$received      = [];
+		$objectService = new class ($received) {
+			/**
+			 * Hold the list the test reads back.
+			 *
+			 * @param array<int, string> $received What the delete was asked for.
+			 */
+			public function __construct(private array &$received) {
+			}
+
+			/**
+			 * Answer the delete.
+			 *
+			 * @param ObjectDeletion $deletion The delete asked for.
+			 *
+			 * @return bool Whether it was deleted.
+			 */
+			public function deleteObject(ObjectDeletion $deletion): bool {
+				$this->received = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
+				return true;
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		self::assertTrue(condition: $this->service->deleteObject(objectType: 'Character', uuid: $uuid));
+		self::assertSame(expected: [$uuid, 'reg-123', 'sch-456'], actual: $received);
+	}//end testAnObjectIsDeletedInTheRegisterAndSchemaOfItsType()
+
+	/**
+	 * A refusal by OpenRegister reads as not deleted.
+	 *
+	 * @spec openspec/specs/object-service/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedDeleteReadsAsNotDeleted(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => match ($key) {
+				'character_register' => 'reg-123',
+				'character_schema'   => 'sch-456',
+				default              => $default,
+			}
+		);
+		$objectService = new class () {
+			/**
+			 * Answer the delete.
+			 *
+			 * @param ObjectDeletion $deletion The delete asked for.
+			 *
+			 * @return bool Whether it was deleted.
+			 */
+			public function deleteObject(ObjectDeletion $deletion): bool {
+				return false;
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		self::assertFalse(condition: $this->service->deleteObject(objectType: 'character', uuid: '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
+	}//end testARefusedDeleteReadsAsNotDeleted()
 }//end class
