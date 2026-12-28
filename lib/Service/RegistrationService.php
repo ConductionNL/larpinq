@@ -123,6 +123,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function beforeCreate(array $registration): array {
 		$changes = self::submittedAtChange(registration: $registration);
 		$event = $this->event(eventId: (string)($registration['event'] ?? ''));
@@ -170,6 +171,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function beforeUpdate(array $new, array $old, string $actingUid): array {
 		$status = (string)($new['status'] ?? '');
 		if ($status === (string)($old['status'] ?? '')) {
@@ -276,6 +278,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function afterWrite(array $new, ?array $old): void {
 		$eventId = (string)($new['event'] ?? '');
 		$wasAccepted = (string)($old['status'] ?? '') === self::ACCEPTED;

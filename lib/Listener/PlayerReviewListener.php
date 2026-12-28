@@ -69,6 +69,7 @@ class PlayerReviewListener extends StampingListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteStamp is a pure helper over the fields it is handed.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof \OCA\OpenRegister\Event\ObjectUpdatingEvent) === false) {
 			return;

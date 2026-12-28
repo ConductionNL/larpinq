@@ -132,6 +132,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-participants-who-were-there-are-invited-once-req-eps-002
 	 */
+	#[\Override]
 	public function daily(DateTimeImmutable $now): array {
 		$counts = ['events' => 0, 'invited' => 0, 'reminded' => 0];
 		$events = $this->fetcher->getObjectsWithAppAuthority(objectType: 'event', filters: ['feedbackForm' => 'IS NOT NULL'], limit: self::PAGE);
@@ -180,6 +181,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-game-masters-see-who-answered-req-eps-004
 	 * @spec openspec/specs/event-feedback/spec.md
 	 */
+	#[\Override]
 	public function summary(array $event): array {
 		$formId  = (int)($event['feedbackForm'] ?? 0);
 		$summary = self::emptySummary(event: $event, formId: $formId);
@@ -245,6 +247,7 @@ class EventFeedbackService implements EventFeedbackServiceInterface {
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-game-masters-see-who-answered-req-eps-004
 	 */
+	#[\Override]
 	public function event(string $id): ?array {
 		try {
 			return $this->fetcher->getObjectOfType(objectType: 'event', id: $id);

@@ -86,6 +86,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
+	#[\Override]
 	public function isDocuDeskAvailable(): bool {
 		// Resolved across every id filinq has registered under. Probing
 		// 'docudesk' alone answered false on every instance running the renamed
@@ -103,6 +104,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
+	#[\Override]
 	public function normaliseTemplateId(string $template): ?string {
 		$templateLower = strtolower($template);
 		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $templateLower) !== 1) {
@@ -125,6 +127,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
+	#[\Override]
 	public function getTemplate(string $templateId): ?array {
 		try {
 			// @var object $templateService
@@ -308,6 +311,7 @@ class DocuDeskPdfRenderer implements DocuDeskPdfRendererInterface {
 	 *
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
+	#[\Override]
 	public function render(array $templateData, array $context): ?string {
 		try {
 			return $this->renderWithDocuDesk(templateData: $templateData, context: $context);

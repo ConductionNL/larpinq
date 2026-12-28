@@ -64,6 +64,7 @@ class UniqueHoldersCheck extends Command {
 	 *
 	 * @spec openspec/specs/rpg-system/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'larpinq:unique-holders:check')
 			->setDescription('List unique items and conditions that more than one character holds');
@@ -82,6 +83,7 @@ class UniqueHoldersCheck extends Command {
 	 *
 	 * @spec openspec/specs/rpg-system/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$conflicts = $this->finder->findConflicts();
 		if ($conflicts === []) {

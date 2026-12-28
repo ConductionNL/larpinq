@@ -64,6 +64,7 @@ class CharacterStatSheet implements CharacterStatSheetInterface {
 	 *
 	 * @spec openspec/specs/character-management/spec.md
 	 */
+	#[\Override]
 	public function stats(array $character): array {
 		$stats = (array)($this->characterService->calculateCharacter(character: $character)['stats'] ?? []);
 
@@ -81,6 +82,7 @@ class CharacterStatSheet implements CharacterStatSheetInterface {
 	 *
 	 * @spec openspec/specs/character-management/spec.md
 	 */
+	#[\Override]
 	public function present(array $stats): array {
 		return $this->presenter->present(stats: $stats, xpAbilityId: $this->requirementService->resolveXpAbility(stats: $stats));
 	}//end present()
@@ -94,6 +96,7 @@ class CharacterStatSheet implements CharacterStatSheetInterface {
 	 *
 	 * @spec openspec/changes/characters-skill-refund/specs/character-management/spec.md#requirement-the-refund-shows-in-the-xp-history-req-csp-006
 	 */
+	#[\Override]
 	public function xpHistory(array $character): array {
 		if ($this->xpHistory === null) {
 			return [];
@@ -112,6 +115,7 @@ class CharacterStatSheet implements CharacterStatSheetInterface {
 	 *
 	 * @spec openspec/specs/character-builds/spec.md
 	 */
+	#[\Override]
 	public function report(array $candidate, array $character): array {
 		return $this->requirementService->validate(candidate: $candidate, oldCharacter: $character);
 	}//end report()

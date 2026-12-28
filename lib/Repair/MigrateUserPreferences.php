@@ -163,6 +163,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *       while running the one-off app-id rename migration. No capability
 	 *       behaviour of its own.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Larpinq per-user preferences from the larpingapp app id';
 	}//end getName()
@@ -181,6 +182,7 @@ class MigrateUserPreferences implements IRepairStep {
 	 *       openspec/specs/preferences-api/spec.md, and the settings it backs
 	 *       in openspec/specs/user-settings/spec.md.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->migrated = 0;
 		$this->alreadyPresent = 0;
