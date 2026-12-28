@@ -96,7 +96,10 @@ class SettingsLoadServiceBehaviourTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ConfigurationService')->willReturn($configuration);
+		$container->method('get')->willReturnCallback(function (mixed ...$args) use ($configuration): mixed {
+			self::assertSame(['OCA\OpenRegister\Service\ConfigurationService'], array_slice($args, 0, 1));
+			return $configuration;
+		});
 
 		$files = $this->createMock(ConfigFileLoaderService::class);
 		$files->method('loadConfigurationFile')->willReturn(['components' => []]);

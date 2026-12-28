@@ -288,7 +288,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProvisioningWithoutOpenRegisterIsRefused(): void {
-		$this->appManager->method('isInstalled')->with('openregister')->willReturn(false);
+		$this->appManager->expects($this->atLeastOnce())->method('isInstalled')->with('openregister')->willReturn(false);
 		$this->settings->expects($this->never())->method('loadSettings');
 
 		$response = $this->controller()->runAction('provision');
