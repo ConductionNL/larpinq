@@ -409,9 +409,11 @@ class CharacterServiceTest extends TestCase {
 	 * Every entity type is read once, on first use, and kept for the next character.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-entity-preloading-for-batch-calculation
 	 */
 	public function testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$asked = [];
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $type) use (&$asked): array {
@@ -421,7 +423,7 @@ class CharacterServiceTest extends TestCase {
 		);
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 
@@ -440,11 +442,11 @@ class CharacterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredTypeStopsTheCalculation(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willThrowException(new \RuntimeException('skill is not configured'));
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 
@@ -543,7 +545,7 @@ class CharacterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testALoadedAndABareCharacterAreComputedIndependently(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(static function (string $type): array {
 				return match ($type) {
@@ -560,7 +562,7 @@ class CharacterServiceTest extends TestCase {
 
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 		$results = $service->calculateAllCharacters();
@@ -599,12 +601,12 @@ class CharacterServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturn([]);
 
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 

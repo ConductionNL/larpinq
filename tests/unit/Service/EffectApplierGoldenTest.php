@@ -151,6 +151,7 @@ class EffectApplierGoldenTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/game-mechanics/spec.md#scenario-effect-with-legacy-stat-id
+	 * @spec openspec/specs/character-management/spec.md#scenario-effect-with-legacy-stat-id
 	 */
 	public function testAnEffectWithOnlyAStatIdRaisesThatAbility(): void {
 		$effect = ['id' => 'legacy', 'name' => 'Legacy Boost', 'modifier' => 2, 'modification' => 'positive', 'stat_id' => 'dex'];
@@ -159,6 +160,8 @@ class EffectApplierGoldenTest extends TestCase {
 
 		self::assertSame(expected: 10, actual: $run->abilities['dex']['value']);
 		self::assertSame(expected: 10, actual: $run->abilities['str']['value']);
+		self::assertSame(expected: 'legacy', actual: $run->abilities['dex']['audit'][0]['effectId']);
+		self::assertSame(expected: [8, 10], actual: [$run->abilities['dex']['audit'][0]['old'], $run->abilities['dex']['audit'][0]['new']]);
 	}//end testAnEffectWithOnlyAStatIdRaisesThatAbility()
 
 	/**

@@ -38,14 +38,14 @@ class RpgSystemStatScenariosTest extends TestCase {
 	 * @return array<string, array<string, mixed>> The calculated stats by ability id.
 	 */
 	private function stats(array $world, array $character): array {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => $world[$type] ?? []
 		);
 
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 

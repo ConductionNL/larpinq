@@ -378,6 +378,8 @@ The `CharacterService` MUST preload all entity data on construction for efficien
 
 #### Scenario: Preload performance with large dataset
 
+@e2e exclude a MAY about memory and latency on large deployments, not a behaviour a test can assert; the loading it describes is covered by tests/unit/Service/CharacterServiceTest.php::testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter (phpunit)
+
 - GIVEN 500 skills, 200 items, and 1000 effects exist
 - WHEN `CharacterService` is constructed
 - THEN all 1700+ entities MUST be loaded into memory
