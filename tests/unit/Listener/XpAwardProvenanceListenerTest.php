@@ -57,21 +57,21 @@ class XpAwardProvenanceListenerTest extends TestCase {
 	 * @return XpAwardProvenanceListener The listener.
 	 */
 	private function listener(): XpAwardProvenanceListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'xpaward_schema' => self::SCHEMA_ID,
 				default => $default,
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->signedIn === null) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
@@ -94,7 +94,7 @@ class XpAwardProvenanceListenerTest extends TestCase {
 
 		$modified = $event->getModifiedData();
 		$this->assertSame(expected: 'joris', actual: $modified['awardedBy']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($modified['awardedAt']));
+		$this->assertGreaterThanOrEqual($before, actual: strtotime($modified['awardedAt']));
 		$this->assertFalse(condition: $event->isPropagationStopped());
 	}//end testACreatedAwardGetsTheActingUserAndTheTime()
 

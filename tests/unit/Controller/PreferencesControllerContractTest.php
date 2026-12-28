@@ -90,9 +90,9 @@ class PreferencesControllerContractTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
 	}//end setUp()
 
@@ -104,7 +104,7 @@ class PreferencesControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid = 'alice'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 

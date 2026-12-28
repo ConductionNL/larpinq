@@ -58,21 +58,21 @@ class PlayerReviewListenerTest extends TestCase {
 	 * @return PlayerReviewListener The listener.
 	 */
 	private function listener(): PlayerReviewListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'player_schema' => self::PLAYER_SCHEMA,
 				default => $default,
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->signedIn === null) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
@@ -99,7 +99,7 @@ class PlayerReviewListenerTest extends TestCase {
 		$modified = $event->getModifiedData();
 		$this->assertSame(expected: 1, actual: $modified['kept'], message: 'What other listeners changed is kept');
 		$this->assertSame(expected: 'joris', actual: $modified['reviewedBy']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($modified['reviewedAt']));
+		$this->assertGreaterThanOrEqual($before, actual: strtotime($modified['reviewedAt']));
 	}//end testMarkingReviewedStampsWhoAndWhen()
 
 	/**

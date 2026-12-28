@@ -60,7 +60,7 @@ class GameMechanicsTest extends TestCase {
 		array $conditions = [],
 		array $events = [],
 	): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(
 				static function (string $type) use ($abilities, $effects, $skills, $items, $conditions, $events): array {
@@ -78,7 +78,7 @@ class GameMechanicsTest extends TestCase {
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}//end serviceWith()

@@ -24,13 +24,13 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register fragments, case by case.
- *
- * @covers \OCA\Larpinq\Service\ConfigFileLoaderService
  */
+#[CoversClass(ConfigFileLoaderService::class)]
 class RegisterFragmentFilesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/register-fragment-files.golden.json';
@@ -107,7 +107,7 @@ class RegisterFragmentFilesGoldenTest extends TestCase {
 			file_put_contents(filename: $app.'/lib/Settings/register.d/'.$file, data: $content);
 		}
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($app);
 		$service = new ConfigFileLoaderService(appManager: $appManager);
 		try {

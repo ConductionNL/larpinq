@@ -25,14 +25,14 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Settings;
 
 use OCA\Larpinq\Service\ConfigFileLoaderService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The bulk-write setting on the schemas the unique-holder veto guards.
- *
- * @covers \OCA\Larpinq\Service\ConfigFileLoaderService
  */
+#[CoversClass(ConfigFileLoaderService::class)]
 class UniqueHolderBulkWritesFragmentTest extends TestCase {
 
 	/**

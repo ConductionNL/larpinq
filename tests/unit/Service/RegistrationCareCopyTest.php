@@ -21,14 +21,14 @@ use OCA\Larpinq\Service\EventCareRecords;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\RegistrationService;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The register and the copies are doubles; only the status change matters.
- *
- * @covers \OCA\Larpinq\Service\RegistrationService
  */
+#[CoversClass(RegistrationService::class)]
 class RegistrationCareCopyTest extends TestCase {
 
 	/**

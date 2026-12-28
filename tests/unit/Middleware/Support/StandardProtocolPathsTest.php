@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Middleware\Support;
 
 use OCA\Larpinq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which paths are standard protocol endpoints, and how a request path is made
  * relative to the app.
- *
- * @covers \OCA\Larpinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

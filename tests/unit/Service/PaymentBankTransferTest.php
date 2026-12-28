@@ -25,14 +25,14 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 require_once __DIR__ . '/../Support/PaymentWorld.php';
 
 use OCA\Larpinq\Tests\Unit\Support\PaymentWorld;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request shillinq settled from a bank statement line marks the
  * registration paid by bank transfer (REQ-RPS-007).
- *
- * @covers \OCA\Larpinq\Service\PaymentFollowUp
  */
+#[CoversClass(\OCA\Larpinq\Service\PaymentFollowUp::class)]
 class PaymentBankTransferTest extends TestCase {
 
 	private const REG = 'e0000000-0000-4000-8000-000000000002';

@@ -165,21 +165,21 @@ class RuleSchemaAuthorizationTest extends TestCase {
 		$register->setId(3);
 		$register->setAuthorization($registerAuthorization);
 
-		$registers = $this->createMock(originalClassName: \OCA\OpenRegister\Db\RegisterMapper::class);
+		$registers = $this->createMock(\OCA\OpenRegister\Db\RegisterMapper::class);
 		$registers->method('getFirstRegisterWithSchema')->willReturn(3);
 		$registers->method('find')->willReturn($register);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: \OCA\OpenRegister\Db\RegisterMapper::class, service: $registers)
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		$handler = RealPermissionHandler::build(
@@ -187,10 +187,10 @@ class RuleSchemaAuthorizationTest extends TestCase {
 				'userSession' => $session,
 				'userManager' => $users,
 				'groupManager' => $groupManager,
-				'schemaMapper' => $this->createMock(originalClassName: \OCA\OpenRegister\Db\SchemaMapper::class),
-				'objectEntityMapper' => $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapper::class),
-				'conditionMatcher' => $this->createMock(originalClassName: \OCA\OpenRegister\Service\ConditionMatcher::class),
-				'appConfig' => $this->createMock(originalClassName: IAppConfig::class),
+				'schemaMapper' => $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class),
+				'objectEntityMapper' => $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class),
+				'conditionMatcher' => $this->createMock(\OCA\OpenRegister\Service\ConditionMatcher::class),
+				'appConfig' => $this->createMock(IAppConfig::class),
 				'logger' => new NullLogger(),
 				'container' => $container,
 			]
@@ -213,13 +213,13 @@ class RuleSchemaAuthorizationTest extends TestCase {
 		$register = new \OCA\OpenRegister\Db\Register();
 		$register->setAuthorization($registerAuthorization);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($groupManager);
 
 		$class = \OCA\OpenRegister\Controller\RegistersController::class;

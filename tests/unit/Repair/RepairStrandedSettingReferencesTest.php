@@ -23,16 +23,16 @@ namespace OCA\Larpinq\Tests\Unit\Repair;
 use OCA\Larpinq\Repair\RepairStrandedSettingReferences;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows that point at a deleted world become shared again, and nothing else changes.
  *
- * @covers \OCA\Larpinq\Repair\RepairStrandedSettingReferences
- *
  * @spec openspec/specs/setting-management/spec.md
  */
+#[CoversClass(RepairStrandedSettingReferences::class)]
 class RepairStrandedSettingReferencesTest extends TestCase {
 
 	/**
@@ -44,7 +44,7 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 * @return RegisterObjectFetcher&\PHPUnit\Framework\MockObject\MockObject The fetcher.
 	 */
 	private function fetcher(array $rows, array &$saved): RegisterObjectFetcher {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $objectType, ?int $limit = null, ?int $offset = null): array => array_slice($rows[$objectType] ?? [], (int)$offset, (int)$limit)
 		);
@@ -80,8 +80,8 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 			saved: $saved
 		);
 
-		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(
-			$this->createMock(originalClassName: IOutput::class)
+		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(LoggerInterface::class)))->run(
+			$this->createMock(IOutput::class)
 		);
 
 		$this->assertSame(
@@ -102,8 +102,8 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 		$saved = [];
 		$fetcher = $this->fetcher(rows: ['setting' => [], 'event' => [['id' => 'e1', 'setting' => '']]], saved: $saved);
 
-		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(
-			$this->createMock(originalClassName: IOutput::class)
+		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(LoggerInterface::class)))->run(
+			$this->createMock(IOutput::class)
 		);
 
 		$this->assertSame(expected: [], actual: $saved);
@@ -115,14 +115,14 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailuresNeverStopTheUpgrade(): void {
-		$broken = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$broken = $this->createMock(RegisterObjectFetcher::class);
 		$broken->method('getObjects')->willThrowException(new \RuntimeException('no register'));
 		$broken->expects($this->never())->method('saveObject');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
-		(new RepairStrandedSettingReferences(objectFetcher: $broken, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new RepairStrandedSettingReferences(objectFetcher: $broken, logger: $this->createMock(LoggerInterface::class)))->run($output);
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$items = [['id' => 'i1', 'setting' => 'gone']];
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $objectType): array => match ($objectType) {
@@ -131,9 +131,9 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 			}
 		);
 		$fetcher->expects($this->once())->method('saveObject')->willThrowException(new \RuntimeException('locked'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
-		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $logger))->run($this->createMock(originalClassName: IOutput::class));
+		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $logger))->run($this->createMock(IOutput::class));
 	}//end testFailuresNeverStopTheUpgrade()
 
 	/**
@@ -143,7 +143,7 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTypeIsSkippedAndTheRestRepaired(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $objectType): array => match ($objectType) {
 				'setting' => [['id' => 'w1']],
@@ -155,9 +155,9 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 		$fetcher->expects($this->once())->method('saveObject')
 			->with('item', ['id' => 'i1', 'setting' => ''], 'i1')
 			->willReturnArgument(1);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains('character'));
-		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new RepairStrandedSettingReferences(objectFetcher: $fetcher, logger: $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testAnUnreadableTypeIsSkippedAndTheRestRepaired()
 
 	/**
@@ -167,8 +167,8 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new RepairStrandedSettingReferences(
-			objectFetcher: $this->createMock(originalClassName: RegisterObjectFetcher::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			objectFetcher: $this->createMock(RegisterObjectFetcher::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Make Larpinq rows that point at a deleted world shared again', actual: $step->getName());

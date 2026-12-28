@@ -57,21 +57,21 @@ class AttendanceStampListenerTest extends TestCase {
 	 * @return AttendanceStampListener The listener.
 	 */
 	private function listener(): AttendanceStampListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'attendance_schema' => self::SCHEMA_ID,
 				default => $default,
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->signedIn === null) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
@@ -100,7 +100,7 @@ class AttendanceStampListenerTest extends TestCase {
 		$modified = $event->getModifiedData();
 		$this->assertSame(expected: 1, actual: $modified['kept']);
 		$this->assertSame(expected: 'anna', actual: $modified['checkedInBy']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($modified['checkedInAt']));
+		$this->assertGreaterThanOrEqual($before, actual: strtotime($modified['checkedInAt']));
 	}//end testACheckInGetsTheActingUserAndTheTime()
 
 	/**

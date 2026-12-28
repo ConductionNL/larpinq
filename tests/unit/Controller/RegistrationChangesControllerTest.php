@@ -148,12 +148,12 @@ class RegistrationChangesControllerTest extends TestCase {
 	 * @return RegistrationChangesController The controller.
 	 */
 	private function controller(): RegistrationChangesController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new RegistrationChangesController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			changes: $this->world->changes(),
 			transfers: $this->world->transfers(),
 			userSession: $this->world->session(),

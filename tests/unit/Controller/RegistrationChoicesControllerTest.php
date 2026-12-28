@@ -96,41 +96,41 @@ class RegistrationChoicesControllerTest extends TestCase {
 	 */
 	private function controllerAs(?string $uid, bool $gameMaster = false): RegistrationChoicesController {
 		$store = $this->store;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: 'OCA\OpenRegister\Service\ObjectService', service: $store)
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => RegisterAnswers::registerConfig(key: $key, default: $default)
 		);
 		$fetcher = new RegisterObjectFetcher(container: $container, appManager: $apps, config: $config, logger: new NullLogger());
 		$service = new RegistrationService(
 			fetcher: $fetcher,
-			locking: $this->createMock(originalClassName: ILockingProvider::class),
+			locking: $this->createMock(ILockingProvider::class),
 			logger: new NullLogger(),
 			lockAttempts: 1,
 			lockWaitMicros: 0
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $who, string $group): bool => $gameMaster === true && $group === Application::GM_GROUP
 		);
 		$groups->method('isAdmin')->willReturn(false);
 
 		return new RegistrationChoicesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			choices: new TicketChoiceService(fetcher: $fetcher, registrations: $service, logger: new NullLogger()),
 			fetcher: $fetcher,
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups)

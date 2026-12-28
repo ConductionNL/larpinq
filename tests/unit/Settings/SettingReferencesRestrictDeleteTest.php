@@ -92,7 +92,7 @@ class SettingReferencesRestrictDeleteTest extends TestCase {
 			$this->walk(node: json_decode((string)file_get_contents(filename: $file), true), path: basename($file), found: $found, loose: $loose);
 		}
 
-		$this->assertGreaterThanOrEqual(expected: 7, actual: $found);
+		$this->assertGreaterThanOrEqual(7, actual: $found);
 		$this->assertSame(expected: [], actual: $loose);
 	}//end testEveryWorldReferenceRestrictsTheWorldsDeletion()
 }//end class

@@ -23,14 +23,14 @@ use DateTimeImmutable;
 use OCA\Larpinq\Service\CancellationPolicy;
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may change a registration, until when, and what a paid cancellation gets.
- *
- * @covers \OCA\Larpinq\Service\CancellationPolicy
  */
+#[CoversClass(CancellationPolicy::class)]
 class CancellationPolicyTest extends TestCase {
 
 	/** @var IGroupManager&MockObject */
@@ -49,7 +49,7 @@ class CancellationPolicyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
+		$this->groups = $this->createMock(IGroupManager::class);
 		$this->policy = new CancellationPolicy(groups: $this->groups);
 	}
 

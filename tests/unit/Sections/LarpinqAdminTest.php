@@ -18,13 +18,13 @@ use OCA\Larpinq\Sections\LarpinqAdmin;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The admin section that holds the Larpinq settings.
- *
- * @covers \OCA\Larpinq\Sections\LarpinqAdmin
  */
+#[CoversClass(LarpinqAdmin::class)]
 class LarpinqAdminTest extends TestCase {
 
 	/**
@@ -33,12 +33,12 @@ class LarpinqAdminTest extends TestCase {
 	 * @return void
 	 */
 	public function testIconIsTheAppDarkIcon(): void {
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->expects($this->once())
 			->method('imagePath')
 			->with('larpinq', 'app-dark.svg')
 			->willReturn('/custom_apps/larpinq/img/app-dark.svg');
-		$section = new LarpinqAdmin(l10n: $this->createMock(originalClassName: IL10N::class), urlGenerator: $urlGenerator);
+		$section = new LarpinqAdmin(l10n: $this->createMock(IL10N::class), urlGenerator: $urlGenerator);
 
 		$this->assertSame(expected: '/custom_apps/larpinq/img/app-dark.svg', actual: $section->getIcon());
 	}//end testIconIsTheAppDarkIcon()
@@ -49,9 +49,9 @@ class LarpinqAdminTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameIsTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('Larpinq')->willReturn('Larpinq (vertaald)');
-		$section = new LarpinqAdmin(l10n: $l10n, urlGenerator: $this->createMock(originalClassName: IURLGenerator::class));
+		$section = new LarpinqAdmin(l10n: $l10n, urlGenerator: $this->createMock(IURLGenerator::class));
 
 		$this->assertSame(expected: 'Larpinq (vertaald)', actual: $section->getName());
 	}//end testNameIsTranslated()
@@ -63,8 +63,8 @@ class LarpinqAdminTest extends TestCase {
 	 */
 	public function testIdAndPriority(): void {
 		$section = new LarpinqAdmin(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+			l10n: $this->createMock(IL10N::class),
+			urlGenerator: $this->createMock(IURLGenerator::class)
 		);
 
 		$this->assertInstanceOf(expected: IIconSection::class, actual: $section);

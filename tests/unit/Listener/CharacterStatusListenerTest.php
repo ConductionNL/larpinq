@@ -56,7 +56,7 @@ class CharacterStatusListenerTest extends TestCase {
 	 * @return CharacterStatusListener The listener.
 	 */
 	private function listener(): CharacterStatusListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn(self::SCHEMA_ID);
 
 		return new CharacterStatusListener(guard: new CharacterStatusGuard(idList: new IdListNormaliser()), config: $config);

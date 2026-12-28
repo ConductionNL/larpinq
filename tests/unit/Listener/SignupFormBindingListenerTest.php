@@ -71,11 +71,11 @@ class SignupFormBindingListenerTest extends TestCase {
 	 * @return SignupFormBindingListener The listener.
 	 */
 	private function listener(SignupFormBinding $binding): SignupFormBindingListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'event_schema' ? self::EVENT_SCHEMA : $default
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(function (string $message): void {
 			$this->errors[] = $message;
 		});
@@ -92,7 +92,7 @@ class SignupFormBindingListenerTest extends TestCase {
 	 * @return SignupFormBinding The double.
 	 */
 	private function binding(array|\Throwable $answer, bool $changed = true): SignupFormBinding {
-		$binding = $this->createMock(originalClassName: SignupFormBinding::class);
+		$binding = $this->createMock(SignupFormBinding::class);
 		$binding->method('bindingChanged')->willReturn($changed);
 		if ($answer instanceof \Throwable) {
 			$binding->method('findings')->willThrowException($answer);

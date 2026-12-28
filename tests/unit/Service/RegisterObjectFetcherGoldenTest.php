@@ -28,6 +28,7 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,9 +49,8 @@ class GoldenSerialisableRow implements \JsonSerializable {
 
 /**
  * Pins what the list reads send to OpenRegister and return.
- *
- * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
  */
+#[CoversClass(RegisterObjectFetcher::class)]
 class RegisterObjectFetcherGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/register-object-fetcher.golden.json';
@@ -132,7 +132,7 @@ class RegisterObjectFetcherGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($service): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -142,9 +142,9 @@ class RegisterObjectFetcherGoldenTest extends TestCase {
 				throw new \RuntimeException('not bound');
 			}
 		);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $app.'/'.$key
 		);
@@ -153,7 +153,7 @@ class RegisterObjectFetcherGoldenTest extends TestCase {
 			container: $container,
 			appManager: $appManager,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end fetcher()
 

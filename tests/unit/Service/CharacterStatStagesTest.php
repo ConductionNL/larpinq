@@ -24,15 +24,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\EffectApplier;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Event effects stack and leave an audit line each; awards come after the
  * effects; an award keeps counting when its event is gone.
- *
- * @covers \OCA\Larpinq\Service\CharacterService
  */
+#[CoversClass(CharacterService::class)]
 class CharacterStatStagesTest extends TestCase {
 
 	/**
@@ -43,14 +43,14 @@ class CharacterStatStagesTest extends TestCase {
 	 * @return CharacterService
 	 */
 	private function service(array $world): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => $world[$type] ?? []
 		);
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}//end service()

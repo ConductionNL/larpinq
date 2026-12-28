@@ -24,15 +24,16 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\SkillRequirementChecker;
 use OCA\Larpinq\Service\SkillUnderCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the requirement entries SkillRequirementChecker::check() produces.
- *
- * @covers \OCA\Larpinq\Service\SkillRequirementChecker
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
- * @uses   \OCA\Larpinq\Service\SkillUnderCheck
  */
+#[CoversClass(SkillRequirementChecker::class)]
+#[UsesClass(IdListNormaliser::class)]
+#[UsesClass(SkillUnderCheck::class)]
 class SkillRequirementCheckerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/skill-requirement-checker.golden.json';

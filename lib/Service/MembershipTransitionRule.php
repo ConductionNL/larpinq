@@ -48,38 +48,46 @@ final class MembershipTransitionRule {
 	];
 
 	/**
+	 * Constructor
+	 *
+	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 */
+	public function __construct(
+		private readonly MembershipCaller $caller,
+	) {
+	}//end __construct()
+
+	/**
 	 * The refusal code for an update to a stored membership.
 	 *
 	 * @param array<string, mixed> $membership The membership as it will be saved.
 	 * @param array<string, mixed> $old        The stored membership.
-	 * @param MembershipCaller     $caller     How the caller stands to the group and the character.
 	 *
 	 * @return string|null The refusal code, or null to allow.
 	 *
 	 * @spec openspec/specs/character-connections/spec.md
 	 */
-	public function refusalCode(array $membership, array $old, MembershipCaller $caller): ?string {
+	public function refusalCode(array $membership, array $old): ?string {
 		$from = (string)($old['status'] ?? 'requested');
 		$target = (string)($membership['status'] ?? $from);
 		$roleChanged = ($membership['role'] ?? 'member') !== ($old['role'] ?? 'member');
 
-		if ($roleChanged === true && $caller->isLeader === false) {
+		if ($roleChanged === true && $this->caller->isLeader === false) {
 			return 'membership_leader_only';
 		}
 
-		return $this->transitionRefusal(from: $from, target: $target, caller: $caller);
+		return $this->transitionRefusal(from: $from, target: $target);
 	}//end refusalCode()
 
 	/**
 	 * A change of a membership's status: it must be a known step, taken by who may take it.
 	 *
-	 * @param string           $from   The stored status.
-	 * @param string           $target The status after the write.
-	 * @param MembershipCaller $caller How the caller stands to the group and the character.
+	 * @param string $from   The stored status.
+	 * @param string $target The status after the write.
 	 *
 	 * @return string|null The refusal code, or null to allow.
 	 */
-	private function transitionRefusal(string $from, string $target, MembershipCaller $caller): ?string {
+	private function transitionRefusal(string $from, string $target): ?string {
 		if ($from === $target) {
 			return null;
 		}
@@ -90,7 +98,7 @@ final class MembershipTransitionRule {
 		}
 
 		// Who must take the step: [whether the caller is that party, the refusal otherwise].
-		$needs = ['leader' => [$caller->isLeader, 'membership_leader_only'], 'owner' => [$caller->isOwner, 'membership_member_only']][$who];
+		$needs = ['leader' => [$this->caller->isLeader, 'membership_leader_only'], 'owner' => [$this->caller->isOwner, 'membership_member_only']][$who];
 		if ($needs[0] === false) {
 			return $needs[1];
 		}

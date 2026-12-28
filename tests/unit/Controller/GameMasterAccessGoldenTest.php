@@ -39,6 +39,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\Invocation;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub\Stub;
@@ -46,14 +48,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins who may call what on five controllers, and what each call reads first.
- *
- * @covers \OCA\Larpinq\Controller\EventsController
- * @covers \OCA\Larpinq\Controller\PlayerAttendanceController
- * @covers \OCA\Larpinq\Controller\RegistrationChoicesController
- * @covers \OCA\Larpinq\Controller\WorldsController
- * @covers \OCA\Larpinq\Controller\XpAwardsController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
  */
+#[CoversClass(EventsController::class)]
+#[CoversClass(PlayerAttendanceController::class)]
+#[CoversClass(RegistrationChoicesController::class)]
+#[CoversClass(WorldsController::class)]
+#[CoversClass(XpAwardsController::class)]
+#[UsesClass(\OCA\Larpinq\Controller\CallerAccess::class)]
 class GameMasterAccessGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/game-master-access.golden.json';
@@ -159,7 +160,7 @@ class GameMasterAccessGoldenTest extends TestCase {
 	 * @return MockObject The stub.
 	 */
 	private function recording(string $type): MockObject {
-		$mock = $this->createMock(originalClassName: $type);
+		$mock = $this->createMock($type);
 		$short = substr((string)strrchr('\\'.$type, '\\'), 1);
 		if (str_starts_with($type, 'OCA\\Larpinq\\Kernel\\Contracts\\') === true) {
 			// A Kernel contract records under the name of the class that implements it.
@@ -181,7 +182,7 @@ class GameMasterAccessGoldenTest extends TestCase {
 		[$uid, $isGm, $isAdmin] = $caller;
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturnCallback(
 				function () use ($uid): string {
 					$this->log[] = 'IUser::getUID()';
@@ -190,14 +191,14 @@ class GameMasterAccessGoldenTest extends TestCase {
 			);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function () use ($user): ?IUser {
 				$this->log[] = 'IUserSession::getUser()';
 				return $user;
 			}
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(
 			function (string $who) use ($isAdmin): bool {
 				$this->log[] = 'IGroupManager::isAdmin('.$who.')';

@@ -19,13 +19,13 @@ namespace OCA\Larpinq\Tests\Unit\Controller;
 use OCA\Larpinq\Controller\CallerAccess;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator check is the group manager's answer for that uid.
- *
- * @covers \OCA\Larpinq\Controller\CallerAccess
  */
+#[CoversClass(CallerAccess::class)]
 class CallerAccessTest extends TestCase {
 
 	/**
@@ -34,9 +34,9 @@ class CallerAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsAdminIsTheGroupManagersAnswer(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->exactly(2))->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
-		$access = new CallerAccess(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $groups);
+		$access = new CallerAccess(userSession: $this->createMock(IUserSession::class), groupManager: $groups);
 
 		$this->assertTrue(condition: $access->isAdmin(uid: 'admin'));
 		$this->assertFalse(condition: $access->isAdmin(uid: 'anna'));

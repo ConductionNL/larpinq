@@ -19,13 +19,12 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\PlayerAttendanceService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Larpinq\Service\PlayerAttendanceService
- */
+#[CoversClass(PlayerAttendanceService::class)]
 class PlayerAttendanceServiceBehaviourTest extends TestCase {
 
 	/**
@@ -42,7 +41,7 @@ class PlayerAttendanceServiceBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 	}//end setUp()
 
 	/**
