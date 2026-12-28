@@ -23,12 +23,14 @@ use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\SkillRequirementChecker;
 use OCA\Larpinq\Service\SkillRequirementService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the skill-requirement / XP-budget enforcement logic.
  */
+#[CoversClass(SkillRequirementService::class)]
 class SkillRequirementServiceTest extends TestCase {
 
 	/** @var LoggerInterface The logger. */
@@ -41,7 +43,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
 	/**
@@ -63,7 +65,7 @@ class SkillRequirementServiceTest extends TestCase {
 		array $conditions = [],
 		array $xpAwards = [],
 	): SkillRequirementService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions, $xpAwards): array {
 				return match ($type) {
@@ -123,6 +125,8 @@ class SkillRequirementServiceTest extends TestCase {
 
 	/**
 	 * Same prerequisite satisfied in one write.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-prerequisite-satisfied-within-the-same-write
 	 *
 	 * @return void
 	 */
@@ -191,7 +195,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAwardedXpPaysForASkill(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => match ($type) {
 				'ability' => [['id' => 'xpid', 'name' => 'XP', 'base' => 0]],
@@ -246,7 +250,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * XP the character earned from awards pays for a skill: the budget check
 	 * uses the engine's XP, awards included.
 	 *
-	 * @spec openspec/specs/event-xp-awards/spec.md
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-feed-the-skill-purchase-budget
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-player-can-read-awards-on-their-character
 	 *
 	 * @return void
 	 */
@@ -301,7 +306,7 @@ class SkillRequirementServiceTest extends TestCase {
 		];
 		$skills = [['id' => 's1', 'name' => 'S1', 'effects' => ['cost']]];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(function (string $type) use ($abilities, $effects, $skills): array {
 			return match ($type) {
 				'ability' => $abilities,
@@ -331,6 +336,8 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Dangling prerequisite is unresolvable.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-dangling-prerequisite-reference-does-not-crash-validation
+	 *
 	 * @return void
 	 */
 	public function testDanglingPrerequisiteIsUnresolvable(): void {
@@ -343,6 +350,86 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['valid']);
 		$entry = array_values(array_filter($result['requirements'], fn ($r) => $r['type'] === 'requiredSkill'))[0];
 		$this->assertSame(expected: 'unresolvable', actual: $entry['status']);
+	}
+
+	/**
+	 * A skill with a missing prerequisite skill and an unmet score itemises both entries.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-missing-required-skill-blocks-assignment
+	 *
+	 * @return void
+	 */
+	public function testMissingSkillAndScoreAreBothItemised(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 3]];
+		$skills = [
+			['id' => 'basic-swordplay', 'name' => 'Basic Swordplay'],
+			[
+				'id' => 'adv',
+				'name' => 'Advanced Swordplay',
+				'requiredSkills' => ['basic-swordplay'],
+				'requiredStats' => ['str'],
+				'requiredScore' => 5,
+			],
+		];
+		$service = $this->makeService(abilities: $abilities, skills: $skills);
+
+		$result = $service->validate(['skills' => ['adv']], ['skills' => []]);
+
+		$this->assertFalse(condition: $result['valid']);
+		$byType = [];
+		foreach ($result['requirements'] as $entry) {
+			$byType[$entry['type']] = $entry;
+		}
+		$this->assertSame(expected: 'unmet', actual: $byType['requiredSkill']['status']);
+		$this->assertSame(expected: 'basic-swordplay', actual: $byType['requiredSkill']['target']);
+		$this->assertSame(expected: 'unmet', actual: $byType['requiredStat']['status']);
+		$this->assertSame(expected: 3, actual: $byType['requiredStat']['current']);
+		$this->assertSame(expected: 5, actual: $byType['requiredStat']['required']);
+	}
+
+	/**
+	 * A skill that costs more XP than the character has is refused and states the shortfall.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-assignment-rejected-when-xp-budget-is-exceeded
+	 *
+	 * @return void
+	 */
+	public function testSkillCostingMoreThanTheEarnedXpIsRefusedWithItsShortfall(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 10]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 15, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'smithing', 'name' => 'Master Smithing', 'effects' => ['cost']]];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['smithing']], ['skills' => []]);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertFalse(condition: $result['budget']['ok']);
+		$this->assertSame(expected: -5, actual: $result['budget']['value']);
+		$this->assertSame(expected: 5, actual: $result['budget']['shortfall']);
+	}
+
+	/**
+	 * An affordable skill passes and leaves the XP the engine computes for the same character.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-affordable-assignment-passes
+	 *
+	 * @return void
+	 */
+	public function testAffordableSkillPassesWithTheEnginesRemainingXp(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 40]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 10, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'shield', 'name' => 'Shield Mastery', 'effects' => ['cost']]];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['shield']], ['skills' => []]);
+
+		$this->assertTrue(condition: $result['valid']);
+		$this->assertTrue(condition: $result['budget']['ok']);
+		$this->assertSame(expected: 30, actual: $result['budget']['value']);
 	}
 
 	/**
@@ -533,7 +620,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnloadableSkillsDegradeToUnresolvable(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$skillReads = 0;
 		$fetcher->method('getObjects')->willReturnCallback(
 			static function (string $type) use (&$skillReads): array {
@@ -551,7 +638,7 @@ class SkillRequirementServiceTest extends TestCase {
 		);
 		$idList = new IdListNormaliser();
 		$service = new SkillRequirementService(
-			characterService: new CharacterService(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class), effectApplier: new EffectApplier()),
+			characterService: new CharacterService(objectFetcher: $fetcher, logger: $this->createMock(LoggerInterface::class), effectApplier: new EffectApplier()),
 			objectFetcher: $fetcher,
 			logger: $this->logger,
 			checker: new SkillRequirementChecker(idList: $idList),
@@ -567,14 +654,12 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * A stat engine that answers no stats map leaves the budget unenforced, not broken.
 	 *
-	 * @covers \OCA\Larpinq\Service\SkillRequirementService
-	 *
 	 * @return void
 	 */
 	public function testAnEngineWithoutStatsLeavesTheBudgetOpen(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturn([]);
-		$engine = $this->createMock(originalClassName: CharacterService::class);
+		$engine = $this->createMock(CharacterService::class);
 		$engine->expects($this->once())->method('calculateCharacter')->with(['skills' => []])->willReturn(['stats' => 'not computed']);
 		$idList = new IdListNormaliser();
 		$service = new SkillRequirementService(

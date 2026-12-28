@@ -27,15 +27,15 @@ use OCA\Larpinq\Service\EventFeedbackService;
 use OCA\Larpinq\Service\FeedbackAnswers;
 use OCA\Larpinq\Service\FeedbackDelivery;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Invited once, reminded once, never someone marked no-show, on a fixed clock.
- *
- * @covers \OCA\Larpinq\Service\EventFeedbackService
  */
+#[CoversClass(EventFeedbackService::class)]
 class EventFeedbackServiceTest extends TestCase {
 
 	private const EVENT = '11111111-1111-4111-8111-111111111111';

@@ -63,7 +63,7 @@ class CharacterResubmissionServiceTest extends TestCase {
 	 * @return CharacterResubmissionService
 	 */
 	private function service(?array $character): CharacterResubmissionService {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObjectOfType')->willReturnCallback(
 			static function (string $objectType, string $id) use ($character): array {
 				if ($character === null || $objectType !== 'character' || $id !== self::MIRELA) {

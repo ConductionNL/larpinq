@@ -52,17 +52,12 @@
 						:key="objectType"
 						class="larpinq-admin__row"
 						:data-type="objectType">
-						<!--
-						  `@update:modelValue` merges with the v-model handler and runs
-						  after the assignment, so the handler sees the new value.
-						-->
 						<NcSelect
 							v-model="configuration[objectType].source"
 							:options="sourceOptions"
 							:inputLabel="typeLabel(objectType)"
 							:clearable="false"
-							:disabled="loading"
-							@update:modelValue="handleSourceChange(objectType)" />
+							:disabled="loading" />
 						<NcSelect
 							v-if="
 								configuration[objectType].source?.value
@@ -203,7 +198,6 @@ export default defineComponent({
 
 			configuration: {},
 			sourceOptions: [
-				{ label: t('larpinq', 'Internal'), value: 'internal' },
 				{ label: t('larpinq', 'Open Register'), value: 'openregister' },
 			],
 		}
@@ -292,8 +286,8 @@ export default defineComponent({
 
 				// Initialize configuration for each object type based on existing config
 				this.settings.objectTypes.forEach((type) => {
-					const source =
-						this.settings.configuration[`${type}_source`] || 'internal'
+					// Larpinq keeps its data in OpenRegister; an old `internal` value reads as OpenRegister.
+					const source = 'openregister'
 					const registerId =
 						this.settings.configuration[`${type}_register`]
 					const schemaId = this.settings.configuration[`${type}_schema`]
@@ -398,22 +392,6 @@ export default defineComponent({
 					value: schema.id.toString(),
 				})) || []
 			)
-		},
-
-		/**
-		 * Clear the register + schema selections when a type falls back to
-		 * internal storage.
-		 *
-		 * @param {string} objectType The object-type slug whose source changed.
-		 * @return {void}
-		 * @spec openspec/changes/retrofit-2026-05-25-larpingapp-frontend/tasks.md#task-9
-		 */
-		handleSourceChange(objectType) {
-			const config = this.configuration[objectType]
-			if (config.source.value === 'internal') {
-				config.register = null
-				config.schema = null
-			}
 		},
 
 		/**

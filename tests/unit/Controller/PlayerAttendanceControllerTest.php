@@ -117,12 +117,12 @@ class PlayerAttendanceControllerTest extends TestCase {
 		);
 
 		$fetcher = $this->fetcherOver(openRegister: $this->store);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturn($gameMaster);
 		$groupManager->method('isAdmin')->willReturn(false);
 
 		return new PlayerAttendanceController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			history: new PlayerAttendanceService(objectFetcher: $fetcher),
 			guard: new CharacterConnectionGuard(objectFetcher: $fetcher),
 			callerAccess: new CallerAccess(userSession: $this->sessionOf(uid: $uid), groupManager: $groupManager),

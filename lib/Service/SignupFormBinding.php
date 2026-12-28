@@ -82,6 +82,7 @@ class SignupFormBinding implements SignupFormBindingInterface {
 	 *
 	 * @spec openspec/changes/forms-registration-is-checked-at-binding/specs/forms-registration/spec.md#requirement-a-forms-binding-must-be-valid-against-the-registration-schema-when-it-is-made
 	 */
+	#[\Override]
 	public function bindingChanged(array $candidate, array $old): bool {
 		if (self::formOf(event: $candidate) === null) {
 			return false;
@@ -145,6 +146,7 @@ class SignupFormBinding implements SignupFormBindingInterface {
 	 *
 	 * @spec openspec/changes/forms-registration-is-checked-at-binding/specs/forms-registration/spec.md#requirement-a-forms-binding-must-be-valid-against-the-registration-schema-when-it-is-made
 	 */
+	#[\Override]
 	public function findings(array $event): array {
 		if (interface_exists(self::VALIDATOR) === false || class_exists(self::DESTINATION) === false) {
 			throw new RuntimeException('OpenRegister has no form destination validator.');

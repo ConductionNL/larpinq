@@ -24,12 +24,16 @@ use OCA\Larpinq\Service\SettingsLoadService;
 use OCA\Larpinq\Service\SettingsService;
 use OCA\Larpinq\Service\XpAwardBatchService;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The award roster and the batch award, over the real EventRosterService.
  */
+#[CoversClass(XpAwardBatchService::class)]
+#[UsesClass(EventRosterService::class)]
 class XpAwardBatchServiceTest extends TestCase {
 
 	private const EVENT = '5a5a5a5a-0000-4000-8000-000000000001';
@@ -82,7 +86,7 @@ class XpAwardBatchServiceTest extends TestCase {
 			'xpAward' => [],
 		];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []): array {
 				if ($objectType === XpAwardBatchService::OBJECT_TYPE && $this->awardsFail === true) {
@@ -344,9 +348,6 @@ class XpAwardBatchServiceTest extends TestCase {
 	/**
 	 * A save the register refuses is reported per row as not saved.
 	 *
-	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
-	 * @uses   \OCA\Larpinq\Service\EventRosterService
-	 *
 	 * @return void
 	 */
 	public function testASaveThatFailsIsRefusedAsNotSaved(): void {
@@ -360,9 +361,6 @@ class XpAwardBatchServiceTest extends TestCase {
 
 	/**
 	 * Awards that cannot be read count as none: every checked-in row starts ticked.
-	 *
-	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
-	 * @uses   \OCA\Larpinq\Service\EventRosterService
 	 *
 	 * @return void
 	 */
@@ -379,9 +377,6 @@ class XpAwardBatchServiceTest extends TestCase {
 	/**
 	 * An award row that is not an array, or of another event, is ignored even
 	 * when the register returns it.
-	 *
-	 * @covers \OCA\Larpinq\Service\XpAwardBatchService
-	 * @uses   \OCA\Larpinq\Service\EventRosterService
 	 *
 	 * @return void
 	 */

@@ -64,6 +64,7 @@ class InitializeRegister implements IRepairStep {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-4
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Initialize Larpinq register and schemas via ConfigurationService';
 	}//end getName()
@@ -77,6 +78,7 @@ class InitializeRegister implements IRepairStep {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-4
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Larpinq configuration...');
 

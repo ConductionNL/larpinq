@@ -25,17 +25,18 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the owner or a game master buys for a character; refusals keep their status.
- *
- * @covers \OCA\Larpinq\Controller\CharacterPurchasesController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
- * @uses   \OCA\Larpinq\Service\PurchaseService
- * @uses   \OCA\Larpinq\Service\PurchaseRefusedException
  */
+#[CoversClass(CharacterPurchasesController::class)]
+#[UsesClass(CallerAccess::class)]
+#[UsesClass(PurchaseService::class)]
+#[UsesClass(\OCA\Larpinq\Service\PurchaseRefusedException::class)]
 class CharacterPurchasesControllerTest extends TestCase {
 
 	private const MIRELA = 'c1000000-0000-4000-8000-000000000001';

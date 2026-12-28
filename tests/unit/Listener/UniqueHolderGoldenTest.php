@@ -37,6 +37,8 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -60,14 +62,13 @@ class GoldenHeldEntity extends ObjectEntity {
 
 /**
  * Pins the vetoes and reads of UniqueHolderListener, UniqueHolderVeto and UniqueHolderService.
- *
- * @covers \OCA\Larpinq\Listener\UniqueHolderListener
- * @covers \OCA\Larpinq\Listener\UniqueHolderVeto
- * @covers \OCA\Larpinq\Service\UniqueHolderService
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
- * @uses   \OCA\Larpinq\Service\HolderQuery
- * @uses   \OCA\Larpinq\Listener\ObjectWrite
  */
+#[CoversClass(UniqueHolderListener::class)]
+#[CoversClass(UniqueHolderVeto::class)]
+#[CoversClass(UniqueHolderService::class)]
+#[UsesClass(IdListNormaliser::class)]
+#[UsesClass(\OCA\Larpinq\Service\HolderQuery::class)]
+#[UsesClass(\OCA\Larpinq\Listener\ObjectWrite::class)]
 class UniqueHolderGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/unique-holder.golden.json';
@@ -203,7 +204,7 @@ class UniqueHolderGoldenTest extends TestCase {
 	private function fetcher(string $mode): RegisterObjectFetcher {
 		$characters = $this->characters();
 		$objects = $this->objects();
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []) use ($mode, $characters): array {
 				$this->reads[] = ['getObjects' => $objectType, 'limit' => $limit, 'offset' => $offset, 'filters' => $filters];
@@ -256,7 +257,7 @@ class UniqueHolderGoldenTest extends TestCase {
 	 * @return UniqueHolderListener The listener.
 	 */
 	private function listener(string $mode, array &$logged): UniqueHolderListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => [
 				'character_schema' => 'schema-character',
@@ -264,9 +265,9 @@ class UniqueHolderGoldenTest extends TestCase {
 				'condition_schema' => 'schema-condition',
 			][$key] ?? $default
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, $params = []): string => vsprintf($text, (array)$params));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context = []) use (&$logged): void {
 				$logged[] = $message . ' / ' . $context['exception']->getMessage();

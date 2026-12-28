@@ -17,14 +17,14 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\RegistrationChangeRefusedException;
 use OCA\Larpinq\Service\RegistrationReads;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Larpinq\Service\RegistrationReads
- * @uses   \OCA\Larpinq\Service\RegistrationChangeRefusedException
- */
+#[CoversClass(RegistrationReads::class)]
+#[UsesClass(RegistrationChangeRefusedException::class)]
 class RegistrationReadsTest extends TestCase {
 
 	/** @var RegisterObjectFetcher&MockObject */
@@ -36,7 +36,7 @@ class RegistrationReadsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 	}
 
 	/**

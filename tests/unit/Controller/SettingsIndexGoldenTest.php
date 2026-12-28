@@ -29,6 +29,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -118,13 +120,9 @@ class GoldenSchemaMapper {
 
 /**
  * The settings read, case by case.
- *
- * @covers \OCA\Larpinq\Controller\SettingsController
- * @uses   \OCA\Larpinq\Controller\CallerAccess
- * @uses   \OCA\Larpinq\Tests\Unit\Controller\GoldenSerialisable
- * @uses   \OCA\Larpinq\Tests\Unit\Controller\GoldenRegisterMapper
- * @uses   \OCA\Larpinq\Tests\Unit\Controller\GoldenSchemaMapper
  */
+#[CoversClass(SettingsController::class)]
+#[UsesClass(CallerAccess::class)]
 class SettingsIndexGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/settings-index.golden.json';
@@ -207,7 +205,7 @@ class SettingsIndexGoldenTest extends TestCase {
 		$schemas = [10 => ['id' => 10, 'title' => 'Character'], 11 => ['id' => 11, 'title' => 'Skill']];
 		$schemaMapper = new GoldenSchemaMapper(schemas: $schemas, calls: $calls);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($case, $registerMapper, $schemaMapper, $calls): object {
 				$calls[] = ['container', $id];
@@ -223,10 +221,10 @@ class SettingsIndexGoldenTest extends TestCase {
 			}
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn($case['apps']);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getSettings')->willReturnCallback(
 			function () use ($calls): array {
 				$calls[] = ['getSettings'];
@@ -234,7 +232,7 @@ class SettingsIndexGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level, $calls): void {
@@ -244,7 +242,7 @@ class SettingsIndexGoldenTest extends TestCase {
 		}
 
 		$controller = new SettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			container: $container,
 			appManager: $apps,
 			settingsService: $settings,
@@ -265,15 +263,15 @@ class SettingsIndexGoldenTest extends TestCase {
 	 * @return CallerAccess The caller access.
 	 */
 	private function callerAccess(?string $uid): CallerAccess {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $who): bool => $who === 'admin1');
 
 		return new CallerAccess(userSession: $session, groupManager: $groups);

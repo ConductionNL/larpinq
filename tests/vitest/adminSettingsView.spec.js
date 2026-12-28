@@ -151,33 +151,7 @@ describe('admin storage form: lookups', () => {
 	})
 })
 
-describe('admin storage form: change handlers', () => {
-	it('clears register and schema when a type falls back to internal storage', () => {
-		const self = component({
-			configuration: {
-				item: {
-					source: { value: 'internal' },
-					register: { value: '4' },
-					schema: { value: '18' },
-				},
-				skill: {
-					source: { value: 'openregister' },
-					register: { value: '4' },
-					schema: { value: '17' },
-				},
-			},
-		})
-		self.handleSourceChange('item')
-		self.handleSourceChange('skill')
-		expect(self.configuration.item).toEqual({
-			source: { value: 'internal' },
-			register: null,
-			schema: null,
-		})
-		expect(self.configuration.skill.register).toEqual({ value: '4' })
-		expect(self.configuration.skill.schema).toEqual({ value: '17' })
-	})
-
+describe('admin storage form: change handler', () => {
 	it('drops the schema when the register changes', () => {
 		const self = component({
 			configuration: {
@@ -193,16 +167,18 @@ describe('admin storage form: change handlers', () => {
 })
 
 describe('admin storage form: load', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-panel-loads-then-saves-all-types
 	it('fills the form from the stored configuration', async () => {
 		const calls = mockFetch({
 			ok: true,
 			body: {
-				objectTypes: ['character', 'item'],
+				objectTypes: ['character', 'item', 'skill'],
 				availableRegisters: REGISTERS,
 				configuration: {
 					character_source: 'openregister',
 					character_register: '4',
 					character_schema: '17',
+					skill_source: 'internal',
 				},
 			},
 		})
@@ -217,11 +193,14 @@ describe('admin storage form: load', () => {
 			register: { label: 'Larp', value: '4' },
 			schema: { label: 'Character', value: '17' },
 		})
-		expect(self.configuration.item).toEqual({
-			source: { label: 'Internal', value: 'internal' },
-			register: null,
-			schema: null,
-		})
+		// No stored source, and an old `internal` one, both read as OpenRegister.
+		for (const type of ['item', 'skill']) {
+			expect(self.configuration[type]).toEqual({
+				source: { label: 'Open Register', value: 'openregister' },
+				register: null,
+				schema: null,
+			})
+		}
 	})
 
 	it('stays loading when the settings cannot be read', async () => {
@@ -236,6 +215,7 @@ describe('admin storage form: load', () => {
 })
 
 describe('admin storage form: save', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-panel-loads-then-saves-all-types
 	it('posts the payload with the request token and reports success', async () => {
 		const calls = mockFetch({ ok: true, body: {} })
 		const self = component({
@@ -290,6 +270,7 @@ describe('admin storage form: save', () => {
 })
 
 describe('admin storage form: re-import', () => {
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-re-import-reports-outcome
 	it('reports success and reloads the settings', async () => {
 		const self = component()
 		self.loadSettings = vi.fn(async () => {})
@@ -301,6 +282,7 @@ describe('admin storage form: re-import', () => {
 		expect(self.loadSettings).toHaveBeenCalledTimes(1)
 	})
 
+	// @spec openspec/specs/settings-management-ui/spec.md#scenario-re-import-reports-outcome
 	it('shows the shell error, or a fallback without one', () => {
 		const self = component()
 		self.onReimportError(new Error('Bad file'))

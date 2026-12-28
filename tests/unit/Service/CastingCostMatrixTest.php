@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CastingCostMatrix;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ECC-002: the weighted cost matrix of a casting proposal.
- *
- * @covers \OCA\Larpinq\Service\CastingCostMatrix
  */
+#[CoversClass(CastingCostMatrix::class)]
 class CastingCostMatrixTest extends TestCase {
 
 	public function testTheMatrixIsPaddedToASquare(): void {

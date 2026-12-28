@@ -43,8 +43,8 @@ class CharacterServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectFetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// Return empty arrays for all entity types by default.
 		$this->objectFetcher->method('getObjects')
@@ -75,7 +75,7 @@ class CharacterServiceTest extends TestCase {
 		array $conditions = [],
 		array $events = [],
 	): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $items, $conditions, $events): array {
 				return match ($type) {
@@ -91,7 +91,7 @@ class CharacterServiceTest extends TestCase {
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}
@@ -508,7 +508,7 @@ class CharacterServiceTest extends TestCase {
 			['id' => 'abil-1', 'name' => 'Strength', 'base' => 10],
 		];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities): array {
 				if ($type === 'ability') {
@@ -525,7 +525,7 @@ class CharacterServiceTest extends TestCase {
 
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 		$results = $service->calculateAllCharacters();
@@ -630,6 +630,30 @@ class CharacterServiceTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $result['stats']['dex']['audit']);
 		self::assertSame(expected: 'quick', actual: $result['stats']['dex']['audit'][0]['effectId']);
 	}//end testALegacyStatIdEffectRaisesTheAbilityAndIsAudited()
+
+	/**
+	 * A skill's effect that targets two abilities raises both and audits the effect on each.
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-effect-targeting-multiple-abilities
+	 *
+	 * @return void
+	 */
+	public function testAnEffectTargetingTwoAbilitiesRaisesBothAndAuditsEach(): void {
+		$abilities = [
+			['id' => 'arcane', 'name' => 'Arcane Mana', 'base' => 0],
+			['id' => 'spiritual', 'name' => 'Spiritual Mana', 'base' => 0],
+		];
+		$effects = [['id' => 'boost', 'name' => 'Universal Boost', 'modifier' => 3, 'modification' => 'positive', 'abilities' => ['arcane', 'spiritual']]];
+		$skills = [['id' => 'meditation', 'name' => 'Meditation', 'effects' => ['boost']]];
+
+		$service = $this->createServiceWithData(abilities: $abilities, effects: $effects, skills: $skills);
+		$stats = $service->calculateCharacter(['id' => 'sage', 'name' => 'Sage', 'skills' => ['meditation']])['stats'];
+
+		self::assertSame(expected: 3, actual: $stats['arcane']['value']);
+		self::assertSame(expected: 3, actual: $stats['spiritual']['value']);
+		self::assertSame(expected: ['boost'], actual: array_column($stats['arcane']['audit'], 'effectId'));
+		self::assertSame(expected: ['boost'], actual: array_column($stats['spiritual']['audit'], 'effectId'));
+	}//end testAnEffectTargetingTwoAbilitiesRaisesBothAndAuditsEach()
 
 	// -----------------------------------------------------------------------
 	// #208 — non-cumulative dedup + stat_id double-apply fix

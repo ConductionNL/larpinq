@@ -166,14 +166,14 @@ class TicketChoiceServiceTest extends TestCase {
 	 */
 	private function fetcher(): RegisterObjectFetcher {
 		$store = $this->store;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: 'OCA\OpenRegister\Service\ObjectService', service: $store)
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => RegisterAnswers::registerConfig(key: $key, default: $default)
 		);
@@ -187,24 +187,24 @@ class TicketChoiceServiceTest extends TestCase {
 	 * @return RegistrationListener The listener.
 	 */
 	private function listener(): RegistrationListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'registration_schema' => 'registration',
 				default => $default,
 			}
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): IUser {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$locking = $this->createMock(originalClassName: ILockingProvider::class);
+		$locking = $this->createMock(ILockingProvider::class);
 		$this->service = new RegistrationService(
 			fetcher: $this->fetcher(),
 			locking: $locking,

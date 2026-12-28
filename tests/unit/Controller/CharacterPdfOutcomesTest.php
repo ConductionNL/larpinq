@@ -32,13 +32,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests what an admin gets back from the character sheet download.
- *
- * @covers \OCA\Larpinq\Controller\CharactersController
  */
+#[CoversClass(CharactersController::class)]
 class CharacterPdfOutcomesTest extends TestCase {
 
 	private const TEMPLATE = '00000000-0000-4000-8000-00000000000a';
@@ -63,19 +63,19 @@ class CharacterPdfOutcomesTest extends TestCase {
 	 * @return DataDownloadResponse|JSONResponse
 	 */
 	private function download(): DataDownloadResponse|JSONResponse {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(function (): array {
 			return $this->character ?? throw new DoesNotExistException(msg: 'missing');
 		});
 
-		$renderer = $this->createMock(originalClassName: DocuDeskPdfRenderer::class);
+		$renderer = $this->createMock(DocuDeskPdfRenderer::class);
 		$renderer->method('normaliseTemplateId')->willReturnArgument(0);
 		$renderer->method('isDocuDeskAvailable')->willReturn(true);
 		$renderer->method('getTemplate')->willReturnCallback(fn (): ?array => $this->template);
@@ -87,11 +87,11 @@ class CharacterPdfOutcomesTest extends TestCase {
 
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $fetcher,
 			pdfRenderer: $renderer,
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups),
-			requirementService: $this->createMock(originalClassName: SkillRequirementService::class),
+			requirementService: $this->createMock(SkillRequirementService::class),
 		);
 
 		return $controller->downloadPdf(id: self::CHARACTER_ID, template: self::TEMPLATE);

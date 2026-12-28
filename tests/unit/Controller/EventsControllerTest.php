@@ -29,12 +29,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the GM run-sheet export.
  */
+#[CoversClass(EventsController::class)]
 class EventsControllerTest extends TestCase {
 	private const TPL = '00000000-0000-0000-0000-000000000010';
 	private const EVT = '00000000-0000-0000-0000-0000000000ev';
@@ -55,10 +57,10 @@ class EventsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectFetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->pdfRenderer = $this->createMock(originalClassName: DocuDeskPdfRenderer::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->pdfRenderer = $this->createMock(DocuDeskPdfRenderer::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 	}
 
 	/**
@@ -70,7 +72,7 @@ class EventsControllerTest extends TestCase {
 		// The real EventRosterService over the mocked fetcher: the roster /
 		// run-sheet rules stay under test end-to-end through the controller.
 		return new EventsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			rosterService: new EventRosterService(objectFetcher: $this->objectFetcher),
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $this->userSession, groupManager: $this->groupManager),
@@ -87,7 +89,7 @@ class EventsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function asUser(string $uid, bool $isGm, bool $isAdmin = false): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isInGroup')->willReturn($isGm);
@@ -324,6 +326,7 @@ class EventsControllerTest extends TestCase {
 	 */
 	public function testRunsheetAccessAllowsGameMasters(): void {
 		$this->asUser(uid: 'joris', isGm: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(true);
 		$response = $this->controller()->runsheetAccess();
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: ['allowed' => true], actual: $response->getData());
@@ -336,7 +339,21 @@ class EventsControllerTest extends TestCase {
 	 */
 	public function testRunsheetAccessAllowsAdministrators(): void {
 		$this->asUser(uid: 'admin', isGm: false, isAdmin: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(true);
 		self::assertSame(expected: ['allowed' => true], actual: $this->controller()->runsheetAccess()->getData());
+	}
+
+	/**
+	 * DocuDesk absent hides the Download run sheet action, even from a game master.
+	 *
+	 * @return void
+	 */
+	public function testRunsheetAccessIsFalseWhenDocuDeskIsAbsent(): void {
+		$this->asUser(uid: 'joris', isGm: true);
+		$this->pdfRenderer->method('isDocuDeskAvailable')->willReturn(false);
+		$response = $this->controller()->runsheetAccess();
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: ['allowed' => false], actual: $response->getData());
 	}
 
 	/**
@@ -363,8 +380,6 @@ class EventsControllerTest extends TestCase {
 
 	/**
 	 * Check-in by code without the check-in service answers 503 to a game master.
-	 *
-	 * @covers \OCA\Larpinq\Controller\EventsController
 	 *
 	 * @return void
 	 */

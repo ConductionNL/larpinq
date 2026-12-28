@@ -4,9 +4,9 @@
  *
  * The flat config map the admin "Data storage" form saves.
  *
- * Each object type sends its source. The register and schema go along only
- * when the source is OpenRegister (settings-management-ui REQ-003); an
- * internal type sends no register or schema.
+ * Each object type sends its source, always OpenRegister, with its register
+ * and schema (settings-management-ui REQ-003). An old `internal` source is
+ * saved as OpenRegister.
  *
  * @param {Object<string, {source?: {value: string}, register?: {value: string}|null, schema?: {value: string}|null}>} configuration
  *   The form state per object type.
@@ -22,8 +22,7 @@ export function buildStorageSettingsPayload(configuration) {
 }
 
 /**
- * The saved keys of one object type: its source, and with OpenRegister its
- * register and schema.
+ * The saved keys of one object type: its source, register and schema.
  *
  * @param {string} type The object type.
  * @param {{source?: {value: string}, register?: {value: string}|null, schema?: {value: string}|null}|null} config Its form state.
@@ -31,13 +30,9 @@ export function buildStorageSettingsPayload(configuration) {
  * @spec openspec/specs/settings-management-ui/spec.md#REQ-003
  */
 function typeSettings(type, config) {
-	const source = config?.source?.value || 'internal'
-	if (source !== 'openregister') {
-		return { [`${type}_source`]: source }
-	}
 	return {
-		[`${type}_source`]: source,
-		[`${type}_register`]: config.register?.value || '',
-		[`${type}_schema`]: config.schema?.value || '',
+		[`${type}_source`]: 'openregister',
+		[`${type}_register`]: config?.register?.value || '',
+		[`${type}_schema`]: config?.schema?.value || '',
 	}
 }

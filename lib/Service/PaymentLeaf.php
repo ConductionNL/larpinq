@@ -146,6 +146,7 @@ class PaymentLeaf implements PaymentLeafInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function isRegistrationSubject(mixed $subject): bool {
 		if (is_array($subject) === false || (string)($subject['id'] ?? '') === '') {
 			return false;

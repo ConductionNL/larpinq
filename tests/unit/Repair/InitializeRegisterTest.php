@@ -17,6 +17,7 @@ namespace OCA\Larpinq\Tests\Unit\Repair;
 use OCA\Larpinq\Repair\InitializeRegister;
 use OCA\Larpinq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,9 +26,8 @@ use TypeError;
 
 /**
  * The install/upgrade step imports the register and never aborts the upgrade.
- *
- * @covers \OCA\Larpinq\Repair\InitializeRegister
  */
+#[CoversClass(InitializeRegister::class)]
 class InitializeRegisterTest extends TestCase {
 
 	/**
@@ -58,9 +58,9 @@ class InitializeRegisterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
 
 	/**

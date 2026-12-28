@@ -40,7 +40,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 		$this->service = new ConfigFileLoaderService(appManager: $this->appManager);
 	}
 

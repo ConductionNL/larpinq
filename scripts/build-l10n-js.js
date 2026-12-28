@@ -55,6 +55,9 @@
 
 'use strict'
 
+const {
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const fs = require('fs')
 const path = require('path')
 
@@ -105,6 +108,26 @@ function browserEntries(locale, translations) {
 }
 
 /**
+ * The entries one locale's browser file registers: the library's strings for
+ * that locale, then the app's own browser entries over them. The library's
+ * strings ride in the app's catalogue, so Nextcloud serves only the reader's
+ * language and nothing is bundled (nextcloud-vue#3664). The app wins on a
+ * shared key, also where its entry is an identity one that browserEntries
+ * drops: in English the app's key is its own text.
+ *
+ * @param {string} locale - the locale name
+ * @param {object} translations - the catalogue's translations
+ * @return {object} the entries to register in the browser
+ */
+function servedEntries(locale, translations) {
+	const library = libraryEntries(locale)
+	for (const key of Object.keys(translations)) {
+		delete library[key]
+	}
+	return { ...library, ...browserEntries(locale, translations) }
+}
+
+/**
  * Render one catalogue as the `OC.L10N.register` call the browser expects.
  *
  * @param {string} id - the app id to register under
@@ -113,7 +136,7 @@ function browserEntries(locale, translations) {
  * @return {string} the .js file body
  */
 function renderJs(id, doc, locale) {
-	const translations = browserEntries(locale, doc.translations)
+	const translations = servedEntries(locale, doc.translations)
 	const body = Object.keys(translations)
 		.map(
 			(key) =>
@@ -210,7 +233,7 @@ function syncLocale(locale, run) {
 	const doc = readCatalogue(locale)
 	const jsFile = path.join(L10N_DIR, `${locale}.js`)
 	const rendered = renderJs(run.id, doc, locale)
-	const keys = Object.keys(browserEntries(locale, doc.translations)).length
+	const keys = Object.keys(servedEntries(locale, doc.translations)).length
 
 	if (readIfPresent(jsFile) === rendered) {
 		console.log(`  ✓ l10n/${locale}.js up to date (${keys} keys)`)

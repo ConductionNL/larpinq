@@ -29,6 +29,7 @@ use OCA\Larpinq\Service\WorldCopyService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use ReflectionClass;
 /**
  * REQ-WCR-001 and REQ-WCR-002 of worlds-copy-ruleset.
  */
+#[CoversClass(WorldCopyService::class)]
 class WorldCopyServiceTest extends TestCase {
 
 	private const WORLD = '11111111-1111-4111-8111-111111111111';
@@ -206,11 +208,11 @@ class WorldCopyServiceTest extends TestCase {
 	 * @return WorldCopyService The service.
 	 */
 	private function service(array $unconfigured = []): WorldCopyService {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($unconfigured): string {
 				[$type, $kind] = explode('_', $key, 2) + [1 => ''];
@@ -229,7 +231,7 @@ class WorldCopyServiceTest extends TestCase {
 			container: $container,
 			appManager: $apps,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return new WorldCopyService(objectFetcher: $fetcher, idList: new IdListNormaliser());
@@ -257,8 +259,6 @@ class WorldCopyServiceTest extends TestCase {
 
 	/**
 	 * A lore page whose parent is stored empty is copied as a top-level page, without a parent.
-	 *
-	 * @covers \OCA\Larpinq\Service\WorldCopyService
 	 *
 	 * @return void
 	 */

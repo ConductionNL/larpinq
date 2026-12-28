@@ -22,6 +22,7 @@ namespace OCA\Larpinq\Tests\Unit\AppInfo;
 
 use OCA\Larpinq\AppInfo\OpenRegisterAutoloader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * exact failure the prelude exists to prevent — so "never throws" is the
  * contract under test, on ANY instance, with OpenRegister present or absent.
  */
+#[CoversClass(OpenRegisterAutoloader::class)]
 class OpenRegisterAutoloaderTest extends TestCase {
 
 	/**
@@ -94,7 +96,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 		// Throwable escaping it would fail the test here, and in production
 		// would abort the whole of Application::register().
 		$this->assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $before,
 			message: 'The prelude must return control to its caller, never throw.'
 		);
@@ -177,7 +179,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistersPsr4PrefixWhenEnabled(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
 
@@ -196,7 +198,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testDoesNothingWhenDisabled(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(false);
 		$appManager->expects($this->never())->method('getAppPath');
 
@@ -210,12 +212,10 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	/**
 	 * An enabled app whose directory has no lib/ is not wired.
 	 *
-	 * @covers \OCA\Larpinq\AppInfo\OpenRegisterAutoloader
-	 *
 	 * @return void
 	 */
 	public function testAnAppWithoutLibIsNotWired(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
 
@@ -232,7 +232,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNeverThrowsWhenAppManagerThrows(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willThrowException(new \RuntimeException('boom'));
 
 		$before = count(spl_autoload_functions());

@@ -57,11 +57,11 @@ class EventsControllerAttendanceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectFetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->pdfRenderer = $this->createMock(originalClassName: DocuDeskPdfRenderer::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->pdfRenderer = $this->createMock(DocuDeskPdfRenderer::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->request = $this->createMock(IRequest::class);
 	}
 
 	/**
@@ -90,7 +90,7 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * @return void
 	 */
 	private function asUser(string $uid, bool $isGm, bool $isAdmin = false): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isInGroup')->willReturn($isGm);
@@ -307,6 +307,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-a-player-leaves-on-saturday-night
 	 */
 	public function testCheckOutStampsTheServerAndKeepsTheCheckIn(): void {
 		[$result, $stored] = $this->checkOutOver(prior: [
@@ -331,6 +333,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-checking-out-someone-who-never-arrived
 	 */
 	public function testCheckOutFromRegisteredIsRefused(): void {
 		$this->objectFetcher->expects(self::never())->method('saveObject');

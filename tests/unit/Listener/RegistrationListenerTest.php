@@ -83,16 +83,16 @@ class RegistrationListenerTest extends TestCase {
 	 * @return RegistrationListener
 	 */
 	private function listener(string $schema = self::SCHEMA): RegistrationListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnMap([['larpinq', 'registration_schema', '', $schema]]);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('gm');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
-		$this->service = $this->createMock(originalClassName: RegistrationServiceInterface::class);
-		$this->writeCheck = $this->createMock(originalClassName: RegistrationWriteCheckInterface::class);
+		$this->service = $this->createMock(RegistrationServiceInterface::class);
+		$this->writeCheck = $this->createMock(RegistrationWriteCheckInterface::class);
 
 		return new RegistrationListener(
 			config: $config,

@@ -87,6 +87,7 @@ class UniqueHolderListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is a pure helper over the event it is handed.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) === false
 			&& ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatingEvent) === false

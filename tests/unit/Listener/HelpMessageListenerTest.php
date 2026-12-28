@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -50,6 +51,7 @@ class HelpObjectEntity extends ObjectEntity {
 /**
  * The listener over the real OpenRegister events.
  */
+#[CoversClass(HelpMessageListener::class)]
 class HelpMessageListenerTest extends TestCase {
 
 	private const QUESTION_SCHEMA = 'question-schema-id';
@@ -415,8 +417,6 @@ class HelpMessageListenerTest extends TestCase {
 
 	/**
 	 * A question that cannot be written after a message is logged, and the message stands.
-	 *
-	 * @covers \OCA\Larpinq\Listener\HelpMessageListener
 	 *
 	 * @return void
 	 */

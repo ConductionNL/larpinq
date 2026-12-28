@@ -37,7 +37,7 @@ class StaffInviteStateTest extends TestCase {
 	 * @return StaffInviteState
 	 */
 	private function state(): StaffInviteState {
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime(self::NOW));
 		return new StaffInviteState(timeFactory: $clock);
 	}//end state()

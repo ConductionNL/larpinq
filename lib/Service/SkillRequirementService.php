@@ -91,6 +91,7 @@ class SkillRequirementService implements SkillRequirementServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SkillListPools is a pure helper.
 	 */
+	#[\Override]
 	public function validate(array $candidate, array $oldCharacter = []): array {
 		$skills = $this->idList->normalise($candidate['skills'] ?? []);
 		$oldSkills = $this->idList->normalise($oldCharacter['skills'] ?? []);

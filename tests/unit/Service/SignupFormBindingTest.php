@@ -79,12 +79,12 @@ class SignupFormBindingTest extends TestCase {
 				return $this->schema;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
 			[FormDestinationValidatorInterface::class, $validator],
 			['OCA\OpenRegister\Db\SchemaMapper', $mapper],
 		]);
-		$lookup = $this->createMock(originalClassName: RegisterSchemaLookup::class);
+		$lookup = $this->createMock(RegisterSchemaLookup::class);
 		$lookup->method('resolve')->with('registration')->willReturn(['7', $schemaId]);
 
 		return [new SignupFormBinding(container: $container, schemas: $lookup), $schema];
@@ -200,9 +200,9 @@ class SignupFormBindingTest extends TestCase {
 			$loader->setPsr4('OCA\\OpenRegister\\', []);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$lookup = $this->createMock(originalClassName: RegisterSchemaLookup::class);
+		$lookup = $this->createMock(RegisterSchemaLookup::class);
 		$lookup->expects($this->never())->method('resolve');
 		$binding = new SignupFormBinding(container: $container, schemas: $lookup);
 

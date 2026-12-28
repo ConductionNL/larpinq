@@ -19,15 +19,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\PlayerAttendanceService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A player's attendance history over all their characters.
- *
- * @covers \OCA\Larpinq\Service\PlayerAttendanceService
  */
+#[CoversClass(PlayerAttendanceService::class)]
 class PlayerAttendanceServiceTest extends TestCase {
 
 	/**
@@ -165,7 +165,7 @@ class PlayerAttendanceServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPlayerIdReadsNothing(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->expects(self::never())->method('getObjectsWithAppAuthority');
 		$fetcher->expects(self::never())->method('getObjects');
 

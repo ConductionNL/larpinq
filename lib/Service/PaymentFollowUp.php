@@ -131,6 +131,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-paid-cancellation-is-refunded-or-credited-through-shillinq-req-rct-003
 	 * @spec openspec/specs/event-registration/spec.md#requirement-a-credit-pays-towards-the-players-next-registration-req-rct-005
 	 */
+	#[\Override]
 	public function requestChanged(array $request): void {
 		if ($this->moneyBack(request: $request) === true) {
 			return;
@@ -259,6 +260,7 @@ class PaymentFollowUp implements PaymentFollowUpInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function daily(DateTimeImmutable $now): array {
 		$counts = ['paid' => 0, 'reminded' => 0, 'expired' => 0, 'none' => 0];
 		$filters = ['paymentState' => RegistrationPaymentService::OPEN];

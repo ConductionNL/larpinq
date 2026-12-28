@@ -380,17 +380,15 @@ All RPG entities MUST support OpenRegister-specific features when backed by Open
 
 ---
 
-### Requirement: Internal vs OpenRegister Storage
+### Requirement: Entities are stored in OpenRegister
 
-All RPG entities have a dual data model. Internal storage is skeletal; full functionality requires OpenRegister. Entities MUST be stored through OpenRegister for full functionality, with the internal model serving only as a skeletal fallback.
+All RPG entities MUST be stored in OpenRegister. `lib/` holds no database entity or mapper for them, so the admin settings page MUST offer OpenRegister as the only source, and a stored `internal` source MUST be read as OpenRegister.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| RPG-010 | In **internal mode**, all entities have only `id`, `name`, and `description` PHP entity properties | MUST | Implemented |
-| RPG-011 | The full data model (effects, prerequisites, unique flags, base values, modifier, modification, cumulative) MUST only exist in **OpenRegister mode** | MUST | Implemented |
-| RPG-012 | Internal storage mode is functionally incomplete for the RPG system | MUST | Implemented |
-| RPG-013 | Ability entity has `base` and `allowed_negative` DB columns but NOT as PHP properties | MUST | Bug |
-| RPG-014 | Internal mapper `findAll()` signatures are inconsistent and incompatible with generic calling patterns | MUST | Bug |
+| RPG-010 | The full data model (effects, prerequisites, unique flags, base values, modifier, modification, cumulative) is stored as OpenRegister objects | MUST | Implemented |
+| RPG-011 | The admin settings page offers only OpenRegister as a source, with a register and schema per object type | MUST | Implemented |
+| RPG-012 | A stored `<type>_source` of `internal` is read as OpenRegister and saved as OpenRegister | MUST | Implemented |
 
 #### Scenario: RPG system in OpenRegister mode
 
@@ -402,15 +400,14 @@ All RPG entities have a dual data model. Internal storage is skeletal; full func
 - THEN the full stat calculation engine MUST work correctly
 - AND all effect chains MUST function as designed
 
-#### Scenario: RPG system in internal mode (broken)
+#### Scenario: The settings page offers only OpenRegister
 
-@e2e exclude spec drift, no test can hold: `lib/` has no entity or mapper for the RPG entities, so there is no internal storage that keeps only name and description; the settings page still offers an Internal source but nothing stores entities that way. The requirements RPG-010 to RPG-014 need removing or rewriting (story ConductionNL/larpinq#1506)
+@e2e exclude the admin storage form is covered by tests/vitest/storageSettings.spec.js (vitest)
 
-- GIVEN all entity types are configured for internal storage
-- WHEN a game master creates an effect with modifier=5, modification="positive"
-- THEN only name and description MUST be stored
-- AND the modifier and modification MUST be lost
-- AND stat calculation MUST NOT produce meaningful results
+- GIVEN `lib/` holds no database entity or mapper for the RPG entities
+- WHEN an administrator opens the Data storage settings
+- THEN every object type offers OpenRegister as its only source
+- AND a type stored with the source `internal` shows OpenRegister and saves as OpenRegister
 
 ---
 
@@ -615,13 +612,13 @@ Result: character.stats = { ability_uuid: { name, base, value, audit[] } }
 
 ### Entity Summary
 
-| Entity | Key Fields (OpenRegister) | Internal Fields |
-|--------|---------------------------|-----------------|
-| Ability | name, description, base, allowed_negative | name, description |
-| Effect | name, description, modifier, modification, cumulative, abilities[], stat_id | name, description |
-| Skill | name, description, effect, effects[], requiredSkills/Stats/Conditions/Effects[], requiredScore | name, description |
-| Item | name, description, effect, effects[], unique, characters[] | name, description |
-| Condition | name, description, effect, effects[], unique, characters[] | name, description |
+| Entity | Key Fields |
+|--------|------------|
+| Ability | name, description, base, allowed_negative |
+| Effect | name, description, modifier, modification, cumulative, abilities[], stat_id |
+| Skill | name, description, effect, effects[], requiredSkills/Stats/Conditions/Effects[], requiredScore |
+| Item | name, description, effect, effects[], unique, characters[] |
+| Condition | name, description, effect, effects[], unique, characters[] |
 
 ## User Interface
 

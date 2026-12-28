@@ -20,13 +20,12 @@ namespace OCA\Larpinq\Tests\Unit\Repair;
 use OCA\Larpinq\Repair\InitializeRegister;
 use OCA\Larpinq\Service\SettingsService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Larpinq\Repair\InitializeRegister
- */
+#[CoversClass(InitializeRegister::class)]
 class InitializeRegisterBehaviourTest extends TestCase {
 
 	/**
@@ -39,9 +38,9 @@ class InitializeRegisterBehaviourTest extends TestCase {
 	 */
 	private function runStep(callable $load, ?LoggerInterface $logger = null): array {
 		$lines    = ['info' => [], 'warning' => []];
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		$settings->expects($this->once())->method('loadSettings')->willReturnCallback($load);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
 			$lines['info'][] = $message;
 		});
@@ -51,7 +50,7 @@ class InitializeRegisterBehaviourTest extends TestCase {
 
 		$step = new InitializeRegister(
 			settingsService: $settings,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 		$this->assertSame(expected: 'Initialize Larpinq register and schemas via ConfigurationService', actual: $step->getName());
 		$step->run(output: $output);
@@ -84,7 +83,7 @@ class InitializeRegisterBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterTheStepIsSkipped(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Larpinq: OpenRegister not available, skipping register initialization',
 			['exception' => 'Configuration service is not available.']
@@ -108,7 +107,7 @@ class InitializeRegisterBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherFailureIsReportedAndLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Larpinq initialization failed',
 			['exception' => 'schema invalid']

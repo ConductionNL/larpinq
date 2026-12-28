@@ -23,16 +23,17 @@ use DateTimeImmutable;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\TicketCatalog;
 use OCA\Larpinq\Service\TicketChoiceRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Access codes, sale windows, hidden tickets and the counts per ticket and option.
- *
- * @covers \OCA\Larpinq\Service\TicketCatalog
- * @uses   \OCA\Larpinq\Service\TicketChoiceRefusedException
  */
+#[CoversClass(TicketCatalog::class)]
+#[UsesClass(TicketChoiceRefusedException::class)]
 class TicketCatalogTest extends TestCase {
 
 	/** @var RegisterObjectFetcher&MockObject */
@@ -68,7 +69,7 @@ class TicketCatalogTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$this->fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $filters, ?int $limit = null): array {
 				$this->reads[] = [$objectType, $filters, $limit];
@@ -86,7 +87,7 @@ class TicketCatalogTest extends TestCase {
 				));
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->catalog = new TicketCatalog(fetcher: $this->fetcher, logger: $this->logger);
 	}
 

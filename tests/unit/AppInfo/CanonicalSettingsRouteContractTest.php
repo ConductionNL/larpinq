@@ -139,7 +139,7 @@ class CanonicalSettingsRouteContractTest extends TestCase {
 		// above actually evaluated something. Zero inspections would mean the
 		// constant was emptied and every assertion below passed vacuously.
 		self::assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $inspected,
 			message: 'No canonical settings route was inspected — the expectation table is empty, '
 			. 'so an empty findings list means nothing.'
@@ -227,7 +227,7 @@ class CanonicalSettingsRouteContractTest extends TestCase {
 		// empty $missing list would be manufactured by a broken scan, not by a
 		// healthy controller.
 		self::assertGreaterThan(
-			expected: 0,
+			0,
 			actual: $inspected,
 			message: 'No settings# route was inspected — the route-name probe matched nothing, '
 			. 'so the empty findings list is not evidence.'

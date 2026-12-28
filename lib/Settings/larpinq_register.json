@@ -114,6 +114,7 @@
           "gold": {
             "type": "integer",
             "description": "Amount of gold pieces",
+            "minimum": 0,
             "default": 0,
             "visible": false,
             "title": "Gold Pieces"
@@ -121,6 +122,7 @@
           "silver": {
             "type": "integer",
             "description": "Amount of silver pieces",
+            "minimum": 0,
             "default": 0,
             "visible": false,
             "title": "Silver Pieces"
@@ -128,6 +130,7 @@
           "copper": {
             "type": "integer",
             "description": "Amount of copper pieces",
+            "minimum": 0,
             "default": 0,
             "visible": false,
             "title": "Copper Pieces"

@@ -241,4 +241,60 @@ class RpgSystemStatScenariosTest extends TestCase {
 		self::assertSame(expected: 24, actual: $stats['hp']['value']);
 		self::assertCount(expectedCount: 1, haystack: $stats['hp']['audit']);
 	}//end testADeletedSkillIsSkippedAndTheValidOneApplies()
+
+	/**
+	 * Two abilities with their base values give a bare character exactly those bases as base and value.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-create-an-ability-and-verify-stat-initialization
+	 *
+	 * @return void
+	 */
+	public function testAbilitiesStartAtTheirBaseValues(): void {
+		$stats = $this->stats(
+			world: ['ability' => [['id' => 'str', 'name' => 'Strength', 'base' => 10], ['id' => 'mana', 'name' => 'Mana', 'base' => 0]]],
+			character: ['id' => 'c']
+		);
+
+		self::assertSame(expected: [10, 10], actual: [$stats['str']['base'], $stats['str']['value']]);
+		self::assertSame(expected: [0, 0], actual: [$stats['mana']['base'], $stats['mana']['value']]);
+	}//end testAbilitiesStartAtTheirBaseValues()
+
+	/**
+	 * Raising an ability's base from 0 to 100 and recalculating gives the character 100.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-update-ability-base-value-propagates-to-characters
+	 *
+	 * @return void
+	 */
+	public function testANewBaseReachesTheCharacterOnRecalculation(): void {
+		$character = ['id' => 'fighter'];
+		$before = $this->stats(world: ['ability' => [['id' => 'xp', 'name' => 'XP', 'base' => 0]]], character: $character);
+		$after = $this->stats(world: ['ability' => [['id' => 'xp', 'name' => 'XP', 'base' => 100]]], character: $character);
+
+		self::assertSame(expected: 0, actual: $before['xp']['value']);
+		self::assertSame(expected: 100, actual: $after['xp']['value']);
+	}//end testANewBaseReachesTheCharacterOnRecalculation()
+
+	/**
+	 * An ability that is deleted is not in the starting map; effects that still target it neither crash
+	 * the calculation nor leave the character without its other abilities.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-delete-an-ability-referenced-by-effects
+	 *
+	 * @return void
+	 */
+	public function testAnEffectOnADeletedAbilityDoesNotBreakTheCalculation(): void {
+		$stats = $this->stats(
+			world: [
+				'ability' => [['id' => 'hp', 'name' => 'HP', 'base' => 20]],
+				'effect'  => [self::effect(id: 'e-old', modifier: 2, modification: 'positive', abilities: ['old-stat'])],
+				'skill'   => [['id' => 's1', 'name' => 'Old', 'effects' => ['e-old']]],
+			],
+			character: ['id' => 'c', 'skills' => ['s1']]
+		);
+
+		self::assertSame(expected: 20, actual: $stats['hp']['value']);
+		self::assertSame(expected: [], actual: $stats['hp']['audit']);
+		self::assertSame(expected: 2, actual: $stats['old-stat']['value'] ?? null);
+	}//end testAnEffectOnADeletedAbilityDoesNotBreakTheCalculation()
 }//end class
