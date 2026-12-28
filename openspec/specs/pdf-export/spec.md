@@ -108,17 +108,23 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is hidden when the document app is not installed or not enabled' (vitest)
+
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
 
 #### Scenario: DocuDesk installed -- UI
 
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is shown when the document app answers available' (vitest)
+
 - GIVEN DocuDesk is installed and enabled
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
+
+@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'asks the same endpoint the action is conditioned on', 'is shown when the document app answers available' and 'is hidden when the probe fails' (vitest)
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
