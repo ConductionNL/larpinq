@@ -107,7 +107,6 @@ registration, and larpinq SHALL record the listed price at the moment of
 choosing.
 
 #### Scenario: Anna picks a player ticket
-@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testAnnaPicksAPlayerTicketAndItsListedPriceIsRecorded (phpunit)
 
 - GIVEN "Winter Court 2026" offers "Player" at EUR 110 and "Crew" at EUR 45
 - WHEN Anna chooses "Player" on her registration
@@ -119,7 +118,6 @@ A ticket type with a sale window SHALL be offered only inside that window, and
 a choice of it outside the window MUST be refused.
 
 #### Scenario: Too late for the early bird
-@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testTooLateForTheEarlyBird (phpunit)
 
 - GIVEN "Player early bird" is on sale until 2026-11-01
 - WHEN Pieter opens his registration on 2026-11-02
@@ -133,7 +131,6 @@ offered only after a valid code is entered, and a code MUST stop working after
 its last use.
 
 #### Scenario: A crew friend uses the code
-@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testACrewFriendUsesTheCode (phpunit)
 
 - GIVEN code "LANTERN" unlocks "Crew friends" at EUR 30 and has 5 uses left
 - WHEN Sanne enters "LANTERN" on her registration
@@ -156,7 +153,6 @@ A ticket type with a place limit SHALL waitlist registrations beyond it, and an
 option with a place limit MUST be refused once it is full.
 
 #### Scenario: Crew is full
-@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testCrewIsFull (phpunit)
 
 - GIVEN all 20 "Crew" places are taken
 - WHEN Joris chooses "Crew"
@@ -287,7 +283,6 @@ cancel it at any time. A cancelled registration's place SHALL go to the
 waiting list.
 
 #### Scenario: Anna cancels in time
-@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testAnnaCancelsInTimeAndTheWaitingListMovesUp (phpunit)
 
 - GIVEN the cancel-by date of "Winter Court 2026" is 2026-11-25
 - WHEN Anna cancels her registration on My registrations on 2026-11-10
@@ -309,7 +304,6 @@ each participant MUST have their own registration, so cancelling one leaves
 the others unchanged.
 
 #### Scenario: Mila drops out
-@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testMilaDropsOutOfJorisBooking (phpunit)
 
 - GIVEN Joris booked himself and his daughter Mila for "Winter Court 2026"
 - WHEN Joris cancels Mila's registration
@@ -324,7 +318,6 @@ policy allows) says, and MUST record the request and its outcome on the
 registration. Larpinq MUST NOT hold a credit balance itself.
 
 #### Scenario: Mila's fee becomes credit
-@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testMilasPaidFeeBecomesCredit (phpunit)
 
 - GIVEN Mila's registration was paid with EUR 85 and the policy lets the player choose
 - WHEN Joris cancels it and chooses credit
@@ -350,7 +343,6 @@ and payment SHALL stay with the registration, and the new player picks a
 character. An offer SHALL lapse after 7 days or at the cancel-by date.
 
 #### Scenario: Sanne hands her place to Pieter
-@e2e exclude covered by tests/unit/Service/TransferOffersTest.php::testSanneHandsHerPlaceToPieter (phpunit)
 
 - GIVEN Sanne's registration is accepted and paid
 - WHEN Sanne offers it to Pieter and Pieter accepts on My registrations
