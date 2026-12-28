@@ -90,6 +90,9 @@ class CastingServiceTest extends TestCase {
 		return new CastingService($this->fetcher, new CastingSolver(), new NullLogger());
 	}
 
+	/**
+	 * @spec openspec/specs/event-casting/spec.md#scenario-three-players-one-popular-heir
+	 */
 	public function testTheSeedProposalCastsEveryRankingPlayerAndWritesNothing(): void {
 		$proposal = $this->service()->propose(self::EVENT);
 
@@ -139,6 +142,9 @@ class CastingServiceTest extends TestCase {
 		$this->service()->propose(self::EVENT);
 	}
 
+	/**
+	 * @spec openspec/specs/event-casting/spec.md#scenario-the-heir-is-cast
+	 */
 	public function testConfirmingWritesOwnershipAndTheRegistrationsCharacter(): void {
 		$result = $this->service()->confirm(self::EVENT, [['registration' => 'r-anna', 'character' => 'heir']]);
 
