@@ -246,7 +246,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * XP the character earned from awards pays for a skill: the budget check
 	 * uses the engine's XP, awards included.
 	 *
-	 * @spec openspec/specs/event-xp-awards/spec.md
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-feed-the-skill-purchase-budget
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-player-can-read-awards-on-their-character
 	 *
 	 * @return void
 	 */
