@@ -46,7 +46,7 @@ class XpAwardEditRecalculationTest extends TestCase {
 	 * @return array<string, mixed> The XP stat.
 	 */
 	private function xp(array $awards, string $id): array {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => match ($type) {
 				'ability' => [['id' => 'x1', 'name' => 'XP', 'base' => 0]],

@@ -41,7 +41,7 @@ class PortalIdentityFragmentTest extends TestCase {
 	 * @return array<string,mixed> The merged configuration.
 	 */
 	private function mergedRegister(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(realpath(self::APP_ROOT));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

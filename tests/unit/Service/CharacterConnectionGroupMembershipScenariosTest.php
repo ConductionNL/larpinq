@@ -43,7 +43,7 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 			'faction:g1' => ['id' => 'g1', 'kind' => 'group', 'leaderOwnerUid' => 'tomas'],
 			'character:c1' => ['id' => 'c1', 'ownerUid' => 'venn-owner'],
 		];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$read    = function (string $objectType, string $id) use ($objects): array {
 			if (isset($objects[$objectType . ':' . $id]) === false) {
 				throw new \RuntimeException('not found');
