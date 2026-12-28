@@ -321,9 +321,11 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 | SET-071 | The mapper MUST be obtained from OpenRegister's ObjectService using the configured register and schema | MUST | Implemented |
 | SET-072 | An exception MUST be thrown if register is not configured for the requested type | MUST | Implemented |
 | SET-073 | An exception MUST be thrown if schema is not configured for the requested type | MUST | Implemented |
-| SET-074 | The OpenRegister ObjectService MUST be cached after first retrieval | MUST | Implemented |
+| SET-074 | The OpenRegister ObjectService MUST be resolved from the container on every call and MUST NOT be cached | MUST | Implemented |
 
 #### Scenario: Mapper dispatch for configured type
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
 
 - GIVEN `character_register` is set to "reg-123" and `character_schema` is set to "sch-456"
 - WHEN `RegisterObjectFetcher.getMapper('character')` is called
@@ -333,15 +335,19 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 #### Scenario: Mapper dispatch for unconfigured type
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testAnUnconfiguredAbilityNamesItsTypeInTheRefusal (phpunit)
+
 - GIVEN `ability_register` is empty in IAppConfig
 - WHEN `RegisterObjectFetcher.getMapper('ability')` is called
 - THEN it MUST throw an Exception with message "Register not configured for ability"
 
-#### Scenario: OpenRegister service caching
+#### Scenario: OpenRegister service is resolved fresh on every call
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testTheObjectServiceIsResolvedFreshOnEveryCall (phpunit)
 
 - GIVEN the first call to `getOpenRegisterService()` succeeds
 - WHEN a second call is made
-- THEN the cached instance MUST be returned without resolving from DI again
+- THEN the ObjectService MUST be resolved from DI again, never cached, because OpenRegister's ObjectService keeps the current register and schema between `getMapper()` calls and a cached instance leaks one object type's state into the next
 
 ---
 
