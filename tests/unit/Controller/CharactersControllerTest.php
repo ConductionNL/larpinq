@@ -22,6 +22,8 @@ use OCA\Larpinq\Controller\CallerAccess;
 use OCA\Larpinq\Controller\CharactersController;
 use OCA\Larpinq\Service\DocuDeskPdfRenderer;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use OCA\Larpinq\Tests\Unit\Support\DocumentPdfServiceDouble;
+use OCA\Larpinq\Tests\Unit\Support\DocumentTemplateServiceDouble;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -34,6 +36,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../Support/ServiceDoubles.php';
 
 /**
  * Tests for CharactersController.
@@ -77,13 +81,13 @@ class CharactersControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectFetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->requirementService = $this->createMock(originalClassName: \OCA\Larpinq\Service\SkillRequirementService::class);
+		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->requirementService = $this->createMock(\OCA\Larpinq\Service\SkillRequirementService::class);
 
 		$this->pdfRenderer = new DocuDeskPdfRenderer(
 			appManager: $this->appManager,
@@ -92,14 +96,14 @@ class CharactersControllerTest extends TestCase {
 		);
 
 		// Default: authenticated admin user.
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(IUser::class);
 		$mockUser->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($mockUser);
 		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
 
 		$this->controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->objectFetcher,
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $this->userSession, groupManager: $this->groupManager),
@@ -113,12 +117,12 @@ class CharactersControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDownloadPdfReturns401WhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->objectFetcher,
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $unauthSession, groupManager: $this->groupManager),
@@ -145,18 +149,18 @@ class CharactersControllerTest extends TestCase {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
 		$this->objectFetcher->method('getObject')->willReturn(['id' => 'char-1', 'name' => 'Mirela', 'ownerUid' => 'someone-else']);
 
-		$nonAdminUser = $this->createMock(originalClassName: IUser::class);
+		$nonAdminUser = $this->createMock(IUser::class);
 		$nonAdminUser->method('getUID')->willReturn('player1');
 
-		$nonAdminSession = $this->createMock(originalClassName: IUserSession::class);
+		$nonAdminSession = $this->createMock(IUserSession::class);
 		$nonAdminSession->method('getUser')->willReturn($nonAdminUser);
 
-		$nonAdminGroupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$nonAdminGroupManager = $this->createMock(IGroupManager::class);
 		$nonAdminGroupManager->method('isAdmin')->with('player1')->willReturn(false);
 
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->objectFetcher,
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $nonAdminSession, groupManager: $nonAdminGroupManager),
@@ -264,9 +268,7 @@ class CharactersControllerTest extends TestCase {
 		$this->objectFetcher->method('getObject')
 			->willReturn(['id' => 'char-1', 'name' => 'Fighter']);
 
-		$mockTemplateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$mockTemplateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$mockTemplateService->method('getTemplate')
 			->willThrowException(new Exception('Template not found'));
 
@@ -299,9 +301,7 @@ class CharactersControllerTest extends TestCase {
 		$this->objectFetcher->method('getObject')
 			->willReturn(['id' => 'char-1', 'name' => 'Sir Lancelot']);
 
-		$mockTemplateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$mockTemplateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$mockTemplateService->method('getTemplate')
 			->willReturn([
 				'content' => '<h1>{{ character.name }}</h1>',
@@ -309,9 +309,7 @@ class CharactersControllerTest extends TestCase {
 				'orientation' => 'P',
 			]);
 
-		$mockPdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$mockPdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$mockPdfService->method('renderPdf')
 			->willReturn('%PDF-1.4 mock content');
 
@@ -345,15 +343,11 @@ class CharactersControllerTest extends TestCase {
 		$this->objectFetcher->method('getObject')
 			->willReturn(['id' => 'char-1', 'name' => 'Fighter']);
 
-		$mockTemplateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$mockTemplateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$mockTemplateService->method('getTemplate')
 			->willReturn(['content' => '', 'format' => 'A4', 'orientation' => 'P']);
 
-		$mockPdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$mockPdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$mockPdfService->method('renderPdf')
 			->willThrowException(new Exception('Render failed: /internal/path/file.php line 42'));
 
@@ -443,14 +437,10 @@ class CharactersControllerTest extends TestCase {
 			'orientation' => 'L',
 		];
 
-		$mockTemplateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$mockTemplateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$mockTemplateService->method('getTemplate')->willReturn($templateData);
 
-		$mockPdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$mockPdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$mockPdfService->expects(self::once())
 			->method('renderPdf')
 			->with(
@@ -495,17 +485,13 @@ class CharactersControllerTest extends TestCase {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
 		$this->objectFetcher->method('getObject')->willReturn(['id' => 'char-1', 'name' => 'Fighter']);
 
-		$mockTemplateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$mockTemplateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$mockTemplateService->expects(self::once())
 			->method('getTemplate')
 			->with('0000000a-0000-0000-0000-00000000000c')
 			->willReturn(['content' => '', 'format' => 'A4', 'orientation' => 'P']);
 
-		$mockPdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$mockPdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$mockPdfService->method('renderPdf')->willReturn('%PDF-1.4');
 
 		$this->container->method('get')
@@ -570,12 +556,12 @@ class CharactersControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequirementReportReturns401WhenNotAuthenticated(): void {
-		$unauthSession = $this->createMock(originalClassName: IUserSession::class);
+		$unauthSession = $this->createMock(IUserSession::class);
 		$unauthSession->method('getUser')->willReturn(null);
 
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->objectFetcher,
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $unauthSession, groupManager: $this->groupManager),
@@ -674,11 +660,11 @@ class CharactersControllerTest extends TestCase {
 	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#requirement-unmet-requirements-must-be-clearly-surfaced-in-the-ui
 	 */
 	public function testRequirementCheckReturns401WhenNotAuthenticated(): void {
-		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous = $this->createMock(IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$controller = new CharactersController(
 			appName: 'larpinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectFetcher: $this->objectFetcher,
 			pdfRenderer: $this->pdfRenderer,
 			callerAccess: new CallerAccess(userSession: $anonymous, groupManager: $this->groupManager),

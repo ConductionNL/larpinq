@@ -114,7 +114,7 @@ class FactionMembershipListenerTest extends TestCase {
 	 * @return FactionMembershipListener The listener.
 	 */
 	private function listener(?string $uid, bool $gameMaster = false, bool $fetcherThrows = false): FactionMembershipListener {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		// The guard reads as the caller, and with the app's authority where it must.
 		$read = function (string $objectType, string $id) use ($fetcherThrows): array {
 			if ($fetcherThrows === true || isset($this->objects[$id]) === false) {
@@ -126,7 +126,7 @@ class FactionMembershipListenerTest extends TestCase {
 		$fetcher->method('getObject')->willReturnCallback($read);
 		$fetcher->method('getObjectWithAppAuthority')->willReturnCallback($read);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => [
 				'faction_schema' => 'schema-faction',
@@ -136,16 +136,16 @@ class FactionMembershipListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $userId, string $group): bool => $gameMaster === true && $group === 'gamemasters'
 		);
@@ -156,7 +156,7 @@ class FactionMembershipListenerTest extends TestCase {
 			config: $config,
 			userSession: $session,
 			groupManager: $groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 

@@ -22,16 +22,17 @@ use OCA\Larpinq\Service\SettingsLoadService;
 use OCA\Larpinq\Service\SettingsMapBuilder;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * Importing the register into OpenRegister and recording the schema ids it got.
- *
- * @covers \OCA\Larpinq\Service\SettingsLoadService
- * @uses   \OCA\Larpinq\Service\SettingsMapBuilder
  */
+#[CoversClass(SettingsLoadService::class)]
+#[UsesClass(SettingsMapBuilder::class)]
 class SettingsLoadServiceTest extends TestCase {
 
 	/**

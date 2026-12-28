@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\TicketChoice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the choice value and its stored lines.
- *
- * @covers \OCA\Larpinq\Service\TicketChoice
  */
+#[CoversClass(TicketChoice::class)]
 class TicketChoiceTest extends TestCase {
 
 	/**

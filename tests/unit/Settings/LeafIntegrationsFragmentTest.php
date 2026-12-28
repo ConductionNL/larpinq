@@ -123,7 +123,7 @@ class LeafIntegrationsFragmentTest extends TestCase {
 	public function testNoOtherRegisterFileDeclaresTheseLeaves(): void {
 		$settings = dirname(__DIR__, 3) . '/lib/Settings';
 		$files = array_merge([$settings . '/larpinq_register.json'], glob($settings . '/register.d/*.json'));
-		$this->assertGreaterThan(expected: 2, actual: count($files));
+		$this->assertGreaterThan(2, actual: count($files));
 
 		$declaring = [];
 		foreach ($files as $file) {
@@ -170,6 +170,6 @@ class LeafIntegrationsFragmentTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertGreaterThan(expected: 6, actual: $checked);
+		$this->assertGreaterThan(6, actual: $checked);
 	}//end testNoOtherRegisterFileDeclaresTheNewLeaves()
 }//end class

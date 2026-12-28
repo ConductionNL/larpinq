@@ -19,11 +19,18 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use Exception;
 use OCA\Larpinq\Service\DocuDeskPdfRenderer;
+use OCA\Larpinq\Tests\Unit\Support\DocumentPdfServiceDouble;
+use OCA\Larpinq\Tests\Unit\Support\DocumentTemplateServiceDouble;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../Support/ServiceDoubles.php';
 
 /**
  * Tests for the shared DocuDesk PDF rendering helper.
@@ -32,6 +39,8 @@ use Psr\Log\LoggerInterface;
  * and the event run-sheet export, so a regression here breaks two user-facing
  * downloads at once.
  */
+#[CoversClass(DocuDeskPdfRenderer::class)]
+#[UsesClass(\OCA\Larpinq\Support\FleetAppId::class)]
 class DocuDeskPdfRendererTest extends TestCase {
 
 	/** @var IAppManager&MockObject The app manager. */
@@ -51,9 +60,9 @@ class DocuDeskPdfRendererTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->renderer = new DocuDeskPdfRenderer(
 			appManager: $this->appManager,
@@ -72,9 +81,8 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * @param string $installedId The id this instance answers to.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider documentAppIdProvider
 	 */
+	#[DataProvider('documentAppIdProvider')]
 	public function testIsDocuDeskAvailableResolvesEitherAppId(string $installedId): void {
 		$this->appManager->method('isInstalled')
 			->willReturnCallback(static fn (string $id): bool => $id === $installedId);
@@ -130,10 +138,9 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * @param string $input The template id as requested.
 	 * @param ?string $expected The normalised id, or null when it is refused.
 	 *
-	 * @dataProvider templateIdProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('templateIdProvider')]
 	public function testNormaliseTemplateId(string $input, ?string $expected): void {
 		self::assertSame(expected: $expected, actual: $this->renderer->normaliseTemplateId($input));
 	}
@@ -146,9 +153,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 	public function testGetTemplateReturnsTemplateData(): void {
 		$templateData = ['content' => '<p>hi</p>', 'format' => 'A4', 'orientation' => 'P'];
 
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->expects(self::once())
 			->method('getTemplate')
 			->with('3f2504e0-4f89-11d3-9a0c-0305e82c3301')
@@ -165,9 +170,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetTemplateReturnsNullWhenLookupThrows(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplate'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->method('getTemplate')
 			->willThrowException(new Exception('Template not found'));
 
@@ -202,9 +205,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 		];
 		$context = ['character' => ['name' => 'Sir Lancelot']];
 
-		$pdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$pdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$pdfService->expects(self::once())
 			->method('renderPdf')
 			->with(
@@ -226,9 +227,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderAppliesA4PortraitDefaults(): void {
-		$pdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$pdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$pdfService->expects(self::once())
 			->method('renderPdf')
 			->with('', [], ['format' => 'A4', 'orientation' => 'P'])
@@ -245,9 +244,7 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderReturnsNullAndLogsWhenRenderThrows(): void {
-		$pdfService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['renderPdf'])
-			->getMock();
+		$pdfService = $this->createMock(DocumentPdfServiceDouble::class);
 		$pdfService->method('renderPdf')
 			->willThrowException(new Exception('Render failed: /internal/path/file.php line 42'));
 
@@ -267,15 +264,10 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * record or have no id are dropped, and a template without a name is
 	 * named by its id.
 	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
-	 *
 	 * @return void
 	 */
 	public function testListTemplatesReducesRowsToIdAndName(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplatesByNamespace'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->expects(self::once())
 			->method('getTemplatesByNamespace')
 			->with(DocuDeskPdfRenderer::TEMPLATE_NAMESPACE)
@@ -299,15 +291,10 @@ class DocuDeskPdfRendererTest extends TestCase {
 	 * The picker of one kind never offers the other kind (RUN-003); an
 	 * uncategorised legacy template counts as a character sheet.
 	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
-	 *
 	 * @return void
 	 */
 	public function testListTemplatesSeparatesRunSheetsFromCharacterSheets(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplatesByNamespace'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->method('getTemplatesByNamespace')->willReturn([
 			['id' => 'run', 'name' => 'Field Run-Sheet', 'category' => 'runsheet'],
 			['id' => 'std', 'name' => 'Standard Character Sheet', 'category' => 'charactersheet'],
@@ -328,15 +315,10 @@ class DocuDeskPdfRendererTest extends TestCase {
 	/**
 	 * With only character sheets there are no run-sheet templates.
 	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
-	 *
 	 * @return void
 	 */
 	public function testNoRunSheetTemplatesAvailableWithoutThatCategory(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplatesByNamespace'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->method('getTemplatesByNamespace')->willReturn([
 			['id' => 'std', 'name' => 'Standard', 'category' => 'charactersheet'],
 		]);
@@ -347,9 +329,6 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 	/**
 	 * Without the document app's template service there are no templates.
-	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
 	 *
 	 * @return void
 	 */
@@ -362,15 +341,10 @@ class DocuDeskPdfRendererTest extends TestCase {
 	/**
 	 * An answer that is not a list of rows gives no templates.
 	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
-	 *
 	 * @return void
 	 */
 	public function testListTemplatesIsEmptyWhenTheAnswerIsNotAList(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplatesByNamespace'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->method('getTemplatesByNamespace')->willReturn('nothing');
 
 		$this->container->method('get')->willReturn($templateService);
@@ -381,15 +355,10 @@ class DocuDeskPdfRendererTest extends TestCase {
 	/**
 	 * A failing template read gives no templates instead of an error.
 	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
-	 *
 	 * @return void
 	 */
 	public function testListTemplatesIsEmptyWhenTheReadThrows(): void {
-		$templateService = $this->getMockBuilder(className: \stdClass::class)
-			->addMethods(['getTemplatesByNamespace'])
-			->getMock();
+		$templateService = $this->createMock(DocumentTemplateServiceDouble::class);
 		$templateService->method('getTemplatesByNamespace')->willThrowException(new Exception('database gone'));
 
 		$this->container->method('get')->willReturn($templateService);
@@ -399,9 +368,6 @@ class DocuDeskPdfRendererTest extends TestCase {
 
 	/**
 	 * Without the document app's PDF service nothing is rendered and nothing logged.
-	 *
-	 * @covers \OCA\Larpinq\Service\DocuDeskPdfRenderer
-	 * @uses   \OCA\Larpinq\Support\FleetAppId
 	 *
 	 * @return void
 	 */

@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\IdListNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every relation shape becomes a flat list of string ids.
- *
- * @covers \OCA\Larpinq\Service\IdListNormaliser
  */
+#[CoversClass(IdListNormaliser::class)]
 class IdListNormaliserTest extends TestCase {
 
 	/**

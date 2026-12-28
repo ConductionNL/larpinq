@@ -60,6 +60,7 @@ class LarpinqAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-19
 	 */
+	#[\Override]
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
@@ -79,6 +80,7 @@ class LarpinqAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-17
 	 */
+	#[\Override]
 	public function getSection(): string {
 		return AppIdentity::APP_ID;
 	}//end getSection()
@@ -90,6 +92,7 @@ class LarpinqAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-17
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -101,6 +104,7 @@ class LarpinqAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-17
 	 */
+	#[\Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -112,6 +116,7 @@ class LarpinqAdmin implements IDelegatedSettings {
 	 *
 	 * @spec exclude IDelegatedSettings contract method for the setup-wizard admin gate (ADR-042).
 	 */
+	#[\Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 	}//end getAuthorizedAppConfig()

@@ -28,6 +28,7 @@ use OCA\Larpinq\Tests\Unit\Support\RegisterAnswers;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,9 @@ use Psr\Log\NullLogger;
 
 /**
  * Anna (player p-anna) has an accepted registration r-1 for Winter Court 2026.
- *
- * @covers \OCA\Larpinq\Service\EventCareRecords
- * @covers \OCA\Larpinq\Service\RegisterObjectFetcher
  */
+#[CoversClass(EventCareRecords::class)]
+#[CoversClass(RegisterObjectFetcher::class)]
 class EventCareRecordsTest extends TestCase {
 
 	private const ANNA = 'a0000000-0000-4000-8000-000000000001';

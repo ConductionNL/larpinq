@@ -47,6 +47,13 @@ const L10N = {
 	'l10n/README.md': 'not a catalogue',
 }
 
+// The library's strings per locale (nextcloud-vue#3664), stubbed so every run is
+// independent of the installed library: only the made-up locale xx has any.
+const LIBRARY_STUB_PATH =
+	'node_modules/@conduction/nextcloud-vue/scripts/library-l10n-entries.js'
+const LIBRARY_STUB =
+	"module.exports.libraryEntries = (locale) => (locale === 'xx' ? { Hello: 'Library hello', Cancel: 'Library cancel' } : {})\n"
+
 const NL_JS =
 	'OC.L10N.register(\n    "larpinq",\n    {\n        "Hello": "Hallo"\n    },\n    "nplurals=2; plural=(n > 1);"\n)\n'
 
@@ -115,6 +122,12 @@ const CASES = {
 				'OC.L10N.register(\n    "larpinq",\n    {\n\n    },\n    "nplurals=2; plural=(n != 1);"\n)\n',
 		},
 	},
+	"the library's strings ride along and the app wins on a shared key": {
+		files: {
+			'appinfo/info.xml': '<id>larpinq</id>',
+			'l10n/xx.json': json({ translations: { Hello: 'App hello' } }),
+		},
+	},
 	'two ids, the first wins': {
 		files: { ...L10N, 'appinfo/info.xml': '<id>first</id><id>second</id>' },
 	},
@@ -156,6 +169,7 @@ function runCase(spec) {
 	try {
 		const files = {
 			'scripts/build-l10n-js.js': fs.readFileSync(SCRIPT, 'utf8'),
+			[LIBRARY_STUB_PATH]: LIBRARY_STUB,
 			...spec.files,
 		}
 		for (const [rel, content] of Object.entries(files)) {

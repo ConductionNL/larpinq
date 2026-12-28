@@ -54,6 +54,7 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 	 *
 	 * @spec openspec/specs/character-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give Larpinq characters without a status the status active';
 	}//end getName()
@@ -67,6 +68,7 @@ class BackfillCharacterStatus extends RegisterBackfillStep implements IRepairSte
 	 *
 	 * @spec openspec/specs/character-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$missing = $this->charactersWithoutStatus();

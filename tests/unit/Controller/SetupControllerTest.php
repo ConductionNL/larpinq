@@ -55,7 +55,7 @@ class SetupControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->written = [];
 		$this->config = [];
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default));
 		$this->appConfig->method('setValueString')
@@ -64,13 +64,13 @@ class SetupControllerTest extends TestCase {
 
 				return true;
 			});
-		$this->demoData = $this->createMock(originalClassName: DemoDataService::class);
+		$this->demoData = $this->createMock(DemoDataService::class);
 		$this->demoData->method('listChoices')->willReturn([
 			['id' => 'none', 'label' => 'None', 'description' => '', 'objectCount' => 0, 'icon' => ''],
 			['id' => 'demo', 'label' => 'Example data', 'description' => '', 'objectCount' => 40, 'icon' => ''],
 		]);
-		$this->settings = $this->createMock(originalClassName: SettingsService::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->settings = $this->createMock(SettingsService::class);
+		$this->appManager = $this->createMock(IAppManager::class);
 	}
 
 	/**
@@ -81,7 +81,7 @@ class SetupControllerTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function controller(array $params = []): SetupController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')
 			->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
@@ -92,7 +92,7 @@ class SetupControllerTest extends TestCase {
 			demoDataService: $this->demoData,
 			settingsService: $this->settings,
 			appManager: $this->appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 

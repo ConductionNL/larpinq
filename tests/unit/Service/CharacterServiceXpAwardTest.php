@@ -46,7 +46,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 		array $xpAwards = [],
 		array $events = [],
 	): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $type) use ($abilities, $effects, $skills, $xpAwards, $events): array {
 				return match ($type) {
@@ -62,7 +62,7 @@ class CharacterServiceXpAwardTest extends TestCase {
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}

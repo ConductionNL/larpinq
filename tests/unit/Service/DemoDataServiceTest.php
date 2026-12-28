@@ -52,8 +52,8 @@ class DemoDataServiceTest extends TestCase {
 		$this->appDir = sys_get_temp_dir() . '/larpinq-demo-' . uniqid();
 		mkdir($this->appDir . '/lib/Settings', 0777, true);
 
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container  = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container  = $this->createMock(ContainerInterface::class);
 
 		$this->appManager->method('getAppPath')->willReturn($this->appDir);
 		$this->appManager->method('getAppVersion')->willReturn('1.2.3');
@@ -62,7 +62,7 @@ class DemoDataServiceTest extends TestCase {
 		$this->service = new DemoDataService(
 			appManager: $this->appManager,
 			container: $this->container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 
@@ -255,7 +255,7 @@ class DemoDataServiceTest extends TestCase {
 	 */
 	public function testWithoutOpenRegisterItRefusesAndSaysWhichAppIsMissing(): void {
 		$this->shipDescriptor();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 		$appManager->method('getInstalledApps')->willReturn(['larpinq']);
@@ -263,7 +263,7 @@ class DemoDataServiceTest extends TestCase {
 		$service = new DemoDataService(
 			appManager: $appManager,
 			container: $this->container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->expectException(exception: RuntimeException::class);

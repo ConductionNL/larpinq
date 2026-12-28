@@ -34,7 +34,7 @@ class EventCapacityLockTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHeldLockIsTakenOnceAndReleasedOnce(): void {
-		$locks = $this->createMock(originalClassName: ILockingProvider::class);
+		$locks = $this->createMock(ILockingProvider::class);
 		$locks->expects($this->once())->method('acquireLock')->with('larpinq/event-capacity/e1', ILockingProvider::LOCK_EXCLUSIVE);
 		$locks->expects($this->once())->method('releaseLock')->with('larpinq/event-capacity/e1', ILockingProvider::LOCK_EXCLUSIVE);
 		$lock = new EventCapacityLock(locking: $locks, retry: ['attempts' => 3, 'waitMicros' => 0]);
@@ -51,7 +51,7 @@ class EventCapacityLockTest extends TestCase {
 	 * @return void
 	 */
 	public function testABusyLockIsTriedThenGivenUp(): void {
-		$locks = $this->createMock(originalClassName: ILockingProvider::class);
+		$locks = $this->createMock(ILockingProvider::class);
 		$locks->expects($this->exactly(count: 3))->method('acquireLock')->willThrowException(new LockedException('larpinq/event-capacity/e1'));
 		$locks->expects($this->never())->method('releaseLock');
 		$lock = new EventCapacityLock(locking: $locks, retry: ['attempts' => 3, 'waitMicros' => 0]);
@@ -66,7 +66,7 @@ class EventCapacityLockTest extends TestCase {
 	 * @return void
 	 */
 	public function testALockFreedOnALaterTryIsTaken(): void {
-		$locks = $this->createMock(originalClassName: ILockingProvider::class);
+		$locks = $this->createMock(ILockingProvider::class);
 		$calls = 0;
 		$locks->method('acquireLock')->willReturnCallback(
 			static function () use (&$calls): void {

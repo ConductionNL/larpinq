@@ -27,6 +27,7 @@ use OCA\Larpinq\Service\CustomFieldValidator;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * REQ-CCF-004: a value must match its definition.
  */
+#[CoversClass(CustomFieldGuard::class)]
 class CustomFieldGuardTest extends TestCase {
 
 	private const ALDMOOR = '11111111-1111-4111-8111-111111111111';
@@ -101,11 +103,11 @@ class CustomFieldGuardTest extends TestCase {
 	 * @return CustomFieldGuard The guard.
 	 */
 	private function guard(): CustomFieldGuard {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				[$type, $kind] = explode('_', $key, 2) + [1 => ''];
@@ -120,7 +122,7 @@ class CustomFieldGuardTest extends TestCase {
 			container: $container,
 			appManager: $apps,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return new CustomFieldGuard(objectFetcher: $fetcher, validator: new CustomFieldValidator());
@@ -226,8 +228,6 @@ class CustomFieldGuardTest extends TestCase {
 	/**
 	 * A values property that is no map changes nothing; a stored one that is no map counts as empty.
 	 *
-	 * @covers \OCA\Larpinq\Service\CustomFieldGuard
-	 *
 	 * @return void
 	 */
 	public function testAValuesPropertyThatIsNoMapIsReadAsEmpty(): void {
@@ -243,8 +243,6 @@ class CustomFieldGuardTest extends TestCase {
 
 	/**
 	 * A world's own definition wins over a global one with the same key, whichever is listed first.
-	 *
-	 * @covers \OCA\Larpinq\Service\CustomFieldGuard
 	 *
 	 * @return void
 	 */

@@ -29,14 +29,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\CharacterConnectionGuard;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins every refusal checkMembership() gives.
- *
- * @covers \OCA\Larpinq\Service\CharacterConnectionGuard
- * @uses   \OCA\Larpinq\Service\MembershipCaller
  */
+#[CoversClass(CharacterConnectionGuard::class)]
+#[UsesClass(\OCA\Larpinq\Service\MembershipCaller::class)]
 class CharacterConnectionGuardMembershipGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/connection-guard-membership.golden.json';
@@ -65,7 +66,7 @@ class CharacterConnectionGuardMembershipGoldenTest extends TestCase {
 	 * @return CharacterConnectionGuard The guard.
 	 */
 	private function guard(array $objects): CharacterConnectionGuard {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		// The guard reads as the caller, and with the app's authority where it must.
 		$read = function (string $objectType, string $id) use ($objects): array {
 			if (isset($objects[$objectType . ':' . $id]) === false) {

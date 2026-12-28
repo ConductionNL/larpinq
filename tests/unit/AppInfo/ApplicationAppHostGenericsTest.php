@@ -25,6 +25,8 @@ namespace OCA\Larpinq\Tests\Unit\AppInfo;
 use OCA\Larpinq\AppInfo\Application;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -37,13 +39,11 @@ use stdClass;
  * larpinq does not ship. register() must bind both names to factories that
  * build OpenRegister's generic controllers with every dependency in place;
  * a factory that misses the metrics access guard answers 403 to everyone.
- *
- * @covers \OCA\Larpinq\AppInfo\Application
- *
- * @uses \OCA\Larpinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Larpinq\AppInfo\ObjectListenerRegistrar
- * @uses \OCA\Larpinq\Service\ServiceContractRegistrar
  */
+#[CoversClass(Application::class)]
+#[UsesClass(\OCA\Larpinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Larpinq\AppInfo\ObjectListenerRegistrar::class)]
+#[UsesClass(\OCA\Larpinq\Service\ServiceContractRegistrar::class)]
 class ApplicationAppHostGenericsTest extends TestCase {
 
 	/**
@@ -64,7 +64,7 @@ class ApplicationAppHostGenericsTest extends TestCase {
 	 */
 	private function registeredFactories(): array {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')
 			->willReturnCallback(
 				static function (string $name, callable $factory) use (&$factories): void {
@@ -87,7 +87,7 @@ class ApplicationAppHostGenericsTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(array &$services): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')
 			->willReturnCallback(
 				static function (string $id) use (&$services): object {
@@ -161,7 +161,7 @@ class ApplicationAppHostGenericsTest extends TestCase {
 	public function testAFailingStoreAliasDoesNotAbortRegistration(): void {
 		$notifiers = 0;
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')
 			->willReturnCallback(
 				static function (string $name, callable $factory) use (&$factories): void {
@@ -197,7 +197,7 @@ class ApplicationAppHostGenericsTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootDoesNoWork(): void {
-		$context = $this->createMock(originalClassName: IBootContext::class);
+		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->never())->method($this->anything());
 
 		$application = (new ReflectionClass(objectOrClass: Application::class))

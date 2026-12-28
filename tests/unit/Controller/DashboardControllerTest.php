@@ -68,7 +68,7 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->provided[$key] = $value;
@@ -79,20 +79,20 @@ class DashboardControllerTest extends TestCase {
 				$this->provided[$key] = $value();
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn () => match ($this->signedIn) {
 			true => $user,
 			default => null,
 		});
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			fn (string $uid, string $group): bool => $uid === 'anna' && in_array($group, $this->groups, true)
 		);
 		$groupManager->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === 'anna' && $this->admin);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function (string $uid, string $app, string $key, mixed $default = ''): mixed {
 				$this->preferenceReads++;
@@ -109,13 +109,13 @@ class DashboardControllerTest extends TestCase {
 		);
 
 		$this->setupStatus = new DataResponse(['version' => 1, 'completed' => true, 'steps' => ['welcome' => ['done' => true]]]);
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(SetupController::class);
 		$setup->method('status')->willReturnCallback(fn (): DataResponse => $this->setupStatus);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(SetupController::class)->willReturn($setup);
 
 		$this->controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			initialState: $initialState,
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groupManager),
 			config: $config,

@@ -24,14 +24,15 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\WorldCopyService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading the rule objects of a world, case by case.
- *
- * @covers \OCA\Larpinq\Service\WorldCopyService
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
  */
+#[CoversClass(WorldCopyService::class)]
+#[UsesClass(IdListNormaliser::class)]
 class WorldRulesReadGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/world-rules-read.golden.json';
@@ -90,7 +91,7 @@ class WorldRulesReadGoldenTest extends TestCase {
 	 */
 	private function outcome(array $world): array {
 		$calls = [];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, array $filters = []) use ($world, &$calls): array {
 				$calls[] = [$objectType, $limit, $offset, $filters];

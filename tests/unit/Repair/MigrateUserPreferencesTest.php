@@ -62,10 +62,10 @@ class MigrateUserPreferencesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->output = $this->createMock(IOutput::class);
 
 		$this->step = new MigrateUserPreferences(
 			config: $this->config,
@@ -85,7 +85,7 @@ class MigrateUserPreferencesTest extends TestCase {
 		$this->userManager->method('callForSeenUsers')->willReturnCallback(
 			function (Closure $callback) use ($userIds): void {
 				foreach ($userIds as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					$callback($user);
 				}
@@ -294,7 +294,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 */
 	public function testTheProgressLinesOfEachOutcome(): void {
 		$lines = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				static function (string $message) use ($level, &$lines): void {
@@ -311,7 +311,7 @@ class MigrateUserPreferencesTest extends TestCase {
 				}
 
 				foreach ($users as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					$callback($user);
 				}

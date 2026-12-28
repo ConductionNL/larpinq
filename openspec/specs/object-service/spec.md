@@ -227,32 +227,21 @@ The frontend MUST use a generic Pinia object store pattern for all entity types,
 | OBJ-053 | Search MUST be debounced to avoid excessive API calls | MUST | Implemented |
 | OBJ-054 | The store MUST support OpenRegister features: audit trail, relations, uses, lock/unlock, revert | MUST | Implemented |
 
-#### Scenario: Frontend lists objects with search
+#### Scenario: The store is the shared library's object store, wired for Larpinq
+@e2e exclude covered by tests/vitest/objectStoreTenant.spec.js (vitest): the store is built by the shared library's factory, so there is no screen of its own to drive
 
-- GIVEN the user navigates to the Skills view
-- WHEN they type "heal" in the search field
-- THEN after debounce the store MUST call GET /api/objects/skill?_search=heal
-- AND the list MUST update with filtered results
+- GIVEN Larpinq's `src/store/modules/object.js`
+- WHEN the store is created
+- THEN it MUST be the `object` store of `@conduction/nextcloud-vue` with the files, audit-trail and relations plugins
+- AND it MUST stamp the active tenant organisation and the user's base language on its requests
 
-#### Scenario: Frontend creates an object
+#### Scenario: Reads and writes go to OpenRegister's objects API
+@e2e exclude the list, search, create, extend and audit-trail calls are the shared library's object store (nextcloud-vue docs/store/object-store.md and its own tests); Larpinq does not route them, `appinfo/routes.php` has no `api/objects` route
 
-- GIVEN the user fills in a new skill form
-- WHEN they click save
-- THEN the store MUST POST to /api/objects/skill with the skill data
-- AND the list MUST refresh after successful creation
-
-#### Scenario: Frontend fetches object with extensions
-
-- GIVEN a character has skills and items as UUID arrays
-- WHEN the store fetches with `_extend=skills,items`
-- THEN the response MUST contain full skill and item objects instead of UUIDs
-
-#### Scenario: Frontend fetches audit trail
-
-- GIVEN a character is selected
-- WHEN the user views the Logging tab
-- THEN the store MUST call GET /api/objects/character/{id}/audit
-- AND display the audit trail entries
+- GIVEN a list, search (`_search`), create, `_extend` read or audit-trail read on any Larpinq schema
+- WHEN the store makes the call
+- THEN it MUST go to OpenRegister at `/apps/openregister/api/objects/larpinq/<schema>`, never to an app route of Larpinq
+- AND the behaviour of those calls is owned by the shared library, not by this spec
 
 ---
 

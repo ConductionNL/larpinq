@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SettingsController.
  */
+#[CoversClass(SettingsController::class)]
 class SettingsControllerTest extends TestCase {
 
 	/**
@@ -69,22 +71,22 @@ class SettingsControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->settingsService = $this->createMock(SettingsService::class);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
 		$this->controller = new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			appManager: $appManager,
 			settingsService: $this->settingsService,
-			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $this->createMock(IGroupManager::class)),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 	}//end setUp()
@@ -117,30 +119,30 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexReturnsConfigurationForAdmin(): void {
-		$mockUser = $this->createMock(originalClassName: \OCP\IUser::class);
+		$mockUser = $this->createMock(\OCP\IUser::class);
 		$mockUser->method('getUID')->willReturn('admin');
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($mockUser);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn([]);
 
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(SettingsService::class);
 		$settingsService->expects($this->once())
 			->method('getSettings')
 			->willReturn(['openRegisterUrl' => 'http://localhost']);
 
 		$adminController = new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			appManager: $appManager,
 			settingsService: $settingsService,
 			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $groupManager),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$result = $adminController->index();
@@ -155,21 +157,19 @@ class SettingsControllerTest extends TestCase {
 	 * OpenRegister disabled between the installed-apps check and the mapper lookup:
 	 * the admin gets no registers and the container is never asked for a mapper.
 	 *
-	 * @covers \OCA\Larpinq\Controller\SettingsController
-	 *
 	 * @return void
 	 */
 	public function testIndexListsNoRegistersWhenOpenRegisterGoesAwayMidRequest(): void {
-		$mockUser = $this->createMock(originalClassName: \OCP\IUser::class);
+		$mockUser = $this->createMock(\OCP\IUser::class);
 		$mockUser->method('getUID')->willReturn('admin');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($mockUser);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturnOnConsecutiveCalls(['openregister'], [], []);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$this->settingsService->method('getSettings')->willReturn([]);
 
@@ -179,7 +179,7 @@ class SettingsControllerTest extends TestCase {
 			appManager: $appManager,
 			settingsService: $this->settingsService,
 			callerAccess: new CallerAccess(userSession: $userSession, groupManager: $groupManager),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$data = $adminController->index()->getData();

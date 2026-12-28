@@ -77,6 +77,7 @@ class CheckinByCode implements CheckinByCodeInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) CheckinCode is a pure helper.
 	 */
+	#[\Override]
 	public function checkIn(string $eventId, string $code, string $actingUid): array {
 		$registration = $this->registrationFor(code: CheckinCode::normalise(code: $code));
 		$refusal      = $this->refusal(registration: $registration, eventId: $eventId);

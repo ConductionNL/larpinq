@@ -19,14 +19,14 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the form, section, priority and delegation contract of LarpinqAdmin.
- *
- * @covers \OCA\Larpinq\Settings\LarpinqAdmin
  */
+#[CoversClass(LarpinqAdmin::class)]
 class LarpinqAdminTest extends TestCase {
 
 	/**
@@ -57,8 +57,8 @@ class LarpinqAdminTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->initialState = $this->createMock(IInitialState::class);
 		$this->settings = new LarpinqAdmin(appManager: $this->appManager, initialState: $this->initialState);
 	}
 

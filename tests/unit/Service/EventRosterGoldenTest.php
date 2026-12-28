@@ -25,14 +25,14 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\EventRosterService;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Pins the roster rows, the cast list, the unique items and the read order.
- *
- * @covers \OCA\Larpinq\Service\EventRosterService
  */
+#[CoversClass(EventRosterService::class)]
 class EventRosterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/event-roster.golden.json';
@@ -101,7 +101,7 @@ class EventRosterGoldenTest extends TestCase {
 	private function outcome(array $failing): array {
 		$trace = [];
 		$register = $this->register();
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null, ?array $filters = []) use ($register, $failing, &$trace): array {
 				$trace[] = [$objectType, $filters];

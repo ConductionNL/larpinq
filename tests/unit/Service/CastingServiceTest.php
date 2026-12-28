@@ -18,17 +18,18 @@ use OCA\Larpinq\Service\CastingRefusedException;
 use OCA\Larpinq\Service\CastingService;
 use OCA\Larpinq\Service\CastingSolver;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-ECC-002 and REQ-ECC-003 on the seed of the design: Winter Court 2026.
- *
- * @covers \OCA\Larpinq\Service\CastingService
- * @uses \OCA\Larpinq\Service\CastingSolver
- * @uses \OCA\Larpinq\Service\CastingRefusedException
  */
+#[CoversClass(CastingService::class)]
+#[UsesClass(CastingSolver::class)]
+#[UsesClass(CastingRefusedException::class)]
 class CastingServiceTest extends TestCase {
 
 	private const EVENT = 'e-winter-court';

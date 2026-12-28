@@ -57,6 +57,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\MockObject\MockBuilder;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -421,6 +423,21 @@ class PaymentWorld {
 	}
 
 	/**
+	 * A mock of the given type, registered with the test so its expectations are verified.
+	 *
+	 * TestCase::getMockBuilder() is protected since PHPUnit 12, so the world builds it itself.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T> $type The interface or class to mock.
+	 *
+	 * @return MockObject&T The mock.
+	 */
+	private function mock(string $type): MockObject {
+		return (new MockBuilder($this->test, $type))->getMock();
+	}
+
+	/**
 	 * A registration, stored without running the listeners.
 	 *
 	 * @param string $id The registration id.
@@ -475,11 +492,11 @@ class PaymentWorld {
 	 */
 	public function fetcher(): RegisterObjectFetcher {
 		$store = $this->store;
-		$container = $this->test->getMockBuilder(ContainerInterface::class)->getMock();
+		$container = $this->mock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: 'OCA\OpenRegister\Service\ObjectService', service: $store)
 		);
-		$apps = $this->test->getMockBuilder(IAppManager::class)->getMock();
+		$apps = $this->mock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new RegisterObjectFetcher(container: $container, appManager: $apps, config: $this->config(), logger: new NullLogger());
@@ -491,7 +508,7 @@ class PaymentWorld {
 	 * @return IAppConfig The app config: register 3 and one schema per object type.
 	 */
 	public function config(): IAppConfig {
-		$config = $this->test->getMockBuilder(IAppConfig::class)->getMock();
+		$config = $this->mock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => RegisterAnswers::registerConfig(key: $key, default: $default)
 		);
@@ -530,7 +547,7 @@ class PaymentWorld {
 				return $this->world->leaf;
 			}
 		};
-		$container = $this->test->getMockBuilder(ContainerInterface::class)->getMock();
+		$container = $this->mock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === PaymentLeaf::REGISTRY);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => RegisterAnswers::onlyService(id: $id, bound: PaymentLeaf::REGISTRY, service: $registry)
@@ -545,7 +562,7 @@ class PaymentWorld {
 	 * @return IGroupManager The group manager.
 	 */
 	public function groups(): IGroupManager {
-		$groups = $this->test->getMockBuilder(IGroupManager::class)->getMock();
+		$groups = $this->mock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => $uid === 'gm' && $group === 'gamemasters');
 		$groups->method('isAdmin')->willReturn(false);
 		return $groups;
@@ -557,7 +574,7 @@ class PaymentWorld {
 	 * @return ITimeFactory The clock.
 	 */
 	public function clock(): ITimeFactory {
-		$clock = $this->test->getMockBuilder(ITimeFactory::class)->getMock();
+		$clock = $this->mock(ITimeFactory::class);
 		$clock->method('now')->willReturnCallback(fn (): DateTimeImmutable => $this->now);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now->getTimestamp());
 		return $clock;
@@ -569,10 +586,10 @@ class PaymentWorld {
 	 * @return IUserManager The user manager.
 	 */
 	public function users(): IUserManager {
-		$users = $this->test->getMockBuilder(IUserManager::class)->getMock();
+		$users = $this->mock(IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
-				$user = $this->test->getMockBuilder(IUser::class)->getMock();
+				$user = $this->mock(IUser::class);
 				$user->method('getEMailAddress')->willReturn($uid . '@example.org');
 				return $user;
 			}
@@ -586,14 +603,14 @@ class PaymentWorld {
 	 * @return IUserSession The user session.
 	 */
 	public function session(): IUserSession {
-		$session = $this->test->getMockBuilder(IUserSession::class)->getMock();
+		$session = $this->mock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->signedIn === '') {
 					return null;
 				}
 
-				$user = $this->test->getMockBuilder(IUser::class)->getMock();
+				$user = $this->mock(IUser::class);
 				$user->method('getUID')->willReturn($this->signedIn);
 				return $user;
 			}
@@ -633,7 +650,7 @@ class PaymentWorld {
 	 * @return RegistrationInvoice The registration invoice.
 	 */
 	public function invoice(): RegistrationInvoice {
-		$urls = $this->test->getMockBuilder(IURLGenerator::class)->getMock();
+		$urls = $this->mock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => 'https://cloud.example.org/' . $route . '/' . (string)($parameters['invoiceId'] ?? '')
 		);
@@ -671,7 +688,7 @@ class PaymentWorld {
 	 * @return IEventDispatcher The event dispatcher.
 	 */
 	public function dispatcher(): IEventDispatcher {
-		$dispatcher = $this->test->getMockBuilder(IEventDispatcher::class)->getMock();
+		$dispatcher = $this->mock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->dispatched[] = $event;
 		});
@@ -719,9 +736,9 @@ class PaymentWorld {
 	 * @return RegistrationListener The registration listener.
 	 */
 	private function registrationListener(): RegistrationListener {
-		$l10n = $this->test->getMockBuilder(IL10N::class)->getMock();
+		$l10n = $this->mock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$locks = $this->test->getMockBuilder(ILockingProvider::class)->getMock();
+		$locks = $this->mock(ILockingProvider::class);
 		$service = new RegistrationService(fetcher: $this->fetcher(), locking: $locks, logger: new NullLogger(), lockAttempts: 1, lockWaitMicros: 0);
 		$check = new RegistrationWriteCheck(
 			characterCheck: new RegistrationCharacterCheck(fetcher: $this->fetcher()),

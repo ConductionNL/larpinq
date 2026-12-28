@@ -120,7 +120,7 @@ class ApplicationRegisterTest extends TestCase {
 	private function recordRegistrations(): array {
 		$recorded = [];
 
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')
 			->willReturnCallback(
 				static function (string $event, string $listener, int $priority = 0) use (&$recorded): void {

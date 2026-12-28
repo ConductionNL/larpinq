@@ -77,6 +77,7 @@ class LarpinqAdmin implements IIconSection {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-16
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg');
 	}//end getIcon()
@@ -88,6 +89,7 @@ class LarpinqAdmin implements IIconSection {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-17
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -99,6 +101,7 @@ class LarpinqAdmin implements IIconSection {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-17
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Larpinq');
 	}//end getName()
@@ -110,6 +113,7 @@ class LarpinqAdmin implements IIconSection {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-18
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 55;
 	}//end getPriority()

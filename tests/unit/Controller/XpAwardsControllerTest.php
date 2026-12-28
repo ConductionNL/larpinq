@@ -58,7 +58,7 @@ class XpAwardsControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(
 			function (string $objectType, string $id): array {
 				if ($this->eventExists === false) {
@@ -81,25 +81,25 @@ class XpAwardsControllerTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->signedIn === false) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn('joris');
 				return $user;
 			}
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(fn (): bool => $this->gameMaster);
 		$groups->method('isAdmin')->willReturn(false);
 
 		$roster = new EventRosterService(objectFetcher: $fetcher);
 		$this->controller = new XpAwardsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			batch: new XpAwardBatchService(rosterService: $roster, objectFetcher: $fetcher),
 			rosterService: $roster,
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups),

@@ -23,12 +23,14 @@ use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\SkillRequirementChecker;
 use OCA\Larpinq\Service\SkillRequirementService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the skill-requirement / XP-budget enforcement logic.
  */
+#[CoversClass(SkillRequirementService::class)]
 class SkillRequirementServiceTest extends TestCase {
 
 	/** @var LoggerInterface The logger. */
@@ -41,7 +43,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
 	/**
@@ -63,7 +65,7 @@ class SkillRequirementServiceTest extends TestCase {
 		array $conditions = [],
 		array $xpAwards = [],
 	): SkillRequirementService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $conditions, $xpAwards): array {
 				return match ($type) {
@@ -193,7 +195,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAwardedXpPaysForASkill(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			static fn (string $type): array => match ($type) {
 				'ability' => [['id' => 'xpid', 'name' => 'XP', 'base' => 0]],
@@ -304,7 +306,7 @@ class SkillRequirementServiceTest extends TestCase {
 		];
 		$skills = [['id' => 's1', 'name' => 'S1', 'effects' => ['cost']]];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(function (string $type) use ($abilities, $effects, $skills): array {
 			return match ($type) {
 				'ability' => $abilities,
@@ -618,7 +620,7 @@ class SkillRequirementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnloadableSkillsDegradeToUnresolvable(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$skillReads = 0;
 		$fetcher->method('getObjects')->willReturnCallback(
 			static function (string $type) use (&$skillReads): array {
@@ -636,7 +638,7 @@ class SkillRequirementServiceTest extends TestCase {
 		);
 		$idList = new IdListNormaliser();
 		$service = new SkillRequirementService(
-			characterService: new CharacterService(objectFetcher: $fetcher, logger: $this->createMock(originalClassName: LoggerInterface::class), effectApplier: new EffectApplier()),
+			characterService: new CharacterService(objectFetcher: $fetcher, logger: $this->createMock(LoggerInterface::class), effectApplier: new EffectApplier()),
 			objectFetcher: $fetcher,
 			logger: $this->logger,
 			checker: new SkillRequirementChecker(idList: $idList),
@@ -652,14 +654,12 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * A stat engine that answers no stats map leaves the budget unenforced, not broken.
 	 *
-	 * @covers \OCA\Larpinq\Service\SkillRequirementService
-	 *
 	 * @return void
 	 */
 	public function testAnEngineWithoutStatsLeavesTheBudgetOpen(): void {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturn([]);
-		$engine = $this->createMock(originalClassName: CharacterService::class);
+		$engine = $this->createMock(CharacterService::class);
 		$engine->expects($this->once())->method('calculateCharacter')->with(['skills' => []])->willReturn(['stats' => 'not computed']);
 		$idList = new IdListNormaliser();
 		$service = new SkillRequirementService(

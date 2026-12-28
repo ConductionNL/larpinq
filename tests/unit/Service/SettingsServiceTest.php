@@ -31,9 +31,9 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->settingsLoadService = $this->createMock(originalClassName: SettingsLoadService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->settingsLoadService = $this->createMock(SettingsLoadService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
@@ -289,7 +289,7 @@ class SettingsServiceTest extends TestCase {
 	 */
 	public function testASavedConfigurationSurvivesANewServiceInstance(): void {
 		$stored    = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$stored): bool {
 				$stored[$app][$key] = $value;
@@ -303,8 +303,8 @@ class SettingsServiceTest extends TestCase {
 		);
 		$build = fn (): SettingsService => new SettingsService(
 			appConfig: $appConfig,
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsLoadService: $this->createMock(SettingsLoadService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$build()->updateSettings(

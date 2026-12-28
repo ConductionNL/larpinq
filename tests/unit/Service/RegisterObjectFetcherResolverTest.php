@@ -138,9 +138,9 @@ class RegisterObjectFetcherResolverTest extends TestCase {
 	 * @return array<int,mixed> The [register, schema] ids, or [exception class, message, previous message].
 	 */
 	private function outcome(object $resolver): array {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($resolver);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('getValueString');
 		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: new NullLogger());
 		$resolve = new ReflectionMethod(objectOrMethod: $lookup, method: 'resolveThroughResolver');

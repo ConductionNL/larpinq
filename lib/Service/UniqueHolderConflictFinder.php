@@ -61,6 +61,7 @@ class UniqueHolderConflictFinder implements UniqueHolderConflictFinderInterface 
 	 *
 	 * @spec openspec/specs/rpg-system/spec.md
 	 */
+	#[\Override]
 	public function findConflicts(): array {
 		$holdings = $this->indexCharacterSide();
 

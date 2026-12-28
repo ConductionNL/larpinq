@@ -30,18 +30,19 @@ namespace OCA\Larpinq\Tests\Unit\Service;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\RegistrationService;
 use OCA\Larpinq\Service\TicketChoiceService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Pins the lines, codes and refusals of the ticket choice.
- *
- * @covers \OCA\Larpinq\Service\TicketChoiceService
- * @uses   \OCA\Larpinq\Service\TicketCatalog
- * @uses   \OCA\Larpinq\Service\RegistrationPlaces
- * @uses   \OCA\Larpinq\Service\TicketChoiceRefusedException
- * @uses   \OCA\Larpinq\Service\TicketChoice
  */
+#[CoversClass(TicketChoiceService::class)]
+#[UsesClass(\OCA\Larpinq\Service\TicketCatalog::class)]
+#[UsesClass(\OCA\Larpinq\Service\RegistrationPlaces::class)]
+#[UsesClass(\OCA\Larpinq\Service\TicketChoiceRefusedException::class)]
+#[UsesClass(\OCA\Larpinq\Service\TicketChoice::class)]
 class TicketChoiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/ticket-choice.golden.json';
@@ -173,7 +174,7 @@ class TicketChoiceGoldenTest extends TestCase {
 	private function outcome(array $new, ?array $old, bool $free): array {
 		$trace = [];
 		$register = $this->register();
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $filters = [], ?int $limit = null) use ($register, &$trace): array {
 				$trace[] = ['read', $objectType, $filters, $limit];
@@ -193,7 +194,7 @@ class TicketChoiceGoldenTest extends TestCase {
 				);
 			}
 		);
-		$registrations = $this->createMock(originalClassName: RegistrationService::class);
+		$registrations = $this->createMock(RegistrationService::class);
 		$registrations->method('hold')->willReturnCallback(
 			function (string $eventId) use ($free, &$trace): bool {
 				$trace[] = ['hold', $eventId];
@@ -267,7 +268,7 @@ class TicketChoiceGoldenTest extends TestCase {
 			$trace = [];
 			$service = new TicketChoiceService(
 				fetcher: $this->tracingFetcher(trace: $trace),
-				registrations: $this->createMock(originalClassName: RegistrationService::class),
+				registrations: $this->createMock(RegistrationService::class),
 				logger: new NullLogger()
 			);
 			$offer = $service->offer(registration: $registration, code: $code);
@@ -295,7 +296,7 @@ class TicketChoiceGoldenTest extends TestCase {
 	 */
 	private function tracingFetcher(array &$trace): RegisterObjectFetcher {
 		$register = $this->register();
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $filters = [], ?int $limit = null) use ($register, &$trace): array {
 				$trace[] = ['read', $objectType, $filters, $limit];

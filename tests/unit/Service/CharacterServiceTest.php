@@ -43,8 +43,8 @@ class CharacterServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectFetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectFetcher = $this->createMock(RegisterObjectFetcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// Return empty arrays for all entity types by default.
 		$this->objectFetcher->method('getObjects')
@@ -75,7 +75,7 @@ class CharacterServiceTest extends TestCase {
 		array $conditions = [],
 		array $events = [],
 	): CharacterService {
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities, $effects, $skills, $items, $conditions, $events): array {
 				return match ($type) {
@@ -91,7 +91,7 @@ class CharacterServiceTest extends TestCase {
 
 		return new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 	}
@@ -508,7 +508,7 @@ class CharacterServiceTest extends TestCase {
 			['id' => 'abil-1', 'name' => 'Strength', 'base' => 10],
 		];
 
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')
 			->willReturnCallback(function (string $type) use ($abilities): array {
 				if ($type === 'ability') {
@@ -525,7 +525,7 @@ class CharacterServiceTest extends TestCase {
 
 		$service = new CharacterService(
 			objectFetcher: $fetcher,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			effectApplier: new EffectApplier()
 		);
 		$results = $service->calculateAllCharacters();

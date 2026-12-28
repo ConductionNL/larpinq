@@ -34,6 +34,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * REQ-WCR-003 of worlds-copy-ruleset.
  */
+#[CoversClass(WorldsController::class)]
 class WorldsControllerTest extends TestCase {
 
 	private const WORLD = '11111111-1111-4111-8111-111111111111';
@@ -84,11 +86,11 @@ class WorldsControllerTest extends TestCase {
 	 * @return WorldsController The controller.
 	 */
 	private function controller(?string $uid, bool $gm = false, bool $admin = false): WorldsController {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				[$type, $kind] = explode('_', $key, 2) + [1 => ''];
@@ -103,26 +105,26 @@ class WorldsControllerTest extends TestCase {
 			container: $container,
 			appManager: $apps,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $u, string $group): bool => $gm === true && $group === Application::GM_GROUP);
 		$groups->method('isAdmin')->willReturn($admin);
 
 		return new WorldsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			worldCopy: new WorldCopyService(objectFetcher: $fetcher, idList: new IdListNormaliser()),
 			callerAccess: new CallerAccess(userSession: $session, groupManager: $groups),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -254,8 +256,6 @@ class WorldsControllerTest extends TestCase {
 
 	/**
 	 * A preview of an unknown world is 404, of a malformed id 400.
-	 *
-	 * @covers \OCA\Larpinq\Controller\WorldsController
 	 *
 	 * @return void
 	 */

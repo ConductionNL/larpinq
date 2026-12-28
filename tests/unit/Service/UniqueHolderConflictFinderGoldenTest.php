@@ -29,16 +29,17 @@ use OCA\Larpinq\Service\IdListNormaliser;
 use OCA\Larpinq\Service\RegisterObjectFetcher;
 use OCA\Larpinq\Service\UniqueHolderConflictFinder;
 use OCA\Larpinq\Service\UniqueHolderService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the conflicts UniqueHolderConflictFinder lists and the pages it reads.
- *
- * @covers \OCA\Larpinq\Service\UniqueHolderConflictFinder
- * @uses   \OCA\Larpinq\Service\UniqueHolderService
- * @uses   \OCA\Larpinq\Service\IdListNormaliser
- * @uses   \OCA\Larpinq\Service\CharacterHoldings
  */
+#[CoversClass(UniqueHolderConflictFinder::class)]
+#[UsesClass(UniqueHolderService::class)]
+#[UsesClass(IdListNormaliser::class)]
+#[UsesClass(\OCA\Larpinq\Service\CharacterHoldings::class)]
 class UniqueHolderConflictFinderGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/unique-holder-conflicts.golden.json';
@@ -167,7 +168,7 @@ class UniqueHolderConflictFinderGoldenTest extends TestCase {
 	 */
 	private function scan(array $register): array {
 		$reads = [];
-		$fetcher = $this->createMock(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createMock(RegisterObjectFetcher::class);
 		$fetcher->method('getObjects')->willReturnCallback(
 			function (string $objectType, ?int $limit = null, ?int $offset = null) use ($register, &$reads): array {
 				$reads[] = ['type' => $objectType, 'limit' => $limit, 'offset' => $offset];

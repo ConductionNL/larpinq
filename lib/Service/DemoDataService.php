@@ -149,6 +149,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [self::NONE_CHOICE];
 		$objects = $this->shippedObjectCount();
@@ -190,6 +191,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data install action (ADR-111 rule 4); no per-app openspec change yet.
 	 */
+	#[\Override]
 	public function install(): array {
 		$data = $this->descriptor();
 

@@ -19,6 +19,7 @@ use OCA\Larpinq\BackgroundJob\RegistrationPaymentJob;
 use OCA\Larpinq\Service\PaymentFollowUp;
 use OCA\Larpinq\Service\TransferOffers;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -26,9 +27,8 @@ use ReflectionMethod;
 /**
  * One run follows up payments and lapses transfer offers at the same moment,
  * and logs both counts in one line.
- *
- * @covers \OCA\Larpinq\BackgroundJob\RegistrationPaymentJob
  */
+#[CoversClass(RegistrationPaymentJob::class)]
 class RegistrationPaymentJobSummaryTest extends TestCase {
 
 	/**
@@ -38,16 +38,16 @@ class RegistrationPaymentJobSummaryTest extends TestCase {
 	 */
 	public function testARunLogsTheFollowUpAndLapseCounts(): void {
 		$now = new DateTimeImmutable('2026-11-21T09:00:00+00:00');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn($now);
 
-		$followUp = $this->createMock(originalClassName: PaymentFollowUp::class);
+		$followUp = $this->createMock(PaymentFollowUp::class);
 		$followUp->expects($this->once())->method('daily')->with($now)
 			->willReturn(['paid' => 2, 'reminded' => 3, 'expired' => 1]);
-		$transfers = $this->createMock(originalClassName: TransferOffers::class);
+		$transfers = $this->createMock(TransferOffers::class);
 		$transfers->expects($this->once())->method('lapse')->with($now)->willReturn(4);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Larpinq: payments followed up: {paid} paid, {reminded} reminded, {expired} expired; {lapsed} transfer offers lapsed.',
 			['paid' => 2, 'reminded' => 3, 'expired' => 1, 'lapsed' => 4]
