@@ -180,8 +180,8 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 */
 	public function testRegistersPsr4PrefixWhenEnabled(): void {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
-		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
+		$appManager->expects($this->atLeastOnce())->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->atLeastOnce())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
 
 		OpenRegisterAutoloader::register(appManager: $appManager);
 		$afterFirst = count(spl_autoload_functions());
@@ -216,7 +216,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	 */
 	public function testAnAppWithoutLibIsNotWired(): void {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->atLeastOnce())->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
 		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
 
 		$before = count(spl_autoload_functions());
