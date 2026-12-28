@@ -184,6 +184,7 @@ class EventCareRecords implements EventCareRecordsInterface {
 	 *
 	 * @spec openspec/specs/player-care-details/spec.md#requirement-each-accepted-registration-carries-a-copy-for-the-event-req-pce-002
 	 */
+	#[\Override]
 	public function refreshForPlayer(string $playerId): int {
 		$written = 0;
 		foreach ($this->acceptedRegistrations(playerId: $playerId) as $registration) {

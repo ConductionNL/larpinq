@@ -63,6 +63,7 @@ class XpAwardProvenanceListener extends StampingListener {
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatingEvent) {
 			$this->keepProvenance(event: $event);

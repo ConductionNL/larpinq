@@ -154,6 +154,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *       while running the one-off app-id rename migration. No capability
 	 *       behaviour of its own.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Larpinq app configuration from the larpingapp namespace to larpinq';
 	}//end getName()
@@ -172,6 +173,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *       openspec/specs/admin-settings/spec.md and the first-run setup
 	 *       marker in openspec/specs/admin-settings/spec.md.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$keys = $this->oldKeys();
 		if ($keys === []) {

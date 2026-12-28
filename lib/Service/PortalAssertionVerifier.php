@@ -166,6 +166,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function verify(string $jwt): ?array {
 		$secret = $this->secret();
 		if ($secret === null) {

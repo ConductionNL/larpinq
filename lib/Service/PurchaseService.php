@@ -65,6 +65,7 @@ class PurchaseService implements PurchaseServiceInterface {
 	 *
 	 * @spec openspec/specs/rpg-system/spec.md
 	 */
+	#[\Override]
 	public function character(string $characterId): array {
 		return $this->read(objectType: 'character', id: $characterId, missing: 'Character not found');
 	}//end character()
@@ -83,6 +84,7 @@ class PurchaseService implements PurchaseServiceInterface {
 	 *
 	 * @spec openspec/specs/rpg-system/spec.md
 	 */
+	#[\Override]
 	public function buy(array $character, string $itemId): array {
 		$item  = $this->read(objectType: 'item', id: $itemId, missing: 'Item not found');
 		$price = $this->price(item: $item);

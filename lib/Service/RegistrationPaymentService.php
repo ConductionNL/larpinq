@@ -102,6 +102,7 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function afterWrite(array $new, ?array $old, string $actingUid): void {
 		if ($this->justAccepted(new: $new, old: $old) === false || $this->hasRequest(registration: $new) === true) {
 			return;
@@ -175,6 +176,7 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function request(string $registrationId, string $actingUid): array {
 		if ($this->isGameMaster(uid: $actingUid) === false) {
 			throw new PaymentRequestRefusedException('Only game masters request payments.', 403);
@@ -216,6 +218,7 @@ class RegistrationPaymentService implements RegistrationPaymentServiceInterface 
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function isGameMaster(string $uid): bool {
 		if ($uid === '') {
 			return false;

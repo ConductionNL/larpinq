@@ -51,6 +51,7 @@ class IdListNormaliser implements IdListNormaliserInterface {
 	 *
 	 * @spec openspec/specs/skill-requirement-enforcement/spec.md
 	 */
+	#[\Override]
 	public function normalise(mixed $value): array {
 		if (is_array($value) === false) {
 			return $this->single(value: $value);
