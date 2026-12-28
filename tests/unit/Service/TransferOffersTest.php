@@ -65,6 +65,8 @@ class TransferOffersTest extends TestCase {
 	 * Scenario "Sanne hands her place to Pieter": the registration is Pieter's,
 	 * still accepted and paid, and waits for his character.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-sanne-hands-her-place-to-pieter
+	 *
 	 * @return void
 	 */
 	public function testSanneHandsHerPlaceToPieter(): void {
