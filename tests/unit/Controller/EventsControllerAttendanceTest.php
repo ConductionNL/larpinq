@@ -307,6 +307,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-a-player-leaves-on-saturday-night
 	 */
 	public function testCheckOutStampsTheServerAndKeepsTheCheckIn(): void {
 		[$result, $stored] = $this->checkOutOver(prior: [
@@ -331,6 +333,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-a-game-master-checks-a-participant-out-req-eco-001
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-checking-out-someone-who-never-arrived
 	 */
 	public function testCheckOutFromRegisteredIsRefused(): void {
 		$this->objectFetcher->expects(self::never())->method('saveObject');
