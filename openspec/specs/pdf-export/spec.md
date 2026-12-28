@@ -304,6 +304,8 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides and ::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
+
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -312,11 +314,15 @@ download every character.
 
 #### Scenario: CSRF not required for download
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess (phpunit)
+
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
 - THEN the request MUST succeed because `@NoCSRFRequired` is set
 
 #### Scenario: Unauthenticated user denied
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheDownloadRouteIsNotAPublicPage (phpunit); the login redirect itself is Nextcloud's own behaviour for a route that is not a public page
 
 - GIVEN no user is logged in
 - WHEN someone navigates to a character PDF download URL

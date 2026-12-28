@@ -29,6 +29,7 @@ use OCA\Larpinq\Support\AppIdentity;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -249,4 +250,15 @@ class CharacterSheetAccessTest extends TestCase {
 		self::assertSame(expected: 'GET', actual: $route['verb']);
 		self::assertSame(expected: '/characters/{id}/download/{template}', actual: $route['url']);
 	}//end testTheDownloadRouteIsAGetThatMapsToTheControllerMethod()
+
+	/**
+	 * The download is not a public page, so Nextcloud sends an anonymous visitor to the login page.
+	 *
+	 * @return void
+	 */
+	public function testTheDownloadRouteIsNotAPublicPage(): void {
+		$method = new \ReflectionMethod(objectOrMethod: CharactersController::class, method: 'downloadPdf');
+
+		self::assertCount(expectedCount: 0, haystack: $method->getAttributes(name: PublicPage::class));
+	}//end testTheDownloadRouteIsNotAPublicPage()
 }
