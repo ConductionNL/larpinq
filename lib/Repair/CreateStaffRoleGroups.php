@@ -55,6 +55,7 @@ class CreateStaffRoleGroups implements IRepairStep {
 	 *
 	 * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-four-staff-roles-exist-next-to-the-game-masters-req-asr-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the Larpinq staff role groups';
 	}//end getName()
@@ -68,6 +69,7 @@ class CreateStaffRoleGroups implements IRepairStep {
 	 *
 	 * @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md#requirement-four-staff-roles-exist-next-to-the-game-masters-req-asr-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (AppIdentity::STAFF_ROLES as $group) {
 			if ($this->groupManager->groupExists($group) === false) {

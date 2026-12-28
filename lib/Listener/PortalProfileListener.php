@@ -112,6 +112,7 @@ class PortalProfileListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof \OCA\OpenRegister\Event\ObjectCreatedEvent) {
 			$this->requestClaim(entity: $event->getObject());

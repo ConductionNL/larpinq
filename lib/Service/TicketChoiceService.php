@@ -94,6 +94,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function counts(string $eventId): array {
 		return $this->catalog->counts(eventId: $eventId);
 	}//end counts()
@@ -218,6 +219,7 @@ class TicketChoiceService implements TicketChoiceServiceInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function offer(array $registration, string $code): array {
 		[$state, $codeRow] = $this->codeState(registration: $registration, code: $code);
 

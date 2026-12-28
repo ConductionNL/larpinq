@@ -37,7 +37,7 @@ class LarpinqAdminBehaviourTest extends TestCase {
 	 */
 	public function testTheFormProvidesTheVersion(): void {
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getAppVersion')->with('larpinq')->willReturn('2.1.0');
+		$apps->expects($this->atLeastOnce())->method('getAppVersion')->with('larpinq')->willReturn('2.1.0');
 		$state = $this->createMock(IInitialState::class);
 		$state->expects($this->once())->method('provideInitialState')->with('version', '2.1.0');
 

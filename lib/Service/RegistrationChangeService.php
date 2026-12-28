@@ -75,6 +75,7 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function cancel(string $registrationId, string $actingUid, string $choice = ''): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$event = RegistrationReads::event(fetcher: $this->fetcher, registration: $registration);
@@ -167,6 +168,7 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function addParticipant(string $registrationId, string $actingUid, array $participant): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$this->assertMayAddTo(registration: $registration, actingUid: $actingUid);
@@ -256,6 +258,7 @@ class RegistrationChangeService implements RegistrationChangeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function whatMayChange(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$event = RegistrationReads::event(fetcher: $this->fetcher, registration: $registration);

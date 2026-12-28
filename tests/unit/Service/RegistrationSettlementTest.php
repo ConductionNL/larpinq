@@ -154,7 +154,7 @@ class RegistrationSettlementTest extends TestCase {
 	 * @return void
 	 */
 	private function eventWithPolicy(string $paidCancellation): void {
-		$this->fetcher->method('getObject')->with('event', 'ev1')
+		$this->fetcher->expects($this->atLeastOnce())->method('getObject')->with('event', 'ev1')
 			->willReturn(['id' => 'ev1', 'cancellationPolicy' => ['paidCancellation' => $paidCancellation]]);
 	}
 
@@ -252,7 +252,7 @@ class RegistrationSettlementTest extends TestCase {
 	 */
 	public function testARefundPolicyAsksForARefundOfTheRequestedAmount(): void {
 		$this->eventWithPolicy(paidCancellation: 'refund');
-		$this->leaf->method('requests')->with('r1')->willReturn([
+		$this->leaf->expects($this->atLeastOnce())->method('requests')->with('r1')->willReturn([
 			['id' => 'pr0', 'amount' => '10'],
 			['id' => 'pr1', 'amount' => '37.505'],
 		]);

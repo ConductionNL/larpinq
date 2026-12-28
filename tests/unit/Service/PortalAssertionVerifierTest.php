@@ -387,7 +387,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 */
 	private function appConfigReturning(string $value): IAppConfig {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')
+		$appConfig->expects($this->atLeastOnce())->method('getValueString')
 			->with('portaliq', 'jwt_signing_secret', '', false)
 			->willReturn($value);
 

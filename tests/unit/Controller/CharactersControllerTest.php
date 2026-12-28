@@ -99,7 +99,10 @@ class CharactersControllerTest extends TestCase {
 		$mockUser = $this->createMock(IUser::class);
 		$mockUser->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($mockUser);
-		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['admin'], array_slice($args, 0, 1));
+			return true;
+		});
 
 		$this->controller = new CharactersController(
 			appName: 'larpinq',
@@ -156,7 +159,10 @@ class CharactersControllerTest extends TestCase {
 		$nonAdminSession->method('getUser')->willReturn($nonAdminUser);
 
 		$nonAdminGroupManager = $this->createMock(IGroupManager::class);
-		$nonAdminGroupManager->method('isAdmin')->with('player1')->willReturn(false);
+		$nonAdminGroupManager->method('isAdmin')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['player1'], array_slice($args, 0, 1));
+			return false;
+		});
 
 		$controller = new CharactersController(
 			appName: 'larpinq',
@@ -185,7 +191,7 @@ class CharactersControllerTest extends TestCase {
 			// here is what let the production regression through unnoticed.
 			static fn (string $id): bool => in_array($id, ['filinq', 'docudesk'], true)
 		);
-		$this->appManager->method('isEnabledForUser')
+		$this->appManager->expects($this->atLeastOnce())->method('isEnabledForUser')
 			->with(self::callback(callback: static fn (string $app): bool => in_array($app, ['filinq', 'docudesk'], true)))
 			->willReturn(false);
 
@@ -222,9 +228,12 @@ class CharactersControllerTest extends TestCase {
 			// here is what let the production regression through unnoticed.
 			static fn (string $id): bool => in_array($id, ['filinq', 'docudesk'], true)
 		);
-		$this->appManager->method('isEnabledForUser')
-			->with(self::callback(callback: static fn (string $app): bool => in_array($app, ['filinq', 'docudesk'], true)))
-			->willReturn(false);
+		$this->appManager->method('isEnabledForUser')->willReturnCallback(
+			static function (string $app): bool {
+				self::assertContains($app, ['filinq', 'docudesk']);
+				return false;
+			}
+		);
 
 		$result = $this->controller->downloadPdf('char-1', 'not-a-uuid');
 

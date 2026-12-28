@@ -91,6 +91,7 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function offer(array $offer, string $actingUid): array {
 		$registrationId = $offer['registrationId'];
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
@@ -181,6 +182,7 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function accept(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$this->assertOpenOfferFor(registration: $registration, actingUid: $actingUid);
@@ -259,6 +261,7 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegistrationReads is a pure helper; the fetcher is passed in.
 	 */
+	#[\Override]
 	public function withdraw(string $registrationId, string $actingUid): array {
 		$registration = RegistrationReads::registration(fetcher: $this->fetcher, registrationId: $registrationId);
 		$participant = $this->policy->isParticipant(registration: $registration, uid: $actingUid);
@@ -282,6 +285,7 @@ class TransferOffers implements TransferOffersInterface {
 	 *
 	 * @spec openspec/specs/event-registration/spec.md
 	 */
+	#[\Override]
 	public function lapse(DateTimeImmutable $now): int {
 		$lapsed = 0;
 		$open = $this->fetcher->getObjectsWithAppAuthority(objectType: 'registration', filters: ['transferStatus' => self::OFFERED], limit: self::PAGE);

@@ -106,6 +106,7 @@ class HelpMessageListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/communication-help-desk/specs/help-desk/spec.md#requirement-the-asker-can-reply-until-the-question-is-closed-req-chd-003
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			// @phpstan-ignore-next-line

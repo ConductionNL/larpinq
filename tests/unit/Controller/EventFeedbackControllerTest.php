@@ -80,9 +80,9 @@ class EventFeedbackControllerTest extends TestCase {
 	public function testAGameMasterSeesWhoAnswered(): void {
 		$controller = $this->controllerFor(groups: [AppIdentity::GM_GROUP]);
 		$event = ['id' => self::EVENT, 'feedbackForm' => 42];
-		$this->feedback->method('event')->with(self::EVENT)->willReturn($event);
-		$this->feedback->method('summary')->with($event)->willReturn(['formId' => 42, 'invited' => 2, 'answered' => 1, 'notAnswered' => [['uid' => 'sanne', 'character' => 'Brannoc']]]);
-		$this->delivery->method('resultsLink')->with(42)->willReturn('https://cloud.example/apps/forms/abc/results');
+		$this->feedback->expects($this->atLeastOnce())->method('event')->with(self::EVENT)->willReturn($event);
+		$this->feedback->expects($this->atLeastOnce())->method('summary')->with($event)->willReturn(['formId' => 42, 'invited' => 2, 'answered' => 1, 'notAnswered' => [['uid' => 'sanne', 'character' => 'Brannoc']]]);
+		$this->delivery->expects($this->atLeastOnce())->method('resultsLink')->with(42)->willReturn('https://cloud.example/apps/forms/abc/results');
 
 		$response = $controller->summary(id: self::EVENT);
 

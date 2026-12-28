@@ -129,7 +129,7 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		$mockObjectService = new \stdClass();
-		$this->container->method('get')
+		$this->container->expects($this->atLeastOnce())->method('get')
 			->with('OCA\OpenRegister\Service\ObjectService')
 			->willReturn($mockObjectService);
 
@@ -157,7 +157,7 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		$mockObjectService = new \stdClass();
-		$this->container->method('get')
+		$this->container->expects($this->atLeastOnce())->method('get')
 			->with('OCA\OpenRegister\Service\ObjectService')
 			->willReturn($mockObjectService);
 

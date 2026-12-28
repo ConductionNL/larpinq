@@ -89,10 +89,16 @@ class SettingsLoadServiceTest extends TestCase {
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installedApps);
-		$appManager->method('getAppVersion')->with('larpinq')->willReturn('2.4.0');
+		$appManager->method('getAppVersion')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['larpinq'], array_slice($args, 0, 1));
+			return '2.4.0';
+		});
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ConfigurationService')->willReturn($this->configurationService);
+		$container->method('get')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['OCA\OpenRegister\Service\ConfigurationService'], array_slice($args, 0, 1));
+			return $this->configurationService;
+		});
 
 		$fileLoader = $this->createMock(ConfigFileLoaderService::class);
 		$fileLoader->method('loadConfigurationFile')->willReturn(['openapi' => '3.0.0']);
