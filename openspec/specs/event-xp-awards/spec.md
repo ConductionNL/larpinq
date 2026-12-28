@@ -126,6 +126,8 @@ presentation only.
 
 #### Scenario: A player cannot read other awards through the objects API
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN player-user "carol" is not in the GM group and owns no award
 - WHEN carol GETs an xpAward via the OpenRegister objects API
 - THEN OpenRegister MUST refuse the read
@@ -164,12 +166,16 @@ every tick before saving.
 
 #### Scenario: Batch award after the event
 
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testABatchCreatesOneAwardPerRow (phpunit)
+
 - GIVEN event "Summer LARP 2026" with participating characters "Lancelot", "Merlin", and "Morgana"
 - WHEN the GM opens Award XP, sets default amount 3, overrides Morgana to 2 with reason "Saturday only", and saves
 - THEN three xpAward records MUST be created: Lancelot 3, Merlin 3, Morgana 2 ("Saturday only")
 - AND each character's XP MUST reflect the award after recalculation
 
 #### Scenario: Re-opening does not double-award by default
+
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testReopeningDoesNotDoubleAward (phpunit)
 
 - GIVEN all three characters already received awards for "Summer LARP 2026"
 - WHEN the GM re-opens the Award XP surface
@@ -186,11 +192,15 @@ every tick before saving.
 
 #### Scenario: Non-GM does not see the awarding surface
 
+@e2e exclude covered by tests/vitest/xpAwardBatch.spec.js::sits on the event page for game masters only (vitest)
+
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
 - THEN the Award XP surface MUST NOT be offered to him
 
 #### Scenario: Attendance decides the default ticks
+
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit)
 
 - GIVEN at event "Summer Siege 2025" "Mirela the Wanderer" and "Sir Bertram" are checked in and "Old Captain Harrow" is a no-show
 - WHEN the GM opens Award XP on the event page
@@ -220,6 +230,8 @@ rows were created and which were refused. Only game masters SHALL call it.
 
 #### Scenario: One duplicate in the batch
 
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testADuplicateIsRefusedAndTheRestIsCreated (phpunit)
+
 - GIVEN "Sir Bertram" already has an award for "Summer Siege 2025"
 - WHEN a game master saves a batch with "Mirela the Wanderer" and "Sir Bertram"
 - THEN an award for "Mirela the Wanderer" is created
@@ -232,6 +244,8 @@ On every created award larpinq SHALL set `awardedBy` to the acting user and
 client; an update MUST keep the original values.
 
 #### Scenario: A client sends its own provenance
+
+@e2e exclude covered by tests/unit/Listener/XpAwardProvenanceListenerTest.php::testACreatedAwardGetsTheActingUserAndTheTime (phpunit)
 
 - GIVEN game master Joris creates an award through the API with `awardedBy` set to "anna"
 - WHEN the award is saved
