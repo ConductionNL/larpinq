@@ -117,6 +117,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * Test that getObjects throws when the register is not configured.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-register
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
 	 *
 	 * @return void
 	 */
@@ -142,6 +143,32 @@ class RegisterObjectFetcherTest extends TestCase {
 		$this->service->getObjects('character');
 
 	}//end testGetObjectsThrowsWhenRegisterNotConfigured()
+
+	/**
+	 * An ability type with an empty register setting is refused by name.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
+	 *
+	 * @return void
+	 */
+	public function testAnAbilityWithoutAConfiguredRegisterIsRefusedByName(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->container->method('get')
+			->with('OCA\OpenRegister\Service\ObjectService')
+			->willReturn(new \stdClass());
+		$this->config->method('getValueString')
+			->willReturnCallback(
+				static function (string $app, string $key, string $default): string {
+					return $default;
+				}
+			);
+
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: 'Register not configured for ability');
+
+		$this->service->getObjects('ability');
+
+	}//end testAnAbilityWithoutAConfiguredRegisterIsRefusedByName()
 
 	/**
 	 * Test that getObjects throws when the schema is not configured.
@@ -934,6 +961,7 @@ class RegisterObjectFetcherTest extends TestCase {
 	 * The mapper is asked for the register and schema configured for the type.
 	 *
 	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-for-configured-type
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-configured-type
 	 *
 	 * @return void
 	 */
