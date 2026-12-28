@@ -87,7 +87,10 @@ class ParticipantContactTest extends TestCase {
 			return ['results' => $links, 'total' => count($links)];
 		});
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ParticipantContact::CONTACT_SERVICE)->willReturn($service);
+		$container->method('get')->willReturnCallback(function (mixed ...$args) use ($service): mixed {
+			self::assertSame([ParticipantContact::CONTACT_SERVICE], array_slice($args, 0, 1));
+			return $service;
+		});
 
 		return new ParticipantContact(
 			fetcher: $fetcher,

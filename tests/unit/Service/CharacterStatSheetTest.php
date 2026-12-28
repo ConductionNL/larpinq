@@ -87,7 +87,7 @@ class CharacterStatSheetTest extends TestCase {
 		}
 
 		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
-		$fetcher->method('getObjects')->with('ability')->willReturn($rows);
+		$fetcher->expects($this->atLeastOnce())->method('getObjects')->with('ability')->willReturn($rows);
 
 		return new CharacterStatSheet(
 			characterService: $engine,

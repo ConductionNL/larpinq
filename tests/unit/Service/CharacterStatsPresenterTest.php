@@ -199,7 +199,7 @@ class CharacterStatsPresenterTest extends TestCase {
 	 */
 	public function testOnSheetKeepsTheAbilitiesOfTheCharactersWorld(): void {
 		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
-		$fetcher->method('getObjects')->with('ability')->willReturn([
+		$fetcher->expects($this->atLeastOnce())->method('getObjects')->with('ability')->willReturn([
 			['id' => 'mana', 'setting' => 'aldoria'],
 			['id' => 'faith', 'setting' => 'kethra'],
 			['id' => 'prayer', 'setting' => 'kethra'],

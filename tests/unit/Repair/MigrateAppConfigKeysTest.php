@@ -87,7 +87,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testCopiesStoredValuesToTheNewNamespace(): void {
-		$this->appConfig->method('getKeys')
+		$this->appConfig->expects($this->atLeastOnce())->method('getKeys')
 			->with(self::OLD_APP_ID)
 			->willReturn(['register', 'character_schema']);
 

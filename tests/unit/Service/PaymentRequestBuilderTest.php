@@ -117,7 +117,7 @@ class PaymentRequestBuilderTest extends TestCase {
 	}
 
 	public function testTheDebtorIsThePlayerWithTheUsersEmail(): void {
-		$this->fetcher->method('getObject')->with('player', 'p-1')->willReturn(['name' => 'Anna de Vries']);
+		$this->fetcher->expects($this->atLeastOnce())->method('getObject')->with('player', 'p-1')->willReturn(['name' => 'Anna de Vries']);
 		$this->userWithEmail(uid: 'anna', email: 'anna@example.org');
 
 		self::assertSame(
@@ -135,7 +135,7 @@ class PaymentRequestBuilderTest extends TestCase {
 
 	public function testAPlayerWithoutANameKeepsTheUserId(): void {
 		$this->fetcher->method('getObject')->willReturn([]);
-		$this->users->method('get')->with('anna')->willReturn(null);
+		$this->users->expects($this->atLeastOnce())->method('get')->with('anna')->willReturn(null);
 
 		self::assertSame(['name' => 'anna'], $this->builder()->debtor(registration: ['player' => 'p-1', 'playerUid' => 'anna']));
 	}
@@ -200,7 +200,7 @@ class PaymentRequestBuilderTest extends TestCase {
 	private function userWithEmail(string $uid, string $email): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getEMailAddress')->willReturn($email === '' ? null : $email);
-		$this->users->method('get')->with($uid)->willReturn($user);
+		$this->users->expects($this->atLeastOnce())->method('get')->with($uid)->willReturn($user);
 	}
 
 	/**

@@ -78,8 +78,14 @@ class FormsFeedbackAnswersTest extends TestCase {
 	 */
 	private function reader(?object $mapper, ?LoggerInterface $logger = null): FormsFeedbackAnswers {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->with(FormsFeedbackAnswers::SUBMISSION_MAPPER)->willReturn($mapper !== null);
-		$container->method('get')->with(FormsFeedbackAnswers::SUBMISSION_MAPPER)->willReturn($mapper);
+		$container->method('has')->willReturnCallback(function (mixed ...$args) use ($mapper): mixed {
+			self::assertSame([FormsFeedbackAnswers::SUBMISSION_MAPPER], array_slice($args, 0, 1));
+			return $mapper !== null;
+		});
+		$container->method('get')->willReturnCallback(function (mixed ...$args) use ($mapper): mixed {
+			self::assertSame([FormsFeedbackAnswers::SUBMISSION_MAPPER], array_slice($args, 0, 1));
+			return $mapper;
+		});
 
 		return new FormsFeedbackAnswers(container: $container, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}//end reader()
