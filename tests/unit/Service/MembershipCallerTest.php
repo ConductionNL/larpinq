@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Tests\Unit\Service;
 
 use OCA\Larpinq\Service\MembershipCaller;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The two judgements a caller carries are kept apart and read back as given.
- *
- * @covers \OCA\Larpinq\Service\MembershipCaller
  */
+#[CoversClass(MembershipCaller::class)]
 class MembershipCallerTest extends TestCase {
 
 	/**
