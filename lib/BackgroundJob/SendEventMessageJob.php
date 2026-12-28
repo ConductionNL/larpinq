@@ -55,6 +55,7 @@ class SendEventMessageJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/event-messages/spec.md#requirement-each-recipient-gets-their-own-mail-req-cmp-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			$argument = [];

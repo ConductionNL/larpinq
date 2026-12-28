@@ -78,6 +78,7 @@ class FormsFeedbackAnswers implements FeedbackAnswers {
 	 *
 	 * @spec openspec/changes/events-post-event-survey/specs/event-feedback/spec.md#requirement-those-who-have-not-answered-are-reminded-once-req-eps-003
 	 */
+	#[\Override]
 	public function answeredBy(int $formId): ?array {
 		if ($formId <= 0 || $this->container->has(self::SUBMISSION_MAPPER) === false) {
 			return null;

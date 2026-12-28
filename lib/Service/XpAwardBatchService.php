@@ -80,6 +80,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
+	#[\Override]
 	public function awardRoster(string $eventId): array {
 		$roster = $this->rosterService->buildRoster(eventId: $eventId);
 		$awards = $this->awardsByCharacter(eventId: $eventId);
@@ -144,6 +145,7 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
+	#[\Override]
 	public function award(string $eventId, array $rows, string $actingUid): array {
 		$context = ['eventId' => $eventId, 'actingUid' => $actingUid, 'onRoster' => $this->onRosterOf(eventId: $eventId)];
 		$context['awarded'] = array_map('count', $this->awardsByCharacter(eventId: $eventId));

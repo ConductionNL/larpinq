@@ -87,6 +87,7 @@ class CastingPreferenceListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PreWriteEvent is the listeners' shared, stateless helper for OpenRegister's pre-write events.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof \OCA\OpenRegister\Event\ObjectCreatingEvent) === false
 			&& ($event instanceof \OCA\OpenRegister\Event\ObjectUpdatingEvent) === false

@@ -243,6 +243,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-52
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-53
 	 */
+	#[\Override]
 	public function getObjects(
 		string $objectType,
 		?int $limit = null,
@@ -278,6 +279,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 *
 	 * @spec openspec/specs/event-xp-awards/spec.md
 	 */
+	#[\Override]
 	public function getObjectsWithAppAuthority(string $objectType, array $filters, ?int $limit = null): array {
 		if ($filters === [] || in_array('', $filters, true) === true) {
 			throw new InvalidArgumentException('A read with the app\'s authority needs a scoping filter');
@@ -401,6 +403,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-57
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-larpingapp/tasks.md#task-58
 	 */
+	#[\Override]
 	public function getObject(string $objectType, string $id): array {
 		// Require a clean UUID. Reject URL-format IDs to close the URL-slicing
 		// IDOR primitive (closes #212). Any caller that previously passed a full
@@ -555,6 +558,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/specs/event-checkin-roster/spec.md
 	 * @spec openspec/specs/object-service/spec.md
 	 */
+	#[\Override]
 	public function saveObject(string $objectType, array $data, ?string $uuid = null): array {
 		$objectTypeLower = strtolower($objectType);
 		$openRegister = $this->getOpenRegisterService();
@@ -623,6 +627,7 @@ class RegisterObjectFetcher implements RegisterObjectFetcherInterface {
 	 * @spec openspec/specs/event-registration/spec.md
 	 * @spec openspec/specs/object-service/spec.md
 	 */
+	#[\Override]
 	public function saveObjectWithAppAuthority(string $objectType, array $data, ?string $uuid = null): array {
 		if ($uuid !== null && $uuid !== '') {
 			$data = array_merge($this->storedFields(objectType: $objectType, uuid: $uuid), $data);

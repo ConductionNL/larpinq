@@ -53,6 +53,7 @@ class GiveAcceptedRegistrationsACheckinCode extends RegisterBackfillStep impleme
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-events-qr-checkin/tasks.md#1.1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give accepted Larpinq registrations a check-in code';
 	}//end getName()
@@ -66,6 +67,7 @@ class GiveAcceptedRegistrationsACheckinCode extends RegisterBackfillStep impleme
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-events-qr-checkin/tasks.md#1.1
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$accepted = $this->objectFetcher->getObjectsWithAppAuthority(
