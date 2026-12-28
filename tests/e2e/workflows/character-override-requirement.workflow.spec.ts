@@ -233,6 +233,10 @@ test.describe('a game master overrides a requirement on the character page', () 
 		expect(overrides.length).toBe(1)
 		expect(overrides[0].reason).toBe(REASON)
 		expect(String(overrides[0].skill)).toContain(ids.dragon)
+		// AND the entry records who granted it and when.
+		expect(typeof overrides[0].overriddenBy).toBe('string')
+		expect(String(overrides[0].overriddenBy).length).toBeGreaterThan(0)
+		expect(Number.isNaN(Date.parse(String(overrides[0].overriddenAt)))).toBe(false)
 	})
 
 	// @e2e skill-requirement-enforcement::a-player-has-no-override-action

@@ -27,6 +27,7 @@ namespace OCA\Larpinq\AppInfo;
 use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
+use OCA\Larpinq\Listener\RequirementOverrideStampListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
 use OCA\Larpinq\Listener\DeepLinkRegistrationListener;
 use OCA\Larpinq\Listener\FactionMembershipListener;
@@ -194,10 +195,12 @@ class ObjectListenerRegistrar {
 	private function registerRequirementListener(IRegistrationContext $context): void {
 		if (class_exists('OCA\OpenRegister\Event\ObjectCreatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', CharacterRequirementListener::class);
+			$context->registerEventListener('OCA\OpenRegister\Event\ObjectCreatingEvent', RequirementOverrideStampListener::class);
 		}
 
 		if (class_exists('OCA\OpenRegister\Event\ObjectUpdatingEvent') === true) {
 			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', CharacterRequirementListener::class);
+			$context->registerEventListener('OCA\OpenRegister\Event\ObjectUpdatingEvent', RequirementOverrideStampListener::class);
 		}
 	}//end registerRequirementListener()
 
