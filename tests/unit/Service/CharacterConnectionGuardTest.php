@@ -82,7 +82,7 @@ class CharacterConnectionGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectIsOwnedByTheUserNamedInItsOwnerField(): void {
-		$fetcher = $this->createStub(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createStub(type: RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willReturnCallback(
 			static fn (string $objectType, string $id): array => match ($objectType) {
 				'character' => ['ownerUid' => 'tom'],
@@ -103,7 +103,7 @@ class CharacterConnectionGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUserAnUnknownTypeAndAnUnreadableObjectAreNobodys(): void {
-		$fetcher = $this->createStub(originalClassName: RegisterObjectFetcher::class);
+		$fetcher = $this->createStub(type: RegisterObjectFetcher::class);
 		$fetcher->method('getObject')->willThrowException(new RuntimeException(message: 'not found'));
 		$guard = new CharacterConnectionGuard(objectFetcher: $fetcher);
 
