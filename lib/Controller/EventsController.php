@@ -89,17 +89,25 @@ class EventsController extends Controller {
 	 * Whether the caller may download the event's run sheet, so the event page
 	 * shows its Download run sheet action only to those the download serves.
 	 *
-	 * The same rule as downloadRunsheet(): game masters and administrators.
+	 * The same rule as downloadRunsheet(): game masters and administrators, and
+	 * only while DocuDesk is enabled, so no one is offered a download that can
+	 * only answer 424.
 	 *
 	 * @return JSONResponse `{allowed: bool}`, or 401 when nobody is signed in.
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-capability-rows-missing-requirements/tasks.md#4-run-sheet-download
+	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	#[NoAdminRequired]
 	public function runsheetAccess(): JSONResponse {
-		return $this->callerAccess->gameMasterAnswer();
+		$answer = $this->callerAccess->gameMasterAnswer();
+		if ($answer->getStatus() === 200 && $this->pdfRenderer->isDocuDeskAvailable() === false) {
+			return new JSONResponse(data: ['allowed' => false]);
+		}
+
+		return $answer;
 	}//end runsheetAccess()
 
 	/**
