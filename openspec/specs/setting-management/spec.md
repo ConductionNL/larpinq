@@ -132,12 +132,16 @@ organisational, not a rule).
 
 #### Scenario: Picker filtered by active setting
 
+@e2e exclude covered by tests/vitest/skillAssignment.spec.js::'offers Sword Mastery and First Aid only while Summer Realm is active' (vitest): the picker keeps the active setting's skills and the unscoped ones
+
 - GIVEN skills "Sword Mastery" (Summer Realm), "Laser Calibration" (Winter Station), and "First Aid" (unscoped)
 - AND the active setting is "Summer Realm"
 - WHEN a GM opens the Add-Skill modal for a character
 - THEN the picker MUST offer "Sword Mastery" and "First Aid" only
 
 #### Scenario: Cross-setting pick is flagged, not blocked
+
+@e2e exclude covered by tests/vitest/skillAssignment.spec.js::'offers every world with "show all worlds" and flags Laser Calibration with Winter Station' and 'saves a cross-world pick in one PATCH: the lens is not a rule' (vitest): the pick carries the setting's name as a flag and the save goes through
 
 - GIVEN the active setting is "Summer Realm"
 - WHEN the GM enables "show all settings" and selects "Laser Calibration" (Winter Station)
