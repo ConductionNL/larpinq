@@ -27,6 +27,7 @@ namespace OCA\Larpinq\Service;
 use OCA\Larpinq\Kernel\Contracts\CheckinByCodeInterface;
 use OCA\Larpinq\Kernel\Contracts\EventCareRecordsInterface;
 use OCA\Larpinq\Kernel\Contracts\EventFeedbackServiceInterface;
+use OCA\Larpinq\Kernel\Contracts\EventRosterServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\PlayerAttendanceServiceInterface;
 
 /**
@@ -54,6 +55,7 @@ final class EventServiceContracts {
 		CheckinByCodeInterface::class => CheckinByCode::class,
 		EventCareRecordsInterface::class => EventCareRecords::class,
 		EventFeedbackServiceInterface::class => EventFeedbackService::class,
+		EventRosterServiceInterface::class => EventRosterService::class,
 		PlayerAttendanceServiceInterface::class => PlayerAttendanceService::class,
 	];
 }//end class
