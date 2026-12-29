@@ -29,6 +29,8 @@ staff role MUST be able to delete characters, XP awards or registrations.
 
 #### Scenario: A writer at work
 
+@e2e exclude covered in part by tests/unit/Settings/StaffRoleRightsTest.php::testAWriterWritesLoreAndPlotsButNotTheRules (phpunit: the merged register lets the story writers group create and update lore pages and gives it no right on skills). Not asserted: the save and the refusal through OpenRegister.
+
 - GIVEN Sanne is a story writer and not a game master
 - WHEN she creates lore page "The Ash Circle" and then tries to change the XP cost of skill "Swordsmanship"
 - THEN the lore page is saved

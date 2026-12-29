@@ -31,147 +31,193 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The registrations an event message audience selects, read for one event with the app's authority.
+ * The registrations an event message's audience selects, read for the one event only.
  */
 #[CoversClass(EventAudienceRegistrations::class)]
 #[UsesClass(EventAudience::class)]
 class EventAudienceRegistrationsTest extends TestCase {
 
 	/**
-	 * The OpenRegister reader.
+	 * The reader double.
 	 *
 	 * @var RegisterObjectFetcher&MockObject
 	 */
 	private RegisterObjectFetcher&MockObject $fetcher;
 
 	/**
-	 * The object types the reader was asked for, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $asked = [];
-
-	/**
-	 * Build the reader mock.
+	 * Build the double.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetcher = $this->createMock(RegisterObjectFetcher::class);
-		$this->asked = [];
+		$this->fetcher = $this->createMock(type: RegisterObjectFetcher::class);
 	}//end setUp()
 
 	/**
-	 * The registrations the reader returns for an event, and the rows of the other schemas.
+	 * The service under test, over the real audience rules.
 	 *
-	 * @param array<string, list<array<string, mixed>>> $rowsBySchema The rows per object type.
+	 * @return EventAudienceRegistrations
+	 */
+	private function service(): EventAudienceRegistrations {
+		return new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
+	}//end service()
+
+	/**
+	 * Answer each object type from a map, recording the filters asked; every read is capped at 2000 rows.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $rows The rows by object type.
+	 * @param array<int, array{0: string, 1: array<string, mixed>}> $asked Filled with each (type, filters) asked.
 	 *
 	 * @return void
 	 */
-	private function serve(array $rowsBySchema): void {
-		$this->fetcher->method('getObjectsWithAppAuthority')->willReturnCallback(
-			function (string $objectType, array $filters, ?int $limit = null) use ($rowsBySchema): array {
-				$this->asked[] = $objectType;
-				$this->assertSame(['event' => 'ev-1'], $filters, 'every read is scoped to the one event');
+	private function answer(array $rows, array &$asked): void {
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjectsWithAppAuthority')->willReturnCallback(
+			function (string $objectType, array $filters, ?int $limit = null) use ($rows, &$asked): array {
 				$this->assertSame(2000, $limit);
-
-				return $rowsBySchema[$objectType] ?? [];
+				$asked[] = [$objectType, $filters];
+				return ($rows[$objectType] ?? []);
 			}
 		);
-	}//end serve()
+	}//end answer()
 
 	/**
 	 * The audience is normalised by the audience rules.
 	 *
 	 * @return void
 	 */
-	public function testNormaliseDelegatesToTheAudienceRules(): void {
-		$service = new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
+	public function testTheAudienceIsNormalisedByTheRules(): void {
+		$this->fetcher->expects($this->never())->method('getObjectsWithAppAuthority');
 
 		$this->assertSame(
-			['statuses' => ['accepted'], 'checkedIn' => false, 'paymentOpen' => true, 'ticketRoles' => ['crew']],
-			$service->normalise(raw: ['statuses' => ['declined'], 'paymentOpen' => true, 'ticketRoles' => ['crew', 'boss']])
+			expected: ['statuses' => ['accepted'], 'checkedIn' => true, 'paymentOpen' => false, 'ticketRoles' => ['crew']],
+			actual: $this->service()->normalise(raw: ['checkedIn' => 'true', 'ticketRoles' => ['crew', 'boss']])
 		);
-	}//end testNormaliseDelegatesToTheAudienceRules()
+	}//end testTheAudienceIsNormalisedByTheRules()
 
 	/**
-	 * Without an event id nothing is read and nothing is selected.
+	 * Without an event nothing is read and nobody is selected.
 	 *
 	 * @return void
 	 */
-	public function testSelectWithoutAnEventReadsNothing(): void {
+	public function testNoEventSelectsNobody(): void {
 		$this->fetcher->expects($this->never())->method('getObjectsWithAppAuthority');
-		$service = new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
 
-		$this->assertSame([], $service->select(eventId: '', audience: $service->normalise(raw: [])));
-	}//end testSelectWithoutAnEventReadsNothing()
+		$audience = $this->service()->normalise(raw: []);
+
+		$this->assertSame(expected: [], actual: $this->service()->select(eventId: '', audience: $audience));
+	}//end testNoEventSelectsNobody()
 
 	/**
-	 * A plain audience selects by status and reads no ticket types or attendance.
+	 * A plain audience reads only the event's registrations and keeps the accepted ones.
 	 *
 	 * @return void
 	 */
-	public function testSelectKeepsTheRegistrationsOfTheAudienceStatus(): void {
-		$this->fetcher->expects($this->once())->method('getObjectsWithAppAuthority')->with(
-			'registration',
-			['event' => 'ev-1'],
-			2000
-		)->willReturn([
-			['id' => 'r1', 'status' => 'accepted'],
-			['id' => 'r2', 'status' => 'waitlisted'],
-			['id' => 'r3', 'status' => 'accepted'],
-		]);
-		$service = new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
+	public function testAPlainAudienceKeepsTheAcceptedRegistrationsOfTheEvent(): void {
+		$asked = [];
+		$this->answer(
+			rows: [
+				'registration' => [
+					['id' => 'r1', 'status' => 'accepted'],
+					['id' => 'r2', 'status' => 'waitlisted'],
+					['id' => 'r3', 'status' => 'accepted'],
+				],
+			],
+			asked: $asked
+		);
 
-		$selected = $service->select(eventId: 'ev-1', audience: $service->normalise(raw: []));
+		$selected = $this->service()->select(eventId: 'e-1', audience: $this->service()->normalise(raw: []));
 
-		$this->assertSame(['r1', 'r3'], array_column($selected, 'id'));
-	}//end testSelectKeepsTheRegistrationsOfTheAudienceStatus()
+		$this->assertSame(expected: ['r1', 'r3'], actual: array_column($selected, 'id'));
+		$this->assertSame(
+			expected: [['registration', ['event' => 'e-1']]],
+			actual: $asked,
+			message: 'no ticket or attendance rows are read when the audience does not ask'
+		);
+	}//end testAPlainAudienceKeepsTheAcceptedRegistrationsOfTheEvent()
 
 	/**
-	 * Ticket roles are read when the audience names roles, and only a matching role is kept.
+	 * A ticket role in the audience reads the event's ticket types and keeps that role only.
 	 *
 	 * @return void
 	 */
-	public function testSelectReadsTicketRolesWhenTheAudienceAsksForThem(): void {
-		$this->serve([
-			'registration' => [
-				['id' => 'r1', 'status' => 'accepted', 'ticketType' => 't1'],
-				['id' => 'r2', 'status' => 'accepted', 'ticketType' => 't2'],
-				['id' => 'r3', 'status' => 'accepted', 'ticketType' => 'unknown'],
+	public function testATicketRoleKeepsRegistrationsWithThatRole(): void {
+		$asked = [];
+		$this->answer(
+			rows: [
+				'registration' => [
+					['id' => 'r1', 'status' => 'accepted', 'ticketType' => 't1'],
+					['id' => 'r2', 'status' => 'accepted', 'ticketType' => 't2'],
+					['id' => 'r3', 'status' => 'accepted', 'ticketType' => 'unknown'],
+				],
+				'tickettype'   => [
+					['id' => 't1', 'role' => 'crew'],
+					['id' => 't2', 'role' => 'player'],
+				],
 			],
-			'tickettype' => [['id' => 't1', 'role' => 'crew'], ['id' => 't2', 'role' => 'player']],
-		]);
-		$service = new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
+			asked: $asked
+		);
 
-		$selected = $service->select(eventId: 'ev-1', audience: $service->normalise(raw: ['ticketRoles' => ['crew']]));
+		$selected = $this->service()->select(eventId: 'e-1', audience: $this->service()->normalise(raw: ['ticketRoles' => ['crew']]));
 
-		$this->assertSame(['r1'], array_column($selected, 'id'));
-		$this->assertSame(['registration', 'tickettype'], $this->asked);
-	}//end testSelectReadsTicketRolesWhenTheAudienceAsksForThem()
+		$this->assertSame(expected: ['r1'], actual: array_column($selected, 'id'));
+		$this->assertContains(needle: ['tickettype', ['event' => 'e-1']], haystack: $asked);
+	}//end testATicketRoleKeepsRegistrationsWithThatRole()
 
 	/**
-	 * Attendance is read when the audience asks for checked-in characters; only a checked-in row counts.
+	 * Checked in means an attendance row with the status checked-in, and only that status counts.
 	 *
 	 * @return void
 	 */
-	public function testSelectKeepsOnlyCheckedInCharacters(): void {
-		$this->serve([
-			'registration' => [
-				['id' => 'r1', 'status' => 'accepted', 'character' => 'c1'],
-				['id' => 'r2', 'status' => 'accepted', 'character' => 'c2'],
-				['id' => 'r3', 'status' => 'accepted', 'character' => 'c3'],
+	public function testCheckedInKeepsOnlyCharactersWhoArrived(): void {
+		$asked = [];
+		$this->answer(
+			rows: [
+				'registration' => [
+					['id' => 'r1', 'status' => 'accepted', 'character' => 'c1'],
+					['id' => 'r2', 'status' => 'accepted', 'character' => 'c2'],
+					['id' => 'r3', 'status' => 'accepted', 'character' => 'c3'],
+				],
+				'attendance'   => [
+					['character' => 'c1', 'status' => 'checked-in'],
+					['character' => 'c2', 'status' => 'expected'],
+				],
 			],
-			'attendance' => [
-				['character' => 'c1', 'status' => 'checked-in'],
-				['character' => 'c2', 'status' => 'expected'],
+			asked: $asked
+		);
+
+		$selected = $this->service()->select(eventId: 'e-1', audience: $this->service()->normalise(raw: ['checkedIn' => true]));
+
+		$this->assertSame(expected: ['r1'], actual: array_column($selected, 'id'));
+		$this->assertContains(needle: ['attendance', ['event' => 'e-1']], haystack: $asked);
+	}//end testCheckedInKeepsOnlyCharactersWhoArrived()
+
+	/**
+	 * Open payment, role and status combine: a registration must pass every rule.
+	 *
+	 * @return void
+	 */
+	public function testEveryRuleMustHold(): void {
+		$asked = [];
+		$this->answer(
+			rows: [
+				'registration' => [
+					['id' => 'r1', 'status' => 'pending', 'paymentState' => 'open', 'ticketType' => 't1'],
+					['id' => 'r2', 'status' => 'pending', 'paymentState' => 'paid', 'ticketType' => 't1'],
+					['id' => 'r3', 'status' => 'accepted', 'paymentState' => 'open', 'ticketType' => 't1'],
+					['id' => 'r4', 'status' => 'pending', 'paymentState' => 'open', 'ticketType' => 't2'],
+				],
+				'tickettype'   => [
+					['id' => 't1', 'role' => 'npc'],
+					['id' => 't2', 'role' => 'player'],
+				],
 			],
-		]);
-		$service = new EventAudienceRegistrations(fetcher: $this->fetcher, audience: new EventAudience());
+			asked: $asked
+		);
 
-		$selected = $service->select(eventId: 'ev-1', audience: $service->normalise(raw: ['checkedIn' => true]));
+		$audience = $this->service()->normalise(raw: ['statuses' => ['pending'], 'paymentOpen' => true, 'ticketRoles' => ['npc']]);
 
-		$this->assertSame(['r1'], array_column($selected, 'id'));
-		$this->assertSame(['registration', 'attendance'], $this->asked);
-	}//end testSelectKeepsOnlyCheckedInCharacters()
+		$selected = $this->service()->select(eventId: 'e-9', audience: $audience);
+
+		$this->assertSame(expected: ['r1'], actual: array_column($selected, 'id'));
+	}//end testEveryRuleMustHold()
 }//end class

@@ -88,6 +88,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
 
 #### Scenario: Resolver returns typed pair
 
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testTheResolverAnswersOneTypedPair (phpunit)
+
 - GIVEN OpenRegister's resolver answers `5` for `character_register`
   and `12` for `character_schema`
 - WHEN `RegisterSchemaLookup::resolve('character')` is called
@@ -107,6 +109,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
   the `_register` / `_schema` suffixes
 
 #### Scenario: Resolver fallback when OR feature flag indicates absence
+
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce (phpunit)
 
 - GIVEN OR is installed but the
   `RegisterResolverService` class is not yet present (during
