@@ -95,6 +95,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Event effects applied during character stat calculation
 
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventEffectRaisesTheAbilityWithAnAuditLine (phpunit)
+
 - GIVEN ability "XP" with base 0
 - AND event "Tournament" has effect "+50 XP" (modifier 50, positive)
 - AND character "Fighter" has event "Tournament" assigned
@@ -103,6 +105,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the XP audit trail MUST include the event effect entry
 
 #### Scenario: Multiple events stacking effects
+
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testEffectsOfTwoEventsStack (phpunit)
 
 - GIVEN ability "Reputation" with base 0
 - AND event "Battle of Helm's Deep" has effect "+10 Reputation"
@@ -113,6 +117,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the audit trail MUST show both event effects
 
 #### Scenario: Event with no effects
+
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventWithoutEffectsChangesNothing (phpunit)
 
 - GIVEN event "Social Gathering" has no effects assigned
 - AND character "Bard" has this event assigned
@@ -283,6 +289,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 
 #### Scenario: Remove an event from a character
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testRemovingAnEventTakesItsEffectsOutOfTheStats (phpunit)
+
 - GIVEN character "Aragorn" has event "Summer LARP 2025" assigned
 - WHEN the user removes "Summer LARP 2025" from the character's events
 - AND saves
@@ -290,6 +298,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 - AND stats MUST be recalculated without the event's effects
 
 #### Scenario: Event deletion does not cascade to characters
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testADeletedEventIsSkippedWithoutAnError (phpunit)
 
 - GIVEN event "Summer LARP 2025" is assigned to 3 characters
 - WHEN the event is deleted
@@ -322,11 +332,15 @@ anyone else with 403 before reading any attendance.
 
 #### Scenario: Anna sees her own history
 
+@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAPlayerSeesHerOwnHistoryNewestFirst (phpunit)
+
 - GIVEN Anna's account is the account of player "Anna de Vries", who was checked in at two events
 - WHEN Anna opens her own player page
 - THEN "Events attended" lists both events, newest first, and the count shows 2
 
 #### Scenario: Karel looks at Anna
+
+@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAnotherPlayerIsRefused (phpunit)
 
 - GIVEN player Karel is not a game master
 - WHEN Karel asks for Anna's history, or for attendance filtered on Anna's characters through the object API

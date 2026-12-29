@@ -455,6 +455,8 @@ GM-group members only, as presentation over the server check.
 
 #### Scenario: Non-GM does not see the action
 
+@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testRunsheetAccessRefusesPlayers (phpunit)
+
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
 - THEN the "Download run-sheet" action MUST NOT be offered
