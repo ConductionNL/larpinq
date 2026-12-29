@@ -129,7 +129,8 @@ test.afterAll(async () => {
 test.describe('award XP to a whole event', () => {
 	// @e2e openspec/specs/event-xp-awards/spec.md#attendance-decides-the-default-ticks
 	// @e2e openspec/specs/event-xp-awards/spec.md#batch-award-after-the-event
-	// @e2e openspec/specs/event-xp-awards/spec.md#re-opening-does-not-double-award-by-default
+	// Re-opening (existing awards listed inline) is not driven here; that
+	// scenario stays with the test its exclusion names.
 	test('checked-in characters start ticked, and a save awards them', async ({
 		page,
 	}) => {
@@ -159,7 +160,8 @@ test.describe('award XP to a whole event', () => {
 	})
 
 	// @e2e openspec/specs/event-xp-awards/spec.md#one-duplicate-in-the-batch
-	// @e2e openspec/specs/event-xp-awards/spec.md#a-client-sends-its-own-provenance
+	// The forged awardedBy is only checked to be overridden, not who or when,
+	// so A client sends its own provenance stays with its unit test.
 	test('a second award is refused, and the server stamps who awarded', async () => {
 		const res = await admin.post(
 			`${BASE_URL}/index.php${BASE}/api/events/${eventId}/xp-awards`,

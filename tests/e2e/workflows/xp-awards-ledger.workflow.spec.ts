@@ -282,7 +282,8 @@ test.describe('the XP award ledger', () => {
 		])
 	})
 
-	// @e2e event-xp-awards::correcting-a-mistaken-award
+	// Does not read the award's OpenRegister audit trail, so Correcting a
+	// mistaken award stays with the test its exclusion names.
 	test('correcting an award changes that record, not a new one, and the XP follows', async ({
 		page,
 	}) => {
