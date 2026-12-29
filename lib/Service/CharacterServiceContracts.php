@@ -56,4 +56,11 @@ final class CharacterServiceContracts {
 		SkillRequirementServiceInterface::class => SkillRequirementService::class,
 		UniqueHolderConflictFinderInterface::class => UniqueHolderConflictFinder::class,
 	];
+
+	/**
+	 * The component's classes with `#[McpTool]` methods, for the MCP listing.
+	 *
+	 * @var list<class-string>
+	 */
+	public const MCP_TOOLS = [CharacterService::class];
 }//end class

@@ -58,4 +58,11 @@ final class EventServiceContracts {
 		EventRosterServiceInterface::class => EventRosterService::class,
 		PlayerAttendanceServiceInterface::class => PlayerAttendanceService::class,
 	];
+
+	/**
+	 * The component's classes with `#[McpTool]` methods, for the MCP listing.
+	 *
+	 * @var list<class-string>
+	 */
+	public const MCP_TOOLS = [EventRosterService::class];
 }//end class

@@ -26,7 +26,9 @@ use OCA\Larpinq\Kernel\Contracts\CharacterConnectionGuardInterface;
 use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCA\Larpinq\Service\CastingServiceContracts;
 use OCA\Larpinq\Service\CharacterConnectionGuard;
+use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\CharacterServiceContracts;
+use OCA\Larpinq\Service\EventRosterService;
 use OCA\Larpinq\Service\EventServiceContracts;
 use OCA\Larpinq\Service\RegistrationService;
 use OCA\Larpinq\Service\RegistrationServiceContracts;
@@ -104,4 +106,14 @@ final class FeatureServiceContractsTest extends TestCase {
 		$this->assertSame(CharacterConnectionGuard::class, CastingServiceContracts::ALIASES[CharacterConnectionGuardInterface::class]);
 		$this->assertSame(RegistrationService::class, RegistrationServiceContracts::ALIASES[RegistrationServiceInterface::class]);
 	}//end testNoContractIsClaimedTwice()
+
+	/**
+	 * The components that offer MCP tools list exactly their own tool classes.
+	 *
+	 * @return void
+	 */
+	public function testComponentsListTheirMcpToolClasses(): void {
+		$this->assertSame(expected: [EventRosterService::class], actual: EventServiceContracts::MCP_TOOLS);
+		$this->assertSame(expected: [CharacterService::class], actual: CharacterServiceContracts::MCP_TOOLS);
+	}//end testComponentsListTheirMcpToolClasses()
 }//end class
