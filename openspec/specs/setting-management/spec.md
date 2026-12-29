@@ -95,12 +95,16 @@ deleted, the lens MUST fall back to "All settings".
 
 #### Scenario: Active setting persists across sessions
 
+@e2e exclude covered by tests/vitest/activeWorld.spec.js::'saves the choice through the preferences API' and 'keeps an active world' (vitest): the choice is stored per user through the preferences API and read back as the active setting
+
 - GIVEN the user selected "Summer Realm" as active setting
 - WHEN they log in again later (any device)
 - THEN the switcher MUST show "Summer Realm" as active
 - AND lists MUST be filtered accordingly
 
 #### Scenario: All settings shows everything
+
+@e2e exclude covered by tests/vitest/activeWorld.spec.js::'removes the key for all worlds, so the optional token drops the filter' (vitest): choosing all settings removes the setting filter from the list queries
 
 - WHEN the user selects "All settings"
 - THEN index pages and dashboard widgets MUST show entities of every setting and shared entities
@@ -128,12 +132,16 @@ organisational, not a rule).
 
 #### Scenario: Picker filtered by active setting
 
+@e2e exclude covered by tests/vitest/skillAssignment.spec.js::'offers Sword Mastery and First Aid only while Summer Realm is active' (vitest): the picker keeps the active setting's skills and the unscoped ones
+
 - GIVEN skills "Sword Mastery" (Summer Realm), "Laser Calibration" (Winter Station), and "First Aid" (unscoped)
 - AND the active setting is "Summer Realm"
 - WHEN a GM opens the Add-Skill modal for a character
 - THEN the picker MUST offer "Sword Mastery" and "First Aid" only
 
 #### Scenario: Cross-setting pick is flagged, not blocked
+
+@e2e exclude covered by tests/vitest/skillAssignment.spec.js::'offers every world with "show all worlds" and flags Laser Calibration with Winter Station' and 'saves a cross-world pick in one PATCH: the lens is not a rule' (vitest): the pick carries the setting's name as a flag and the save goes through
 
 - GIVEN the active setting is "Summer Realm"
 - WHEN the GM enables "show all settings" and selects "Laser Calibration" (Winter Station)
