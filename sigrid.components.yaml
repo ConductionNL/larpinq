@@ -35,6 +35,7 @@ components:
       - ".*/lib/Controller/(Event|PlayerAttendance).*[.]php"
       - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare).*[.]php"
       - ".*/lib/BackgroundJob/(EventFeedback|SendEventMessage)Job[.]php"
+      - ".*/lib/Notification/Notifier[.]php"
   - name: Registration
     include:
       - ".*/lib/Service/(Registration|Payment|Ticket|Purchase|Transfer|Cancellation|RequestCredit|UnchangedChoice|SignupForm|ParticipantContact).*[.]php"
