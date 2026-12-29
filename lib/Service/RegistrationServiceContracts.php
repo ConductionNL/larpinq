@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Kernel\Contracts\ParticipantContactInterface;
 use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
 use OCA\Larpinq\Kernel\Contracts\PaymentLeafInterface;
 use OCA\Larpinq\Kernel\Contracts\PurchaseServiceInterface;
@@ -58,6 +59,7 @@ final class RegistrationServiceContracts {
 	 * @var array<class-string, class-string>
 	 */
 	public const ALIASES = [
+		ParticipantContactInterface::class => ParticipantContact::class,
 		PaymentFollowUpInterface::class => PaymentFollowUp::class,
 		PaymentLeafInterface::class => PaymentLeaf::class,
 		PurchaseServiceInterface::class => PurchaseService::class,

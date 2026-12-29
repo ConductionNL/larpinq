@@ -61,7 +61,7 @@ final class FeatureServiceContractsTest extends TestCase {
 			'casting' => [CastingServiceContracts::ALIASES, 1],
 			'characters' => [CharacterServiceContracts::ALIASES, 4],
 			'events' => [EventServiceContracts::ALIASES, 5],
-			'registration' => [RegistrationServiceContracts::ALIASES, 11],
+			'registration' => [RegistrationServiceContracts::ALIASES, 12],
 			'worlds' => [WorldServiceContracts::ALIASES, 3],
 			'xp' => [XpServiceContracts::ALIASES, 1],
 		];
@@ -102,7 +102,7 @@ final class FeatureServiceContractsTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(25, $seen);
+		$this->assertCount(26, $seen);
 		$this->assertSame(CharacterConnectionGuard::class, CastingServiceContracts::ALIASES[CharacterConnectionGuardInterface::class]);
 		$this->assertSame(RegistrationService::class, RegistrationServiceContracts::ALIASES[RegistrationServiceInterface::class]);
 	}//end testNoContractIsClaimedTwice()
