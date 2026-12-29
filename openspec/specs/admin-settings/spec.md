@@ -190,6 +190,8 @@ stored as "" and the settings page reads it as "internal" (SET-033).
 
 #### Scenario: SettingsService CONFIG_KEYS alignment
 
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsAllConfigKeys and testGetSettingsReturnsEmptyStringsAsDefaults (phpunit)
+
 - GIVEN `SettingsService` defines CONFIG_KEYS as `register` plus, for every object type, `{type}_schema`, `{type}_register` and `{type}_source`
 - WHEN `getSettings()` is called
 - THEN exactly the CONFIG_KEYS MUST be returned from IAppConfig, each defaulting to ""
