@@ -26,6 +26,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Larpinq\Kernel\Contracts\EventRosterServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\XpAwardBatchServiceInterface;
 
 /**
@@ -59,13 +60,13 @@ class XpAwardBatchService implements XpAwardBatchServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param EventRosterService $rosterService The event roster.
+	 * @param EventRosterServiceInterface $rosterService The event roster.
 	 * @param RegisterObjectFetcher $objectFetcher The register object fetcher.
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
 	 */
 	public function __construct(
-		private readonly EventRosterService $rosterService,
+		private readonly EventRosterServiceInterface $rosterService,
 		private readonly RegisterObjectFetcher $objectFetcher,
 	) {
 	}//end __construct()

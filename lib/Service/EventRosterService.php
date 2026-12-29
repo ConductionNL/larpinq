@@ -31,6 +31,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Larpinq\Kernel\Contracts\EventRosterServiceInterface;
 use OCA\Larpinq\Support\ReadsRowText;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
@@ -46,7 +47,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/event-checkin-roster/spec.md
  */
-class EventRosterService {
+class EventRosterService implements EventRosterServiceInterface {
 	use ReadsRowText;
 	/**
 	 * Constructor for EventRosterService.

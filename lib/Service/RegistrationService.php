@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Kernel\Contracts\EventCareRecordsInterface;
 use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCP\Lock\ILockingProvider;
 use Psr\Log\LoggerInterface;
@@ -93,7 +94,7 @@ class RegistrationService implements RegistrationServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param int $lockAttempts How often a busy lock is tried before giving up.
 	 * @param int $lockWaitMicros Pause between two tries, in microseconds.
-	 * @param EventCareRecords|null $care Copies the player's care details for the event on acceptance (players-care-details-and-erasure).
+	 * @param EventCareRecordsInterface|null $care Copies the player's care details for the event on acceptance (players-care-details-and-erasure).
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
 	 *
@@ -105,7 +106,7 @@ class RegistrationService implements RegistrationServiceInterface {
 		private readonly LoggerInterface $logger,
 		int $lockAttempts = 30,
 		int $lockWaitMicros = 100000,
-		private readonly ?EventCareRecords $care = null,
+		private readonly ?EventCareRecordsInterface $care = null,
 	) {
 		$this->places = new RegistrationPlaces(fetcher: $fetcher);
 		$this->lock   = new EventCapacityLock(locking: $locking, retry: ['attempts' => $lockAttempts, 'waitMicros' => $lockWaitMicros]);
