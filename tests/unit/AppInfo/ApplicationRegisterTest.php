@@ -25,6 +25,7 @@ namespace OCA\Larpinq\Tests\Unit\AppInfo;
 use OCA\Larpinq\AppInfo\Application;
 use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
+use OCA\Larpinq\Listener\RequirementOverrideStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
 use OCA\Larpinq\Listener\DeepLinkRegistrationListener;
@@ -82,7 +83,9 @@ class ApplicationRegisterTest extends TestCase {
 	private const REGISTRATIONS = [
 		['OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', CharacterRequirementListener::class],
+		['OCA\OpenRegister\Event\ObjectCreatingEvent', RequirementOverrideStampListener::class],
 		['OCA\OpenRegister\Event\ObjectUpdatingEvent', CharacterRequirementListener::class],
+		['OCA\OpenRegister\Event\ObjectUpdatingEvent', RequirementOverrideStampListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', UniqueHolderListener::class],
 		['OCA\OpenRegister\Event\ObjectUpdatingEvent', UniqueHolderListener::class],
 		['OCA\OpenRegister\Event\ObjectCreatingEvent', FactionMembershipListener::class],

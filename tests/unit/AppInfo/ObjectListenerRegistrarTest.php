@@ -19,6 +19,7 @@ use OCA\Larpinq\AppInfo\ObjectListenerRegistrar;
 use OCA\Larpinq\Listener\AttendanceStampListener;
 use OCA\Larpinq\Listener\CastingPreferenceListener;
 use OCA\Larpinq\Listener\CharacterRequirementListener;
+use OCA\Larpinq\Listener\RequirementOverrideStampListener;
 use OCA\Larpinq\Listener\CharacterStatusListener;
 use OCA\Larpinq\Listener\DeepLinkRegistrationListener;
 use OCA\Larpinq\Listener\FactionMembershipListener;
@@ -79,7 +80,9 @@ class ObjectListenerRegistrarTest extends TestCase {
 			expected: [
 				['OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class],
 				[self::CREATING, CharacterRequirementListener::class],
+				[self::CREATING, RequirementOverrideStampListener::class],
 				[self::UPDATING, CharacterRequirementListener::class],
+				[self::UPDATING, RequirementOverrideStampListener::class],
 				[self::CREATING, UniqueHolderListener::class],
 				[self::CREATING, FactionMembershipListener::class],
 				[self::CREATING, CharacterStatusListener::class],
