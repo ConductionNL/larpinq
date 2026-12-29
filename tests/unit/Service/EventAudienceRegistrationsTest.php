@@ -63,7 +63,7 @@ class EventAudienceRegistrationsTest extends TestCase {
 	}//end service()
 
 	/**
-	 * Answer each object type from a map, recording the filters asked.
+	 * Answer each object type from a map, recording the filters asked; every read is capped at 2000 rows.
 	 *
 	 * @param array<string, list<array<string, mixed>>> $rows The rows by object type.
 	 * @param array<int, array{0: string, 1: array<string, mixed>}> $asked Filled with each (type, filters) asked.
@@ -73,6 +73,7 @@ class EventAudienceRegistrationsTest extends TestCase {
 	private function answer(array $rows, array &$asked): void {
 		$this->fetcher->expects($this->atLeastOnce())->method('getObjectsWithAppAuthority')->willReturnCallback(
 			function (string $objectType, array $filters, ?int $limit = null) use ($rows, &$asked): array {
+				$this->assertSame(2000, $limit);
 				$asked[] = [$objectType, $filters];
 				return ($rows[$objectType] ?? []);
 			}
