@@ -1,15 +1,12 @@
-# Draft functional components for larpinq (story #1459), grouped by what the code does.
-# Measured with tools/sig/measure-components.sh --components sigrid.components.yaml.
-# The first component whose patterns match a file owns it, so the feature components come
-# first and claim their own controllers, listeners, jobs and repair steps; Http and Platform
-# keep only what serves the whole app. A name may appear twice: its first block takes the
-# shared pieces (the service wiring, the base classes) before the features are matched.
-# Not yet the sigrid.yaml `components:` block: that happens once the cross-component
-# calls go through lib/Kernel/Contracts.
+# Functional components for larpinq (story #1459), grouped by what the code does.
+# This file is the hand-kept source; scripts/sigrid-components.py writes it into the
+# components block of sigrid.yaml (and --check fails when that block is stale).
+# Kernel holds the contracts and shared helpers every feature may use; each feature
+# component claims its own services, controllers, listeners, jobs, repair steps and
+# frontend files; Http and Platform keep only what serves the whole app. A file belongs
+# to the first component whose patterns match it; the generator turns that order into
+# per-component excludes, because the scan wants every file in exactly one component.
 components:
-  - name: Platform
-    include:
-      - ".*/lib/Service/ServiceContractRegistrar[.]php"
   - name: Kernel
     include:
       - ".*/lib/Controller/CallerAccess[.]php"
@@ -17,6 +14,16 @@ components:
       - ".*/lib/BackgroundJob/DailyJob[.]php"
       - ".*/lib/Repair/RegisterBackfillStep[.]php"
       - ".*/src/services/(activeWorld|characterObjects)[.]js"
+      - ".*/lib/Kernel/.*[.]php"
+      - ".*/lib/Support/.*[.]php"
+      - ".*/lib/Service/(Register|Relation|IdList|DocuDesk|Portal).*[.]php"
+      - ".*/lib/Service/StatusRefusedException[.]php"
+      - ".*/src/services/(graphql|requestHeaders|responseBody|userLanguage|pdfTemplates)[.]js"
+      - ".*/src/(utils|store|components/cells)/.*"
+      - ".*/src/mixins/(objectTab|templateDownload)[.]js"
+      - ".*/src/components/(DialogLoadState|LanguageSwitch)[.]vue"
+      - ".*/src/dialogs/PdfTemplateDialog[.]vue"
+      - ".*/src/logger[.]js"
   - name: Casting
     include:
       - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
@@ -27,7 +34,7 @@ components:
   - name: Characters
     include:
       - ".*/lib/Service/(Agent)?Character.*[.]php"
-      - ".*/lib/Service/(Effect|Requirement|Skill|Unique|Holder|CustomField).*[.]php"
+      - ".*/lib/Service/(Effect|Requirement|Skill|Unique|Holder|CustomField|Resubmission).*[.]php"
       - ".*/lib/Controller/(Character|PortalCharacter).*[.]php"
       - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder|CharacterListeners).*[.]php"
       - ".*/lib/Command/UniqueHolders.*[.]php"
@@ -81,22 +88,14 @@ components:
       - ".*/src/dialogs/(CopyWorld|DeleteWorld).*[.]vue"
       - ".*/src/views/(LoreArticle|Rulebook|settings/).*"
       - ".*/src/components/(WorldSwitcher|ConfigurationSection).*[.]vue"
-  - name: Kernel
-    include:
-      - ".*/lib/Kernel/.*[.]php"
-      - ".*/lib/Support/.*[.]php"
-      - ".*/lib/Service/(Register|Relation|IdList|ServiceContract|DocuDesk|Portal).*[.]php"
-      - ".*/src/services/(graphql|requestHeaders|responseBody|userLanguage|pdfTemplates)[.]js"
-      - ".*/src/(utils|store|components/cells)/.*"
-      - ".*/src/mixins/(objectTab|templateDownload)[.]js"
-      - ".*/src/components/(DialogLoadState|LanguageSwitch)[.]vue"
-      - ".*/src/dialogs/PdfTemplateDialog[.]vue"
-      - ".*/src/logger[.]js"
   - name: Http
     include:
       - ".*/lib/(Controller|Middleware|Mcp)/.*[.]php"
   - name: Platform
     include:
+      - ".*/lib/Service/ServiceContractRegistrar[.]php"
       - ".*/lib/(AppInfo|BackgroundJob|Command|Event|Listener|Migration|Notification|Portal|Repair|Sections|Settings)/.*[.]php"
       - ".*/src/(App[.]vue|main[.]js|icons[.]js|pinia[.]js|settings[.]js|registry[.]js)"
       - ".*/src/views/flows/.*"
+      - ".*/appinfo/[^/]*[.]php"
+      - ".*/templates/.*[.]php"
