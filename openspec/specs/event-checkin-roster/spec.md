@@ -50,7 +50,7 @@ never to anonymous visitors (DECISIONS row 30).
 - **WHEN** they invoke the record-attendance endpoint for any event and character
 - **THEN** the request MUST be rejected with a forbidden response
 - **AND** no `larping_attendance` record MUST be created or modified
-- `@e2e exclude` pending implementation — authorization e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordNonGmRefused (phpunit): a non-GM gets 403 and saveObject is never called
 
 #### Scenario: check-in stamps server-authoritative provenance
 
@@ -58,7 +58,7 @@ never to anonymous visitors (DECISIONS row 30).
 - **WHEN** the record is persisted
 - **THEN** the stored `checkedInAt` MUST be the server clock value (the spoofed value ignored)
 - **AND** the stored `checkedInBy` MUST equal the acting GM's uid (the spoofed value ignored)
-- `@e2e exclude` pending implementation — server-stamping e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordStampsServerProvenanceIgnoringBody (phpunit): the spoofed checkedInBy and checkedInAt are replaced by the acting GM and the server clock
 
 ### Requirement: Check-in MUST be scoped to confirmed participants
 
@@ -74,7 +74,7 @@ part of the event.
 - **WHEN** the GM records attendance for "Wanderer" on that event
 - **THEN** the request MUST be rejected as an invalid participant
 - **AND** no `larping_attendance` record MUST be created
-- `@e2e exclude` pending implementation — participant-scoping e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordNonParticipantRefused (phpunit): a character outside the event gets 422 and saveObject is never called
 
 ### Requirement: The event detail page MUST host a roster / check-in surface
 
@@ -118,7 +118,7 @@ and MUST NOT re-derive attendance from any other source.
 - **WHEN** the GM opens the batch XP-award surface for that event
 - **THEN** "Aldric" MUST be pre-selected as an award candidate
 - **AND** "Grimm" MUST NOT be pre-selected
-- `@e2e exclude` pending implementation — the cross-surface pre-selection e2e is authored with the award-workflow integration task
+- `@e2e exclude` covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit): checked-in rows start ticked and a no-show does not
 
 ### Requirement: The roster MUST degrade gracefully when attendance storage is unavailable
 
@@ -144,12 +144,16 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 
 #### Scenario: A player leaves on Saturday night
 
+@e2e exclude covered by tests/vitest/eventRoster.spec.js: reads "Checked out" with the weekday and time in the locale (vitest) and tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutStampsTheServerAndKeepsTheCheckIn (phpunit)
+
 - GIVEN Isolde Raaf is checked in for the Wintertocht
 - WHEN game master Anna checks her out at 22:10 on Saturday
 - THEN Isolde's row reads "uitgecheckt za 22:10"
 - AND `checkedOutBy` is Anna's user id
 
 #### Scenario: Checking out someone who never arrived
+
+@e2e exclude covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutFromRegisteredIsRefused (phpunit)
 
 - GIVEN Grimm has status `registered`
 - WHEN a game master tries to check him out
@@ -160,6 +164,8 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 The roster SHALL show a count of who is on site now, where on site means checked in and not checked out again, as LrEventCheckIn draws it. A participant who checks in again after checking out SHALL count as on site.
 
 #### Scenario: The count follows check-outs
+
+@e2e exclude covered by tests/vitest/eventRoster.spec.js: counts 38 of 40 checked in when 2 checked out (vitest)
 
 - GIVEN 40 participants checked in and 2 of them checked out
 - WHEN a game master opens the check-in tab

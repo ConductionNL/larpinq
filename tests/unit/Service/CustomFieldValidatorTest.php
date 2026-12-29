@@ -72,4 +72,94 @@ class CustomFieldValidatorTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $errors);
 	}//end testANumberFieldTakesAFraction()
+
+	/**
+	 * A value for a field the world does not define is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testAValueForAnUndefinedFieldIsRefused(): void {
+		$errors = (new CustomFieldValidator())->validate(property: 'customFields', values: ['ghost' => 'boo'], definitions: self::SCARS);
+
+		self::assertSame(expected: ['ghost' => 'There is no such field for characters of this world.'], actual: $errors);
+	}//end testAValueForAnUndefinedFieldIsRefused()
+
+	/**
+	 * A field kept for the gamemasters belongs in customFieldsPrivate, and nowhere else.
+	 *
+	 * @return void
+	 */
+	public function testAGamemasterFieldBelongsInCustomFieldsPrivate(): void {
+		$definitions = ['secret' => ['key' => 'secret', 'fieldType' => 'text', 'visibility' => 'gamemasters']];
+		$validator   = new CustomFieldValidator();
+
+		self::assertSame(
+			expected: [],
+			actual: $validator->validate(property: 'customFieldsPrivate', values: ['secret' => 'cult'], definitions: $definitions)
+		);
+		self::assertSame(
+			expected: ['secret' => 'This field belongs in customFieldsPrivate.'],
+			actual: $validator->validate(property: 'customFields', values: ['secret' => 'cult'], definitions: $definitions)
+		);
+	}//end testAGamemasterFieldBelongsInCustomFieldsPrivate()
+
+	/**
+	 * A null value is not checked at all, so an unset field never errs.
+	 *
+	 * @return void
+	 */
+	public function testANullValueIsNotChecked(): void {
+		$errors = (new CustomFieldValidator())->validate(property: 'customFields', values: ['scars' => null, 'ghost' => null], definitions: self::SCARS);
+
+		self::assertSame(expected: [], actual: $errors);
+	}//end testANullValueIsNotChecked()
+
+	/**
+	 * Each field type refuses a value of another type with its own message.
+	 *
+	 * @return void
+	 */
+	public function testEachFieldTypeRefusesTheWrongTypeInItsOwnWords(): void {
+		$definitions = [
+			'scars'  => ['key' => 'scars', 'fieldType' => 'number'],
+			'blind'  => ['key' => 'blind', 'fieldType' => 'yes-no'],
+			'house'  => ['key' => 'house', 'fieldType' => 'choice', 'choices' => ['red', 'blue']],
+			'motto'  => ['key' => 'motto'],
+		];
+		$errors = (new CustomFieldValidator())->validate(
+			property: 'customFields',
+			values: ['scars' => '2', 'blind' => 'yes', 'house' => 'green', 'motto' => 5],
+			definitions: $definitions
+		);
+
+		self::assertSame(
+			expected: [
+				'scars' => 'The value must be a number.',
+				'blind' => 'The value must be yes or no (true or false).',
+				'house' => 'The value must be one of the choices of the field.',
+				'motto' => 'The value must be text.',
+			],
+			actual: $errors
+		);
+	}//end testEachFieldTypeRefusesTheWrongTypeInItsOwnWords()
+
+	/**
+	 * A choice, a yes-no and a text value of the right type pass.
+	 *
+	 * @return void
+	 */
+	public function testValuesOfTheRightTypePass(): void {
+		$definitions = [
+			'blind' => ['key' => 'blind', 'fieldType' => 'yes-no'],
+			'house' => ['key' => 'house', 'fieldType' => 'choice', 'choices' => ['red', 'blue']],
+			'motto' => ['key' => 'motto', 'fieldType' => 'text'],
+		];
+		$errors = (new CustomFieldValidator())->validate(
+			property: 'customFields',
+			values: ['blind' => false, 'house' => 'blue', 'motto' => 'Never again'],
+			definitions: $definitions
+		);
+
+		self::assertSame(expected: [], actual: $errors);
+	}//end testValuesOfTheRightTypePass()
 }//end class

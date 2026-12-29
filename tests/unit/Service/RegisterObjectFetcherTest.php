@@ -25,6 +25,7 @@ use OCA\Larpinq\Tests\Unit\Support\OpenRegisterObjectServiceDouble;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -108,6 +109,8 @@ class RegisterObjectFetcherTest extends TestCase {
 	/**
 	 * Test that getObjects throws when OpenRegister is not installed.
 	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-openregister-not-installed
+	 *
 	 * @return void
 	 */
 	public function testGetObjectsThrowsWhenOpenRegisterNotInstalled(): void {
@@ -122,6 +125,9 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObjects throws when the register is not configured.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-register
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
 	 *
 	 * @return void
 	 */
@@ -149,7 +155,29 @@ class RegisterObjectFetcherTest extends TestCase {
 	}//end testGetObjectsThrowsWhenRegisterNotConfigured()
 
 	/**
+	 * An ability whose register is empty in the app config names the ability in the refusal.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-mapper-dispatch-for-unconfigured-type
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredAbilityNamesItsTypeInTheRefusal(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(new \stdClass());
+		$this->config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => $default
+		);
+
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: 'Register not configured for ability');
+
+		$this->service->getObjects('ability');
+	}//end testAnUnconfiguredAbilityNamesItsTypeInTheRefusal()
+
+	/**
 	 * Test that getObjects throws when the schema is not configured.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-mapper-resolution-fails-for-unconfigured-schema
 	 *
 	 * @return void
 	 */
@@ -181,6 +209,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObject converts an uppercase object type to lowercase.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-resolve-mapper-with-case-insensitive-type
 	 *
 	 * @return void
 	 */
@@ -272,6 +302,8 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObjects returns arrays of arrays.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-all-objects-of-a-type
 	 *
 	 * @return void
 	 */
@@ -374,6 +406,9 @@ class RegisterObjectFetcherTest extends TestCase {
 
 	/**
 	 * Test that getObject handles JSON-serializable objects.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-convert-jsonserialize-objects-to-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-convert-entity-object
 	 *
 	 * @return void
 	 */
@@ -843,4 +878,186 @@ class RegisterObjectFetcherTest extends TestCase {
 
 		$this->service->getObjectWithAppAuthority(objectType: 'player', id: 'https://example.com/api/objects/abc');
 	}//end testAnAppAuthorityReadRefusesANonUuidId()
+
+	/**
+	 * Wire OpenRegister so the type's register and schema resolve to a mapper.
+	 *
+	 * @param object $mapper     The mapper OpenRegister hands out.
+	 * @param string $objectType The object type that is configured.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The ObjectService mock.
+	 */
+	private function wireMapper(object $mapper, string $objectType): MockObject {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+
+		$objectService = $this->createMock(OpenRegisterObjectServiceDouble::class);
+		$objectService->method('getMapper')->willReturn($mapper);
+
+		$this->container->method('get')->willReturn($objectService);
+		$this->config->method('getValueString')
+			->willReturnCallback(
+				function (string $app, string $key, string $default) use ($objectType): string {
+					return match ($key) {
+						$objectType.'_register' => 'reg-123',
+						$objectType.'_schema' => 'sch-456',
+						default => $default,
+					};
+				}
+			);
+
+		return $objectService;
+	}//end wireMapper()
+
+	/**
+	 * A mapper double that answers find() and findAll().
+	 *
+	 * @return MockObject The mapper.
+	 */
+	private function mapperDouble(): MockObject {
+		return $this->createMock(OpenRegisterMapperDouble::class);
+	}//end mapperDouble()
+
+	/**
+	 * Plain arrays from the mapper come back unchanged.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-plain-arrays
+	 * @spec openspec/specs/object-service/spec.md#scenario-pass-through-array
+	 *
+	 * @return void
+	 */
+	public function testPlainArraysPassThroughUnchanged(): void {
+		$row = ['id' => 'uuid', 'name' => 'Healing', 'nested' => ['a' => 1]];
+		$mapper = $this->mapperDouble();
+		$mapper->method('findAll')->willReturn([$row]);
+		$this->wireMapper(mapper: $mapper, objectType: 'ability');
+
+		self::assertSame(expected: [$row], actual: $this->service->getObjects('ability'));
+	}//end testPlainArraysPassThroughUnchanged()
+
+	/**
+	 * A simple UUID goes to the mapper's find() and the result comes back as an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-object-by-simple-id
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsFoundByItsUuid(): void {
+		$uuid = '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f';
+		$mapper = $this->mapperDouble();
+		$mapper->expects($this->once())->method('find')->with($uuid)->willReturn(['id' => $uuid, 'name' => 'Aldric']);
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['id' => $uuid, 'name' => 'Aldric'], actual: $this->service->getObject('character', $uuid));
+	}//end testAnObjectIsFoundByItsUuid()
+
+	/**
+	 * A missing object's DoesNotExistException reaches the caller.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-retrieve-non-existent-object
+	 *
+	 * @return void
+	 */
+	public function testAMissingObjectPropagatesDoesNotExist(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		$this->expectException(exception: DoesNotExistException::class);
+
+		$this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f');
+	}//end testAMissingObjectPropagatesDoesNotExist()
+
+	/**
+	 * A value that is neither an object with jsonSerialize() nor an array is cast to an array.
+	 *
+	 * @spec openspec/specs/object-service/spec.md#scenario-cast-scalar-to-array
+	 *
+	 * @return void
+	 */
+	public function testAScalarFromTheMapperIsCastToAnArray(): void {
+		$mapper = $this->mapperDouble();
+		$mapper->method('find')->willReturn('test');
+		$this->wireMapper(mapper: $mapper, objectType: 'character');
+
+		self::assertSame(expected: ['test'], actual: $this->service->getObject('character', '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
+	}//end testAScalarFromTheMapperIsCastToAnArray()
+
+	/**
+	 * Deleting an object asks OpenRegister to delete that uuid in the register and schema configured for its type.
+	 *
+	 * @spec openspec/specs/object-service/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnObjectIsDeletedInTheRegisterAndSchemaOfItsType(): void {
+		$uuid = '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f';
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => match ($key) {
+				'character_register' => 'reg-123',
+				'character_schema'   => 'sch-456',
+				default              => $default,
+			}
+		);
+
+		$received      = [];
+		$objectService = new class ($received) {
+			/**
+			 * Hold the list the test reads back.
+			 *
+			 * @param array<int, string> $received What the delete was asked for.
+			 */
+			public function __construct(private array &$received) {
+			}
+
+			/**
+			 * Answer the delete.
+			 *
+			 * @param ObjectDeletion $deletion The delete asked for.
+			 *
+			 * @return bool Whether it was deleted.
+			 */
+			public function deleteObject(ObjectDeletion $deletion): bool {
+				$this->received = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
+				return true;
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		self::assertTrue(condition: $this->service->deleteObject(objectType: 'Character', uuid: $uuid));
+		self::assertSame(expected: [$uuid, 'reg-123', 'sch-456'], actual: $received);
+	}//end testAnObjectIsDeletedInTheRegisterAndSchemaOfItsType()
+
+	/**
+	 * A refusal by OpenRegister reads as not deleted.
+	 *
+	 * @spec openspec/specs/object-service/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedDeleteReadsAsNotDeleted(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => match ($key) {
+				'character_register' => 'reg-123',
+				'character_schema'   => 'sch-456',
+				default              => $default,
+			}
+		);
+		$objectService = new class () {
+			/**
+			 * Answer the delete.
+			 *
+			 * @param ObjectDeletion $deletion The delete asked for.
+			 *
+			 * @return bool Whether it was deleted.
+			 */
+			public function deleteObject(ObjectDeletion $deletion): bool {
+				return false;
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		self::assertFalse(condition: $this->service->deleteObject(objectType: 'character', uuid: '0b0a7f0e-1c1d-4b1e-8f10-2a2b3c4d5e6f'));
+	}//end testARefusedDeleteReadsAsNotDeleted()
 }//end class

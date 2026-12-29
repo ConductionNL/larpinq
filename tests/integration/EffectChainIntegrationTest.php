@@ -166,6 +166,8 @@ class EffectChainIntegrationTest extends TestCase {
 	 * Health:   base 20 + Vigour(5) once (non-cumulative, reached via skill AND item) - Poison(3) = 22.
 	 * Magic:    base 0  + Attunement(4) via event stat_id = 4.
 	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-full-chain-derives-a-loaded-character-across-all-abilities
+	 *
 	 * @return void
 	 */
 	public function testFullChainDerivesLoadedCharacter(): void {

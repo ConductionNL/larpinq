@@ -16,7 +16,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
 - AND the server loads that dataset
 - AND the server records the dataset as the pick only after the load succeeds
-- @e2e exclude the card and its spinner are CnSetupWizard UI, tested in nextcloud-vue; the posted body is covered by tests/unit/Controller/SetupControllerTest.php
+- @e2e exclude the card and its spinner are CnSetupWizard UI, tested in nextcloud-vue; the posted body, the load and the pick recorded after it are covered by tests/unit/Controller/SetupControllerTest.php::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice (phpunit), and that nothing is recorded before a load succeeds by tests/unit/Controller/SetupControllerTest.php::testAFailedCardLoadStoresNothing
 
 #### Scenario: An unknown dataset is refused
 
@@ -24,14 +24,14 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
-- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php
+- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php::testAnUnknownPostedDatasetIsRefusedAndNothingLoads (phpunit): a posted `atlantis` answers 400 with `success: false`, the loader is never called and nothing is written
 
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
-- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php
+- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php::testACallWithoutABodyLoadsTheStoredPick (phpunit): with `demo` stored and no body the loader runs once and `demo` is recorded as the loaded pick
 
 #### Scenario: A failed load leaves the step open
 
@@ -52,7 +52,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
-- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php
+- @e2e exclude API contract without a browser path of its own; covered by tests/unit/Controller/SetupControllerTest.php::testStatusReportsEveryManifestStepId (phpunit): the reported step ids equal the manifest's, and `load-demo-data` is not among them
 
 ### Requirement: Provisioning runs from the admin settings page
 
@@ -71,13 +71,15 @@ Provisioning, repair and register-import actions MUST NOT be wizard steps. The a
 - GIVEN the Larpinq manifest
 - WHEN the setup steps are read
 - THEN none of `provision` is a step
-- @e2e exclude a manifest property; asserted by tests/unit/Controller/SetupControllerTest.php
+- @e2e exclude a manifest property; asserted by tests/unit/Controller/SetupControllerTest.php::testTheDatasetStepLoadsFromItsCardsAndProvisioningLeftTheWizard (phpunit)
 
 ### Requirement: A new user gets a guided tour (REQ-FTS-010)
 
 The app SHALL offer the guided tour `larpinq:getting-started` on a user's first visit. It SHALL lead the user to the characters and the events, and the user SHALL create a character and an event themselves. The user SHALL be able to skip it at any step. A finished or skipped tour SHALL NOT start again for that user until the tour's version goes up.
 
 #### Scenario: A new game master takes the tour
+
+@e2e exclude covered by tests/vitest/gettingStartedTour.spec.js: the manifest leads from Characters to New (object-created character) to Events (vitest); the first two steps of the live tour are driven by tests/e2e/spec-coverage/first-time-tour.spec.ts
 
 - GIVEN game master Anna opens larpinq for the first time
 - WHEN the tour starts

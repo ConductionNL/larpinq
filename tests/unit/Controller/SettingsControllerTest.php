@@ -209,6 +209,8 @@ class SettingsControllerTest extends TestCase {
 	/**
 	 * Test that create() calls updateSettings and returns a success response.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-post-settings-updates-configuration
+	 *
 	 * @return void
 	 */
 	public function testCreateCallsUpdateSettingsAndReturnsSuccess(): void {

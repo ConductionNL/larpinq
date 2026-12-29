@@ -89,6 +89,8 @@ class GameMechanicsTest extends TestCase {
 	 * Ability serialises through stat derivation without losing its scalar
 	 * shape.
 	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-ability-mechanic-serialises-into-derived-stats
+	 *
 	 * @return void
 	 */
 	public function testAbilityMechanicSerialisesIntoStats(): void {
@@ -113,6 +115,8 @@ class GameMechanicsTest extends TestCase {
 	 * Effect mechanic: a directly-applied Effect object (positive modification)
 	 * adds its modifier to the targeted ability and records a faithful audit
 	 * entry carrying the effect's identity and the before/after delta.
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-effect-mechanic-applies-its-modifier-and-records-an-audit-entry
 	 *
 	 * @return void
 	 */
@@ -145,6 +149,8 @@ class GameMechanicsTest extends TestCase {
 	 * effects into stat derivation. A skill with no resolvable effects is a
 	 * no-op (its serialised shape contributes nothing).
 	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-skill-mechanic-routes-its-linked-effects
+	 *
 	 * @return void
 	 */
 	public function testSkillMechanicRoutesItsEffects(): void {
@@ -176,6 +182,8 @@ class GameMechanicsTest extends TestCase {
 	 * Item mechanic: an Item object's effects apply to a character that carries
 	 * the item, independently of the skill route.
 	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-item-mechanic-applies-worn-effects
+	 *
 	 * @return void
 	 */
 	public function testItemMechanicAppliesWornEffects(): void {
@@ -199,6 +207,8 @@ class GameMechanicsTest extends TestCase {
 	/**
 	 * Condition mechanic: a Condition object applies a negative modification,
 	 * subtracting from the targeted ability — the canonical debuff path.
+	 *
+	 * @spec openspec/specs/game-mechanics/spec.md#scenario-condition-mechanic-applies-a-negative-modifier
 	 *
 	 * @return void
 	 */
