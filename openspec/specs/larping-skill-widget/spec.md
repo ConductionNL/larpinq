@@ -143,6 +143,7 @@ The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@co
 @e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the placement is manifest data, so the test reads the layout cell and the widget declaration; the browser adds nothing the manifest does not say.
 
 #### Scenario: Widget placed in dashboard grid layout
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js::"has one layout cell at the default grid position, full width" and "is declared on exactly one page" (vitest: cell id 7 at gridX 0, gridY 6, 12 wide and 5 high, on the one page that declares skill-usage)
 - **GIVEN** the dashboard page's manifest layout lists a cell for the widget `skill-usage`
 - **WHEN** the skill usage chart renders
 - **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }` by default (layout cell id 7), full width

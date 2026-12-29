@@ -46,6 +46,7 @@ describe('skill usage chart placement (larping-skill-widget)', () => {
 		const cells = config.layout.filter((cell) => cell.widgetId === 'skill-usage')
 		expect(cells).toHaveLength(1)
 		expect(cells[0]).toMatchObject({
+			id: 7,
 			gridX: 0,
 			gridY: 6,
 			gridWidth: 12,
