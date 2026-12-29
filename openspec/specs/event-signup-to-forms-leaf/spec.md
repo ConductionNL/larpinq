@@ -13,6 +13,7 @@ behaviour and is checked live.
 The Event detail page MUST surface the OpenRegister forms integration leaf to collect player sign-ups. The leaf MUST be obtained through the OR integration registry (ADR-019) and Larpinq MUST NOT build a bespoke sign-up form or submission store (ADR-022). The host is `src/views/ObjectDetail.vue` for the `event` object type.
 
 #### Scenario: Sign-up form renders on an event
+@e2e exclude covered by tests/vitest/leafWidgetsWiring.spec.js::'is an integration widget for that leaf, placed on the page' and 'is linked from the schema through the register' (vitest, the forms case: the manifest and register wiring; rendering the leaf, and leaving out a leaf that is not registered, is the library's CnDetailPage)
 
 - GIVEN an event "Summer LARP 2025" open for sign-up
 - AND the OpenRegister integration registry exposes the forms leaf
@@ -25,6 +26,7 @@ The Event detail page MUST surface the OpenRegister forms integration leaf to co
 The sign-up form definition and its submissions MUST be owned by the OpenRegister forms abstraction via the leaf, and Larpinq MUST NOT persist a parallel submission store.
 
 #### Scenario: A sign-up submission is stored by the forms leaf
+@e2e exclude covered by tests/vitest/leafWidgetsWiring.spec.js::'creates no app-local table that a submission could be written to' (vitest)
 
 - GIVEN the forms leaf sign-up form for event "Summer LARP 2025"
 - WHEN a player submits the form
