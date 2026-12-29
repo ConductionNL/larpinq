@@ -17,9 +17,9 @@
  *
  * The "Past bij" filter runs on the active world the preferences API stores.
  *
- * Still `test.fixme`: a partly refused install (a federated install is applied
+ * Not tested here: a partly refused install. A federated install is applied
  * whole or refused whole by the owning type, so there is no partial report to
- * show yet).
+ * assert; the scenario carries a reasoned `@e2e exclude` in its spec.
  *
  * @spec openspec/specs/admin-configuration-store/spec.md
  */
@@ -46,9 +46,6 @@ const OR_TRUST = '/index.php/apps/openregister/api/federated-config/trust'
 const OR_APP_CONFIG =
 	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister'
 const API_BASE_KEY = 'federated_config_api_base'
-const PARTIAL_BUNDLE =
-	process.env.STORE_PARTIAL_BUNDLE ?? 'Vaardigheden met een geweigerd schema'
-const REFUSED_SCHEMA = process.env.STORE_REFUSED_SCHEMA ?? 'refused_schema'
 const WORLDS = { south: `${RUN} De Zuiderlanden`, coast: `${RUN} Nevelkust` }
 
 const sem = { username: `${RUN}-sem`, password: `Sem-${RUN}-pw!1` }
@@ -325,41 +322,6 @@ test.describe('admin-configuration-store', () => {
 			)
 			expect(((await installed.json())?.results ?? []).length).toBe(28)
 		})
-	})
-
-	/**
-	 * @e2e admin-configuration-store::part-of-a-bundle-is-refused
-	 */
-	test.fixme('a partly refused install keeps the skills and names the refused part', async ({
-		page,
-	}) => {
-		await page.goto(`${BASE}/store`, { waitUntil: 'domcontentloaded' })
-		const card = page
-			.getByTestId('store-results')
-			.locator('li')
-			.filter({ hasText: PARTIAL_BUNDLE })
-			.first()
-		await card.getByRole('button', { name: /^Install/ }).click()
-		await page.getByRole('combobox', { name: /world/i }).click()
-		await page.getByRole('option', { name: WORLDS.south }).click()
-		await page
-			.getByRole('button', { name: /^Install/ })
-			.last()
-			.click()
-		await expect(
-			page.getByText(
-				/Some parts were not installed|Sommige onderdelen zijn niet geïnstalleerd/,
-			),
-		).toContainText(REFUSED_SCHEMA, { timeout: 60_000 })
-
-		const installed = await admin.get(
-			`${OR_OBJECTS_API}/larpinq/skill?setting=${worldIds.south}&_limit=500`,
-			{ headers: OCS },
-		)
-		expect(
-			((await installed.json())?.results ?? []).length,
-			'the skills are installed',
-		).toBeGreaterThan(0)
 	})
 
 	/**

@@ -95,8 +95,7 @@ Administrators MUST be able to configure each of the 9 object types to use eithe
 - AND their values MUST be cleared
 - WHEN they click "Save All"
 - THEN `character_source` MUST be set to "internal"
-- AND `character_register` MUST be set to ""
-- AND `character_schema` MUST be set to ""
+- AND the request MUST carry no `character_register` or `character_schema` key (settings-management-ui REQ-003: register and schema go along only for OpenRegister)
 
 #### Scenario: Save all configuration at once
 
@@ -174,12 +173,16 @@ stored as "" and the settings page reads it as "internal" (SET-033).
 
 #### Scenario: Default configuration on fresh install
 
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsEmptyStringsAsDefaults (phpunit)
+
 - GIVEN Larpinq is freshly installed
 - WHEN the settings API is queried via GET /api/settings
 - THEN every `{type}_source`, `{type}_register` and `{type}_schema` value MUST be ""
 - AND the settings page MUST show an unset source as "internal"
 
 #### Scenario: Configuration persistence across restarts
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testASavedConfigurationSurvivesANewServiceInstance (phpunit)
 
 - GIVEN an administrator has configured Character for OpenRegister
 - WHEN the Nextcloud server restarts
@@ -208,6 +211,7 @@ The system MUST expose REST endpoints for reading and updating settings.
 | SET-043 | The `configuration` object MUST contain the CONFIG_KEYS values (register, per-type schemas) | MUST | Implemented |
 
 #### Scenario: GET settings returns full state
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php (phpunit: `testIndexReturnsConfigurationForAdmin` the admin gets `configuration`, `testIndexIncludesAllObjectTypes` the object types); the spec's 10 types differ from the code's 9 (`SettingsController::OBJECT_TYPES`)
 
 - GIVEN OpenRegister is installed and Character is configured for OpenRegister
 - WHEN an admin calls GET /api/settings
@@ -218,12 +222,16 @@ The system MUST expose REST endpoints for reading and updating settings.
 
 #### Scenario: POST settings updates configuration
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testCreateCallsUpdateSettingsAndReturnsSuccess (phpunit)
+
 - GIVEN the current configuration has Character using internal storage
 - WHEN an admin POSTs `{"character_schema": "schema-uuid-123"}`
 - THEN `character_schema` MUST be updated in IAppConfig
 - AND the response MUST contain the updated configuration
 
 #### Scenario: POST settings with unknown keys
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testUpdateSettingsOnlyUpdatesKnownKeys (phpunit) and tests/unit/Service/SettingsServiceTest.php::testAnUnknownKeyIsNeverStoredAndAKnownKeyIs (phpunit)
 
 - GIVEN an admin POSTs `{"malicious_key": "evil", "character_schema": "valid-id"}`
 - WHEN `updateSettings()` processes the request
@@ -246,6 +254,7 @@ Both settings endpoints MUST be restricted to admin users.
 | SET-053 | `SettingsController.reimport()` (POST /api/settings/reimport) MUST be admin-only and trigger forced re-import of configuration from JSON | MUST | Implemented |
 
 #### Scenario: Non-admin user attempts to read settings
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testIndexReturnsJsonResponseWithExpectedKeys (phpunit: a non-admin gets no `configuration` and no registers, and the service is never read); the spec's 403 differs from the code, which answers 200 without the configuration
 
 - GIVEN a regular user (not in admin group)
 - WHEN they call GET /api/settings
@@ -254,6 +263,8 @@ Both settings endpoints MUST be restricted to admin users.
 
 #### Scenario: Admin user triggers re-import
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerServicesTest.php::testAReimportReportsWhatItImported (phpunit)
+
 - GIVEN the admin clicks the re-import button
 - WHEN POST /api/settings/reimport is called
 - THEN `SettingsService.loadSettings(force: true)` MUST be invoked
@@ -261,6 +272,8 @@ Both settings endpoints MUST be restricted to admin users.
 - AND the configuration MUST be refreshed from the JSON file
 
 #### Scenario: CSRF token not required
+
+@e2e exclude covered by tests/unit/Controller/SettingsControllerCsrfPostureTest.php::testTheParserAndTheClassUnderTestAreReal (phpunit)
 
 - GIVEN an API client calls GET /api/settings without a CSRF token
 - WHEN the request reaches the controller
@@ -284,6 +297,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: First-time configuration import
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testLoadingRecordsTheRegisterAndKnownSchemas (phpunit)
+
 - GIVEN Larpinq is freshly installed with OpenRegister available
 - AND no register or schema configuration exists
 - WHEN `loadSettings()` is triggered (e.g., via the re-import button)
@@ -293,6 +308,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: Force re-import overwriting existing configuration
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testReloadingForcesWithTheFragmentSignature (phpunit)
+
 - GIVEN configuration already exists from a previous import
 - WHEN `loadSettings(force: true)` is called
 - THEN the existing configuration MUST be overwritten
@@ -300,6 +317,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 - AND the response MUST include counts of registers and schemas created
 
 #### Scenario: Import fails when OpenRegister unavailable
+
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testWithoutOpenRegisterNothingIsImported (phpunit)
 
 - GIVEN OpenRegister is not installed
 - WHEN `loadSettings()` is triggered
@@ -320,9 +339,11 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 | SET-071 | The mapper MUST be obtained from OpenRegister's ObjectService using the configured register and schema | MUST | Implemented |
 | SET-072 | An exception MUST be thrown if register is not configured for the requested type | MUST | Implemented |
 | SET-073 | An exception MUST be thrown if schema is not configured for the requested type | MUST | Implemented |
-| SET-074 | The OpenRegister ObjectService MUST be cached after first retrieval | MUST | Implemented |
+| SET-074 | The OpenRegister ObjectService MUST be resolved from the container on every call and MUST NOT be cached | MUST | Implemented |
 
 #### Scenario: Mapper dispatch for configured type
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
 
 - GIVEN `character_register` is set to "reg-123" and `character_schema` is set to "sch-456"
 - WHEN `RegisterObjectFetcher.getMapper('character')` is called
@@ -332,15 +353,19 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 #### Scenario: Mapper dispatch for unconfigured type
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testAnUnconfiguredAbilityNamesItsTypeInTheRefusal (phpunit)
+
 - GIVEN `ability_register` is empty in IAppConfig
 - WHEN `RegisterObjectFetcher.getMapper('ability')` is called
 - THEN it MUST throw an Exception with message "Register not configured for ability"
 
-#### Scenario: OpenRegister service caching
+#### Scenario: OpenRegister service is resolved fresh on every call
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheObjectServiceIsResolvedAfreshOnEveryCall (phpunit)
 
 - GIVEN the first call to `getOpenRegisterService()` succeeds
 - WHEN a second call is made
-- THEN the cached instance MUST be returned without resolving from DI again
+- THEN the ObjectService MUST be resolved from DI again, never cached, because OpenRegister's ObjectService keeps the current register and schema between `getMapper()` calls and a cached instance leaks one object type's state into the next
 
 ---
 

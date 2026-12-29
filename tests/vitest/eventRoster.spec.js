@@ -41,6 +41,7 @@ afterEach(() => {
 })
 
 describe('on site now', () => {
+	// @spec openspec/specs/event-checkin-roster/spec.md#scenario-the-count-follows-check-outs
 	it('counts 38 of 40 checked in when 2 checked out', () => {
 		const rows = [
 			...Array.from({ length: 38 }, (_, i) => ({
@@ -68,6 +69,7 @@ describe('on site now', () => {
 })
 
 describe('checked out row text', () => {
+	// @spec openspec/specs/event-checkin-roster/spec.md#scenario-a-player-leaves-on-saturday-night
 	it('reads "Checked out" with the weekday and time in the locale', () => {
 		vi.spyOn(Date.prototype, 'toLocaleDateString').mockReturnValue('za')
 		vi.spyOn(Date.prototype, 'toLocaleTimeString').mockReturnValue('22:10')

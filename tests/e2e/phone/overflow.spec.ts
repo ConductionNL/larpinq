@@ -130,11 +130,29 @@ test.beforeAll(async () => {
 		capacity: 5,
 		approvalRequired: false,
 	})
+	// Two abilities reached through a skill, so the Stats tab has rows to stack.
+	const strength = await make('ability', {
+		name: fixtureName('Strength'),
+		base: 10,
+	})
+	const wits = await make('ability', { name: fixtureName('Wits'), base: 8 })
+	const effect = await make('effect', {
+		name: fixtureName('Steady'),
+		modifier: 1,
+		modification: 'positive',
+		cumulative: 'cumulative',
+		abilities: [strength, wits],
+	})
+	const skill = await make('skill', {
+		name: fixtureName('Wayfinding'),
+		effects: [effect],
+	})
 	ids.mirela = await make('character', {
 		name: fixtureName('Mirela the Wanderer'),
 		ocName: player,
 		status: 'active',
 		events: [ids.event],
+		skills: [skill],
 	})
 	// An accepted registration puts Mirela on the Check-in roster.
 	const res = await api.post(`${OR_BASE}/larpinq/larping_registration`, {
@@ -190,10 +208,14 @@ test.describe('Event-day pages at phone width (REQ-APF-001)', () => {
 		})
 	}
 
+	// @e2e phone-friendly-pages::a-player-checks-her-sheet-between-scenes
 	test('the character page with its Stats tab does not scroll sideways', async ({
 		page,
 	}) => {
 		knownUpstream(UPSTREAM.sidebarTabs)
+		expect(page.viewportSize()!.width, 'the phone project is 360 wide').toBe(
+			360,
+		)
 		await page.goto(`${BASE}/characters/${ids.mirela}`)
 		await settle(page)
 		await expectNoSidewaysScroll(page, 'character-detail')
@@ -206,6 +228,29 @@ test.describe('Event-day pages at phone width (REQ-APF-001)', () => {
 			timeout: 30_000,
 		})
 		await expectNoSidewaysScroll(page, 'character-stats')
+
+		// Her abilities read as stacked rows: every row sits inside the phone
+		// screen and each starts below the one before it.
+		const stacked = await sheet
+			.locator('.character-stat-sheet__list > li')
+			.evaluateAll((items) =>
+				items.map((item) => {
+					const box = item.getBoundingClientRect()
+					return { top: box.top, right: box.right }
+				}),
+			)
+		expect(
+			stacked.length,
+			'the seeded character shows at least two ability rows',
+		).toBeGreaterThanOrEqual(2)
+		for (let index = 0; index < stacked.length; index++) {
+			expect(stacked[index].right).toBeLessThanOrEqual(
+				page.viewportSize()!.width,
+			)
+			if (index > 0) {
+				expect(stacked[index].top).toBeGreaterThan(stacked[index - 1].top)
+			}
+		}
 	})
 })
 

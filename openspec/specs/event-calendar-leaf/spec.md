@@ -2,6 +2,11 @@
 
 ## Purpose
 TBD - created by archiving change event-calendar-leaf. Update Purpose after archive.
+
+The leaf link on the event schema and its widget on the event detail page are pinned by
+`tests/unit/Settings/EventLeafHostingTest.php`. What the leaf renders for a given event is the OpenRegister leaf's own
+behaviour and is checked live.
+
 ## Requirements
 ### Requirement: Event detail page MUST host the OR calendar leaf
 

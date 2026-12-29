@@ -52,6 +52,8 @@ class CharacterVisibilityRulesTest extends TestCase {
 	 * A player reads their own and approved characters; writes only their own.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-player-cannot-edit-someone-elses-sheet
 	 */
 	public function testRowRulesLetAPlayerReadOwnAndApprovedAndWriteOnlyOwn(): void {
 		$auth = $this->character()['authorization'];
@@ -79,6 +81,8 @@ class CharacterVisibilityRulesTest extends TestCase {
 	 * Private notes are game master only, for read and write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-a-secret-stays-secret-on-the-players-own-sheet
 	 */
 	public function testPrivateNotesAreGameMasterOnly(): void {
 		$props = $this->character()['properties'];

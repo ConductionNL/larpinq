@@ -120,6 +120,8 @@ class SettingsLoadServiceTest extends TestCase {
 	/**
 	 * A load imports the prepared file under the app version, without forcing.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-import-runs-on-boot-when-openregister-is-present
+	 *
 	 * @return void
 	 */
 	public function testALoadImportsThePreparedFileWithoutForcing(): void {
@@ -170,6 +172,8 @@ class SettingsLoadServiceTest extends TestCase {
 
 	/**
 	 * The register id and each known schema id are recorded per object type.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-imported-ids-are-mapped-and-persisted
 	 *
 	 * @return void
 	 */

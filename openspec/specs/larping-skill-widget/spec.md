@@ -137,14 +137,16 @@ Skill popularity counts MUST be extracted from the GraphQL faceting response, wh
 ### Requirement: The widget MUST integrate with the CnDashboardPage layout system
 The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@conduction/nextcloud-vue`, using the grid-based layout system with configurable widget positions.
 
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the placement is manifest data, so the test reads the layout cell and the widget declaration; the browser adds nothing the manifest does not say.
+
 #### Scenario: Widget placed in dashboard grid layout
-- **GIVEN** the DashboardIndex component defines a `DEFAULT_LAYOUT` array
+- **GIVEN** the dashboard page's manifest layout lists a cell for the widget `skill-usage`
 - **WHEN** the skill usage chart renders
-- **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 6, gridHeight: 5 }` by default (widget ID 7)
-- **AND** it MUST be rendered via the `#widget-skill-usage` scoped slot
-- **AND** the widget definition MUST have `id: 'skill-usage'` in the `widgetDefs` array
+- **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }` by default (layout cell id 7), full width
+- **AND** the widget definition MUST have `id: 'skill-usage'` in the page's `widgets` array, declared on one page only
 
 #### Scenario: Widget layout is user-customizable
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the drag and resize itself is the dashboard component's job in nextcloud-vue; the test pins what Larpinq owns, a dashboard page whose skill usage cell is unlocked and sized in whole grid units, and does not assert the re-render at the new size.
 - **GIVEN** the CnDashboardPage emits a `layout-change` event when the user drags/resizes widgets
 - **WHEN** the user repositions or resizes the Skill Usage widget
 - **THEN** the `onLayoutChange` handler MUST update `dashboardLayout` with the new positions
@@ -412,8 +414,8 @@ Dashboard widgets MUST adapt their layout and content to work on screens from 36
 #### Scenario: Widget on desktop viewport (1024px-1800px)
 - **GIVEN** the viewport width is 1440px
 - **WHEN** the dashboard renders
-- **THEN** the CnDashboardPage grid MUST display widgets according to the `DEFAULT_LAYOUT` grid positions
-- **AND** the skill usage chart MUST occupy half the grid width (gridWidth: 6 of 12 columns)
+- **THEN** the CnDashboardPage grid MUST display widgets according to the manifest layout cells
+- **AND** the skill usage chart MUST occupy the full grid width (gridWidth: 12 of 12 columns)
 
 #### Scenario: Widget on ultrawide viewport (above 1800px)
 - **GIVEN** the viewport width is 2560px
@@ -489,10 +491,11 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 - **AND** the SkillUsageChart component MUST NOT mount (saving the GraphQL query)
 
 #### Scenario: User restores default layout
+@e2e exclude the default is the manifest layout, covered by tests/vitest/skillUsageLayout.spec.js (vitest): each declared widget has one cell, and the skill usage cell is at gridX 0, gridY 6, gridWidth 12; the drag and reset interaction belongs to nextcloud-vue's CnDashboardPage.
 - **GIVEN** the user has customized their dashboard layout
 - **WHEN** the user resets to the default layout
-- **THEN** the `DEFAULT_LAYOUT` array MUST be restored with all 7 widgets
-- **AND** the skill usage widget MUST appear at position `{ gridX: 0, gridY: 6, gridWidth: 6, gridHeight: 5 }`
+- **THEN** the manifest layout MUST be restored with every declared widget (8 today)
+- **AND** the skill usage widget MUST appear at position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }`
 
 ## Nextcloud Integration Analysis
 
