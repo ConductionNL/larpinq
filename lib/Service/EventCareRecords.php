@@ -27,6 +27,7 @@ namespace OCA\Larpinq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Larpinq\Kernel\Contracts\EventCareRecordsInterface;
+use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -211,7 +212,7 @@ class EventCareRecords implements EventCareRecordsInterface {
 		try {
 			return $this->fetcher->getObjectsWithAppAuthority(
 				objectType: 'registration',
-				filters: ['player' => $playerId, 'status' => RegistrationService::ACCEPTED],
+				filters: ['player' => $playerId, 'status' => RegistrationServiceInterface::ACCEPTED],
 				limit: self::MAX_REGISTRATIONS
 			);
 		} catch (Throwable $e) {
