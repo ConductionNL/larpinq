@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-widget-placed-in-dashboard-grid-layout
  * @spec openspec/specs/larping-skill-widget/spec.md#scenario-user-restores-default-layout
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-widget-layout-is-user-customizable
  */
 
 import fs from 'fs'
@@ -88,5 +89,34 @@ describe('the default dashboard layout (larping-skill-widget)', () => {
 		const [config] = pagesWithSkillUsage()
 		expect(config.layout.map((cell) => cell.widgetId)).toContain('skill-usage')
 		expect(config.layout.length).toBeGreaterThanOrEqual(7)
+	})
+})
+
+describe('a user can move and resize the skill usage chart (larping-skill-widget)', () => {
+	it('sits on a dashboard page, the page type that emits layout-change', () => {
+		const page = (manifest.pages || []).find((candidate) =>
+			(candidate.config?.widgets || []).some(
+				(widget) => widget.id === 'skill-usage',
+			),
+		)
+		expect(page.type).toBe('dashboard')
+	})
+
+	it('has a cell that is not locked or fixed, so dragging and resizing may change it', () => {
+		const [config] = pagesWithSkillUsage()
+		const cell = config.layout.find((entry) => entry.widgetId === 'skill-usage')
+		for (const flag of ['locked', 'static', 'noMove', 'noResize']) {
+			expect(cell[flag]).toBeFalsy()
+		}
+	})
+
+	it('describes the cell in whole grid units a saved layout can replace', () => {
+		const [config] = pagesWithSkillUsage()
+		const cell = config.layout.find((entry) => entry.widgetId === 'skill-usage')
+		for (const key of ['gridX', 'gridY', 'gridWidth', 'gridHeight']) {
+			expect(Number.isInteger(cell[key])).toBe(true)
+		}
+		expect(cell.gridWidth).toBeGreaterThan(0)
+		expect(cell.gridHeight).toBeGreaterThan(0)
 	})
 })

@@ -146,6 +146,7 @@ The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@co
 - **AND** the widget definition MUST have `id: 'skill-usage'` in the page's `widgets` array, declared on one page only
 
 #### Scenario: Widget layout is user-customizable
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the drag and resize itself is the dashboard component's job in nextcloud-vue; the test pins what Larpinq owns, a dashboard page whose skill usage cell is unlocked and sized in whole grid units, and does not assert the re-render at the new size.
 - **GIVEN** the CnDashboardPage emits a `layout-change` event when the user drags/resizes widgets
 - **WHEN** the user repositions or resizes the Skill Usage widget
 - **THEN** the `onLayoutChange` handler MUST update `dashboardLayout` with the new positions
