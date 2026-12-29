@@ -154,4 +154,27 @@ class ConfigFileLoaderServiceTest extends TestCase {
 		self::assertSame(expected: 'local', actual: $result['x-openregister']['sourceType']);
 		self::assertSame(expected: 'value', actual: $result['x-openregister']['otherKey']);
 	}
+
+	/**
+	 * The shipped register file parses, and preparing it marks its source type local.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
+	 *
+	 * @return void
+	 */
+	public function testTheShippedFileLoadsAndGetsItsSourceType(): void {
+		$this->appManager->method('getAppPath')->with('larpinq')->willReturn(dirname(__DIR__, 3));
+
+		$loaded = $this->service->loadConfigurationFile();
+
+		self::assertSame(expected: '3.0.0', actual: $loaded['openapi']);
+		self::assertSame(expected: 'larpinq', actual: $loaded['x-openregister']['app']);
+		self::assertArrayHasKey(key: 'character', array: $loaded['components']['schemas']);
+		self::assertArrayNotHasKey(key: 'sourceType', array: $loaded['x-openregister']);
+
+		$prepared = $this->service->ensureSourceType($loaded);
+
+		self::assertSame(expected: 'local', actual: $prepared['x-openregister']['sourceType']);
+		self::assertSame(expected: $loaded['components'], actual: $prepared['components']);
+	}
 }
