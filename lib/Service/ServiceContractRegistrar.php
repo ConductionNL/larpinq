@@ -24,34 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
-use OCA\Larpinq\Kernel\Contracts\CharacterConnectionGuardInterface;
-use OCA\Larpinq\Kernel\Contracts\CharacterStatSheetInterface;
-use OCA\Larpinq\Kernel\Contracts\CheckinByCodeInterface;
-use OCA\Larpinq\Kernel\Contracts\CustomFieldGuardInterface;
-use OCA\Larpinq\Kernel\Contracts\DemoDataServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\DocuDeskPdfRendererInterface;
-use OCA\Larpinq\Kernel\Contracts\EventCareRecordsInterface;
-use OCA\Larpinq\Kernel\Contracts\EventFeedbackServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\IdListNormaliserInterface;
-use OCA\Larpinq\Kernel\Contracts\PaymentFollowUpInterface;
-use OCA\Larpinq\Kernel\Contracts\PaymentLeafInterface;
-use OCA\Larpinq\Kernel\Contracts\PlayerAttendanceServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Larpinq\Kernel\Contracts\PurchaseServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\RegisterObjectFetcherInterface;
-use OCA\Larpinq\Kernel\Contracts\RegistrationChangeServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\RegistrationPaymentServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\RegistrationSettlementInterface;
-use OCA\Larpinq\Kernel\Contracts\RegistrationWriteCheckInterface;
-use OCA\Larpinq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\SignupFormBindingInterface;
-use OCA\Larpinq\Kernel\Contracts\SkillRequirementServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\TicketChoiceServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\TransferOffersInterface;
-use OCA\Larpinq\Kernel\Contracts\UniqueHolderConflictFinderInterface;
-use OCA\Larpinq\Kernel\Contracts\WorldCopyServiceInterface;
-use OCA\Larpinq\Kernel\Contracts\XpAwardBatchServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -66,46 +42,36 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://larpingapp.com
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- *
  * @spec exclude Structural contract wiring, no functional requirement.
  */
 final class ServiceContractRegistrar {
 
 	/**
-	 * Contract interface to implementation, registered as service aliases.
+	 * Contracts that the shared Kernel services implement. Each feature component
+	 * keeps its own list (see FEATURE_ALIASES), so this class does not know the
+	 * feature services one by one.
 	 *
 	 * @var array<class-string, class-string>
 	 */
-	private const ALIASES = [
-		CharacterConnectionGuardInterface::class => CharacterConnectionGuard::class,
-		CharacterStatSheetInterface::class => CharacterStatSheet::class,
-		CheckinByCodeInterface::class => CheckinByCode::class,
-		CustomFieldGuardInterface::class => CustomFieldGuard::class,
-		DemoDataServiceInterface::class => DemoDataService::class,
+	private const KERNEL_ALIASES = [
 		DocuDeskPdfRendererInterface::class => DocuDeskPdfRenderer::class,
-		EventCareRecordsInterface::class => EventCareRecords::class,
-		EventFeedbackServiceInterface::class => EventFeedbackService::class,
 		IdListNormaliserInterface::class => IdListNormaliser::class,
-		PaymentFollowUpInterface::class => PaymentFollowUp::class,
-		PaymentLeafInterface::class => PaymentLeaf::class,
-		PlayerAttendanceServiceInterface::class => PlayerAttendanceService::class,
 		PortalAssertionVerifierInterface::class => PortalAssertionVerifier::class,
-		PurchaseServiceInterface::class => PurchaseService::class,
 		RegisterObjectFetcherInterface::class => RegisterObjectFetcher::class,
-		RegistrationChangeServiceInterface::class => RegistrationChangeService::class,
-		RegistrationPaymentServiceInterface::class => RegistrationPaymentService::class,
-		RegistrationServiceInterface::class => RegistrationService::class,
-		RegistrationSettlementInterface::class => RegistrationSettlement::class,
-		RegistrationWriteCheckInterface::class => RegistrationWriteCheck::class,
-		SettingsServiceInterface::class => SettingsService::class,
-		SignupFormBindingInterface::class => SignupFormBinding::class,
-		SkillRequirementServiceInterface::class => SkillRequirementService::class,
-		TicketChoiceServiceInterface::class => TicketChoiceService::class,
-		TransferOffersInterface::class => TransferOffers::class,
-		UniqueHolderConflictFinderInterface::class => UniqueHolderConflictFinder::class,
-		WorldCopyServiceInterface::class => WorldCopyService::class,
-		XpAwardBatchServiceInterface::class => XpAwardBatchService::class,
+	];
+
+	/**
+	 * The contract lists of the feature components.
+	 *
+	 * @var list<array<class-string, class-string>>
+	 */
+	private const FEATURE_ALIASES = [
+		CastingServiceContracts::ALIASES,
+		CharacterServiceContracts::ALIASES,
+		EventServiceContracts::ALIASES,
+		RegistrationServiceContracts::ALIASES,
+		WorldServiceContracts::ALIASES,
+		XpServiceContracts::ALIASES,
 	];
 
 	/**
@@ -118,7 +84,8 @@ final class ServiceContractRegistrar {
 	 * @spec exclude Structural contract wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
-		foreach (self::ALIASES as $interface => $implementation) {
+		$aliases = array_merge(self::KERNEL_ALIASES, ...self::FEATURE_ALIASES);
+		foreach ($aliases as $interface => $implementation) {
 			$context->registerServiceAlias($interface, $implementation);
 		}
 	}//end register()
