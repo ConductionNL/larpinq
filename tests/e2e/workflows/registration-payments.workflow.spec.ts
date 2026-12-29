@@ -156,7 +156,8 @@ test.describe.serial('payment of an accepted registration', () => {
 		expect(row.paymentState ?? null).toBeNull()
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#anna-gets-her-payment-link
+	// The link on My registrations is not checked, so Anna gets her payment
+	// link stays excluded.
 	test('accepting asks shillinq for the payment, or leaves it to request', async () => {
 		await patchRegistration(ids.annas, { status: 'accepted' })
 
@@ -222,7 +223,8 @@ test.describe.serial('payment of an accepted registration', () => {
 			.toBe('paid')
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#anna-forgot-to-pay
+	// Writes the daily job's reminder moment itself, so Anna forgot to pay
+	// stays excluded.
 	test('the reminder moment notifies the player', async () => {
 		ids.reminded = await make('larping_registration', {
 			event: ids.event,
@@ -260,7 +262,8 @@ test.describe.serial('payment of an accepted registration', () => {
 		}
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#the-place-goes-to-pieter
+	// Writes the daily job's cancellation itself, so The place goes to Pieter
+	// stays excluded.
 	test('an unpaid registration that expires gives its place to the waiting list', async () => {
 		const first = await make('larping_registration', {
 			event: ids.fullEvent,

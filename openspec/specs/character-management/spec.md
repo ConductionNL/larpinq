@@ -266,6 +266,8 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 
 #### Scenario: Calculate stats for character with single skill
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateCharacterAppliesPositiveSkillEffect (phpunit)
+
 - GIVEN ability "Strength" with base 10
 - AND effect "Strong Arm" with modifier 5, modification "positive", targeting Strength
 - AND skill "Warrior Training" containing effect "Strong Arm"
@@ -276,6 +278,8 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 
 #### Scenario: Calculate stats with multiple effect sources
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder (phpunit)
+
 - GIVEN ability "HP" with base 20
 - AND skill effect "+5 HP", item effect "+3 HP", condition effect "-2 HP", event effect "+1 HP"
 - AND character "Tank" has all four entity types assigned
@@ -284,6 +288,8 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 - AND the HP audit trail MUST contain 4 entries in order: skill, item, condition, event
 
 #### Scenario: Effect targeting multiple abilities
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testAnEffectTargetingTwoAbilitiesRaisesBothAndAuditsEach (phpunit)
 
 - GIVEN abilities "Arcane Mana" (base 0) and "Spiritual Mana" (base 0)
 - AND effect "Universal Boost" with modifier 3, modification "positive", targeting both abilities
@@ -294,6 +300,7 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 - AND both abilities MUST have audit entries for "Universal Boost"
 
 #### Scenario: Effect with legacy stat_id field
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithOnlyAStatIdRaisesThatAbility (phpunit: the ability named only by stat_id rises by the modifier and its audit records the effect with the old and new value)
 
 - GIVEN ability "Dexterity" with base 10
 - AND effect "Quick Fingers" with modifier 2, modification "positive", stat_id pointing to Dexterity (no abilities[] array)
@@ -302,6 +309,8 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 - AND the audit trail MUST record the modification
 
 #### Scenario: Graceful handling of missing references
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testAMissingSkillIsSkippedAndTheValidOneStillApplies (phpunit)
 
 - GIVEN character "Broken" has skills ["valid-uuid", "nonexistent-uuid"]
 - WHEN `calculateCharacter()` is called
@@ -326,6 +335,8 @@ The system MUST support batch recalculation of stats for all characters.
 
 #### Scenario: Batch recalculate all characters
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateAllCharacters (phpunit)
+
 - GIVEN 5 characters exist with various skill/item/condition/event associations
 - WHEN `calculateAllCharacters()` is called programmatically
 - THEN all 5 characters MUST be retrieved
@@ -334,11 +345,15 @@ The system MUST support batch recalculation of stats for all characters.
 
 #### Scenario: Batch recalculate with no characters
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testCalculateAllCharactersWithNoCharactersReturnsAnEmptyArray (phpunit)
+
 - GIVEN no characters exist in the system
 - WHEN `calculateAllCharacters()` is called
 - THEN the method MUST return an empty array
 
 #### Scenario: Entity preloading for batch calculation
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testEveryEntityTypeIsLoadedOnceAndReusedForTheNextCharacter (phpunit)
 
 - GIVEN the CharacterService is constructed
 - WHEN `loadAllEntities()` runs in the constructor
@@ -419,6 +434,8 @@ The character entity MUST support dual storage modes, with the full data model o
 - AND a database exception MUST be thrown
 
 #### Scenario: Stat engine works with any storage backend
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testEffectsOfAllFourEntityTypesAddUpAndAreAuditedInOrder (phpunit)
 
 - GIVEN a character data array with keys: skills, items, conditions, events
 - WHEN `calculateCharacter()` is called with this array
@@ -638,6 +655,8 @@ MUST equal the XP budget value the skill requirement check uses.
 
 #### Scenario: A game master checks XP before a purchase
 
+@e2e exclude covered by tests/unit/Controller/CharacterStatsControllerTest.php::testXpMatchesTheBudgetCheck (phpunit)
+
 - GIVEN "Mirela the Wanderer" received two XP awards of 20 and bought "Swordsmanship" for 10 XP
 - WHEN a game master opens her Stats tab
 - THEN it shows 40 earned, 10 spent and 30 left
@@ -648,6 +667,8 @@ MUST equal the XP budget value the skill requirement check uses.
 character through OpenRegister, and SHALL answer 404 otherwise.
 
 #### Scenario: Someone without access asks for stats
+
+@e2e exclude covered by tests/unit/Controller/CharacterStatsControllerTest.php::testAnUnreadableCharacterIsNotFound (phpunit)
 
 - GIVEN a user who cannot read character "Sir Bertram"
 - WHEN the user calls `GET /api/characters/<uuid>/stats` for "Sir Bertram"

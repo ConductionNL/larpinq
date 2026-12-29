@@ -242,9 +242,8 @@ test.describe('registration-cancel-transfer-refund pages', () => {
 		expect((await registration(ids.jorisReg)).status).toBe('accepted')
 	})
 
-	/**
-	 * @e2e openspec/specs/event-registration/spec.md#sanne-hands-her-place-to-pieter
-	 */
+	// Proves the hand-over, not that Pieter is asked to pick his character,
+	// so Sanne hands her place to Pieter stays excluded.
 	test('Sanne offers her place and Pieter accepts it', async ({ browser }) => {
 		const asSanne = await pageAs(browser, sanne)
 		try {

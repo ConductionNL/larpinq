@@ -25,6 +25,7 @@ Capability rows: `ins-roster-report`, `ins-progression-report`, `ins-content-rep
 The app MUST provide a `Reports` page at route `/reports`, reached from the `Reports` entry in the navigation's settings section. The page MUST show one card per report with a label, a one-line description and an icon, grouped under the categories "Characters" (character roster, progression) and "The world" (world content). Choosing a card MUST open that report's page.
 
 #### Scenario: A game master opens the reports list
+@e2e exclude covered by tests/vitest/reportsLandingPage.spec.js::'is reached from the Reports entry in the settings section of the navigation' and 'shows the roster and progression cards under Characters and world content under The world' (vitest), which assert the navigation entry, the `/reports` route and the cards under their categories
 
 - WHEN a game master opens the Advanced foldout of the navigation and chooses Reports
 - THEN the page at `/reports` MUST show the cards "Character roster" and "Progression" under "Characters"

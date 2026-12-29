@@ -148,7 +148,7 @@ test.describe.serial('cancel, book for others, money back and hand over', () => 
 		expect((await registration(ids.waiting)).status).toBe('accepted')
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#milas-fee-becomes-credit
+	// Records the credit choice; the request to shillinq is not checked here.
 	test('a paid cancellation records the credit requested', async () => {
 		const res = await admin.patch(
 			`${OR_BASE}/larpinq/larping_registration/${ids.joris}`,
@@ -166,7 +166,6 @@ test.describe.serial('cancel, book for others, money back and hand over', () => 
 		expect(cancelled.settlementRequestedAt).toBeTruthy()
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#sanne-hands-her-place-to-pieter
 	// The accept step needs a second account; TransferOffersTest covers it with the real listeners.
 	test('a hand-over goes only to an account with a player', async () => {
 		const allowed = await admin.get(`${API}/${ids.waiting}/changes`, {

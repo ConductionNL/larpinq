@@ -283,6 +283,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 
 #### Scenario: Remove an event from a character
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testRemovingAnEventTakesItsEffectsOutOfTheStats (phpunit)
+
 - GIVEN character "Aragorn" has event "Summer LARP 2025" assigned
 - WHEN the user removes "Summer LARP 2025" from the character's events
 - AND saves
@@ -290,6 +292,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 - AND stats MUST be recalculated without the event's effects
 
 #### Scenario: Event deletion does not cascade to characters
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testADeletedEventIsSkippedWithoutAnError (phpunit)
 
 - GIVEN event "Summer LARP 2025" is assigned to 3 characters
 - WHEN the event is deleted
@@ -327,6 +331,8 @@ anyone else with 403 before reading any attendance.
 - THEN "Events attended" lists both events, newest first, and the count shows 2
 
 #### Scenario: Karel looks at Anna
+
+@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAnotherPlayerIsRefused (phpunit)
 
 - GIVEN player Karel is not a game master
 - WHEN Karel asks for Anna's history, or for attendance filtered on Anna's characters through the object API

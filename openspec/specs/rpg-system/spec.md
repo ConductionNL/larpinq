@@ -49,6 +49,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Delete an ability referenced by effects
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testAnEffectOnADeletedAbilityIsAppliedFromZeroWithoutAnError (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testAnEffectOnADeletedAbilityDoesNotBreakTheCalculation (phpunit)
+
 - GIVEN ability "Old Stat" is targeted by 2 effects
 - AND those effects are on skills assigned to characters
 - WHEN "Old Stat" is deleted
