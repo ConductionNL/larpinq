@@ -479,7 +479,6 @@ test.describe('game-mechanics', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#create-a-positive-effect-targeting-one-ability
 	test('effects list view renders', async ({ page }) => {
 		await go(page, '/effects')
 		await expect(page.locator('.app-content')).toBeVisible()
