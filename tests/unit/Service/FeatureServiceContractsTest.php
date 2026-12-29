@@ -30,6 +30,8 @@ use OCA\Larpinq\Service\CharacterService;
 use OCA\Larpinq\Service\CharacterServiceContracts;
 use OCA\Larpinq\Service\EventRosterService;
 use OCA\Larpinq\Service\EventServiceContracts;
+use OCA\Larpinq\Service\FeedbackAnswers;
+use OCA\Larpinq\Service\FormsFeedbackAnswers;
 use OCA\Larpinq\Service\RegistrationService;
 use OCA\Larpinq\Service\RegistrationServiceContracts;
 use OCA\Larpinq\Service\WorldServiceContracts;
@@ -116,4 +118,14 @@ final class FeatureServiceContractsTest extends TestCase {
 		$this->assertSame(expected: [EventRosterService::class], actual: EventServiceContracts::MCP_TOOLS);
 		$this->assertSame(expected: [CharacterService::class], actual: CharacterServiceContracts::MCP_TOOLS);
 	}//end testComponentsListTheirMcpToolClasses()
+
+	/**
+	 * The Events component binds its own feedback-answers interface to the Forms reader.
+	 *
+	 * @return void
+	 */
+	public function testEventsBindsItsOwnFeedbackAnswers(): void {
+		$this->assertSame(expected: [FeedbackAnswers::class => FormsFeedbackAnswers::class], actual: EventServiceContracts::OWN_ALIASES);
+		$this->assertTrue((new ReflectionClass(FormsFeedbackAnswers::class))->implementsInterface(FeedbackAnswers::class));
+	}//end testEventsBindsItsOwnFeedbackAnswers()
 }//end class

@@ -65,4 +65,14 @@ final class EventServiceContracts {
 	 * @var list<class-string>
 	 */
 	public const MCP_TOOLS = [EventRosterService::class];
+
+	/**
+	 * Interfaces of the component itself => the class that implements them.
+	 * Only the component's own code type-hints these.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const OWN_ALIASES = [
+		FeedbackAnswers::class => FormsFeedbackAnswers::class,
+	];
 }//end class
