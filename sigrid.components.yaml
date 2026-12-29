@@ -56,7 +56,7 @@ components:
   - name: Worlds
     include:
       - ".*/lib/Service/(World|Settings|ConfigFile|DemoData|OpenRegisterAppImport).*[.]php"
-      - ".*/lib/Controller/(Worlds|Settings|Setup|Preferences)Controller[.]php"
+      - ".*/lib/Controller/(Worlds|Settings|Preferences)Controller[.]php"
   - name: Kernel
     include:
       - ".*/lib/Kernel/.*[.]php"
