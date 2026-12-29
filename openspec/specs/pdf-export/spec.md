@@ -108,23 +108,17 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is hidden when the document app is not installed or not enabled' (vitest)
-
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
 
 #### Scenario: DocuDesk installed -- UI
 
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is shown when the document app answers available' (vitest)
-
 - GIVEN DocuDesk is installed and enabled
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
-
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'asks the same endpoint the action is conditioned on', 'is shown when the document app answers available' and 'is hidden when the probe fails' (vitest)
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
@@ -310,8 +304,6 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
-@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides and ::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
-
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -319,8 +311,6 @@ download every character.
 - AND no admin rights MUST be required
 
 #### Scenario: CSRF not required for download
-
-@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess (phpunit)
 
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
@@ -454,8 +444,6 @@ GM-group members only, as presentation over the server check.
 - AND no PDF MUST be generated
 
 #### Scenario: Non-GM does not see the action
-
-@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testRunsheetAccessRefusesPlayers (phpunit)
 
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
