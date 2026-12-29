@@ -13,27 +13,27 @@ components:
   - name: Kernel
     include:
       - ".*/lib/Controller/CallerAccess[.]php"
-      - ".*/lib/Listener/(ConfiguredSchema|PreWriteEvent|ObjectWrite|WriteStamp|StampingListener)[.]php"
+      - ".*/lib/Listener/(ConfiguredSchema|PreWriteEvent|ObjectWrite|WriteStamp|StampingListener|ObjectEvents)[.]php"
       - ".*/lib/BackgroundJob/DailyJob[.]php"
       - ".*/lib/Repair/RegisterBackfillStep[.]php"
   - name: Casting
     include:
       - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
       - ".*/lib/Controller/Casting.*[.]php"
-      - ".*/lib/Listener/(CastingPreference|FactionMembership).*[.]php"
+      - ".*/lib/Listener/(CastingPreference|FactionMembership|CastingListeners).*[.]php"
   - name: Characters
     include:
       - ".*/lib/Service/(Agent)?Character.*[.]php"
       - ".*/lib/Service/(Effect|Requirement|Skill|Unique|Holder|CustomField).*[.]php"
       - ".*/lib/Controller/(Character|PortalCharacter).*[.]php"
-      - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder).*[.]php"
+      - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder|CharacterListeners).*[.]php"
       - ".*/lib/Command/UniqueHolders.*[.]php"
       - ".*/lib/Repair/BackfillCharacterStatus[.]php"
   - name: Events
     include:
       - ".*/lib/Service/(Event|Attendance|Attendee|Checkin|PlayerAttendance|Runsheet|Feedback|FormsFeedback|FormSubmit).*[.]php"
       - ".*/lib/Controller/(Event|PlayerAttendance).*[.]php"
-      - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare).*[.]php"
+      - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare|EventListeners).*[.]php"
       - ".*/lib/BackgroundJob/(EventFeedback|SendEventMessage)Job[.]php"
       - ".*/lib/Notification/Notifier[.]php"
   - name: Registration
@@ -53,7 +53,7 @@ components:
     include:
       - ".*/lib/Service/(Xp|AttendeeXp).*[.]php"
       - ".*/lib/Controller/XpAwards.*[.]php"
-      - ".*/lib/Listener/XpAwardProvenance.*[.]php"
+      - ".*/lib/Listener/(XpAwardProvenance|XpListeners).*[.]php"
   - name: Worlds
     include:
       - ".*/lib/Service/(World|Settings|ConfigFile|DemoData|OpenRegisterAppImport).*[.]php"
