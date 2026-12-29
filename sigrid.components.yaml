@@ -16,11 +16,14 @@ components:
       - ".*/lib/Listener/(ConfiguredSchema|PreWriteEvent|ObjectWrite|WriteStamp|StampingListener|ObjectEvents)[.]php"
       - ".*/lib/BackgroundJob/DailyJob[.]php"
       - ".*/lib/Repair/RegisterBackfillStep[.]php"
+      - ".*/src/services/(activeWorld|characterObjects)[.]js"
   - name: Casting
     include:
       - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
       - ".*/lib/Controller/Casting.*[.]php"
       - ".*/lib/Listener/(CastingPreference|FactionMembership|CastingListeners).*[.]php"
+      - ".*/src/services/eventCasting[.]js"
+      - ".*/src/views/(Event|Registration)Casting[.]vue"
   - name: Characters
     include:
       - ".*/lib/Service/(Agent)?Character.*[.]php"
@@ -29,6 +32,10 @@ components:
       - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder|CharacterListeners).*[.]php"
       - ".*/lib/Command/UniqueHolders.*[.]php"
       - ".*/lib/Repair/BackfillCharacterStatus[.]php"
+      - ".*/src/services/(character|skill|requirement).*[.]js"
+      - ".*/src/dialogs/(AddSkill|ApplyBuild|Character|OverrideRequirement|RejectCharacter|RemoveSkill).*[.]vue"
+      - ".*/src/views/(Character|SkillTree|skillTree|BuildReport).*"
+      - ".*/src/mixins/characterDialog[.]js"
   - name: Events
     include:
       - ".*/lib/Service/(Event|Attendance|Attendee|Checkin|PlayerAttendance|Runsheet|Feedback|FormsFeedback|FormSubmit).*[.]php"
@@ -36,6 +43,10 @@ components:
       - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare|EventListeners).*[.]php"
       - ".*/lib/BackgroundJob/(EventFeedback|SendEventMessage)Job[.]php"
       - ".*/lib/Notification/Notifier[.]php"
+      - ".*/src/services/(event|playerAttendance|playerReview|checkin).*[.]js"
+      - ".*/src/views/(Event|PlayerAttendance).*[.]vue"
+      - ".*/src/dialogs/(EmailParticipants|Runsheet).*[.]vue"
+      - ".*/src/mixins/eventDialog[.]js"
   - name: Registration
     include:
       - ".*/lib/Service/(Registration|Payment|Ticket|Purchase|Transfer|Cancellation|RequestCredit|UnchangedChoice|SignupForm|ParticipantContact).*[.]php"
@@ -44,28 +55,48 @@ components:
       - ".*/lib/Event/Registration.*[.]php"
       - ".*/lib/BackgroundJob/RegistrationPaymentJob[.]php"
       - ".*/lib/Repair/GiveAcceptedRegistrations.*[.]php"
+      - ".*/src/services/(registration|bankStatement|invoice|itemPurchase|centsAmount).*[.]js"
+      - ".*/src/views/Registration.*[.]vue"
+      - ".*/src/dialogs/BuyItem.*[.]vue"
+      - ".*/src/components/RegistrationQrCode[.]vue"
   - name: Staff
     include:
       - ".*/lib/Service/(Staff|Membership).*[.]php"
       - ".*/lib/Controller/StaffInvites.*[.]php"
       - ".*/lib/Repair/CreateStaffRoleGroups[.]php"
+      - ".*/src/services/staffInvites[.]js"
+      - ".*/src/views/Staff.*[.]vue"
   - name: Xp
     include:
       - ".*/lib/Service/(Xp|AttendeeXp).*[.]php"
       - ".*/lib/Controller/XpAwards.*[.]php"
       - ".*/lib/Listener/(XpAwardProvenance|XpListeners).*[.]php"
+      - ".*/src/services/xpAwardBatch[.]js"
+      - ".*/src/dialogs/XpAward.*[.]vue"
   - name: Worlds
     include:
       - ".*/lib/Service/(World|Settings|ConfigFile|DemoData|OpenRegisterAppImport).*[.]php"
       - ".*/lib/Controller/(Worlds|Settings|Preferences)Controller[.]php"
+      - ".*/src/services/(world|deleteWorld|campaign|loreArticle|rulebook|storageSettings).*[.]js"
+      - ".*/src/dialogs/(CopyWorld|DeleteWorld).*[.]vue"
+      - ".*/src/views/(LoreArticle|Rulebook|settings/).*"
+      - ".*/src/components/(WorldSwitcher|ConfigurationSection).*[.]vue"
   - name: Kernel
     include:
       - ".*/lib/Kernel/.*[.]php"
       - ".*/lib/Support/.*[.]php"
       - ".*/lib/Service/(Register|Relation|IdList|ServiceContract|DocuDesk|Portal).*[.]php"
+      - ".*/src/services/(graphql|requestHeaders|responseBody|userLanguage|pdfTemplates)[.]js"
+      - ".*/src/(utils|store|components/cells)/.*"
+      - ".*/src/mixins/(objectTab|templateDownload)[.]js"
+      - ".*/src/components/(DialogLoadState|LanguageSwitch)[.]vue"
+      - ".*/src/dialogs/PdfTemplateDialog[.]vue"
+      - ".*/src/logger[.]js"
   - name: Http
     include:
       - ".*/lib/(Controller|Middleware|Mcp)/.*[.]php"
   - name: Platform
     include:
       - ".*/lib/(AppInfo|BackgroundJob|Command|Event|Listener|Migration|Notification|Portal|Repair|Sections|Settings)/.*[.]php"
+      - ".*/src/(App[.]vue|main[.]js|icons[.]js|pinia[.]js|settings[.]js|registry[.]js)"
+      - ".*/src/views/flows/.*"
