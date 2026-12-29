@@ -408,7 +408,6 @@ test.describe('character-management', () => {
 // ===========================================================================
 
 test.describe('character-photos-leaf', () => {
-	// @e2e character-photos-leaf::photos-leaf-renders-on-a-character-detail-page
 	test('character detail page renders and photos leaf host is present when integration available', async ({
 		page,
 	}) => {
@@ -428,7 +427,6 @@ test.describe('character-photos-leaf', () => {
 		await expect(page.locator('.app-content')).toBeVisible({ timeout: 10_000 })
 	})
 
-	// @e2e character-photos-leaf::photos-leaf-hidden-when-integration-registry-absent
 	test('character detail page renders normally when photos leaf is absent', async ({
 		page,
 	}) => {
@@ -660,7 +658,6 @@ test.describe('larping-skill-widget', () => {
 // ===========================================================================
 
 test.describe('character-photos-leaf', () => {
-	// @e2e character-photos-leaf::photos-leaf-renders-on-a-character-detail-page
 	test('character list renders and detail page is accessible for photos leaf', async ({
 		page,
 	}) => {
@@ -677,7 +674,6 @@ test.describe('character-photos-leaf', () => {
 		).toBeVisible()
 	})
 
-	// @e2e character-photos-leaf::photos-leaf-hidden-when-integration-registry-absent
 	test('character detail page renders normally when photos leaf absent', async ({
 		page,
 	}) => {
@@ -690,7 +686,6 @@ test.describe('character-photos-leaf', () => {
 		expect(page.url()).toContain('/characters')
 	})
 
-	// @e2e character-photos-leaf::attaching-a-portrait-persists-via-or-files
 	test('character detail page object type is character for photos leaf registration', async ({
 		page,
 	}) => {
@@ -708,7 +703,6 @@ test.describe('character-photos-leaf', () => {
 // ===========================================================================
 
 test.describe('event-calendar-leaf', () => {
-	// @e2e event-calendar-leaf::calendar-leaf-appears-on-an-event-with-dates
 	test('event list renders and the calendar leaf surfaces on event detail when integration available', async ({
 		page,
 	}) => {
@@ -741,7 +735,6 @@ test.describe('event-calendar-leaf', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e event-calendar-leaf::calendar-leaf-hidden-when-integration-registry-absent
 	test('event detail page renders normally when the calendar leaf is absent', async ({
 		page,
 	}) => {
@@ -760,7 +753,6 @@ test.describe('event-calendar-leaf', () => {
 // ===========================================================================
 
 test.describe('event-location-to-maps-leaf', () => {
-	// @e2e event-location-to-maps-leaf::maps-leaf-renders-for-an-event-with-a-location
 	test('event list renders and the maps leaf host is present on event detail when integration available', async ({
 		page,
 	}) => {
@@ -770,7 +762,6 @@ test.describe('event-location-to-maps-leaf', () => {
 		// OR integration registry exposes the maps leaf.
 	})
 
-	// @e2e event-location-to-maps-leaf::setting-a-location-through-the-maps-leaf
 	test('event detail page is accessible for maps leaf interaction', async ({
 		page,
 	}) => {
@@ -792,7 +783,6 @@ test.describe('event-location-to-maps-leaf', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e event-location-to-maps-leaf::maps-leaf-hidden-when-integration-registry-absent
 	test('event detail page falls back to read-only location when the maps leaf is absent', async ({
 		page,
 	}) => {
@@ -808,7 +798,6 @@ test.describe('event-location-to-maps-leaf', () => {
 // ===========================================================================
 
 test.describe('event-signup-to-forms-leaf', () => {
-	// @e2e event-signup-to-forms-leaf::sign-up-form-renders-on-an-event
 	test('event list renders and the forms leaf surfaces on event detail when integration available', async ({
 		page,
 	}) => {
@@ -818,7 +807,6 @@ test.describe('event-signup-to-forms-leaf', () => {
 		// OR integration registry exposes the forms leaf.
 	})
 
-	// @e2e event-signup-to-forms-leaf::a-sign-up-submission-is-stored-by-the-forms-leaf
 	test('event navigation works for forms-leaf submission binding', async ({
 		page,
 	}) => {
@@ -856,7 +844,6 @@ test.describe('event-signup-to-forms-leaf', () => {
 // ===========================================================================
 
 test.describe('player-to-contacts-leaf', () => {
-	// @e2e player-to-contacts-leaf::contacts-leaf-renders-on-a-player-detail-page
 	test('player list renders and the contacts leaf surfaces on player detail when integration available', async ({
 		page,
 	}) => {
@@ -867,7 +854,6 @@ test.describe('player-to-contacts-leaf', () => {
 		// the OR integration registry exposes the contacts leaf.
 	})
 
-	// @e2e player-to-contacts-leaf::editing-person-data-through-the-contacts-leaf
 	test('player navigation remains functional for contacts-leaf editing', async ({
 		page,
 	}) => {
@@ -879,7 +865,6 @@ test.describe('player-to-contacts-leaf', () => {
 		).toBeVisible()
 	})
 
-	// @e2e player-to-contacts-leaf::character-ocname-still-resolves-after-contacts-adoption
 	test('character pages continue to render with player ocName references after contacts adoption', async ({
 		page,
 	}) => {
@@ -898,7 +883,6 @@ test.describe('player-to-contacts-leaf', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e player-to-contacts-leaf::contacts-leaf-hidden-when-integration-registry-absent
 	test('player detail page falls back to {name, description} when the contacts leaf is absent', async ({
 		page,
 	}) => {
