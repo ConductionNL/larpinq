@@ -32,7 +32,6 @@ The app MUST provide a `Reports` page at route `/reports`, reached from the `Rep
 - AND the card "World content" under "The world"
 
 #### Scenario: A card opens its report
-@e2e exclude covered by tests/vitest/reportsDefinitions.spec.js::'sends each card to the page whose route is under /reports' (vitest)
 
 - GIVEN the reports landing page is open
 - WHEN the game master chooses the "Progression" card
