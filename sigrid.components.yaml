@@ -1,0 +1,38 @@
+# Draft functional components for larpinq (story #1459), grouped by what the code does.
+# Measured with tools/sig/measure-components.sh --components sigrid.components.yaml.
+# Not yet the sigrid.yaml `components:` block: that happens once the cross-component
+# calls go through lib/Kernel/Contracts.
+components:
+  - name: Casting
+    include:
+      - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
+  - name: Characters
+    include:
+      - ".*/lib/Service/(Agent)?Character.*[.]php"
+      - ".*/lib/Service/(Effect|Requirement|Skill|Unique|Holder|CustomField).*[.]php"
+  - name: Events
+    include:
+      - ".*/lib/Service/(Event|Attendance|Attendee|Checkin|PlayerAttendance|Runsheet|Feedback|FormsFeedback|FormSubmit).*[.]php"
+  - name: Registration
+    include:
+      - ".*/lib/Service/(Registration|Payment|Ticket|Purchase|Transfer|Cancellation|RequestCredit|UnchangedChoice|SignupForm|ParticipantContact).*[.]php"
+  - name: Staff
+    include:
+      - ".*/lib/Service/(Staff|Membership).*[.]php"
+  - name: Xp
+    include:
+      - ".*/lib/Service/(Xp|AttendeeXp).*[.]php"
+  - name: Worlds
+    include:
+      - ".*/lib/Service/(World|Settings|ConfigFile|DemoData|OpenRegisterAppImport).*[.]php"
+  - name: Kernel
+    include:
+      - ".*/lib/Kernel/.*[.]php"
+      - ".*/lib/Support/.*[.]php"
+      - ".*/lib/Service/(Register|Relation|IdList|ServiceContract|DocuDesk|Portal).*[.]php"
+  - name: Http
+    include:
+      - ".*/lib/(Controller|Middleware|Mcp)/.*[.]php"
+  - name: Platform
+    include:
+      - ".*/lib/(AppInfo|BackgroundJob|Command|Event|Listener|Migration|Notification|Portal|Repair|Sections|Settings)/.*[.]php"
