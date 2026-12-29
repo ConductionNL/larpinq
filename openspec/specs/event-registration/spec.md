@@ -317,9 +317,9 @@ credit from shillinq as the event's policy (or the player's choice, when the
 policy allows) says, and MUST record the request and its outcome on the
 registration. Larpinq MUST NOT hold a credit balance itself.
 
-@e2e exclude covered by tests/unit/Service/RegistrationSettlementTest.php (PHPUnit, testUnderPlayerChoosesThePlayersCreditChoiceIsSent): a cancelled paid registration whose player chose credit saves `credit-requested` and sends the credit request event. The test does not assert the EUR 85 amount; shillinq reads it from the payment request the event names.
-
 #### Scenario: Mila's fee becomes credit
+
+@e2e exclude covered by tests/unit/Service/RegistrationSettlementTest.php (PHPUnit, testUnderPlayerChoosesThePlayersCreditChoiceIsSent): a cancelled paid registration whose player chose credit saves `credit-requested` and sends the credit request event. The test does not assert the EUR 85 amount; shillinq reads it from the payment request the event names.
 
 - GIVEN Mila's registration was paid with EUR 85 and the policy lets the player choose
 - WHEN Joris cancels it and chooses credit
