@@ -173,12 +173,16 @@ stored as "" and the settings page reads it as "internal" (SET-033).
 
 #### Scenario: Default configuration on fresh install
 
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsEmptyStringsAsDefaults (phpunit)
+
 - GIVEN Larpinq is freshly installed
 - WHEN the settings API is queried via GET /api/settings
 - THEN every `{type}_source`, `{type}_register` and `{type}_schema` value MUST be ""
 - AND the settings page MUST show an unset source as "internal"
 
 #### Scenario: Configuration persistence across restarts
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testASavedConfigurationSurvivesANewServiceInstance (phpunit)
 
 - GIVEN an administrator has configured Character for OpenRegister
 - WHEN the Nextcloud server restarts
@@ -218,12 +222,16 @@ The system MUST expose REST endpoints for reading and updating settings.
 
 #### Scenario: POST settings updates configuration
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testCreateCallsUpdateSettingsAndReturnsSuccess (phpunit)
+
 - GIVEN the current configuration has Character using internal storage
 - WHEN an admin POSTs `{"character_schema": "schema-uuid-123"}`
 - THEN `character_schema` MUST be updated in IAppConfig
 - AND the response MUST contain the updated configuration
 
 #### Scenario: POST settings with unknown keys
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testUpdateSettingsOnlyUpdatesKnownKeys (phpunit) and tests/unit/Service/SettingsServiceTest.php::testAnUnknownKeyIsNeverStoredAndAKnownKeyIs (phpunit)
 
 - GIVEN an admin POSTs `{"malicious_key": "evil", "character_schema": "valid-id"}`
 - WHEN `updateSettings()` processes the request
@@ -255,6 +263,8 @@ Both settings endpoints MUST be restricted to admin users.
 
 #### Scenario: Admin user triggers re-import
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerServicesTest.php::testAReimportReportsWhatItImported (phpunit)
+
 - GIVEN the admin clicks the re-import button
 - WHEN POST /api/settings/reimport is called
 - THEN `SettingsService.loadSettings(force: true)` MUST be invoked
@@ -262,6 +272,8 @@ Both settings endpoints MUST be restricted to admin users.
 - AND the configuration MUST be refreshed from the JSON file
 
 #### Scenario: CSRF token not required
+
+@e2e exclude covered by tests/unit/Controller/SettingsControllerCsrfPostureTest.php::testTheParserAndTheClassUnderTestAreReal (phpunit)
 
 - GIVEN an API client calls GET /api/settings without a CSRF token
 - WHEN the request reaches the controller
@@ -285,6 +297,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: First-time configuration import
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testLoadingRecordsTheRegisterAndKnownSchemas (phpunit)
+
 - GIVEN Larpinq is freshly installed with OpenRegister available
 - AND no register or schema configuration exists
 - WHEN `loadSettings()` is triggered (e.g., via the re-import button)
@@ -294,6 +308,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: Force re-import overwriting existing configuration
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testReloadingForcesWithTheFragmentSignature (phpunit)
+
 - GIVEN configuration already exists from a previous import
 - WHEN `loadSettings(force: true)` is called
 - THEN the existing configuration MUST be overwritten
@@ -301,6 +317,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 - AND the response MUST include counts of registers and schemas created
 
 #### Scenario: Import fails when OpenRegister unavailable
+
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testWithoutOpenRegisterNothingIsImported (phpunit)
 
 - GIVEN OpenRegister is not installed
 - WHEN `loadSettings()` is triggered
