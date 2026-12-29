@@ -63,6 +63,7 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 - AND no errors MUST be thrown
 
 #### Scenario: Allowed_negative field not enforced
+@e2e exclude covered by tests/unit/Service/EffectApplierAllowedNegativeTest.php::testANegativeEffectTakesAnAbilityBelowZeroDespiteTheFlag and tests/unit/Service/AbilityScenariosTest.php::testAllowedNegativeDoesNotStopANegativeEffect (phpunit: Mana 3 minus 5 is -2)
 
 - GIVEN ability "Mana" has base=3 and allowed_negative=false
 - AND a negative effect with modifier 5 targets Mana

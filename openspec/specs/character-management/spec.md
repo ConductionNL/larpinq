@@ -300,6 +300,7 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 - AND both abilities MUST have audit entries for "Universal Boost"
 
 #### Scenario: Effect with legacy stat_id field
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithOnlyAStatIdRaisesThatAbility (phpunit: the ability named only by stat_id rises by the modifier and its audit records the effect with the old and new value)
 
 - GIVEN ability "Dexterity" with base 10
 - AND effect "Quick Fingers" with modifier 2, modification "positive", stat_id pointing to Dexterity (no abilities[] array)
