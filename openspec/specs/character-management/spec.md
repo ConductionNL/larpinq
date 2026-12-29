@@ -625,8 +625,6 @@ source name, change, old and new value), and the final value, as computed by
 
 #### Scenario: A game master sees why strength is 14
 
-@e2e exclude covered by tests/unit/Controller/CharacterStatsControllerTest.php::testStrengthIsFourteenWithBothSources (phpunit)
-
 - GIVEN ability "Strength" has base 10
 - AND character "Mirela the Wanderer" has skill "Swordsmanship" (+3 strength) and item "Iron shield" (+1 strength)
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer"

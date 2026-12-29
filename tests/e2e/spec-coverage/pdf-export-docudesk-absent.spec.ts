@@ -81,7 +81,7 @@ test.describe('pdf-export without DocuDesk', () => {
 		expect(await res.json()).toEqual({ error: DEPENDENCY_ERROR })
 	})
 
-	// @e2e openspec/specs/pdf-export/spec.md#unauthenticated-user-denied
+	// Accepts any refusal, not the login redirect the scenario names.
 	test('an anonymous caller is not given the character download', async () => {
 		const anon = await request.newContext({
 			storageState: { cookies: [], origins: [] },
@@ -98,7 +98,8 @@ test.describe('pdf-export without DocuDesk', () => {
 		}
 	})
 
-	// @e2e openspec/specs/pdf-export/spec.md#docudesk-absent-degrades-gracefully
+	// Checks the 424 only, not that the action is hidden, so DocuDesk absent
+	// degrades gracefully stays with its unit tests.
 	test('the run sheet download answers 424 for a game master', async () => {
 		const res = await admin.get(`${APP}/events/${eventId}/runsheet/${TEMPLATE}`)
 		expect(res.status()).toBe(424)
