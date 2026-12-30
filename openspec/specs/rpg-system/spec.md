@@ -262,6 +262,8 @@ Conditions represent positive or negative states applied to characters during ga
 
 #### Scenario: Condition with negative effects
 
+@e2e exclude covered by tests/unit/Service/RpgSystemEntityEffectsScenariosTest.php::testAConditionWithANegativeEffectLowersHp (phpunit)
+
 - GIVEN effect "-2 HP (Curse)" exists
 - WHEN creating condition "Vampiric Demeanor" with effects=["curse-effect"]
 - THEN when assigned to a character, HP MUST decrease by 2
