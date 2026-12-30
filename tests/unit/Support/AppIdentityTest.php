@@ -66,4 +66,27 @@ final class AppIdentityTest extends TestCase {
 		$all = [...AppIdentity::STAFF_ROLES, AppIdentity::GM_GROUP, AppIdentity::USERS_GROUP];
 		$this->assertCount(expectedCount: count($all), haystack: array_unique($all));
 	}//end testGroupNamesAreUnique()
+
+	/**
+	 * The app id is the `<id>` in appinfo/info.xml, so the constant and the shipped app cannot drift apart.
+	 *
+	 * @return void
+	 */
+	public function testAppIdIsTheIdInInfoXml(): void {
+		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
+
+		$this->assertNotFalse(condition: $info);
+		$this->assertSame(expected: (string)$info->id, actual: AppIdentity::APP_ID);
+	}//end testAppIdIsTheIdInInfoXml()
+
+	/**
+	 * Every staff role is named after the app.
+	 *
+	 * @return void
+	 */
+	public function testEveryStaffRoleIsNamedAfterTheApp(): void {
+		foreach (AppIdentity::STAFF_ROLES as $role) {
+			$this->assertStringStartsWith(prefix: AppIdentity::APP_ID . '-', string: $role);
+		}
+	}//end testEveryStaffRoleIsNamedAfterTheApp()
 }//end class
