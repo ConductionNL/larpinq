@@ -56,62 +56,51 @@ Larpinq MUST register a dedicated section in the Nextcloud admin settings panel 
 
 ### Requirement: Data Source Configuration
 
-Administrators MUST be able to configure each of the 9 object types to use either internal Nextcloud database storage or OpenRegister storage with a specific register and schema.
+Administrators MUST be able to choose, for each of the 9 object types, the OpenRegister register and schema that holds its data. OpenRegister is the only source: the source selector offers only "Open Register", and an old stored `internal` value reads and saves as OpenRegister.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| SET-010 | All 9 object types MUST be listed as configurable: ability, character, condition, effect, event, item, player, setting, skill | MUST | Implemented |
-| SET-011 | Each object type MUST have a source selector with options: "Internal" or "Open Register" | MUST | Implemented |
-| SET-012 | When "Open Register" is selected, a register dropdown MUST appear populated from available OpenRegister registers | MUST | Implemented |
-| SET-013 | When a register is selected, a schema dropdown MUST appear populated from that register's schemas | MUST | Implemented |
-| SET-014 | Changing source to "Internal" MUST clear the register and schema selections | MUST | Implemented |
-| SET-015 | Changing register MUST clear the schema selection | MUST | Implemented |
-| SET-016 | A "Save All" button MUST persist all configuration changes in one request | MUST | Implemented |
+| SET-010 | All 9 object types MUST be listed as configurable, in the board order: character, player, event, skill, ability, item, condition, effect, setting | MUST | Implemented |
+| SET-011 | Each object type MUST have a source selector whose only option is "Open Register" | MUST | Implemented |
+| SET-012 | A register dropdown MUST be populated from the available OpenRegister registers | MUST | Implemented |
+| SET-013 | When a register is selected, a schema dropdown MUST be populated from that register's schemas, and MUST be disabled until a register is chosen | MUST | Implemented |
+| SET-014 | Changing the register MUST clear the schema selection | MUST | Implemented |
+| SET-015 | A "Save All" button MUST persist the configuration of every type in one request | MUST | Implemented |
+| SET-016 | An old stored `internal` source MUST read as OpenRegister and MUST be saved as `openregister` | MUST | Implemented |
 
-#### Scenario: Configure character type for OpenRegister
+@e2e exclude the form logic is proven by tests/vitest/settingsView.spec.js (type order, register and schema options, schema cleared on a register change, the one save request) and tests/vitest/storageSettings.spec.js (the payload carries `{type}_source`, `{type}_register` and `{type}_schema` for every type, and an old `internal` value is read and saved as OpenRegister). The panel itself is covered by the scenario "Admin opens Larpinq settings panel".
+
+#### Scenario: Configure the character type
 
 - GIVEN OpenRegister is installed and has a register "LARP Data" with schema "Character"
-- WHEN an administrator changes the Character source from "Internal" to "Open Register"
-- AND selects register "LARP Data"
-- AND selects schema "Character"
+- WHEN an administrator selects register "LARP Data" and schema "Character" for Character
 - AND clicks "Save All"
-- THEN `character_source` MUST be set to "openregister" in IAppConfig
-- AND `character_register` MUST be set to the register ID
-- AND `character_schema` MUST be set to the schema ID
+- THEN `character_source` MUST be saved as "openregister"
+- AND `character_register` MUST be saved as the register ID
+- AND `character_schema` MUST be saved as the schema ID
 
 #### Scenario: Cascading dropdown behavior
 
-- GIVEN an administrator has selected "Open Register" source for the Skill type
-- AND has selected register "LARP Data" and schema "Skill Schema"
+- GIVEN an administrator has selected register "LARP Data" and schema "Skill Schema" for the Skill type
 - WHEN the administrator changes the register to "Game Registry"
 - THEN the schema dropdown MUST clear its selection
-- AND MUST repopulate with schemas from "Game Registry"
+- AND MUST offer the schemas of "Game Registry"
 
-#### Scenario: Switch back to internal storage
+#### Scenario: An old internal source reads as OpenRegister
 
-- GIVEN Character is configured to use OpenRegister with register "LARP Data" and schema "Character"
-- WHEN an administrator changes the Character source to "Internal"
-- THEN the register and schema selectors MUST be hidden
-- AND their values MUST be cleared
-- WHEN they click "Save All"
-- THEN `character_source` MUST be set to "internal"
-- AND the request MUST carry no `character_register` or `character_schema` key (settings-management-ui REQ-003: register and schema go along only for OpenRegister)
+- GIVEN a type has the stored value `internal` as its source
+- WHEN the settings panel loads
+- THEN the type MUST show the source "Open Register"
+- WHEN the administrator clicks "Save All"
+- THEN the request MUST carry `openregister` as that type's source
 
 #### Scenario: Save all configuration at once
 
-- GIVEN the administrator has changed sources for 3 object types
+- GIVEN the administrator has changed the register and schema of 3 object types
 - WHEN they click "Save All"
-- THEN a single POST /api/settings request MUST be sent
-- AND all 3 object types MUST be updated atomically
+- THEN a single POST /api/settings request MUST be sent with the keys of every type
 - AND a loading spinner MUST appear during the save operation
-
-#### Scenario: Configure all 10 types for OpenRegister
-
-- GIVEN OpenRegister is installed with a register containing schemas for all entity types
-- WHEN the administrator selects "Open Register" for all 10 types and assigns register/schema pairs
-- AND clicks "Save All"
-- THEN all 30 config keys (10 types x 3 keys each) MUST be persisted
-- AND subsequent CRUD operations for all types MUST use OpenRegister mappers
+- AND "Settings saved successfully" MUST show when the save succeeds
 
 ---
 
@@ -123,7 +112,7 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 |----|------------|----------|--------|
 | SET-020 | The system MUST check if the OpenRegister app is installed via `IAppManager::getInstalledApps()` | MUST | Implemented |
 | SET-021 | The system MUST display a warning NcNoteCard when OpenRegister is not installed | MUST | Implemented |
-| SET-022 | When OpenRegister is unavailable, register/schema selectors MUST NOT be displayed | MUST | Implemented |
+| SET-022 | When OpenRegister is unavailable, the register and schema dropdowns MUST still show but have no options to pick | MUST | Implemented |
 
 #### Scenario: OpenRegister not installed
 
@@ -132,20 +121,20 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 - GIVEN OpenRegister is not installed on the Nextcloud instance
 - WHEN an administrator opens the Larpinq admin settings
 - THEN a warning NcNoteCard MUST be displayed with text "Open Register is not installed. Some features might be unavailable."
-- AND source selectors MUST still show "Internal" and "Open Register" options
-- BUT selecting "Open Register" MUST NOT show register/schema dropdowns
+- AND each type MUST still show "Open Register" as its source
+- BUT the register dropdown MUST have no registers to pick
 
 #### Scenario: OpenRegister installed with registers
 
 - GIVEN OpenRegister is installed and has 2 registers with 3 schemas each
 - WHEN an administrator opens the Larpinq admin settings
 - THEN no warning card MUST be displayed
-- AND the register dropdown MUST list both registers when "Open Register" is selected
+- AND the register dropdown MUST list both registers
 
 #### Scenario: OpenRegister installed with no registers
 
 - GIVEN OpenRegister is installed but has no registers configured
-- WHEN an administrator selects "Open Register" for a type
+- WHEN an administrator opens the Larpinq admin settings
 - THEN the register dropdown MUST appear but be empty
 - AND the administrator MUST be able to save with empty register/schema
 
