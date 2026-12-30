@@ -30,9 +30,9 @@ Larpinq MUST register a dedicated section in the Nextcloud admin settings panel 
 
 - GIVEN an administrator is logged in to Nextcloud
 - WHEN they navigate to Admin Settings
-- THEN a "Larping App" section MUST appear in the left sidebar
+- THEN a "Larpinq" section MUST appear in the left sidebar
 - AND it MUST use the `app-dark.svg` icon
-- AND clicking it MUST render the Settings.vue component
+- AND clicking it MUST render the admin settings page (template `settings/admin`)
 
 #### Scenario: Non-admin user cannot access admin settings
 
