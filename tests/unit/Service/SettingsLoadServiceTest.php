@@ -89,10 +89,16 @@ class SettingsLoadServiceTest extends TestCase {
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installedApps);
-		$appManager->method('getAppVersion')->with('larpinq')->willReturn('2.4.0');
+		$appManager->method('getAppVersion')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['larpinq'], array_slice($args, 0, 1));
+			return '2.4.0';
+		});
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ConfigurationService')->willReturn($this->configurationService);
+		$container->method('get')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['OCA\OpenRegister\Service\ConfigurationService'], array_slice($args, 0, 1));
+			return $this->configurationService;
+		});
 
 		$fileLoader = $this->createMock(ConfigFileLoaderService::class);
 		$fileLoader->method('loadConfigurationFile')->willReturn(['openapi' => '3.0.0']);
@@ -113,6 +119,8 @@ class SettingsLoadServiceTest extends TestCase {
 
 	/**
 	 * A load imports the prepared file under the app version, without forcing.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-import-runs-on-boot-when-openregister-is-present
 	 *
 	 * @return void
 	 */
@@ -164,6 +172,8 @@ class SettingsLoadServiceTest extends TestCase {
 
 	/**
 	 * The register id and each known schema id are recorded per object type.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-imported-ids-are-mapped-and-persisted
 	 *
 	 * @return void
 	 */

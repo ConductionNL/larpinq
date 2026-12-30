@@ -100,6 +100,8 @@ class StaffRolesFragmentTest extends TestCase {
 	 * Story writers read and write plots, plot parts and lore pages; rules marshals do not even read plots.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-writer-at-work
 	 */
 	public function testWritersWriteTheStorySchemas(): void {
 		foreach (['plot', 'plotPart', 'lorePage'] as $key) {
@@ -117,6 +119,8 @@ class StaffRolesFragmentTest extends TestCase {
 	 * Rules marshals write the five rule schemas; writers do not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-writer-at-work
 	 */
 	public function testRulesMarshalsWriteTheRuleSchemas(): void {
 		foreach (['ability', 'skill', 'item', 'condition', 'effect'] as $key) {

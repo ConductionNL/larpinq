@@ -87,7 +87,7 @@ class CharacterStatSheetTest extends TestCase {
 		}
 
 		$fetcher = $this->createMock(RegisterObjectFetcherInterface::class);
-		$fetcher->method('getObjects')->with('ability')->willReturn($rows);
+		$fetcher->expects($this->atLeastOnce())->method('getObjects')->with('ability')->willReturn($rows);
 
 		return new CharacterStatSheet(
 			characterService: $engine,
@@ -115,6 +115,8 @@ class CharacterStatSheetTest extends TestCase {
 	 * REQ-CSP-007: a character of Aldoria sees Mana and HP, not Kethra's Faith points.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/character-management/spec.md#scenario-another-worlds-abilities-stay-off-the-sheet
 	 */
 	public function testAnotherWorldsUntouchedAbilitiesStayOffTheSheet(): void {
 		$sheet = $this->sheetOver(stats: self::threeAbilities(), worlds: ['mana' => 'aldoria', 'faith' => 'kethra', 'hp' => '']);

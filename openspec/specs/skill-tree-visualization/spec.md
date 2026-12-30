@@ -19,7 +19,7 @@ without an infinite loop or crash.
 - **THEN** a node MUST appear for each of the three skills
 - **AND** a directed edge MUST connect "Healing Lvl 1" → "Healing Lvl 2"
 - **AND** "Swordsmanship" MUST render as an unconnected root node
-- `@e2e exclude` pending implementation — graph-render e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeGraph.spec.js::renders a node per skill with directed requiredSkills edges (vitest)
 
 #### Scenario: a prerequisite cycle does not crash the page
 
@@ -27,7 +27,7 @@ without an infinite loop or crash.
 - **WHEN** the skill-tree page renders
 - **THEN** both nodes MUST render with the mutual edges
 - **AND** the page MUST NOT hang or throw
-- `@e2e exclude` pending implementation — cycle-tolerance e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeGraph.spec.js::tolerates a prerequisite cycle without hanging (vitest)
 
 ### Requirement: Nodes MUST be coloured by character availability using the server report
 
@@ -45,7 +45,7 @@ reuse the server-authoritative report so the tree and the write-time veto in
 - **THEN** "Healing Lvl 1" MUST render as `owned`
 - **AND** "Healing Lvl 2" MUST render as `available`
 - **AND** "Master Healing" MUST render as `locked`
-- `@e2e exclude` pending implementation — availability-colouring e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeGraph.spec.js::maps owned / available / locked from the report (vitest)
 
 #### Scenario: availability comes from the server report, not client re-derivation
 
@@ -69,7 +69,7 @@ MUST be shown by name rather than by raw UUID.
 - **WHEN** a player selects the "Master Healing" node
 - **THEN** the detail MUST list the required skill "Healing Lvl 2" by name
 - **AND** the detail MUST list the required ability "Wisdom" with the required score 5
-- `@e2e exclude` pending implementation — node-detail e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeGraph.spec.js::resolves ability names and keeps requiredScore for detail (vitest)
 
 ### Requirement: The tree MUST scope to the active setting
 
@@ -83,7 +83,7 @@ skills.
 - **GIVEN** skills belonging to setting "Grimdark" and skills belonging to setting "Highfantasy"
 - **WHEN** the user activates the "Grimdark" setting and opens the skill-tree page
 - **THEN** only skills whose `setting` is "Grimdark" MUST appear as nodes
-- `@e2e exclude` pending implementation — setting-scoping e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeGraph.spec.js::scopes nodes to the active setting (vitest)
 
 ### Requirement: The page MUST show an empty state and degrade without erroring
 
@@ -106,5 +106,5 @@ breaking the page, mirroring the existing widget / leaf degradation pattern.
 - **WHEN** a character is selected on the skill-tree page
 - **THEN** the graph MUST still render the nodes and edges
 - **AND** availability colouring MUST be omitted rather than the page erroring
-- `@e2e exclude` pending implementation — degradation e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeView.spec.js::degrades a refused or failed report to an uncoloured tree and warns and tests/vitest/skillTreeGraph.spec.js::degrades to no colouring when the report is unavailable (vitest)
 

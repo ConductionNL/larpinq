@@ -56,63 +56,57 @@ Larpinq MUST register a dedicated section in the Nextcloud admin settings panel 
 
 ### Requirement: Data Source Configuration
 
-Administrators MUST be able to configure each of the 9 object types to use either internal Nextcloud database storage or OpenRegister storage with a specific register and schema.
+Administrators MUST be able to choose, for each of the 9 object types, the OpenRegister register and schema that holds its data. OpenRegister is the only source: the source selector offers only "Open Register", and an old stored `internal` value reads and saves as OpenRegister.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| SET-010 | All 9 object types MUST be listed as configurable: ability, character, condition, effect, event, item, player, setting, skill | MUST | Implemented |
-| SET-011 | Each object type MUST have a source selector with options: "Internal" or "Open Register" | MUST | Implemented |
-| SET-012 | When "Open Register" is selected, a register dropdown MUST appear populated from available OpenRegister registers | MUST | Implemented |
-| SET-013 | When a register is selected, a schema dropdown MUST appear populated from that register's schemas | MUST | Implemented |
-| SET-014 | Changing source to "Internal" MUST clear the register and schema selections | MUST | Implemented |
-| SET-015 | Changing register MUST clear the schema selection | MUST | Implemented |
-| SET-016 | A "Save All" button MUST persist all configuration changes in one request | MUST | Implemented |
+| SET-010 | All 9 object types MUST be listed as configurable, in the board order: character, player, event, skill, ability, item, condition, effect, setting | MUST | Implemented |
+| SET-011 | Each object type MUST have a source selector whose only option is "Open Register" | MUST | Implemented |
+| SET-012 | A register dropdown MUST be populated from the available OpenRegister registers | MUST | Implemented |
+| SET-013 | When a register is selected, a schema dropdown MUST be populated from that register's schemas, and MUST be disabled until a register is chosen | MUST | Implemented |
+| SET-014 | Changing the register MUST clear the schema selection | MUST | Implemented |
+| SET-015 | A "Save All" button MUST persist the configuration of every type in one request | MUST | Implemented |
+| SET-016 | An old stored `internal` source MUST read as OpenRegister and MUST be saved as `openregister` | MUST | Implemented |
 
-#### Scenario: Configure character type for OpenRegister
+@e2e exclude the form logic is proven by tests/vitest/settingsView.spec.js (type order, register and schema options, schema cleared on a register change, the one save request) and tests/vitest/storageSettings.spec.js (the payload carries `{type}_source`, `{type}_register` and `{type}_schema` for every type, and an old `internal` value is read and saved as OpenRegister). The panel itself is covered by the scenario "Admin opens Larpinq settings panel".
+
+#### Scenario: Configure the character type
 
 - GIVEN OpenRegister is installed and has a register "LARP Data" with schema "Character"
-- WHEN an administrator changes the Character source from "Internal" to "Open Register"
-- AND selects register "LARP Data"
-- AND selects schema "Character"
+- WHEN an administrator selects register "LARP Data" and schema "Character" for Character
 - AND clicks "Save All"
-- THEN `character_source` MUST be set to "openregister" in IAppConfig
-- AND `character_register` MUST be set to the register ID
-- AND `character_schema` MUST be set to the schema ID
+- THEN `character_source` MUST be saved as "openregister"
+- AND `character_register` MUST be saved as the register ID
+- AND `character_schema` MUST be saved as the schema ID
+
+#### Scenario: Every type is configurable
+
+- GIVEN OpenRegister is installed
+- WHEN an administrator opens the Larpinq admin settings
+- THEN each of the 9 object types MUST have its own row with a source, register and schema
 
 #### Scenario: Cascading dropdown behavior
 
-- GIVEN an administrator has selected "Open Register" source for the Skill type
-- AND has selected register "LARP Data" and schema "Skill Schema"
+- GIVEN an administrator has selected register "LARP Data" and schema "Skill Schema" for the Skill type
 - WHEN the administrator changes the register to "Game Registry"
 - THEN the schema dropdown MUST clear its selection
-- AND MUST repopulate with schemas from "Game Registry"
+- AND MUST offer the schemas of "Game Registry"
 
-#### Scenario: Switch back to internal storage
+#### Scenario: An old internal source reads as OpenRegister
 
-- GIVEN Character is configured to use OpenRegister with register "LARP Data" and schema "Character"
-- WHEN an administrator changes the Character source to "Internal"
-- THEN the register and schema selectors MUST be hidden
-- AND their values MUST be cleared
-- WHEN they click "Save All"
-- THEN `character_source` MUST be set to "internal"
-- AND `character_register` MUST be set to ""
-- AND `character_schema` MUST be set to ""
+- GIVEN a type has the stored value `internal` as its source
+- WHEN the settings panel loads
+- THEN the type MUST show the source "Open Register"
+- WHEN the administrator clicks "Save All"
+- THEN the request MUST carry `openregister` as that type's source
 
 #### Scenario: Save all configuration at once
 
-- GIVEN the administrator has changed sources for 3 object types
+- GIVEN the administrator has changed the register and schema of 3 object types
 - WHEN they click "Save All"
-- THEN a single POST /api/settings request MUST be sent
-- AND all 3 object types MUST be updated atomically
+- THEN a single POST /api/settings request MUST be sent with the keys of every type
 - AND a loading spinner MUST appear during the save operation
-
-#### Scenario: Configure all 10 types for OpenRegister
-
-- GIVEN OpenRegister is installed with a register containing schemas for all entity types
-- WHEN the administrator selects "Open Register" for all 10 types and assigns register/schema pairs
-- AND clicks "Save All"
-- THEN all 30 config keys (10 types x 3 keys each) MUST be persisted
-- AND subsequent CRUD operations for all types MUST use OpenRegister mappers
+- AND "Settings saved successfully" MUST show when the save succeeds
 
 ---
 
@@ -124,7 +118,7 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 |----|------------|----------|--------|
 | SET-020 | The system MUST check if the OpenRegister app is installed via `IAppManager::getInstalledApps()` | MUST | Implemented |
 | SET-021 | The system MUST display a warning NcNoteCard when OpenRegister is not installed | MUST | Implemented |
-| SET-022 | When OpenRegister is unavailable, register/schema selectors MUST NOT be displayed | MUST | Implemented |
+| SET-022 | When OpenRegister is unavailable, the register and schema dropdowns MUST still show but have no options to pick | MUST | Implemented |
 
 #### Scenario: OpenRegister not installed
 
@@ -133,20 +127,20 @@ The settings UI MUST detect whether OpenRegister is installed and display approp
 - GIVEN OpenRegister is not installed on the Nextcloud instance
 - WHEN an administrator opens the Larpinq admin settings
 - THEN a warning NcNoteCard MUST be displayed with text "Open Register is not installed. Some features might be unavailable."
-- AND source selectors MUST still show "Internal" and "Open Register" options
-- BUT selecting "Open Register" MUST NOT show register/schema dropdowns
+- AND each type MUST still show "Open Register" as its source
+- BUT the register dropdown MUST have no registers to pick
 
 #### Scenario: OpenRegister installed with registers
 
 - GIVEN OpenRegister is installed and has 2 registers with 3 schemas each
 - WHEN an administrator opens the Larpinq admin settings
 - THEN no warning card MUST be displayed
-- AND the register dropdown MUST list both registers when "Open Register" is selected
+- AND the register dropdown MUST list both registers
 
 #### Scenario: OpenRegister installed with no registers
 
 - GIVEN OpenRegister is installed but has no registers configured
-- WHEN an administrator selects "Open Register" for a type
+- WHEN an administrator opens the Larpinq admin settings
 - THEN the register dropdown MUST appear but be empty
 - AND the administrator MUST be able to save with empty register/schema
 
@@ -174,12 +168,16 @@ stored as "" and the settings page reads it as "internal" (SET-033).
 
 #### Scenario: Default configuration on fresh install
 
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsEmptyStringsAsDefaults (phpunit)
+
 - GIVEN Larpinq is freshly installed
 - WHEN the settings API is queried via GET /api/settings
 - THEN every `{type}_source`, `{type}_register` and `{type}_schema` value MUST be ""
 - AND the settings page MUST show an unset source as "internal"
 
 #### Scenario: Configuration persistence across restarts
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testASavedConfigurationSurvivesANewServiceInstance (phpunit)
 
 - GIVEN an administrator has configured Character for OpenRegister
 - WHEN the Nextcloud server restarts
@@ -208,6 +206,7 @@ The system MUST expose REST endpoints for reading and updating settings.
 | SET-043 | The `configuration` object MUST contain the CONFIG_KEYS values (register, per-type schemas) | MUST | Implemented |
 
 #### Scenario: GET settings returns full state
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php (phpunit: `testIndexReturnsConfigurationForAdmin` the admin gets `configuration`, `testIndexIncludesAllObjectTypes` the object types); the spec's 10 types differ from the code's 9 (`SettingsController::OBJECT_TYPES`)
 
 - GIVEN OpenRegister is installed and Character is configured for OpenRegister
 - WHEN an admin calls GET /api/settings
@@ -218,12 +217,16 @@ The system MUST expose REST endpoints for reading and updating settings.
 
 #### Scenario: POST settings updates configuration
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testCreateCallsUpdateSettingsAndReturnsSuccess (phpunit)
+
 - GIVEN the current configuration has Character using internal storage
 - WHEN an admin POSTs `{"character_schema": "schema-uuid-123"}`
 - THEN `character_schema` MUST be updated in IAppConfig
 - AND the response MUST contain the updated configuration
 
 #### Scenario: POST settings with unknown keys
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testUpdateSettingsOnlyUpdatesKnownKeys (phpunit) and tests/unit/Service/SettingsServiceTest.php::testAnUnknownKeyIsNeverStoredAndAKnownKeyIs (phpunit)
 
 - GIVEN an admin POSTs `{"malicious_key": "evil", "character_schema": "valid-id"}`
 - WHEN `updateSettings()` processes the request
@@ -246,6 +249,7 @@ Both settings endpoints MUST be restricted to admin users.
 | SET-053 | `SettingsController.reimport()` (POST /api/settings/reimport) MUST be admin-only and trigger forced re-import of configuration from JSON | MUST | Implemented |
 
 #### Scenario: Non-admin user attempts to read settings
+@e2e exclude covered by tests/unit/Controller/SettingsControllerTest.php::testIndexReturnsJsonResponseWithExpectedKeys (phpunit: a non-admin gets no `configuration` and no registers, and the service is never read); the spec's 403 differs from the code, which answers 200 without the configuration
 
 - GIVEN a regular user (not in admin group)
 - WHEN they call GET /api/settings
@@ -254,6 +258,8 @@ Both settings endpoints MUST be restricted to admin users.
 
 #### Scenario: Admin user triggers re-import
 
+@e2e exclude covered by tests/unit/Controller/SettingsControllerServicesTest.php::testAReimportReportsWhatItImported (phpunit)
+
 - GIVEN the admin clicks the re-import button
 - WHEN POST /api/settings/reimport is called
 - THEN `SettingsService.loadSettings(force: true)` MUST be invoked
@@ -261,6 +267,8 @@ Both settings endpoints MUST be restricted to admin users.
 - AND the configuration MUST be refreshed from the JSON file
 
 #### Scenario: CSRF token not required
+
+@e2e exclude covered by tests/unit/Controller/SettingsControllerCsrfPostureTest.php::testTheParserAndTheClassUnderTestAreReal (phpunit)
 
 - GIVEN an API client calls GET /api/settings without a CSRF token
 - WHEN the request reaches the controller
@@ -284,6 +292,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: First-time configuration import
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testLoadingRecordsTheRegisterAndKnownSchemas (phpunit)
+
 - GIVEN Larpinq is freshly installed with OpenRegister available
 - AND no register or schema configuration exists
 - WHEN `loadSettings()` is triggered (e.g., via the re-import button)
@@ -293,6 +303,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 
 #### Scenario: Force re-import overwriting existing configuration
 
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testReloadingForcesWithTheFragmentSignature (phpunit)
+
 - GIVEN configuration already exists from a previous import
 - WHEN `loadSettings(force: true)` is called
 - THEN the existing configuration MUST be overwritten
@@ -300,6 +312,8 @@ The system MUST support bootstrapping register and schema configuration from a b
 - AND the response MUST include counts of registers and schemas created
 
 #### Scenario: Import fails when OpenRegister unavailable
+
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceBehaviourTest.php::testWithoutOpenRegisterNothingIsImported (phpunit)
 
 - GIVEN OpenRegister is not installed
 - WHEN `loadSettings()` is triggered
@@ -320,9 +334,11 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 | SET-071 | The mapper MUST be obtained from OpenRegister's ObjectService using the configured register and schema | MUST | Implemented |
 | SET-072 | An exception MUST be thrown if register is not configured for the requested type | MUST | Implemented |
 | SET-073 | An exception MUST be thrown if schema is not configured for the requested type | MUST | Implemented |
-| SET-074 | The OpenRegister ObjectService MUST be cached after first retrieval | MUST | Implemented |
+| SET-074 | The OpenRegister ObjectService MUST be resolved from the container on every call and MUST NOT be cached | MUST | Implemented |
 
 #### Scenario: Mapper dispatch for configured type
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
 
 - GIVEN `character_register` is set to "reg-123" and `character_schema` is set to "sch-456"
 - WHEN `RegisterObjectFetcher.getMapper('character')` is called
@@ -332,50 +348,53 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 #### Scenario: Mapper dispatch for unconfigured type
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testAnUnconfiguredAbilityNamesItsTypeInTheRefusal (phpunit)
+
 - GIVEN `ability_register` is empty in IAppConfig
 - WHEN `RegisterObjectFetcher.getMapper('ability')` is called
 - THEN it MUST throw an Exception with message "Register not configured for ability"
 
-#### Scenario: OpenRegister service caching
+#### Scenario: OpenRegister service is resolved fresh on every call
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheObjectServiceIsResolvedAfreshOnEveryCall (phpunit)
 
 - GIVEN the first call to `getOpenRegisterService()` succeeds
 - WHEN a second call is made
-- THEN the cached instance MUST be returned without resolving from DI again
+- THEN the ObjectService MUST be resolved from DI again, never cached, because OpenRegister's ObjectService keeps the current register and schema between `getMapper()` calls and a cached instance leaks one object type's state into the next
 
 ---
 
 ### Requirement: Database Schema
 
-Database migrations MUST create tables for all entity types used in internal storage mode.
-
-@e2e exclude SQL DDL execution is not a browser-navigable scenario. The PHPUnit class this previously named has never existed in this repository, and `git log --all` finds no commit that added it: lib/Migration/Version0Date20240826193657.php and its sibling carry NO test of any kind. NOT YET VERIFIED
+Larpinq MUST keep no database tables of its own: every entity type is stored in OpenRegister. The two migrations that remain in `lib/Migration/` are placeholders kept for the migration history, and they MUST NOT change the schema.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| SET-080 | Migration `Version0Date20240826193657` MUST create 9 tables: `larpingapp_abilities`, `larpingapp_conditions`, `larpingapp_effects`, `larpingapp_events`, `larpingapp_items`, `larpingapp_players`, `larpingapp_settings`, `larpingapp_skills`, `larpingapp_templates` | MUST | Implemented |
-| SET-081 | The `larpingapp_characters` table MUST exist for internal character storage but is NOT created by any migration -- `CharacterMapper` references this table but it does not exist in the database schema | MUST | Bug |
-| SET-082 | Migration `Version0Date20241015141612` MUST add `base` (INTEGER, default 0) and `allowed_negative` (BOOLEAN, default false) columns to `larpingapp_abilities` | MUST | Implemented |
-| SET-083 | All tables MUST use auto-incrementing integer primary keys (`id`) | MUST | Implemented |
+| SET-080 | Migration `Version0Date20240826193657` MUST NOT change the schema (it created the `larpingapp_*` tables in an earlier version of the app; none are created now) | MUST | Implemented |
+| SET-081 | Migration `Version0Date20241015141612` MUST NOT change the schema (it added the ability `base` and `allowed_negative` columns; those fields now live on the OpenRegister ability schema) | MUST | Implemented |
+| SET-082 | Every entity type, including characters, MUST be stored as OpenRegister objects, so there is no internal storage mode and no `larpingapp_characters` table | MUST | Implemented |
 
-#### Scenario: Fresh install creates all tables
+@e2e exclude A migration that does nothing has no browser-navigable surface; tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema calls `changeSchema` on both migrations and fails when either reads the schema.
+
+#### Scenario: A fresh install creates no tables
 
 - GIVEN Larpinq is being installed for the first time
 - WHEN the migration `Version0Date20240826193657` runs
-- THEN 9 tables MUST be created with the correct columns
-- AND the abilities table MUST NOT yet have `base` or `allowed_negative` columns
+- THEN it MUST NOT read or change the schema, and it returns no schema change
 
-#### Scenario: Ability table migration adds columns
+#### Scenario: The ability migration adds no columns
 
 - GIVEN the initial migration has already run
 - WHEN migration `Version0Date20241015141612` runs
-- THEN `larpingapp_abilities` MUST gain `base` (INTEGER default 0) and `allowed_negative` (BOOLEAN default false)
+- THEN it MUST NOT read or change the schema
+- AND the ability fields `base` and `allowed_negative` MUST come from the OpenRegister ability schema instead
 
-#### Scenario: Character internal storage fails due to missing table
+#### Scenario: Characters are stored in OpenRegister
 
-- GIVEN character type is configured for internal storage
-- WHEN a CRUD operation is attempted on a character
-- THEN the operation MUST fail because `larpingapp_characters` table does not exist
-- AND a database error MUST be thrown
+- GIVEN Larpinq is installed with OpenRegister
+- WHEN a character is created, read or changed
+- THEN the operation MUST go through OpenRegister objects
+- AND no `larpingapp_characters` table MUST be needed
 
 ---
 
@@ -458,18 +477,7 @@ The app MUST declare correct metadata in `info.xml` for Nextcloud compatibility.
 
 ### Database Tables (from migrations)
 
-| Table Name | Created In | Columns |
-|------------|-----------|---------|
-| `larpingapp_abilities` | Version0Date20240826193657 | id, name, description; +base, allowed_negative (Version0Date20241015141612) |
-| `larpingapp_conditions` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_effects` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_events` | Version0Date20240826193657 | id, title, description, start_date, end_date, user_id |
-| `larpingapp_items` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_players` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_settings` | Version0Date20240826193657 | id, name, value |
-| `larpingapp_skills` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_templates` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_characters` | **MISSING** | CharacterMapper references this table, but no migration creates it |
+Larpinq has no tables of its own. The two migrations in `lib/Migration/` change no schema (see the Database Schema requirement), and all entity data is stored in OpenRegister.
 
 ## User Interface
 

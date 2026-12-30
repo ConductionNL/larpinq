@@ -78,3 +78,5 @@ screen for such requests.
 - GIVEN Anna files a request to see her data in OpenRegister's data-subject workflow
 - WHEN the request is handled
 - THEN the export includes her player profile and any event care records still held
+
+@e2e exclude the export is built by OpenRegister's data-subject workflow from its own PII index, and OpenRegister has no per-schema scope declaration for larpinq to ship (see tasks 1.1 of the archived players-care-details-and-erasure); larpinq's part, that the care fields are encrypted and readable only by their player and the game masters, is covered by tests/unit/Settings/CareDetailsFragmentTest.php and tests/e2e/care-details-privacy.spec.ts

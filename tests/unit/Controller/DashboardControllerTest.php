@@ -112,7 +112,10 @@ class DashboardControllerTest extends TestCase {
 		$setup = $this->createMock(SetupController::class);
 		$setup->method('status')->willReturnCallback(fn (): DataResponse => $this->setupStatus);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(SetupController::class)->willReturn($setup);
+		$container->method('get')->willReturnCallback(function (mixed ...$args) use ($setup): mixed {
+			self::assertSame([SetupController::class], array_slice($args, 0, 1));
+			return $setup;
+		});
 
 		$this->controller = new DashboardController(
 			request: $this->createMock(IRequest::class),

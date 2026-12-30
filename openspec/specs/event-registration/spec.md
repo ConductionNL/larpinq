@@ -38,6 +38,8 @@ when two sign-ups arrive at the same moment.
 
 #### Scenario: The last place
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testTheLastPlaceGoesToOneOfTwoSimultaneousSignUps (phpunit)
+
 - GIVEN "Winter Court 2026" has capacity 3 and 2 places taken, without approval
 - WHEN Sanne and Pieter submit the form at the same moment
 - THEN one of them is accepted and the other is waitlisted
@@ -63,6 +65,8 @@ otherwise.
 
 #### Scenario: A game master declines a sign-up for a retired character
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testADeclinedRegistrationIsStampedAndTakesNoPlace (phpunit)
+
 - GIVEN "Winter Court 2026" requires approval and Karel's registration is pending
 - WHEN a game master declines it on the registration page
 - THEN Karel's registration shows status declined and takes no place
@@ -75,6 +79,8 @@ remove the character, so the roster, run sheet and check-in follow the
 registrations.
 
 #### Scenario: The roster follows
+
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testAnAcceptedRegistrationPutsItsCharacterInTheEvent (phpunit): the check-in tab reads the event's participants, which this test asserts
 
 - GIVEN Anna's registration with "Mirela the Wanderer" is accepted
 - WHEN a game master opens the Check-in tab of "Winter Court 2026"
@@ -102,6 +108,8 @@ choosing.
 
 #### Scenario: Anna picks a player ticket
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testAnnaPicksAPlayerTicketAndItsListedPriceIsRecorded (phpunit)
+
 - GIVEN "Winter Court 2026" offers "Player" at EUR 110 and "Crew" at EUR 45
 - WHEN Anna chooses "Player" on her registration
 - THEN her registration records ticket type "Player" with a line of EUR 110
@@ -112,6 +120,8 @@ A ticket type with a sale window SHALL be offered only inside that window, and
 a choice of it outside the window MUST be refused.
 
 #### Scenario: Too late for the early bird
+
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testTooLateForTheEarlyBird (phpunit)
 
 - GIVEN "Player early bird" is on sale until 2026-11-01
 - WHEN Pieter opens his registration on 2026-11-02
@@ -126,6 +136,8 @@ its last use.
 
 #### Scenario: A crew friend uses the code
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testACrewFriendUsesTheCode (phpunit)
+
 - GIVEN code "LANTERN" unlocks "Crew friends" at EUR 30 and has 5 uses left
 - WHEN Sanne enters "LANTERN" on her registration
 - THEN "Crew friends" is offered and she can choose it
@@ -136,6 +148,8 @@ The price lines of a registration MUST be written by larpinq from the chosen
 ticket type and options; a price sent by a client SHALL be ignored.
 
 #### Scenario: A client tries its own price
+
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testAClientsOwnPriceIsIgnored (phpunit)
 
 - GIVEN Anna chooses "Player"
 - WHEN a client sends her registration with a line of EUR 1 through the API
@@ -148,6 +162,8 @@ option with a place limit MUST be refused once it is full.
 
 #### Scenario: Crew is full
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testCrewIsFull (phpunit)
+
 - GIVEN all 20 "Crew" places are taken
 - WHEN Joris chooses "Crew"
 - THEN his registration is waitlisted
@@ -158,6 +174,8 @@ The event page SHALL show, for accepted registrations, how many chose each
 ticket type and each option, and MUST NOT show a money total.
 
 #### Scenario: The kitchen plans
+
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testTheKitchenPlans (phpunit)
 
 - GIVEN 12 accepted registrations chose vegan catering and 30 meat
 - WHEN a game master opens "Winter Court 2026"
@@ -187,6 +205,8 @@ refused by shillinq, SHALL wait as "payment to request" with its pay-by date,
 and a game master MUST be able to request its payment from the registration.
 
 #### Scenario: Anna gets her payment link
+
+@e2e exclude covered by tests/unit/Service/RegistrationPaymentServiceTest.php::testAGameMasterAcceptingRaisesOneRequest (phpunit)
 
 - GIVEN Anna's registration for "Winter Court 2026" is accepted with lines of EUR 85 and EUR 35
 - WHEN a game master accepts the registration
@@ -227,6 +247,8 @@ payment link and reference.
 
 #### Scenario: Anna forgot to pay
 
+@e2e exclude covered by tests/unit/BackgroundJob/RegistrationPaymentJobTest.php::testThreeDaysBeforeThePlayerIsReminded (phpunit)
+
 - GIVEN the pay-by date of "Winter Court 2026" is 2026-11-20 and Anna has not paid
 - WHEN the daily job runs on 2026-11-17
 - THEN Anna receives a reminder with her link and WC26-0001
@@ -238,6 +260,8 @@ is still pending SHALL be cancelled as unpaid, and its place MUST go to the
 waiting list.
 
 #### Scenario: The place goes to Pieter
+
+@e2e exclude covered by tests/unit/BackgroundJob/RegistrationPaymentJobTest.php::testADayAfterThePayByDateTheUnpaidPlaceGoesToTheWaitingList (phpunit)
 
 - GIVEN Anna's request is still pending on 2026-11-21 and Pieter is first on the waiting list
 - WHEN the daily job runs
@@ -278,6 +302,8 @@ waiting list.
 
 #### Scenario: Anna cancels in time
 
+@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testAnnaCancelsInTimeAndTheWaitingListMovesUp (phpunit)
+
 - GIVEN the cancel-by date of "Winter Court 2026" is 2026-11-25
 - WHEN Anna cancels her registration on My registrations on 2026-11-10
 - THEN her registration is cancelled
@@ -298,6 +324,8 @@ each participant MUST have their own registration, so cancelling one leaves
 the others unchanged.
 
 #### Scenario: Mila drops out
+
+@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testMilaDropsOutOfJorisBooking (phpunit)
 
 - GIVEN Joris booked himself and his daughter Mila for "Winter Court 2026"
 - WHEN Joris cancels Mila's registration
@@ -337,6 +365,8 @@ and payment SHALL stay with the registration, and the new player picks a
 character. An offer SHALL lapse after 7 days or at the cancel-by date.
 
 #### Scenario: Sanne hands her place to Pieter
+
+@e2e exclude covered by tests/unit/Service/TransferOffersTest.php::testSanneHandsHerPlaceToPieter (phpunit)
 
 - GIVEN Sanne's registration is accepted and paid
 - WHEN Sanne offers it to Pieter and Pieter accepts on My registrations

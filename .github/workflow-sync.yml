@@ -219,7 +219,6 @@ keep:
 - backport.yml
 - container-image.yml
 - documentation.yml
-- issue-triage.yml
 - openspec-sync.yml
 - pull-request-lint-check.yaml
 - scorecard.yml

@@ -48,7 +48,9 @@ final class CharacterListeners {
 	 */
 	public const LISTENERS = [
 		[ObjectEvents::CREATING, CharacterRequirementListener::class],
+		[ObjectEvents::CREATING, RequirementOverrideStampListener::class],
 		[ObjectEvents::UPDATING, CharacterRequirementListener::class],
+		[ObjectEvents::UPDATING, RequirementOverrideStampListener::class],
 		[ObjectEvents::CREATING, UniqueHolderListener::class],
 		[ObjectEvents::CREATING, CharacterStatusListener::class],
 		[ObjectEvents::UPDATING, UniqueHolderListener::class],

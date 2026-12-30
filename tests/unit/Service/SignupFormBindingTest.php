@@ -85,7 +85,10 @@ class SignupFormBindingTest extends TestCase {
 			['OCA\OpenRegister\Db\SchemaMapper', $mapper],
 		]);
 		$lookup = $this->createMock(RegisterSchemaLookup::class);
-		$lookup->method('resolve')->with('registration')->willReturn(['7', $schemaId]);
+		$lookup->method('resolve')->willReturnCallback(function (mixed ...$args) use ($schemaId): mixed {
+			self::assertSame(['registration'], array_slice($args, 0, 1));
+			return ['7', $schemaId];
+		});
 
 		return [new SignupFormBinding(container: $container, schemas: $lookup), $schema];
 	}//end binding()

@@ -29,6 +29,7 @@ let api: APIRequestContext
 const ledger = new FixtureLedger()
 let basic = ''
 let advanced = ''
+let strict = ''
 let character = ''
 let base: Record<string, unknown> = {}
 
@@ -53,6 +54,23 @@ test.beforeAll(async () => {
 		await createObject(api, 'skill', {
 			name: fixtureName('Advanced Swordplay'),
 			requiredSkills: [basic],
+		}),
+	)
+	// Strength 3 is under the score 5 that Strict Swordplay asks on top of the skill.
+	const strength = ledger.track(
+		'ability',
+		await createObject(api, 'ability', {
+			name: fixtureName('Strength'),
+			base: 3,
+		}),
+	)
+	strict = ledger.track(
+		'skill',
+		await createObject(api, 'skill', {
+			name: fixtureName('Strict Swordplay'),
+			requiredSkills: [basic],
+			requiredStats: [strength],
+			requiredScore: 5,
 		}),
 	)
 	character = ledger.track(
@@ -83,6 +101,25 @@ test.describe('skill-requirement-enforcement through the object API', () => {
 		// Nothing was stored.
 		const stored = await getObject(api, 'character', character)
 		expect(JSON.stringify(stored.skills ?? [])).not.toContain(advanced)
+	})
+
+	// @e2e skill-requirement-enforcement::missing-required-skill-blocks-assignment
+	test('The refusal itemises the missing skill and the score that is too low', async () => {
+		let failure = ''
+		try {
+			await assign([strict])
+		} catch (e) {
+			failure = String(e)
+		}
+		expect(failure).toMatch(/HTTP 4\d\d/)
+		expect(failure).toContain('requirements_not_met')
+		// Both unmet entries are in the one payload: the required skill and the score.
+		expect(failure).toContain(basic)
+		expect(failure).toContain('"type":"requiredSkill"')
+		expect(failure).toContain('"type":"requiredStat"')
+		expect(failure).toContain('"current":3,"required":5')
+		const stored = await getObject(api, 'character', character)
+		expect(JSON.stringify(stored.skills ?? [])).not.toContain(strict)
 	})
 
 	// @e2e skill-requirement-enforcement::prerequisite-satisfied-within-the-same-write

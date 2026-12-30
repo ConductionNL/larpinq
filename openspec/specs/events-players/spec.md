@@ -95,6 +95,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Event effects applied during character stat calculation
 
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventEffectRaisesTheAbilityWithAnAuditLine (phpunit)
+
 - GIVEN ability "XP" with base 0
 - AND event "Tournament" has effect "+50 XP" (modifier 50, positive)
 - AND character "Fighter" has event "Tournament" assigned
@@ -103,6 +105,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the XP audit trail MUST include the event effect entry
 
 #### Scenario: Multiple events stacking effects
+
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testEffectsOfTwoEventsStack (phpunit)
 
 - GIVEN ability "Reputation" with base 0
 - AND event "Battle of Helm's Deep" has effect "+10 Reputation"
@@ -113,6 +117,8 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the audit trail MUST show both event effects
 
 #### Scenario: Event with no effects
+
+@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventWithoutEffectsChangesNothing (phpunit)
 
 - GIVEN event "Social Gathering" has no effects assigned
 - AND character "Bard" has this event assigned
@@ -228,6 +234,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 
 #### Scenario: Internal storage event name mismatch
 
+@e2e exclude spec drift, no test can hold: `lib/` has no internal Event entity or mapper, so no internal storage exists to hold this; the settings page still offers an Internal source but nothing stores events that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN events are configured for internal storage
 - WHEN a game master creates an event via the API with `{"name": "Summer LARP"}`
 - THEN the internal Event entity MUST store it as `title` (not `name`)
@@ -236,6 +244,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 
 #### Scenario: Event with userId scoping in internal mode
 
+@e2e exclude spec drift, no test can hold: `lib/` has no internal Event entity or mapper, so no internal storage exists to hold this; the settings page still offers an Internal source but nothing stores events that way. The internal-mode requirements need removing or rewriting (story ConductionNL/larpinq#1506)
+
 - GIVEN events are configured for internal storage
 - AND user "admin" creates event "Admin Event"
 - AND user "player1" creates event "Player Event"
@@ -243,6 +253,8 @@ Events and Players MUST support both internal and OpenRegister storage modes, wi
 - THEN only "Admin Event" MUST be returned (events are user-scoped in internal mode)
 
 #### Scenario: OpenRegister event with full fields
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own; the event schema and its properties are in the register file
 
 - GIVEN events are configured for OpenRegister storage
 - WHEN a game master creates event "Summer LARP 2025" with name, location "Forest", players ["player-uuid"], effects ["effect-uuid"]
@@ -277,6 +289,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 
 #### Scenario: Remove an event from a character
 
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testRemovingAnEventTakesItsEffectsOutOfTheStats (phpunit)
+
 - GIVEN character "Aragorn" has event "Summer LARP 2025" assigned
 - WHEN the user removes "Summer LARP 2025" from the character's events
 - AND saves
@@ -284,6 +298,8 @@ Characters MUST be able to link to events, and events MUST be able to track whic
 - AND stats MUST be recalculated without the event's effects
 
 #### Scenario: Event deletion does not cascade to characters
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testADeletedEventIsSkippedWithoutAnError (phpunit)
 
 - GIVEN event "Summer LARP 2025" is assigned to 3 characters
 - WHEN the event is deleted
@@ -316,11 +332,15 @@ anyone else with 403 before reading any attendance.
 
 #### Scenario: Anna sees her own history
 
+@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAPlayerSeesHerOwnHistoryNewestFirst (phpunit)
+
 - GIVEN Anna's account is the account of player "Anna de Vries", who was checked in at two events
 - WHEN Anna opens her own player page
 - THEN "Events attended" lists both events, newest first, and the count shows 2
 
 #### Scenario: Karel looks at Anna
+
+@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAnotherPlayerIsRefused (phpunit)
 
 - GIVEN player Karel is not a game master
 - WHEN Karel asks for Anna's history, or for attendance filtered on Anna's characters through the object API

@@ -134,7 +134,7 @@ class FeedbackDeliveryTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\Forms\Db\FormMapper')->willReturn($formMapper);
+		$container->expects($this->atLeastOnce())->method('get')->with('OCA\Forms\Db\FormMapper')->willReturn($formMapper);
 
 		return new FeedbackDelivery($notifications, $mailer, $users, $urls, $l10n, $container, ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end delivery()

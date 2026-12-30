@@ -6,6 +6,13 @@
  * pure HTTP-status → Error mapping (401 / 429 / non-ok), variable threading,
  * and the "GraphQL errors without data" rejection. fetch is mocked; the
  * @nextcloud/router + @nextcloud/auth helpers are aliased to stubs.
+ *
+ * The widget that showed these messages was dissolved into the library's chart
+ * widget; what larpinq still owns, and what these cases pin, is the request
+ * (endpoint, token, same-origin credentials) and the error text it raises for
+ * a 401, a 429 and a failed query.
+ *
+ * @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-query-posts-with-auth-and-maps-errors
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -35,6 +42,7 @@ describe('queryGraphQL', () => {
 		expect(url).toBe('/index.php/apps/openregister/api/graphql')
 		expect(opts.method).toBe('POST')
 		expect(opts.headers.requesttoken).toBe('test-token')
+		expect(opts.credentials).toBe('same-origin')
 		expect(JSON.parse(opts.body)).toEqual({ query: '{ ping }' })
 		expect(result).toEqual({ data: { ok: true } })
 	})

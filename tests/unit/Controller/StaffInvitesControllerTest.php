@@ -81,7 +81,10 @@ class StaffInvitesControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
 		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('linkToRouteAbsolute')->with('larpinq.dashboard.page')->willReturn('https://cloud.example/apps/larpinq/');
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(function (mixed ...$args): mixed {
+			self::assertSame(['larpinq.dashboard.page'], array_slice($args, 0, 1));
+			return 'https://cloud.example/apps/larpinq/';
+		});
 
 		return new StaffInvitesController(
 			request: $request,
@@ -166,7 +169,7 @@ class StaffInvitesControllerTest extends TestCase {
 	 */
 	public function testInspect(): void {
 		$controller = $this->controllerFor(groups: [], params: ['token' => self::CODE]);
-		$this->invites->method('inspect')->with(self::CODE)->willReturn(['role' => AppIdentity::ROLE_STEWARDS, 'state' => 'valid']);
+		$this->invites->expects($this->atLeastOnce())->method('inspect')->with(self::CODE)->willReturn(['role' => AppIdentity::ROLE_STEWARDS, 'state' => 'valid']);
 
 		$response = $controller->inspect();
 

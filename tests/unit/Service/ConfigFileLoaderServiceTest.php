@@ -47,10 +47,12 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	/**
 	 * Load configuration file throws when file not found.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
+	 *
 	 * @return void
 	 */
 	public function testLoadConfigurationFileThrowsWhenFileNotFound(): void {
-		$this->appManager->method('getAppPath')
+		$this->appManager->expects($this->atLeastOnce())->method('getAppPath')
 			->with('larpinq')
 			->willReturn('/nonexistent/path');
 
@@ -63,13 +65,15 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	/**
 	 * A configuration file that is not a JSON object is refused with the parse error.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
+	 *
 	 * @return void
 	 */
 	public function testLoadConfigurationFileThrowsOnInvalidJson(): void {
 		$appPath = sys_get_temp_dir() . '/larpinq-config-' . bin2hex(random_bytes(4));
 		mkdir($appPath . '/lib/Settings', 0777, true);
 		file_put_contents($appPath . '/lib/Settings/larpinq_register.json', '{"openapi": ');
-		$this->appManager->method('getAppPath')->with('larpinq')->willReturn($appPath);
+		$this->appManager->expects($this->atLeastOnce())->method('getAppPath')->with('larpinq')->willReturn($appPath);
 
 		try {
 			$this->service->loadConfigurationFile();
@@ -86,6 +90,8 @@ class ConfigFileLoaderServiceTest extends TestCase {
 
 	/**
 	 * Ensure source type sets default source type.
+	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-config-file-is-loaded-and-validated
 	 *
 	 * @return void
 	 */

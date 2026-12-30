@@ -108,6 +108,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * Status reports every manifest step id.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-status-ids-match-the-manifest
+	 *
 	 * @return void
 	 */
 	public function testStatusReportsEveryManifestStepId(): void {
@@ -120,11 +122,14 @@ class SetupControllerTest extends TestCase {
 		sort($declared);
 		sort($reported);
 		$this->assertSame(expected: $declared, actual: $reported);
+		$this->assertArrayNotHasKey(key: 'load-demo-data', array: $steps);
 		$this->assertFalse(condition: $steps['demo-data']['done']);
 	}
 
 	/**
 	 * The dataset step loads from its cards and provisioning left the wizard.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-wizard-no-longer-asks
 	 *
 	 * @return void
 	 */
@@ -165,6 +170,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * The card posts its dataset and the load records the choice.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-operator-loads-a-dataset-from-its-card
+	 *
 	 * @return void
 	 */
 	public function testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice(): void {
@@ -180,6 +187,8 @@ class SetupControllerTest extends TestCase {
 
 	/**
 	 * An unknown posted dataset is refused and nothing loads.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-an-unknown-dataset-is-refused
 	 *
 	 * @return void
 	 */
@@ -197,6 +206,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * A failed card load stores nothing.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-failed-load-leaves-the-step-open
+	 *
 	 * @return void
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
@@ -211,6 +222,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * A call without a body loads the stored pick.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-call-without-a-body-keeps-working
+	 *
 	 * @return void
 	 */
 	public function testACallWithoutABodyLoadsTheStoredPick(): void {
@@ -221,6 +234,8 @@ class SetupControllerTest extends TestCase {
 		$data = $this->controller()->runAction('load-demo-data')->getData();
 
 		$this->assertTrue(condition: $data['success']);
+		// The stored pick is the one loaded and recorded, not a guess.
+		$this->assertSame(expected: ['demo_dataset' => 'demo', 'demo_data_decided' => 'installed'], actual: $this->written);
 	}
 
 	/**
@@ -273,7 +288,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testProvisioningWithoutOpenRegisterIsRefused(): void {
-		$this->appManager->method('isInstalled')->with('openregister')->willReturn(false);
+		$this->appManager->expects($this->atLeastOnce())->method('isInstalled')->with('openregister')->willReturn(false);
 		$this->settings->expects($this->never())->method('loadSettings');
 
 		$response = $this->controller()->runAction('provision');

@@ -140,7 +140,7 @@ class StaffInviteServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function lookupFinds(array $found): void {
-		$this->fetcher->method('getObjectsWithAppAuthority')
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjectsWithAppAuthority')
 			->with('staffInvite', ['tokenHash' => hash('sha256', self::CODE)], 2)
 			->willReturn($found);
 	}//end lookupFinds()
@@ -243,6 +243,8 @@ class StaffInviteServiceTest extends TestCase {
 	/**
 	 * Pieter redeems a steward invite: he joins the stewards and larpers and the use is recorded.
 	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-new-steward-joins
+	 *
 	 * @return void
 	 */
 	public function testRedeemAddsTheUserAndRecordsTheUse(): void {
@@ -269,6 +271,8 @@ class StaffInviteServiceTest extends TestCase {
 
 	/**
 	 * Karel opens the used-up invite and joins nothing.
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-the-link-is-shared-further
 	 *
 	 * @return void
 	 */
@@ -343,7 +347,7 @@ class StaffInviteServiceTest extends TestCase {
 	 */
 	public function testRevokeStampsTheInvite(): void {
 		$service = $this->service();
-		$this->fetcher->method('getObjectOfType')->with('staffInvite', self::ID)->willReturn(self::invite());
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjectOfType')->with('staffInvite', self::ID)->willReturn(self::invite());
 		$this->fetcher->expects($this->once())->method('saveObjectWithAppAuthority')
 			->with(
 				'staffInvite',
@@ -380,7 +384,7 @@ class StaffInviteServiceTest extends TestCase {
 		$service = $this->service();
 		$this->group(gid: AppIdentity::GM_GROUP, members: ['gm']);
 		$this->group(gid: AppIdentity::ROLE_TREASURERS, members: ['lotte', 'anna']);
-		$this->fetcher->method('getObjects')->with('staffInvite')->willReturn([self::invite(), self::invite(fields: ['revokedAt' => self::NOW])]);
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjects')->with('staffInvite')->willReturn([self::invite(), self::invite(fields: ['revokedAt' => self::NOW])]);
 
 		$team = $service->team();
 
@@ -619,7 +623,7 @@ class StaffInviteServiceTest extends TestCase {
 	public function testTheTeamSortsMembersByNameAndMayHaveNoInvites(): void {
 		$service = $this->service();
 		$this->group(gid: AppIdentity::ROLE_STEWARDS, members: ['zoe', 'bram', 'Anna']);
-		$this->fetcher->method('getObjects')->with('staffInvite')->willReturn([]);
+		$this->fetcher->expects($this->atLeastOnce())->method('getObjects')->with('staffInvite')->willReturn([]);
 
 		$team = $service->team();
 

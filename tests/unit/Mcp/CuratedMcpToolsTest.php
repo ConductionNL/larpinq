@@ -208,7 +208,7 @@ class CuratedMcpToolsTest extends TestCase {
 	 */
 	public function testTheSheetIsTheCalculatedCharacterWithoutPrivateNotes(): void {
 		$alice = ['id' => 'alice', 'name' => 'Alice', 'slNotesPrivate' => 'secret plot', 'notes' => 'public'];
-		$this->fetcher->method('getObject')->with('character', 'alice')->willReturn($alice);
+		$this->fetcher->expects($this->atLeastOnce())->method('getObject')->with('character', 'alice')->willReturn($alice);
 		$this->fetcher->method('getObjects')->willReturn([]);
 		$this->fetcher->expects($this->never())->method('saveObject');
 

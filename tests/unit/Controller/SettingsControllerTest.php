@@ -126,7 +126,7 @@ class SettingsControllerTest extends TestCase {
 		$userSession->method('getUser')->willReturn($mockUser);
 
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$groupManager->expects($this->atLeastOnce())->method('isAdmin')->with('admin')->willReturn(true);
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn([]);
@@ -165,7 +165,7 @@ class SettingsControllerTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($mockUser);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$groupManager->expects($this->atLeastOnce())->method('isAdmin')->with('admin')->willReturn(true);
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturnOnConsecutiveCalls(['openregister'], [], []);
@@ -208,6 +208,8 @@ class SettingsControllerTest extends TestCase {
 
 	/**
 	 * Test that create() calls updateSettings and returns a success response.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-post-settings-updates-configuration
 	 *
 	 * @return void
 	 */
