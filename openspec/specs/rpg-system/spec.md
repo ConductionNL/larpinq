@@ -90,6 +90,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Positive effect application
 
+@e2e exclude covered by tests/unit/Service/EffectApplierModifierScenariosTest.php::testAPositiveEffectAddsItsModifierAndAuditsIt (phpunit)
+
 - GIVEN ability "HP" with base 20
 - AND effect "Vitality Boost" with modifier 5, modification "positive", abilities ["hp-uuid"]
 - WHEN the effect is applied to a character's stats
@@ -98,6 +100,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Negative effect application
 
+@e2e exclude covered by tests/unit/Service/EffectApplierModifierScenariosTest.php::testANegativeEffectSubtractsItsModifierAndAuditsIt (phpunit)
+
 - GIVEN ability "HP" with base 20
 - AND effect "Poison" with modifier 3, modification "negative", abilities ["hp-uuid"]
 - WHEN the effect is applied
@@ -105,6 +109,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 - AND audit MUST record `{old: 20, new: 17}`
 
 #### Scenario: Effect targeting multiple abilities
+
+@e2e exclude covered by tests/unit/Service/EffectApplierModifierScenariosTest.php::testAnEffectOnTwoAbilitiesChangesAndAuditsBoth (phpunit)
 
 - GIVEN abilities "Strength" (base 10) and "Constitution" (base 10)
 - AND effect "Hardy" with modifier 2, targeting both
