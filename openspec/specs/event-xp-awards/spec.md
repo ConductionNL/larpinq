@@ -30,8 +30,6 @@ standard OpenRegister object audit trail.
 
 #### Scenario: Award carries the full provenance
 
-@e2e exclude covered by tests/unit/Listener/XpAwardProvenanceListenerTest.php::testACreatedAwardGetsTheActingUserAndTheTime (phpunit)
-
 - GIVEN event "Summer LARP 2026" and participating character "Sir Lancelot"
 - WHEN GM "alice" awards 3 XP with reason "Full attendance"
 - THEN an xpAward MUST be stored with event, character, amount 3, reason "Full attendance"
@@ -45,8 +43,6 @@ standard OpenRegister object audit trail.
 - THEN the write MUST be rejected by schema validation
 
 #### Scenario: Multiple awards per character per event
-
-@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects (phpunit)
 
 - GIVEN "Sir Lancelot" already has a 3 XP attendance award for "Summer LARP 2026"
 - WHEN the GM grants an additional 1 XP award with reason "Carried the finale plot"
@@ -65,8 +61,6 @@ the entity-preloading pattern (CHAR-080..082). Existing four-stage
 arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards raise the computed XP
-
-@e2e exclude covered by tests/unit/Service/CharacterServiceXpAwardTest.php::testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects (phpunit)
 
 - GIVEN ability "XP" with base 0 and character "Novice" with no XP-affecting effects
 - AND xpAwards of 3 ("Summer LARP") and 2 ("Autumn LARP") for "Novice"
@@ -204,8 +198,6 @@ every tick before saving.
 
 #### Scenario: Attendance decides the default ticks
 
-@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit)
-
 - GIVEN at event "Summer Siege 2025" "Mirela the Wanderer" and "Sir Bertram" are checked in and "Old Captain Harrow" is a no-show
 - WHEN the GM opens Award XP on the event page
 - THEN "Mirela the Wanderer" and "Sir Bertram" are ticked
@@ -220,8 +212,6 @@ ledger immediately.
 
 #### Scenario: Deleting an award lowers XP
 
-@e2e exclude covered by tests/unit/Service/XpAwardEditRecalculationTest.php::testADeletedAwardNoLongerCounts (phpunit)
-
 - GIVEN character "Morgana" with computed XP 2 from a single award
 - WHEN the GM deletes that award
 - THEN Morgana's stats MUST be recalculated
@@ -235,8 +225,6 @@ character unless the row is marked extra with a reason, and MUST report which
 rows were created and which were refused. Only game masters SHALL call it.
 
 #### Scenario: One duplicate in the batch
-
-@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testADuplicateIsRefusedAndTheRestIsCreated (phpunit)
 
 - GIVEN "Sir Bertram" already has an award for "Summer Siege 2025"
 - WHEN a game master saves a batch with "Mirela the Wanderer" and "Sir Bertram"

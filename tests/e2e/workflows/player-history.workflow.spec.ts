@@ -176,7 +176,8 @@ test.describe('events a player attended', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/specs/events-players/spec.md#karel-looks-at-anna
+	// Checks the 403 on the history route; the object API half of the
+	// scenario stays with the unit test its exclusion names.
 	test("Karel is refused Anna's history and sees only his own", async () => {
 		expect((await historyOf(as.karel, ids.anna)).status).toBe(403)
 		const own = await historyOf(as.karel, ids.karel)

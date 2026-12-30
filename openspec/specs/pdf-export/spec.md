@@ -108,23 +108,17 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is hidden when the document app is not installed or not enabled' (vitest)
-
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
 
 #### Scenario: DocuDesk installed -- UI
 
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'is shown when the document app answers available' (vitest)
-
 - GIVEN DocuDesk is installed and enabled
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
-
-@e2e exclude covered by tests/vitest/characterPdfAction.spec.js::'asks the same endpoint the action is conditioned on', 'is shown when the document app answers available' and 'is hidden when the probe fails' (vitest)
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
@@ -218,6 +212,8 @@ everyone who could not download.
 
 #### Scenario: Player downloads their own character sheet from the UI
 
+@e2e tests/e2e/workflows/character-pdf.workflow.spec.ts
+
 - GIVEN a logged-in player who owns a character, and DocuDesk is installed and enabled
 - WHEN they open the character's detail page
 - THEN a "Download as PDF" action MUST be visible
@@ -228,11 +224,15 @@ everyone who could not download.
 
 #### Scenario: DocuDesk not installed hides the action entirely
 
+@e2e tests/e2e/workflows/character-pdf.workflow.spec.ts
+
 - GIVEN DocuDesk is not installed or not enabled
 - WHEN a user opens any character's detail page
 - THEN no "Download as PDF" action MUST be rendered anywhere on the page
 
 #### Scenario: Download disabled until a template is chosen
+
+@e2e tests/e2e/workflows/character-pdf.workflow.spec.ts
 
 - GIVEN the "Download as PDF" dialog is open and templates have loaded
 - WHEN no template is yet selected
@@ -245,6 +245,8 @@ action, template selection, and download trigger. The `pdf-export/spec.md` heade
 a stale "SPA fails to mount" exclusion reason.
 
 #### Scenario: The PDF download flow has a real Playwright test, not an exclusion
+
+@e2e tests/e2e/workflows/character-pdf.workflow.spec.ts
 
 - GIVEN the frontend download action described above is implemented
 - WHEN the e2e suite runs
@@ -310,8 +312,6 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
-@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheRouteIsOpenToNonAdminsSoTheBodyGuardDecides and ::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
-
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -319,8 +319,6 @@ download every character.
 - AND no admin rights MUST be required
 
 #### Scenario: CSRF not required for download
-
-@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheDownloadRouteSkipsTheCsrfCheckForDirectUrlAccess (phpunit)
 
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
@@ -347,6 +345,8 @@ whether the character id exists.
 
 #### Scenario: Owner downloads their own character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes (phpunit)
+
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "alice" is authenticated and is neither admin nor in `gamemasters`
 - AND DocuDesk is installed
@@ -354,6 +354,8 @@ whether the character id exists.
 - THEN the PDF MUST be generated and returned as a `DataDownloadResponse`
 
 #### Scenario: Non-owner player is denied without id disclosure
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAnotherPlayerIsDeniedForAnExistingCharacter and testAnotherPlayerGetsTheSameAnswerForAMissingCharacter (phpunit)
 
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "bob" is authenticated and is neither admin nor in `gamemasters`
@@ -363,11 +365,15 @@ whether the character id exists.
 
 #### Scenario: GM-group member downloads any character sheet
 
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testAGameMasterGetsTheSheetWithTheGmPrivateNotes (phpunit)
+
 - GIVEN user "gm-carol" is a member of the `gamemasters` group and is not an NC admin
 - WHEN "gm-carol" requests the character sheet download for any character
 - THEN the PDF MUST be generated and returned
 
 #### Scenario: Character without ownerUid grants no player access
+
+@e2e exclude covered by tests/unit/Controller/CharacterSheetAccessTest.php::testACharacterWithoutAnOwnerGrantsNoPlayerAccess (phpunit)
 
 - GIVEN a character whose `ownerUid` is empty or absent
 - AND an authenticated non-admin, non-GM user
@@ -454,8 +460,6 @@ GM-group members only, as presentation over the server check.
 - AND no PDF MUST be generated
 
 #### Scenario: Non-GM does not see the action
-
-@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testRunsheetAccessRefusesPlayers (phpunit)
 
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page

@@ -218,7 +218,8 @@ test.describe.serial('players who sign up themselves', () => {
 		expect(wren.approved).not.toBe(true)
 	})
 
-	// @e2e openspec/specs/portal-contribution/spec.md#the-receiver-refuses-a-call-without-a-valid-assertion
+	// Checks the two 401s only, not that nothing is written or the 403 for
+	// another audience, so the scenario stays with its unit tests.
 	test('the portal character receiver refuses a call without a valid assertion', async () => {
 		const missing = await forward('', { name: fixtureName('Nobody') })
 		expect(missing.status).toBe(401)

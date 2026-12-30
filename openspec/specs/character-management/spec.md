@@ -300,6 +300,7 @@ The `CharacterService.calculateCharacter()` MUST aggregate effects from all asso
 - AND both abilities MUST have audit entries for "Universal Boost"
 
 #### Scenario: Effect with legacy stat_id field
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithOnlyAStatIdRaisesThatAbility (phpunit: the ability named only by stat_id rises by the modifier and its audit records the effect with the old and new value)
 
 - GIVEN ability "Dexterity" with base 10
 - AND effect "Quick Fingers" with modifier 2, modification "positive", stat_id pointing to Dexterity (no abilities[] array)
@@ -623,8 +624,6 @@ source name, change, old and new value), and the final value, as computed by
 `CharacterService::calculateCharacter()`.
 
 #### Scenario: A game master sees why strength is 14
-
-@e2e exclude covered by tests/unit/Controller/CharacterStatsControllerTest.php::testStrengthIsFourteenWithBothSources (phpunit)
 
 - GIVEN ability "Strength" has base 10
 - AND character "Mirela the Wanderer" has skill "Swordsmanship" (+3 strength) and item "Iron shield" (+1 strength)

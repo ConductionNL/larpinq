@@ -105,12 +105,14 @@ The `skill-usage` chart MUST render inside the `CnDashboardPage` component from 
 @e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the placement is manifest data, so the test reads the layout cell and the widget declaration; the browser adds nothing the manifest does not say.
 
 #### Scenario: Widget placed in dashboard grid layout
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js::"has one layout cell at the default grid position, full width" and "is declared on exactly one page" (vitest: cell id 7 at gridX 0, gridY 6, 12 wide and 5 high, on the one page that declares skill-usage)
 - **GIVEN** the dashboard page's manifest layout lists a cell for the widget `skill-usage`
 - **WHEN** the skill usage chart renders
 - **THEN** it MUST occupy grid position `{ gridX: 0, gridY: 6, gridWidth: 12, gridHeight: 5 }` by default (layout cell id 7), full width
 - **AND** the widget definition MUST have `id: 'skill-usage'` in the page's `widgets` array, declared on one page only
 
 #### Scenario: Widget layout is user-customizable
+@e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the drag and resize itself is the dashboard component's job in nextcloud-vue; the test pins what Larpinq owns, a dashboard page whose skill usage cell is unlocked and sized in whole grid units, and does not assert the re-render at the new size.
 - **GIVEN** the CnDashboardPage emits a `layout-change` event when the user drags/resizes widgets
 - **WHEN** the user repositions or resizes the Skill Usage widget
 - **THEN** the `onLayoutChange` handler MUST update `dashboardLayout` with the new positions

@@ -144,16 +144,12 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 
 #### Scenario: A player leaves on Saturday night
 
-@e2e exclude covered by tests/vitest/eventRoster.spec.js: reads "Checked out" with the weekday and time in the locale (vitest) and tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutStampsTheServerAndKeepsTheCheckIn (phpunit)
-
 - GIVEN Isolde Raaf is checked in for the Wintertocht
 - WHEN game master Anna checks her out at 22:10 on Saturday
 - THEN Isolde's row reads "uitgecheckt za 22:10"
 - AND `checkedOutBy` is Anna's user id
 
 #### Scenario: Checking out someone who never arrived
-
-@e2e exclude covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutFromRegisteredIsRefused (phpunit)
 
 - GIVEN Grimm has status `registered`
 - WHEN a game master tries to check him out
@@ -164,8 +160,6 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 The roster SHALL show a count of who is on site now, where on site means checked in and not checked out again, as LrEventCheckIn draws it. A participant who checks in again after checking out SHALL count as on site.
 
 #### Scenario: The count follows check-outs
-
-@e2e exclude covered by tests/vitest/eventRoster.spec.js: counts 38 of 40 checked in when 2 checked out (vitest)
 
 - GIVEN 40 participants checked in and 2 of them checked out
 - WHEN a game master opens the check-in tab
