@@ -17,7 +17,7 @@
 				"columns": [
 					{
 						"key": "displayName",
-						"label": "Member"
+						"label": "Name"
 					},
 					{
 						"key": "role",
@@ -45,7 +45,6 @@
 						"type": "api-call",
 						"method": "DELETE",
 						"url": "/apps/larpinq/api/staff/{role}/members/{uid}",
-						"successMessage": "Removed from the role",
 						"errorMessage": "Failed to save. Please try again."
 					}
 				]
@@ -85,7 +84,7 @@
 					},
 					{
 						"key": "state",
-						"label": "State",
+						"label": "Status",
 						"enum": [
 							"valid",
 							"expired",
@@ -115,7 +114,7 @@
 							"field": "state",
 							"value": "valid"
 						},
-						"successMessage": "Invite revoked"
+						"successMessage": "Revoked"
 					}
 				],
 				"createModal": "StaffInviteDialog"
@@ -141,6 +140,14 @@
 			"route": "Staff",
 			"section": "settings",
 			"order": 94
+		},
+		{
+			"id": "StaffInvitesMenu",
+			"label": "Invites",
+			"icon": "EmailPlusOutline",
+			"route": "StaffInvites",
+			"section": "settings",
+			"order": 95
 		}
 	]
 }
