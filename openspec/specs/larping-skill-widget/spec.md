@@ -17,6 +17,8 @@ Provide a Larpinq-specific dashboard widget that visualizes skill usage distribu
 ### Requirement: The dashboard MUST display a skill usage pie chart
 The Larpinq dashboard MUST include a donut chart showing the distribution of skills across all characters. The chart is the built-in `chart` manifest widget `skill-usage`: its `dataSource.aggregate` block (`groupBy: skills`, `metric: count`) asks OpenRegister to count the characters per skill, so the browser never processes raw UUID arrays.
 
+@e2e exclude the slices, their order, the top-10 cap, the empty label and the chart's theme come from nextcloud-vue's chart widget and the manifest `aggregate` block: tests/vitest/skillUsageWidget.spec.js pins the block and the empty label, and the library's own tests cover the rendering and theming. A browser run needs seeded characters and adds nothing the declaration does not say.
+
 #### Scenario: Skill usage chart with data
 - **GIVEN** 5 characters exist in OpenRegister with skills assigned:
   - "Aldric" with skills: ["Swordsmanship", "Shield Bash"]
@@ -361,6 +363,8 @@ All dashboard widgets MUST follow NL Design System conventions for government th
 
 ### Requirement: All widgets MUST be responsive across viewport sizes
 Dashboard widgets MUST adapt their layout and content to work on screens from 360px (mobile) to 2560px (ultrawide).
+
+@e2e exclude the grid breakpoints belong to nextcloud-vue's CnDashboardPage, not to Larpinq code; the manifest only declares each widget's cell (tests/vitest/skillUsageLayout.spec.js).
 
 #### Scenario: Widget on mobile viewport (below 768px)
 - **GIVEN** the viewport width is 360px
