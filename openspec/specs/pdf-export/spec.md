@@ -452,7 +452,7 @@ GM-group members only, as presentation over the server check.
 
 #### Scenario: Non-GM direct request is rejected
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+@e2e exclude covered by tests/unit/Controller/EventsControllerTest.php::testReturns403ForNonGm (phpunit): the response is 403 and the renderer is never called; an HTTP endpoint contract with no screen of its own
 
 - GIVEN user "bob" is authenticated but not in the GM group
 - WHEN bob GETs `/events/{id}/runsheet/{template}` directly
@@ -561,7 +561,7 @@ player in the register.
 
 #### Scenario: Player lookup is scoped to the cast, not the whole register
 
-@e2e exclude server-side service rule (listener, audit write, failure handling) with no page of its own
+@e2e exclude covered by tests/unit/Service/EventRosterScopedQueryTest.php::testTheCastReadIsScopedToTheEvent (phpunit): only the cast's player id is read and no unfiltered player read happens; a service rule with no page of its own
 
 - GIVEN a `player` register containing players unrelated to the target event's cast
 - WHEN the runsheet context is built
