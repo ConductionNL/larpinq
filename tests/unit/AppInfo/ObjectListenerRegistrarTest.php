@@ -71,37 +71,39 @@ class ObjectListenerRegistrarTest extends TestCase {
 	}
 
 	/**
-	 * The exact registrations, in order: guards before the registration and payment listeners.
+	 * The exact registrations, in order: component by component, which keeps the order within
+	 * each schema (character guards before the portal profile, registration before its payment).
 	 *
 	 * @return void
 	 */
 	public function testEveryListenerIsRegisteredInOrder(): void {
 		$this->assertSame(
 			expected: [
-				['OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class],
 				[self::CREATING, CharacterRequirementListener::class],
 				[self::CREATING, RequirementOverrideStampListener::class],
 				[self::UPDATING, CharacterRequirementListener::class],
 				[self::UPDATING, RequirementOverrideStampListener::class],
 				[self::CREATING, UniqueHolderListener::class],
-				[self::CREATING, FactionMembershipListener::class],
 				[self::CREATING, CharacterStatusListener::class],
+				[self::UPDATING, UniqueHolderListener::class],
+				[self::UPDATING, CharacterStatusListener::class],
+				[self::CREATING, FactionMembershipListener::class],
 				[self::CREATING, CastingPreferenceListener::class],
+				[self::UPDATING, FactionMembershipListener::class],
+				[self::UPDATING, CastingPreferenceListener::class],
 				[self::CREATING, XpAwardProvenanceListener::class],
+				[self::UPDATING, XpAwardProvenanceListener::class],
 				[self::CREATING, AttendanceStampListener::class],
+				[self::UPDATING, AttendanceStampListener::class],
+				[self::UPDATING, PlayerReviewListener::class],
+				[self::UPDATED, PlayerCareListener::class],
+				[FormSubmissionListener::SUBMITTED_EVENT, FormSubmissionListener::class],
 				[self::CREATING, PortalProfileListener::class],
-				[self::CREATING, SignupFormBindingListener::class],
 				[self::CREATING, HelpMessageListener::class],
 				[self::CREATED, PortalProfileListener::class],
 				[self::CREATED, HelpMessageListener::class],
-				[self::UPDATED, PlayerCareListener::class],
-				[self::UPDATING, UniqueHolderListener::class],
-				[self::UPDATING, FactionMembershipListener::class],
-				[self::UPDATING, CharacterStatusListener::class],
-				[self::UPDATING, CastingPreferenceListener::class],
-				[self::UPDATING, XpAwardProvenanceListener::class],
-				[self::UPDATING, AttendanceStampListener::class],
-				[self::UPDATING, PlayerReviewListener::class],
+				['OCA\OpenRegister\Event\DeepLinkRegistrationEvent', DeepLinkRegistrationListener::class],
+				[self::CREATING, SignupFormBindingListener::class],
 				[self::UPDATING, SignupFormBindingListener::class],
 				[self::CREATING, RegistrationListener::class],
 				[self::UPDATING, RegistrationListener::class],
@@ -109,7 +111,6 @@ class ObjectListenerRegistrarTest extends TestCase {
 				[self::UPDATED, RegistrationListener::class],
 				[self::CREATED, PaymentRequestListener::class],
 				[self::UPDATED, PaymentRequestListener::class],
-				[FormSubmissionListener::SUBMITTED_EVENT, FormSubmissionListener::class],
 			],
 			actual: $this->registrations()
 		);

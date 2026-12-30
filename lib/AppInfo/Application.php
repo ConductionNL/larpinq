@@ -28,8 +28,7 @@ namespace OCA\Larpinq\AppInfo;
 
 use OCA\Larpinq\Middleware\ApiContractMiddleware;
 use OCA\Larpinq\Notification\Notifier;
-use OCA\Larpinq\Service\FeedbackAnswers;
-use OCA\Larpinq\Service\FormsFeedbackAnswers;
+use OCA\Larpinq\Service\EventServiceContracts;
 use OCA\Larpinq\Service\ServiceContractRegistrar;
 use OCA\Larpinq\Support\AppIdentity;
 use OCP\AppFramework\App;
@@ -157,7 +156,9 @@ class Application extends App implements IBootstrap {
 		// invitation and reminder; who answered is read from Forms' submissions,
 		// and is unknown (every invitee reminded) when Forms cannot tell (design D3).
 		$context->registerNotifierService(Notifier::class);
-		$context->registerServiceAlias(FeedbackAnswers::class, FormsFeedbackAnswers::class);
+		foreach (EventServiceContracts::OWN_ALIASES as $interface => $implementation) {
+			$context->registerServiceAlias($interface, $implementation);
+		}
 
 		// API-Version header and problem details on the JSON API (spec api-contract).
 		$context->registerMiddleware(ApiContractMiddleware::class);
