@@ -371,36 +371,35 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 ### Requirement: Database Schema
 
-Database migrations MUST create tables for all entity types used in internal storage mode.
-
-@e2e exclude SQL DDL execution is not a browser-navigable scenario. The PHPUnit class this previously named has never existed in this repository, and `git log --all` finds no commit that added it: lib/Migration/Version0Date20240826193657.php and its sibling carry NO test of any kind. NOT YET VERIFIED
+Larpinq MUST keep no database tables of its own: every entity type is stored in OpenRegister. The two migrations that remain in `lib/Migration/` are placeholders kept for the migration history, and they MUST NOT change the schema.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| SET-080 | Migration `Version0Date20240826193657` MUST create 9 tables: `larpingapp_abilities`, `larpingapp_conditions`, `larpingapp_effects`, `larpingapp_events`, `larpingapp_items`, `larpingapp_players`, `larpingapp_settings`, `larpingapp_skills`, `larpingapp_templates` | MUST | Implemented |
-| SET-081 | The `larpingapp_characters` table MUST exist for internal character storage but is NOT created by any migration -- `CharacterMapper` references this table but it does not exist in the database schema | MUST | Bug |
-| SET-082 | Migration `Version0Date20241015141612` MUST add `base` (INTEGER, default 0) and `allowed_negative` (BOOLEAN, default false) columns to `larpingapp_abilities` | MUST | Implemented |
-| SET-083 | All tables MUST use auto-incrementing integer primary keys (`id`) | MUST | Implemented |
+| SET-080 | Migration `Version0Date20240826193657` MUST NOT change the schema (it created the `larpingapp_*` tables in an earlier version of the app; none are created now) | MUST | Implemented |
+| SET-081 | Migration `Version0Date20241015141612` MUST NOT change the schema (it added the ability `base` and `allowed_negative` columns; those fields now live on the OpenRegister ability schema) | MUST | Implemented |
+| SET-082 | Every entity type, including characters, MUST be stored as OpenRegister objects, so there is no internal storage mode and no `larpingapp_characters` table | MUST | Implemented |
 
-#### Scenario: Fresh install creates all tables
+@e2e exclude A migration that does nothing has no browser-navigable surface; tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema calls `changeSchema` on both migrations and fails when either reads the schema.
+
+#### Scenario: A fresh install creates no tables
 
 - GIVEN Larpinq is being installed for the first time
 - WHEN the migration `Version0Date20240826193657` runs
-- THEN 9 tables MUST be created with the correct columns
-- AND the abilities table MUST NOT yet have `base` or `allowed_negative` columns
+- THEN it MUST NOT read or change the schema, and it returns no schema change
 
-#### Scenario: Ability table migration adds columns
+#### Scenario: The ability migration adds no columns
 
 - GIVEN the initial migration has already run
 - WHEN migration `Version0Date20241015141612` runs
-- THEN `larpingapp_abilities` MUST gain `base` (INTEGER default 0) and `allowed_negative` (BOOLEAN default false)
+- THEN it MUST NOT read or change the schema
+- AND the ability fields `base` and `allowed_negative` MUST come from the OpenRegister ability schema instead
 
-#### Scenario: Character internal storage fails due to missing table
+#### Scenario: Characters are stored in OpenRegister
 
-- GIVEN character type is configured for internal storage
-- WHEN a CRUD operation is attempted on a character
-- THEN the operation MUST fail because `larpingapp_characters` table does not exist
-- AND a database error MUST be thrown
+- GIVEN Larpinq is installed with OpenRegister
+- WHEN a character is created, read or changed
+- THEN the operation MUST go through OpenRegister objects
+- AND no `larpingapp_characters` table MUST be needed
 
 ---
 
@@ -483,18 +482,7 @@ The app MUST declare correct metadata in `info.xml` for Nextcloud compatibility.
 
 ### Database Tables (from migrations)
 
-| Table Name | Created In | Columns |
-|------------|-----------|---------|
-| `larpingapp_abilities` | Version0Date20240826193657 | id, name, description; +base, allowed_negative (Version0Date20241015141612) |
-| `larpingapp_conditions` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_effects` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_events` | Version0Date20240826193657 | id, title, description, start_date, end_date, user_id |
-| `larpingapp_items` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_players` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_settings` | Version0Date20240826193657 | id, name, value |
-| `larpingapp_skills` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_templates` | Version0Date20240826193657 | id, name, description |
-| `larpingapp_characters` | **MISSING** | CharacterMapper references this table, but no migration creates it |
+Larpinq has no tables of its own. The two migrations in `lib/Migration/` change no schema (see the Database Schema requirement), and all entity data is stored in OpenRegister.
 
 ## User Interface
 

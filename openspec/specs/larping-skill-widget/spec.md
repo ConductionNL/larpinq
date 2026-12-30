@@ -8,14 +8,14 @@ status: done
 
 ## Purpose
 
-SPA mount fixed in #202 — skill usage empty-state scenario covered by tests/e2e/spec-coverage/spa-ui.spec.ts; GraphQL transport/facet-processing scenarios annotated @e2e exclude below; unimplemented widget scenarios annotated @e2e exclude pending implementation
+SPA mount fixed in #202 — skill usage empty-state scenario covered by tests/e2e/spec-coverage/spa-ui.spec.ts; the skill usage chart is the built-in `chart` manifest widget, so its scenarios are covered by tests/vitest/skillUsageWidget.spec.js and skillUsageLayout.spec.js; unimplemented widget scenarios annotated @e2e exclude pending implementation
 
-Provide a Larpinq-specific dashboard widget that visualizes skill usage distribution across characters using data from OpenRegister's GraphQL faceting API. This widget is part of Larpinq's dashboard experience, following the cross-app dashboard patterns defined in the `built-in-dashboards` spec and using the `CnDashboardPage` shared component from `@conduction/nextcloud-vue`.
+Provide a Larpinq-specific dashboard widget that visualizes skill usage distribution across characters as the built-in `chart` manifest widget `skill-usage`, which aggregates the skills of the characters in OpenRegister. This widget is part of Larpinq's dashboard experience, following the cross-app dashboard patterns defined in the `built-in-dashboards` spec and using the `CnDashboardPage` shared component from `@conduction/nextcloud-vue`.
 
 ## Requirements
 
 ### Requirement: The dashboard MUST display a skill usage pie chart
-The Larpinq dashboard MUST include a donut chart showing the distribution of skills across all characters, powered by data from OpenRegister's GraphQL faceting API. The chart uses the `facets` capability of the GraphQL `character` query to aggregate skill counts server-side, avoiding the need for client-side data processing of raw UUID arrays.
+The Larpinq dashboard MUST include a donut chart showing the distribution of skills across all characters. The chart is the built-in `chart` manifest widget `skill-usage`: its `dataSource.aggregate` block (`groupBy: skills`, `metric: count`) asks OpenRegister to count the characters per skill, so the browser never processes raw UUID arrays.
 
 #### Scenario: Skill usage chart with data
 - **GIVEN** 5 characters exist in OpenRegister with skills assigned:
@@ -45,14 +45,14 @@ The Larpinq dashboard MUST include a donut chart showing the distribution of ski
 - **GIVEN** no characters exist or no characters have skills assigned
 - **WHEN** the user views the dashboard
 - **THEN** the chart area MUST display a message "No skill data available"
-- **AND** no empty chart MUST be rendered (the `VueApexCharts` component MUST NOT mount)
+- **AND** no empty chart MUST be rendered
 
 #### Scenario: Chart respects Nextcloud theme
 - **GIVEN** the user has Nextcloud dark mode enabled (detected via `document.body.dataset.themeDark`)
 - **WHEN** the chart renders
 - **THEN** chart colors MUST be visible against the dark background
 - **AND** labels MUST use appropriate contrast colors
-- **AND** the ApexCharts `theme.mode` MUST be set to `'dark'`
+- **AND** the chart MUST use the dark theme
 - **AND** chart background MUST be `'transparent'` to inherit the dashboard card background
 
 #### Scenario: Chart respects system color scheme when no explicit theme
@@ -62,80 +62,45 @@ The Larpinq dashboard MUST include a donut chart showing the distribution of ski
 - **WHEN** the chart renders
 - **THEN** the chart MUST use dark mode styling via `window.matchMedia('(prefers-color-scheme: dark)')`
 
-### Requirement: The widget MUST fetch data via a single GraphQL faceting query
+### Requirement: The widget MUST read skill usage from one aggregate declared in the manifest
 
-The skill usage data MUST be retrieved using a single GraphQL query that leverages OpenRegister's faceting capability on the `skills` field. This replaces the earlier two-query approach (characters + skill name resolution) with a server-side aggregation that returns pre-resolved labels.
+The skill usage data MUST come from one `aggregate` block on the `skill-usage` widget in `src/manifest.json`, not from widget code. The block names the register `larpinq`, the schema `character`, groups by the array property `skills`, counts characters, keeps the largest 10 buckets, and resolves each bucket's label from the `larping_skill` schema's `name`. Transport, authentication and error display belong to nextcloud-vue's chart widget, so Larpinq has no GraphQL client of its own for this chart.
 
-@e2e exclude GraphQL HTTP transport scenarios are JS unit-test scope (queryGraphQL mocked via Jest); rate-limit/auth-fail responses are not browser-navigable
+@e2e exclude covered by tests/vitest/skillUsageWidget.spec.js (vitest): the SkillUsageChart component was dissolved into the built-in `chart` manifest widget `skill-usage` (ADR-049 Phase 4); the test reads the widget declaration and pins the aggregate block and the empty label. The request, rate-limit and authentication handling is nextcloud-vue library behaviour, not Larpinq code.
 
-#### Scenario: Single faceted query fetches skill distribution
-- **GIVEN** the Larpinq has characters stored in OpenRegister with a `skills` array property
-- **WHEN** the dashboard loads and the SkillUsageChart component mounts
-- **THEN** the widget MUST execute the GraphQL query:
-  ```graphql
-  {
-    character(first: 1, facets: ["skills"]) {
-      totalCount
-      facets
-    }
-  }
-  ```
-- **AND** the `facets` response MUST contain a `skills.data.buckets` array
-- **AND** each bucket MUST have a `label` (or `value`) and a `count`
+#### Scenario: One aggregate declaration drives the chart
+- **GIVEN** the dashboard page's manifest declares the widget `skill-usage` with `type: "chart"` and `chartKind: "donut"`
+- **WHEN** the dashboard loads
+- **THEN** the widget's `dataSource` MUST name register `larpinq` and schema `character`
+- **AND** its `aggregate` MUST group by `skills` with metric `count`
+- **AND** no Larpinq component builds a GraphQL query for this chart
 
-#### Scenario: GraphQL requests include Nextcloud authentication
-- **GIVEN** the user is logged into Nextcloud
-- **WHEN** the GraphQL query executes via the `queryGraphQL()` utility from `services/graphql.js`
-- **THEN** the request MUST POST to the URL generated by `generateUrl('/apps/openregister/api/graphql')`
-- **AND** the request MUST include the `requesttoken` header from `getRequestToken()` (via `@nextcloud/auth`)
-- **AND** credentials MUST be set to `'same-origin'`
+#### Scenario: Bucket labels are skill names
+- **GIVEN** the `aggregate` block has a `labelResolve` for schema `larping_skill` and label field `name`
+- **WHEN** the chart renders a bucket for a skill
+- **THEN** the slice MUST be labelled with the skill's name, not its UUID
 
-#### Scenario: GraphQL query handles rate limiting
-- **GIVEN** the OpenRegister GraphQL endpoint returns HTTP 429
-- **WHEN** the widget processes the response
-- **THEN** the widget MUST throw an error including the `Retry-After` header value
-- **AND** the error MUST display "Rate limited -- retry after {N} seconds"
+### Requirement: The widget MUST order and cap the buckets from the aggregate block
 
-#### Scenario: GraphQL query handles authentication failure
-- **GIVEN** the user's session has expired
-- **WHEN** the GraphQL query returns HTTP 401
-- **THEN** the widget MUST display "Authentication error -- please log in again"
+Skill popularity MUST be ordered and capped by the aggregate block. `topN` keeps the largest buckets, so the chart is ordered by count, and `otherBucket` folds the rest into one "Other" slice.
 
-#### Scenario: GraphQL query handles errors gracefully
-- **GIVEN** the OpenRegister GraphQL endpoint returns a GraphQL error response or is unavailable
-- **WHEN** the widget tries to fetch data
-- **THEN** the widget MUST display the error message from the response in the `.chart-error` container
-- **AND** a "Retry" button (NcButton type="secondary") MUST be available that re-invokes `fetchData()`
-- **AND** the error text MUST be styled with `var(--color-error)` color
+@e2e exclude covered by tests/vitest/skillUsageWidget.spec.js (vitest): bucket grouping, ordering, label resolution and the empty state run in nextcloud-vue's chart widget from the manifest `aggregate` block (groupBy skills, metric count, topN, labelResolve larping_skill.name, emptyLabel), which the test pins and mutation-checks.
 
-### Requirement: The widget MUST aggregate skill counts from facet buckets
+#### Scenario: The largest buckets are kept
+- **GIVEN** the `aggregate` block sets `topN` above 0 and `otherBucket` to true
+- **WHEN** characters reference more skills than `topN`
+- **THEN** the chart MUST show the `topN` largest skills, ordered by count
+- **AND** the remaining skills MUST be folded into one "Other" slice
 
-Skill popularity counts MUST be extracted from the GraphQL faceting response, which provides pre-aggregated server-side counts.
+#### Scenario: No skill data shows the empty label
+- **GIVEN** the aggregate returns no buckets
+- **WHEN** the widget renders
+- **THEN** it MUST show the widget's `emptyLabel`, "No skill data available"
+- **AND** no empty chart MUST be drawn
 
-@e2e exclude covered by tests/vitest/skillUsageWidget.spec.js (vitest): the SkillUsageChart component was dissolved into the built-in `chart` manifest widget `skill-usage` (ADR-049 Phase 4); bucket grouping, ordering, label resolution and the empty state now run in nextcloud-vue's chart widget from the manifest `aggregate` block (groupBy skills, metric count, topN, labelResolve larping_skill.name, emptyLabel), which the test pins and mutation-checks.
-
-#### Scenario: Process facet buckets into chart data
-- **GIVEN** the GraphQL response contains `data.character.facets.skills.data.buckets` as an array of `{label, value, count}` objects
-- **WHEN** the widget processes the response
-- **THEN** it MUST sort buckets descending by `count`
-- **AND** it MUST use `label` (falling back to `value`) for the chart label of each bucket
-- **AND** it MUST use `count` for the chart series value of each bucket
-
-#### Scenario: Handle empty facet response
-- **GIVEN** the GraphQL response has an empty `buckets` array or `facets.skills` is missing
-- **WHEN** the widget processes the data
-- **THEN** `skillLabels` and `skillCounts` MUST both be set to empty arrays
-- **AND** the `hasData` computed property MUST return `false`
-- **AND** the "No skill data available" message MUST display
-
-#### Scenario: Handle missing character data in response
-- **GIVEN** the GraphQL response returns `data.character` as null or undefined
-- **WHEN** the widget processes the data
-- **THEN** the widget MUST gracefully set empty arrays for labels and counts
-- **AND** MUST NOT throw a JavaScript error
 
 ### Requirement: The widget MUST integrate with the CnDashboardPage layout system
-The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@conduction/nextcloud-vue`, using the grid-based layout system with configurable widget positions.
+The `skill-usage` chart MUST render inside the `CnDashboardPage` component from `@conduction/nextcloud-vue`, using the grid-based layout system with configurable widget positions.
 
 @e2e exclude covered by tests/vitest/skillUsageLayout.spec.js (vitest): the placement is manifest data, so the test reads the layout cell and the widget declaration; the browser adds nothing the manifest does not say.
 
@@ -157,28 +122,22 @@ The SkillUsageChart MUST render inside the `CnDashboardPage` component from `@co
 - **THEN** it MUST respect the card background provided by the CnDashboardPage component
 - **AND** the chart container MUST use `height: 100%` and `box-sizing: border-box` to fill the card
 
-### Requirement: The widget MUST check OpenRegister configuration before querying
-The widget MUST verify that Larpinq is configured to use OpenRegister as its data source before attempting any GraphQL queries.
+### Requirement: The widget MUST need OpenRegister before it queries
 
-#### Scenario: Widget detects OpenRegister configuration
-- **GIVEN** Larpinq's settings store has `character_source` set to `'openregister'`
-- **AND** the settings store has a valid `register` ID and `character_schema` value
+The dashboard MUST NOT query for skill usage when OpenRegister is missing. The manifest lists `openregister` under `dependencies`, and the app shell checks it before it renders any page, so the chart is never mounted without its data source.
+
+@e2e exclude the dependency screen is nextcloud-vue's CnAppRoot behaviour, driven by the manifest `dependencies` list; tests/vitest/skillUsageWidget.spec.js reads the widget's register and schema from the same manifest.
+
+#### Scenario: OpenRegister is installed and the chart loads
+- **GIVEN** OpenRegister is installed and enabled
 - **WHEN** the dashboard loads
-- **THEN** the widget MUST proceed with the GraphQL faceting query
+- **THEN** the `skill-usage` widget MUST request its aggregate from register `larpinq`, schema `character`
 
-#### Scenario: Widget shows message when not configured for OpenRegister
-- **GIVEN** Larpinq's settings store has `character_source` set to a value other than `'openregister'` (e.g., `'internal'`)
-- **WHEN** the dashboard loads
-- **THEN** the widget MUST set `openRegisterConfigured` to `false`
-- **AND** the widget MUST display "Configure OpenRegister data source to enable this widget" in the `.chart-empty` container
-- **AND** the widget MUST NOT execute any GraphQL queries (early return before fetch)
-
-#### Scenario: Widget initializes settings store if not yet loaded
-@e2e exclude Pinia store-initialization internals (useSettingsStore().isInitialized gating fetchData) are JS unit-test scope tested via Jest; internal store state ordering is not browser-navigable.
-- **GIVEN** the `useSettingsStore().isInitialized` is `false`
-- **WHEN** `fetchData()` is invoked
-- **THEN** it MUST call `settingsStore.fetchSettings()` and await the result
-- **AND** only then read the `getConfig` computed property to determine the data source
+#### Scenario: OpenRegister is missing
+- **GIVEN** OpenRegister is not installed or not enabled
+- **WHEN** the user opens Larpinq
+- **THEN** the app shell MUST show the dependency-missing screen naming OpenRegister
+- **AND** the dashboard, and so the chart, MUST NOT load
 
 ### Requirement: The widget MUST display a character stat breakdown panel
 
@@ -487,7 +446,7 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 - **GIVEN** the user is viewing the dashboard with all 7 default widgets visible
 - **WHEN** the user removes the "Skill Usage by Characters" widget from their layout
 - **THEN** the `onLayoutChange` handler MUST save the updated layout without the skill usage widget
-- **AND** the SkillUsageChart component MUST NOT mount (saving the GraphQL query)
+- **AND** the skill usage chart MUST NOT render, so its aggregate is not requested
 
 #### Scenario: User restores default layout
 @e2e exclude the default is the manifest layout, covered by tests/vitest/skillUsageLayout.spec.js (vitest): each declared widget has one cell, and the skill usage cell is at gridX 0, gridY 6, gridWidth 12; the drag and reset interaction belongs to nextcloud-vue's CnDashboardPage.
@@ -498,7 +457,7 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 
 ## Nextcloud Integration Analysis
 
-**Status**: Partially implemented. The `SkillUsageChart.vue` component and `DashboardIndex.vue` with `CnDashboardPage` integration exist in the codebase. The skill usage chart uses GraphQL faceting for server-side aggregation. Character stat display is built as the Stats tab of the character page (`characters-stat-sheet-panel`, 2026-09-29), not as a dashboard widget. Effect chain visualization, multi-character comparison, skill dependency graph, interactive skill selection, and character sheet widgets are not yet implemented.
+**Status**: Partially implemented. The skill usage chart is the built-in `chart` manifest widget `skill-usage` on the dashboard page of `src/manifest.json`, laid out by `CnDashboardPage`; its aggregate (group by `skills`, count, top 10, labels from `larping_skill`) runs in nextcloud-vue and OpenRegister. Character stat display is built as the Stats tab of the character page (`characters-stat-sheet-panel`, 2026-09-29), not as a dashboard widget. Effect chain visualization, multi-character comparison, skill dependency graph, interactive skill selection, and character sheet widgets are not yet implemented, and their scenarios above carry an `@e2e exclude` that says so.
 
 **Nextcloud Core Interfaces**:
 - `IDashboardWidget` / `IAPIWidgetV2` (`OCP\Dashboard`): Implement a `SkillUsageWidget` class in Larpinq that registers with Nextcloud's dashboard framework. Use `IAPIWidgetV2` for async data loading -- the widget fetches skill usage data via a single GraphQL faceting query and renders a donut chart. This makes the widget available on Nextcloud's main dashboard page alongside other app widgets.
@@ -507,17 +466,17 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 - `IAppConfig`: Read Larpinq's data source configuration (`character_source`, `skill_source`) to determine whether to show the widget or display a configuration message. The `RegisterObjectFetcher` already uses this to resolve register/schema pairs per entity type.
 
 **Implementation Approach**:
-- The existing `SkillUsageChart.vue` executes a single GraphQL faceting query (`character(first: 1, facets: ["skills"])`), extracts `facets.skills.data.buckets`, sorts by count, and renders via VueApexCharts donut chart. This is the primary implemented widget.
+- The `skill-usage` widget declaration in `src/manifest.json` holds the whole chart: `chartKind: donut`, `dataSource.aggregate` (`groupBy: skills`, `metric: count`, `topN: 10`, `otherBucket: true`, `labelResolve` to `larping_skill.name`) and `emptyLabel`. No Larpinq component fetches or draws it.
 - The `DashboardIndex.vue` uses `CnDashboardPage` from `@conduction/nextcloud-vue` with a grid-based layout system (`DEFAULT_LAYOUT`). Widgets are defined in `widgetDefs` and rendered via scoped slots (`#widget-{id}`). The layout is customizable via drag-and-drop with the `layout-change` event.
 - The `CharacterService.calculateCharacter()` method provides the stat calculation engine: it initializes ability scores from base values (`initializeAbilityScores`), then applies effects from skills, items, conditions, and events in sequence via `applyEntityEffects()`. Each effect applies a `modifier` value as either `positive` (add) or `negative` (subtract) to target abilities, recording an audit trail entry with `old`, `new`, `type`, and `effect` data.
 - The `RegisterObjectFetcher` resolves entity types to OpenRegister register/schema pairs via `IAppConfig`, supporting the 9 entity types: character, player, ability, skill, item, condition, effect, event, setting.
 - All entity data flows through the `useObjectStore()` Pinia store, which registers object types with `registerObjectType(slug, schemaId, registerId)` during `initializeStores()`.
-- The GraphQL utility (`services/graphql.js`) handles authentication via `@nextcloud/auth` request tokens and includes error handling for 401, 429, and GraphQL-level errors.
+- Request authentication and error display for the chart are handled by nextcloud-vue's chart widget, not by Larpinq code.
 - Widget styling uses Nextcloud CSS custom properties exclusively (`var(--color-primary-element)`, `var(--color-text-maxcontrast)`, `var(--color-background-hover)`, `var(--color-error)`, `var(--border-radius)`) for NL Design System theming compatibility.
 - The `CharactersController.downloadPdf()` endpoint delegates PDF generation to DocuDesk's `PdfService` and `TemplateService`, producing character sheet PDFs named `{name}_character_sheet.pdf`.
 
 **Dependencies on Existing OpenRegister Features**:
-- GraphQL API (`/api/graphql`) with faceting support -- data source for character skill distribution queries.
+- OpenRegister's aggregate read -- data source for the character skill distribution.
 - OpenRegister `ObjectService.getMapper()` -- used by `RegisterObjectFetcher` to resolve entity type to register/schema mapper.
 - Larpinq's OpenRegister configuration -- 9 entity types each with `{type}_register` and `{type}_schema` app config values, plus a shared `register` value.
 - Larpinq's dashboard grid infrastructure via `CnDashboardPage` -- layout container supporting drag-and-drop widget positioning.
