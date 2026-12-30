@@ -631,6 +631,9 @@ test.describe('character-management — detail & forms', () => {
 	}) => {
 		await gotoDetail(page, 'characters', seeded.character, 'Character')
 		await openActionsMenu(page)
+		await expect(
+			page.getByRole('menuitem', { name: 'Add a skill' }),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/character-management/spec.md#remove-an-item-from-a-character
