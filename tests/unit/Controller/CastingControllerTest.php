@@ -62,6 +62,9 @@ class CastingControllerTest extends TestCase {
 		$this->casting = $this->createMock(CastingService::class);
 	}
 
+	/**
+	 * @spec openspec/specs/event-casting/spec.md#scenario-only-a-game-master-sees-the-proposal
+	 */
 	public function testAPlayerCannotAskForTheProposal(): void {
 		$this->casting->expects(self::never())->method('propose');
 

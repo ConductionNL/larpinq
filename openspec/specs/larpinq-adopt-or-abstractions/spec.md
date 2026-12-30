@@ -23,7 +23,9 @@ Specify the requirements for Larpinq's adoption of:
 Larpinq MUST add `src/manifest.json` conforming to the JSON
 Schema published by `@conduction/nextcloud-vue` at
 `src/schemas/app-manifest.schema.json`. The manifest MUST be loaded
-via `useAppManifest('larpinq', bundledManifest)` in `src/main.js`.
+by `src/main.js`, which merges the `src/manifest.d/` fragments onto the
+bundled manifest and hands the result to `mountCnApp` (the tier-4 boot on
+`CnAppRoot`).
 
 The manifest MUST set:
 - `$schema` to the published nc-vue schema URL
@@ -36,12 +38,14 @@ The manifest MUST set:
 
 #### Scenario: Manifest loads on app boot
 
+@e2e exclude covered by tests/vitest/mainEntry.spec.js (vitest): 'builds the manifest from the bundled manifest, the sorted fragments and the menu layout' and 'boots once on #content through mountCnApp, with App.vue as the root'. The boot happens before first paint and shows no screen of its own; the router and the manifest handling are mountCnApp's work and are tested in the library.
+
 - GIVEN Larpinq is installed and OR is enabled
 - WHEN a user navigates to `/index.php/apps/larpinq`
-- THEN `useAppManifest('larpinq', bundledManifest)` MUST be
-  called before vue-router mounts
-- AND on async-fetch of `/index.php/apps/larpinq/api/manifest`
-  the loader MUST silently fall back to bundled on non-200
+- THEN `src/main.js` MUST build the effective manifest from the
+  bundled manifest and its fragments
+- AND it MUST boot once on `#content` through `mountCnApp`, which
+  builds the router from the manifest's pages before the app mounts
 
 #### Scenario: Manifest validation fails build
 
@@ -84,6 +88,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
 
 #### Scenario: Resolver returns typed pair
 
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testTheResolverAnswersOneTypedPair (phpunit)
+
 - GIVEN OpenRegister's resolver answers `5` for `character_register`
   and `12` for `character_schema`
 - WHEN `RegisterSchemaLookup::resolve('character')` is called
@@ -103,6 +109,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
   the `_register` / `_schema` suffixes
 
 #### Scenario: Resolver fallback when OR feature flag indicates absence
+
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce (phpunit)
 
 - GIVEN OR is installed but the
   `RegisterResolverService` class is not yet present (during

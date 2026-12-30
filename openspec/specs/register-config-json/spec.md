@@ -35,17 +35,17 @@ The application MUST trigger configuration import on boot, delegating to OpenReg
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| REG-004 | Application.boot() MUST call SettingsService.loadSettings() | MUST | Implemented |
+| REG-004 | The InitializeRegister repair step (install and upgrade) MUST call SettingsService.loadSettings(); Application.boot() does no import work | MUST | Implemented |
 | REG-005 | SettingsLoadService MUST delegate to ConfigurationService.importFromApp() | MUST | Implemented |
 | REG-006 | Import MUST be skipped silently if OpenRegister is not installed | MUST | Implemented |
 
 #### Scenario: Import runs on boot when OpenRegister is present
 
 - GIVEN OpenRegister is installed
-- WHEN `Application.boot()` runs and calls `SettingsService.loadSettings()`
+- WHEN the `InitializeRegister` repair step runs on install or upgrade and calls `SettingsService.loadSettings()`
 - THEN `SettingsLoadService` MUST delegate to `ConfigurationService.importFromApp()`
 - AND WHEN OpenRegister is not installed
-- THEN the import MUST be skipped silently without error
+- THEN the import MUST be skipped with a warning and without error, and `Application.boot()` MUST do no import work
 
 ### Requirement: Config File Loading
 

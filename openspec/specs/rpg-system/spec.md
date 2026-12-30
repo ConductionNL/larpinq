@@ -33,6 +33,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Create an ability and verify stat initialization
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testNewAbilitiesStartAtTheirBase (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testAbilitiesStartAtTheirBaseValues (phpunit)
+
 - GIVEN no abilities exist
 - WHEN a game master creates ability "Strength" with base 10
 - AND creates ability "Mana" with base 0
@@ -41,6 +43,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Update ability base value propagates to characters
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testANewBaseValuePropagatesToTheCharacter (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testANewBaseReachesTheCharacterOnRecalculation (phpunit)
+
 - GIVEN ability "XP" exists with base 0
 - AND character "Fighter" has been calculated with XP=0 (no effects)
 - WHEN the game master updates XP base to 100 (starting XP)
@@ -48,6 +52,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 - THEN XP MUST equal 100 (new base + any effects)
 
 #### Scenario: Delete an ability referenced by effects
+
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testAnEffectOnADeletedAbilityIsAppliedFromZeroWithoutAnError (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testAnEffectOnADeletedAbilityDoesNotBreakTheCalculation (phpunit)
 
 - GIVEN ability "Old Stat" is targeted by 2 effects
 - AND those effects are on skills assigned to characters
@@ -88,6 +94,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Positive effect application
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testAPositiveEffectMovesHpFromTwentyToTwentyFive (phpunit)
+
 - GIVEN ability "HP" with base 20
 - AND effect "Vitality Boost" with modifier 5, modification "positive", abilities ["hp-uuid"]
 - WHEN the effect is applied to a character's stats
@@ -96,6 +104,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 
 #### Scenario: Negative effect application
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testANegativeEffectMovesHpFromTwentyToSeventeen (phpunit)
+
 - GIVEN ability "HP" with base 20
 - AND effect "Poison" with modifier 3, modification "negative", abilities ["hp-uuid"]
 - WHEN the effect is applied
@@ -103,6 +113,8 @@ Effects are the atomic unit of the RPG system. They define numeric modifiers app
 - AND audit MUST record `{old: 20, new: 17}`
 
 #### Scenario: Effect targeting multiple abilities
+
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testOneEffectOnTwoAbilitiesRaisesBothAndAuditsBoth (phpunit)
 
 - GIVEN abilities "Strength" (base 10) and "Constitution" (base 10)
 - AND effect "Hardy" with modifier 2, targeting both
@@ -232,6 +244,8 @@ Items represent magical or special objects that characters hold. They carry effe
 
 #### Scenario: Item effects stacking with skill effects
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testSkillAndItemStackAndTheSkillComesFirstInTheAudit (phpunit)
+
 - GIVEN ability "Strength" (base 10)
 - AND skill "Warrior" with effect "+3 Strength"
 - AND item "Gauntlets of Power" with effect "+5 Strength"
@@ -266,12 +280,16 @@ Conditions represent positive or negative states applied to characters during ga
 
 #### Scenario: Condition removal restores stats
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testRemovingAConditionRestoresHp (phpunit)
+
 - GIVEN character "Warrior" has condition "Poisoned" (-5 HP) and HP is currently 15 (base 20 - 5)
 - WHEN "Poisoned" is removed from the character
 - AND stats are recalculated
 - THEN HP MUST return to 20 (or base + other modifiers)
 
 #### Scenario: Multiple conditions stacking
+
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testTwoConditionsBothCountOnHp (phpunit)
 
 - GIVEN character has conditions "Blessed" (+3 HP) and "Cursed" (-2 HP)
 - WHEN stats are calculated
@@ -318,6 +336,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: Character with no associations
 
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testACharacterWithNothingAttachedKeepsTheBaseValues (phpunit)
+
 - GIVEN abilities "Strength" (base 10) and "Mana" (base 5)
 - AND a character with no skills, items, conditions, or events
 - WHEN stats are calculated
@@ -325,6 +345,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 - AND both audit arrays MUST be empty
 
 #### Scenario: Character with missing entity reference
+
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testADeletedSkillIsSkippedAndTheValidOneApplies (phpunit)
 
 - GIVEN character has skills=["valid-skill-uuid", "deleted-skill-uuid"]
 - AND "deleted-skill-uuid" is not in the preloaded skills map
@@ -362,12 +384,16 @@ All RPG entities MUST support OpenRegister-specific features when backed by Open
 
 #### Scenario: Revert a skill to previous version
 
+@e2e exclude reverting is OpenRegister's object versioning, applied by its own API to every schema; larpinq adds no revert code of its own, so the behaviour is covered by OpenRegister's tests
+
 - GIVEN skill "Healing" had its effects changed incorrectly
 - WHEN the game master reverts to the previous version
 - THEN the effects array MUST be restored
 - AND characters with this skill MUST use the reverted effects on next stat calculation
 
 #### Scenario: Lock an item during editing
+
+@e2e exclude locking is OpenRegister's object lock, applied by its own API to every schema; larpinq adds no lock code of its own, so the behaviour is covered by OpenRegister's tests
 
 - GIVEN game master A is editing item "Excalibur"
 - WHEN A locks the item

@@ -59,6 +59,8 @@ class RegistrationPaymentServiceTest extends TestCase {
 	 * holds one pending request of EUR 120, Anna's registration shows the link
 	 * and WC26-0001.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-gets-her-payment-link
+	 *
 	 * @return void
 	 */
 	public function testAGameMasterAcceptingRaisesOneRequest(): void {

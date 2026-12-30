@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Kernel\Contracts\CharacterConnectionGuardInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -139,7 +140,7 @@ class CharacterService {
 	 * @param RegisterObjectFetcher $objectFetcher The register object fetcher.
 	 * @param LoggerInterface $logger The logger interface.
 	 * @param EffectApplier $effectApplier The per-effect modifier arithmetic.
-	 * @param CharacterConnectionGuard|null $connectionGuard Decides whether the signed-in user plays a character.
+	 * @param CharacterConnectionGuardInterface|null $connectionGuard Decides whether the signed-in user plays a character.
 	 * @param IUserSession|null $userSession The signed-in user. Without it, or the guard, awards are read as the user only.
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod Instantiated via Nextcloud dependency injection.
@@ -148,7 +149,7 @@ class CharacterService {
 		private readonly RegisterObjectFetcher $objectFetcher,
 		private readonly LoggerInterface $logger,
 		private readonly EffectApplier $effectApplier,
-		private readonly ?CharacterConnectionGuard $connectionGuard = null,
+		private readonly ?CharacterConnectionGuardInterface $connectionGuard = null,
 		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()

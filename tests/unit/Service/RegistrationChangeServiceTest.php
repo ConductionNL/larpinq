@@ -73,6 +73,8 @@ class RegistrationChangeServiceTest extends TestCase {
 	 * Scenario "Anna cancels in time": her registration is cancelled and the
 	 * first waitlisted registration gets the place.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-cancels-in-time
+	 *
 	 * @return void
 	 */
 	public function testAnnaCancelsInTimeAndTheWaitingListMovesUp(): void {
@@ -156,6 +158,8 @@ class RegistrationChangeServiceTest extends TestCase {
 	 * Scenario "Mila drops out": Joris books Mila into his booking, then cancels
 	 * her registration; his own stays accepted.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-mila-drops-out
+	 *
 	 * @return void
 	 */
 	public function testMilaDropsOutOfJorisBooking(): void {
@@ -234,6 +238,8 @@ class RegistrationChangeServiceTest extends TestCase {
 	/**
 	 * Scenario "Mila's fee becomes credit": larpinq asks shillinq for a credit of
 	 * the paid amount for Mila's player and records the request.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-milas-fee-becomes-credit
 	 *
 	 * @return void
 	 */

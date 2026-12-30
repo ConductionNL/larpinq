@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Service;
 
+use OCA\Larpinq\Kernel\Contracts\ParticipantContactInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
@@ -32,7 +33,7 @@ use Throwable;
  * `userUid`), else the email on the contact card linked to the player, keyed
  * so one person with two registrations counts once.
  */
-class ParticipantContact {
+class ParticipantContact implements ParticipantContactInterface {
 
 	/**
 	 * OpenRegister's contact links of an object (the player's contacts leaf).
