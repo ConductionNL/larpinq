@@ -12,9 +12,10 @@
  * tests pin it: a change that drops the grouping, the count metric, the
  * label lookup or the empty text breaks the chart the scenarios describe.
  *
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-process-facet-buckets-into-chart-data
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-handle-empty-facet-response
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-handle-missing-character-data-in-response
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-one-aggregate-declaration-drives-the-chart
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-bucket-labels-are-skill-names
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-the-largest-buckets-are-kept
+ * @spec openspec/specs/larping-skill-widget/spec.md#scenario-no-skill-data-shows-the-empty-label
  */
 
 import fs from 'fs'

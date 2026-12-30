@@ -12,10 +12,6 @@
  * (endpoint, token, same-origin credentials) and the error text it raises for
  * a 401, a 429 and a failed query.
  *
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-requests-include-nextcloud-authentication
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-rate-limiting
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-authentication-failure
- * @spec openspec/specs/larping-skill-widget/spec.md#scenario-graphql-query-handles-errors-gracefully
  * @spec openspec/specs/dashboard-analytics-widgets/spec.md#scenario-query-posts-with-auth-and-maps-errors
  */
 
