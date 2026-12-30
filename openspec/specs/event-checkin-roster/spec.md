@@ -23,13 +23,13 @@ collision. Larpinq MUST NOT persist attendance in an app-local database table.
 - **THEN** the register MUST expose a `larping_attendance` schema whose properties are `event`, `character`, `status`, `checkedInAt`, `checkedInBy`, each with a non-empty `title`
 - **AND** `status` MUST be constrained to `registered`, `checked-in`, `no-show`
 - **AND** no existing schema MUST be removed, renamed, or have a property dropped by the merge
-- `@e2e exclude` schema-shape change verified by JSON deep-merge simulation; no larpinq UI e2e surface exercises the raw register import
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentAddsAttendanceSchema (phpunit): the fragment merged over the real register adds `larping_attendance` and drops nothing
 
 #### Scenario: the fragment introduces no live objects
 
 - **WHEN** `lib/Settings/register.d/event-checkin-roster.json` is imported by OpenRegister
 - **THEN** it MUST contribute only the `larping_attendance` schema definition (and its RBAC config) and MUST NOT create any attendance object
-- `@e2e exclude` static-data guarantee asserted by JSON inspection; register fragment objects would go live, so none are declared
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentDeclaresNoLiveObjects (phpunit): the fragment holds the schema and its register link and no objects
 
 ### Requirement: Check-in MUST be a GM-only, server-stamped act
 
