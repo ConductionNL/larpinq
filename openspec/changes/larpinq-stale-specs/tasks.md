@@ -2,4 +2,4 @@
 
 - [x] Rewrite the admin-settings Database Schema requirement
 - [x] Rewrite the larping-skill-widget scenarios that named removed code
-- [ ] Link the tests of the scenarios that remain (chart and responsive scenarios excluded with a reason; the KPI pagination and admin-settings data-source scenarios are next)
+- [x] Link the tests of the scenarios that remain (admin-settings scenarios are linked to tests/vitest/settingsView.spec.js, tests/vitest/storageSettings.spec.js and the e2e specs; the widget scenarios keep their e2e tags)

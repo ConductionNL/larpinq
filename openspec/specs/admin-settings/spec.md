@@ -79,6 +79,12 @@ Administrators MUST be able to choose, for each of the 9 object types, the OpenR
 - AND `character_register` MUST be saved as the register ID
 - AND `character_schema` MUST be saved as the schema ID
 
+#### Scenario: Every type is configurable
+
+- GIVEN OpenRegister is installed
+- WHEN an administrator opens the Larpinq admin settings
+- THEN each of the 9 object types MUST have its own row with a source, register and schema
+
 #### Scenario: Cascading dropdown behavior
 
 - GIVEN an administrator has selected register "LARP Data" and schema "Skill Schema" for the Skill type
