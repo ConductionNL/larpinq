@@ -65,7 +65,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { templateDownload } from '../mixins/templateDownload.js'
-import { canDownload } from '../services/characterPdf.js'
+import { canDownload } from '../services/pdfTemplates.js'
 
 export default {
 	name: 'PdfTemplateDialog',

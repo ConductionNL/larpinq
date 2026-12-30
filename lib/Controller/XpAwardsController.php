@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Controller;
 
-use OCA\Larpinq\Support\AppIdentity;
-use OCA\Larpinq\Service\EventRosterService;
+use OCA\Larpinq\Kernel\Contracts\EventRosterServiceInterface;
 use OCA\Larpinq\Kernel\Contracts\XpAwardBatchServiceInterface;
+use OCA\Larpinq\Support\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,13 +46,13 @@ class XpAwardsController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param XpAwardBatchServiceInterface $batch The batch award.
-	 * @param EventRosterService $rosterService The event roster (event lookup).
+	 * @param EventRosterServiceInterface $rosterService The event roster (event lookup).
 	 * @param CallerAccess $callerAccess The signed-in caller and the game master check.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly XpAwardBatchServiceInterface $batch,
-		private readonly EventRosterService $rosterService,
+		private readonly EventRosterServiceInterface $rosterService,
 		private readonly CallerAccess $callerAccess,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
