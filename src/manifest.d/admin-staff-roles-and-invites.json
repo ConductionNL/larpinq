@@ -3,12 +3,122 @@
 		{
 			"id": "Staff",
 			"route": "/staff",
-			"type": "custom",
+			"type": "index",
 			"title": "Staff",
-			"component": "StaffPage",
-			"_note": "Members per role come from Nextcloud groups, which no typed page reads; larpinq's /api/staff answers game masters only.",
 			"config": {
-				"documentationUrl": "https://larpinq.conduction.nl"
+				"documentationUrl": "https://larpinq.conduction.nl",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/larpinq/api/staff",
+					"rowsPath": "roles",
+					"rowsFlatten": "members",
+					"refusedText": "Only game masters manage the staff."
+				},
+				"columns": [
+					{
+						"key": "displayName",
+						"label": "Member"
+					},
+					{
+						"key": "role",
+						"label": "Role",
+						"enum": [
+							"gamemasters",
+							"larpinq-writers",
+							"larpinq-rules",
+							"larpinq-treasurers",
+							"larpinq-stewards"
+						],
+						"enumLabels": {
+							"gamemasters": "Game master",
+							"larpinq-writers": "Story writer",
+							"larpinq-rules": "Rules marshal",
+							"larpinq-treasurers": "Treasurer",
+							"larpinq-stewards": "Steward"
+						}
+					}
+				],
+				"actions": [
+					{
+						"id": "remove",
+						"label": "Remove",
+						"type": "api-call",
+						"method": "DELETE",
+						"url": "/apps/larpinq/api/staff/{role}/members/{uid}",
+						"successMessage": "Removed from the role",
+						"errorMessage": "Failed to save. Please try again."
+					}
+				]
+			}
+		},
+		{
+			"id": "StaffInvites",
+			"route": "/staff/invites",
+			"type": "index",
+			"title": "Invites",
+			"config": {
+				"documentationUrl": "https://larpinq.conduction.nl",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/larpinq/api/staff",
+					"rowsPath": "invites",
+					"refusedText": "Only game masters manage the staff."
+				},
+				"columns": [
+					{
+						"key": "role",
+						"label": "Role",
+						"enum": [
+							"gamemasters",
+							"larpinq-writers",
+							"larpinq-rules",
+							"larpinq-treasurers",
+							"larpinq-stewards"
+						],
+						"enumLabels": {
+							"gamemasters": "Game master",
+							"larpinq-writers": "Story writer",
+							"larpinq-rules": "Rules marshal",
+							"larpinq-treasurers": "Treasurer",
+							"larpinq-stewards": "Steward"
+						}
+					},
+					{
+						"key": "state",
+						"label": "State",
+						"enum": [
+							"valid",
+							"expired",
+							"used-up",
+							"revoked"
+						],
+						"enumLabels": {
+							"valid": "Open",
+							"expired": "Expired",
+							"used-up": "Used up",
+							"revoked": "Revoked"
+						}
+					},
+					{
+						"key": "expiresAt",
+						"label": "Valid until",
+						"format": "date"
+					}
+				],
+				"actions": [
+					{
+						"id": "revoke",
+						"label": "Revoke",
+						"type": "api-call",
+						"url": "/apps/larpinq/api/staff-invites/{id}/revoke",
+						"visibleWhen": {
+							"field": "state",
+							"value": "valid"
+						},
+						"successMessage": "Invite revoked"
+					}
+				],
+				"createModal": "StaffInviteDialog"
 			}
 		},
 		{
