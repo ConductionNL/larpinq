@@ -35,6 +35,8 @@ The system MUST serve the main app page via the DashboardController, which loads
 
 #### Scenario: User navigates to the app
 
+@e2e exclude covered in part by tests/unit/Controller/DashboardControllerTest.php::testPageReturnsTemplateResponse and ::testPageUsesIndexTemplate (phpunit): the page answers with a TemplateResponse that uses the `index` template, and renaming the template makes the second one fail; the SPA mounting and rendering the dashboard view in a browser is covered by the dashboard scenarios above
+
 - GIVEN a logged-in Nextcloud user with access to Larpinq
 - WHEN they navigate to `/apps/larpinq/`
 - THEN the DashboardController MUST return a TemplateResponse
@@ -51,6 +53,8 @@ The system MUST serve the main app page via the DashboardController, which loads
 - AND no admin check MUST block access
 
 #### Scenario: App navigation entry point
+
+@e2e exclude covered in part by tests/unit/AppInfo/AppRoutesTest.php (phpunit): the GET route of the app root resolves to `dashboard#page`, and tests/unit/Controller/DashboardControllerTest.php::testPageReturnsTemplateResponse shows `page()` answers with the template the SPA bootstraps from; the Nextcloud top-bar click itself is not driven here
 
 - GIVEN a user clicks "Larping" in the Nextcloud top navigation bar
 - WHEN the route resolves

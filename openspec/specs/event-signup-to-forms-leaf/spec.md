@@ -42,6 +42,7 @@ Built by the change `registration-intake-and-capacity` (archived 2026-10-01): th
 A second form on an event, the feedback form (`event.feedbackForm`), is linked by the change `events-post-event-survey` (`openspec/changes/events-post-event-survey/specs/event-feedback/spec.md`): the participants who were checked in are invited to it after the event, and its submissions also stay in Nextcloud Forms.
 
 #### Scenario: Waiting list forms when capacity is reached
+@e2e exclude covered in part by `tests/unit/Service/RegistrationServiceTest.php::testAFullEventWaitlistsAndCountsHandAddedParticipants` (phpunit): a sign-up for an event whose places are all taken is stored as `waitlisted`; that the confirmed players stay in `players[]` and the waitlisted one is not added is not asserted there
 
 - GIVEN event "Summer LARP 2025" with capacity 2 and two confirmed sign-ups
 - WHEN a third player submits the sign-up form
