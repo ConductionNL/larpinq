@@ -84,6 +84,16 @@ describe('the active-world lens on the lists', () => {
 		expect(pages.Dashboard.actionsComponent).toBe('WorldSwitcherActions')
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-deep-link-to-an-out-of-lens-character-still-works
+	it('leaves every detail page of a world-scoped schema unfiltered, so a deep link opens', () => {
+		const detailPages = manifest.pages.filter((p) => p.type === 'detail')
+		expect(detailPages.length).toBeGreaterThan(0)
+		for (const page of detailPages) {
+			expect(page.config.filter?.setting, page.id).toBeUndefined()
+			expect(page.headerComponent, page.id).not.toBe('WorldSwitcher')
+		}
+	})
+
 	it('registers the switcher as a header and as dashboard actions', () => {
 		expect(REGISTRY).toMatch(/WorldSwitcher: \{\s*kind: 'header'/)
 		expect(REGISTRY).toMatch(/WorldSwitcherActions: \{\s*kind: 'actions'/)
