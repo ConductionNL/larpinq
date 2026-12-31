@@ -54,4 +54,15 @@ interface EventCareRecordsInterface {
 	 * @spec openspec/specs/player-care-details/spec.md#requirement-each-accepted-registration-carries-a-copy-for-the-event-req-pce-002
 	 */
 	public function refreshForPlayer(string $playerId): int;
+
+	/**
+	 * Create or update the copy for an accepted registration, unless its event has started.
+	 *
+	 * @param array<string, mixed> $registration The registration, with its `id`, `event` and `player`.
+	 *
+	 * @return bool Whether a copy was written.
+	 *
+	 * @spec openspec/specs/player-care-details/spec.md#requirement-each-accepted-registration-carries-a-copy-for-the-event-req-pce-002
+	 */
+	public function copyForRegistration(array $registration): bool;
 }//end interface
