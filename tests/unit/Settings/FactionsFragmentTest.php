@@ -96,6 +96,8 @@ class FactionsFragmentTest extends TestCase {
 	 * A secret faction is read by game masters and its leader only; players
 	 * create and run groups, never factions (REQ-CFR-002, REQ-CFR-003).
 	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-player-looks-for-the-ash-circle
+	 *
 	 * @return void
 	 */
 	public function testSecretFactionsStaySecretAndPlayersRunOnlyGroups(): void {
@@ -188,6 +190,8 @@ class FactionsFragmentTest extends TestCase {
 	/**
 	 * A relationship known to owners is read by both players; one known to
 	 * game masters by game masters only (REQ-CFR-005).
+	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-hidden-family-tie
 	 *
 	 * @return void
 	 */

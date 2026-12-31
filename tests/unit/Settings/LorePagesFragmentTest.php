@@ -86,6 +86,9 @@ class LorePagesFragmentTest extends TestCase {
 	/**
 	 * Players read only pages for players whose reveal moment has passed.
 	 *
+	 * @spec openspec/specs/world-lore/spec.md#scenario-a-secret-faction-page-stays-hidden
+	 * @spec openspec/specs/world-lore/spec.md#scenario-the-north-gate-falls-on-the-evening-of-the-event
+	 *
 	 * @return void
 	 */
 	public function testPlayersReadOnlyRevealedPlayerPages(): void {
