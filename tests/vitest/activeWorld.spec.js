@@ -64,6 +64,8 @@ describe('the active-world lens on the lists', () => {
 		])
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-switching-the-active-setting-filters-the-characters-index
+	// @spec openspec/specs/setting-management/spec.md#scenario-unscoped-entity-is-shared-across-settings
 	it('narrows every world-scoped index page in its list query and shows the switcher', () => {
 		for (const id of WORLD_SCOPED_PAGES) {
 			expect(pages[id].config.filter?.setting, id).toEqual(WORLD_LENS)
@@ -74,6 +76,7 @@ describe('the active-world lens on the lists', () => {
 		expect(WORLD_LENS).toEqual({ inOrEmpty: WORLD_FILTER })
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-dashboard-respects-the-lens
 	it('narrows the dashboard counts and lists of world-scoped schemas', () => {
 		for (const id of ['kpi-characters', 'kpi-events', 'kpi-items']) {
 			expect(widget(id).content.source.filter.setting, id).toEqual(WORLD_LENS)
@@ -123,6 +126,7 @@ describe('applyWorld', () => {
 		expect(bag.value).not.toBe(before)
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-all-settings-shows-everything
 	it('removes the key for all worlds, so the optional token drops the filter', () => {
 		const bag = { value: { [WORLD_KEY]: ALDMOOR } }
 		applyWorld(bag, '')
@@ -161,6 +165,7 @@ describe('applyWorld', () => {
 })
 
 describe('the stored world', () => {
+	// @spec openspec/specs/setting-management/spec.md#scenario-active-setting-persists-across-sessions
 	it('saves the choice through the preferences API', async () => {
 		const fetch = mockFetch({ json: { value: ALDMOOR } })
 		await saveWorld(ALDMOOR)
