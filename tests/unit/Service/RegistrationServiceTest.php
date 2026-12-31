@@ -430,6 +430,8 @@ class RegistrationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-checkin-roster/spec.md#requirement-every-accepted-registration-has-a-check-in-code-req-eqc-001
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-anna-s-registration-is-accepted
 	 */
 	public function testAnAcceptedRegistrationGetsACheckinCode(): void {
 		$this->event(capacity: 1, approval: true);
