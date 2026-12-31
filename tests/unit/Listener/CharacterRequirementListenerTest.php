@@ -183,6 +183,8 @@ class CharacterRequirementListenerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-direct-api-write-bypassing-the-ui-is-rejected
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-prerequisites-enforced-on-character-assignment
 	 */
 	public function testRejectsCreateWithUnmetPrerequisite(): void {
 		$skills = [

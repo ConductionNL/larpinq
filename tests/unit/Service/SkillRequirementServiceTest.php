@@ -254,6 +254,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * XP budget rejects overspend.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-xp-budget-enforced-on-character-assignment
 	 */
 	public function testXpBudgetRejectsOverspend(): void {
 		// XP ability base 5; skill costs 8 via a negative effect → -3.
