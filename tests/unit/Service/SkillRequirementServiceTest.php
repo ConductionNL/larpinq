@@ -506,6 +506,7 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Removal flags dependent.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-prerequisite-removal-flags-the-dependent-skill
 	 * @return void
 	 */
 	public function testRemovalFlagsDependent(): void {
