@@ -401,32 +401,6 @@ The app MUST NOT own database tables: both migration steps are no-ops, because e
 - WHEN the schema is inspected for a character table
 - THEN neither step has created `larpingapp_characters`, because characters are OpenRegister objects
 
-----|------------|----------|--------|
-| SET-080 | Migration `Version0Date20240826193657` MUST create 9 tables: `larpingapp_abilities`, `larpingapp_conditions`, `larpingapp_effects`, `larpingapp_events`, `larpingapp_items`, `larpingapp_players`, `larpingapp_settings`, `larpingapp_skills`, `larpingapp_templates` | MUST | Implemented |
-| SET-081 | The `larpingapp_characters` table MUST exist for internal character storage but is NOT created by any migration -- `CharacterMapper` references this table but it does not exist in the database schema | MUST | Bug |
-| SET-082 | Migration `Version0Date20241015141612` MUST add `base` (INTEGER, default 0) and `allowed_negative` (BOOLEAN, default false) columns to `larpingapp_abilities` | MUST | Implemented |
-| SET-083 | All tables MUST use auto-incrementing integer primary keys (`id`) | MUST | Implemented |
-
-#### Scenario: Fresh install creates all tables
-
-- GIVEN Larpinq is being installed for the first time
-- WHEN the migration `Version0Date20240826193657` runs
-- THEN 9 tables MUST be created with the correct columns
-- AND the abilities table MUST NOT yet have `base` or `allowed_negative` columns
-
-#### Scenario: Ability table migration adds columns
-
-- GIVEN the initial migration has already run
-- WHEN migration `Version0Date20241015141612` runs
-- THEN `larpingapp_abilities` MUST gain `base` (INTEGER default 0) and `allowed_negative` (BOOLEAN default false)
-
-#### Scenario: Character internal storage fails due to missing table
-
-- GIVEN character type is configured for internal storage
-- WHEN a CRUD operation is attempted on a character
-- THEN the operation MUST fail because `larpingapp_characters` table does not exist
-- AND a database error MUST be thrown
-
 ---
 
 ### Requirement: App Metadata
