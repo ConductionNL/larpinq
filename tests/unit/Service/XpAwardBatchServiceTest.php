@@ -187,6 +187,8 @@ class XpAwardBatchServiceTest extends TestCase {
 	/**
 	 * One save creates an award per row, with per-row amount and reason.
 	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-batch-award-after-the-event
+	 *
 	 * @return void
 	 */
 	public function testABatchCreatesOneAwardPerRow(): void {
