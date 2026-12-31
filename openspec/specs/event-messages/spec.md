@@ -30,6 +30,8 @@ email address separately.
 
 #### Scenario: A player with no address
 
+@e2e exclude covered by tests/unit/Service/EventMessageServiceTest.php::testThePreviewCountsAcceptedPlayersAndListsTheOneWithoutAnAddress (phpunit: three accepted players, one without an address, preview as 2 recipients and 1 without an address)
+
 - GIVEN one of the three accepted players has no email address
 - WHEN the game master previews the message
 - THEN the preview shows 2 recipients and 1 without an address
@@ -41,6 +43,8 @@ mailer, with the event name and date filled in, and MUST record how many were
 sent and how many failed. A message MUST be sent only once.
 
 #### Scenario: Sending
+
+@e2e exclude covered by tests/unit/Service/EventMessageServiceTest.php::testTheJobMailsEachRecipientAndRecordsTheCounts (phpunit: the job mails each of the two recipients on their own and records 2 sent, 0 failed)
 
 - GIVEN the previewed message with 2 recipients
 - WHEN the game master sends it
