@@ -157,6 +157,8 @@ class CustomFieldGuardTest extends TestCase {
 	/**
 	 * Scenario "Text in a number field": the error names the key.
 	 *
+	 * @spec openspec/specs/character-custom-fields/spec.md#scenario-text-in-a-number-field
+	 *
 	 * @return void
 	 */
 	public function testTextInANumberFieldIsRefused(): void {
