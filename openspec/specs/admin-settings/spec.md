@@ -373,12 +373,35 @@ The `RegisterObjectFetcher` MUST read per-type configuration from IAppConfig to 
 
 ### Requirement: Database Schema
 
-Database migrations MUST create tables for all entity types used in internal storage mode.
+The app MUST NOT own database tables: both migration steps are no-ops, because every entity type is stored as an OpenRegister object.
 
-@e2e exclude SQL DDL execution is not a browser-navigable scenario. The PHPUnit class this previously named has never existed in this repository, and `git log --all` finds no commit that added it: lib/Migration/Version0Date20240826193657.php and its sibling carry NO test of any kind. NOT YET VERIFIED
+@e2e exclude covered by tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema (phpunit): SQL DDL is not a browser-navigable scenario, and the test proves that neither migration step reads or changes the schema.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
+| SET-080 | Migration `Version0Date20240826193657` MUST leave the schema unchanged (no tables created) | MUST | Implemented |
+| SET-081 | No `larpingapp_characters` table exists; character data lives in OpenRegister | MUST | Implemented |
+| SET-082 | Migration `Version0Date20241015141612` MUST leave the schema unchanged (no columns added) | MUST | Implemented |
+
+#### Scenario: Fresh install creates no tables
+
+- GIVEN Larpinq is being installed for the first time
+- WHEN the migration `Version0Date20240826193657` runs
+- THEN it MUST return no schema change and MUST NOT read the schema
+
+#### Scenario: Ability table migration adds no columns
+
+- GIVEN the initial migration has already run
+- WHEN migration `Version0Date20241015141612` runs
+- THEN it MUST return no schema change and MUST NOT read the schema
+
+#### Scenario: Character storage has no local table
+
+- GIVEN the two migration steps have run
+- WHEN the schema is inspected for a character table
+- THEN neither step has created `larpingapp_characters`, because characters are OpenRegister objects
+
+----|------------|----------|--------|
 | SET-080 | Migration `Version0Date20240826193657` MUST create 9 tables: `larpingapp_abilities`, `larpingapp_conditions`, `larpingapp_effects`, `larpingapp_events`, `larpingapp_items`, `larpingapp_players`, `larpingapp_settings`, `larpingapp_skills`, `larpingapp_templates` | MUST | Implemented |
 | SET-081 | The `larpingapp_characters` table MUST exist for internal character storage but is NOT created by any migration -- `CharacterMapper` references this table but it does not exist in the database schema | MUST | Bug |
 | SET-082 | Migration `Version0Date20241015141612` MUST add `base` (INTEGER, default 0) and `allowed_negative` (BOOLEAN, default false) columns to `larpingapp_abilities` | MUST | Implemented |
