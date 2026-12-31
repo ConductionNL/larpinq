@@ -723,6 +723,7 @@ export default {
 }
 
 .skill-tree__node {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
@@ -735,8 +736,14 @@ export default {
 	min-width: 160px;
 }
 
-.skill-tree__node[aria-pressed='true'] {
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.skill-tree__node[aria-pressed='true']::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large, 12px);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .skill-tree__node--owned {

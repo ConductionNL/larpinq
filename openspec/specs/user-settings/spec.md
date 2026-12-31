@@ -22,6 +22,8 @@ A settings dialog MUST be openable from a gear icon in the navigation footer, bu
 
 #### Scenario: Open the settings dialog from the footer
 
+@e2e exclude covered by tests/vitest/configurationSection.spec.js: offers the Configuration section to administrators only (vitest); the footer gear and the dialog shell belong to CnAppRoot in nextcloud-vue, larpinq supplies the sections it shows
+
 - GIVEN the user is in the Larpinq navigation
 - WHEN they click the settings gear icon in the navigation footer
 - THEN the `NcAppSettingsDialog` MUST open with navigation shown
@@ -39,6 +41,8 @@ Clicking re-import MUST invoke `settingsStore.reimportConfiguration()`, show a l
 
 #### Scenario: Re-import configuration from the dialog
 
+@e2e exclude covered by tests/vitest/configurationSection.spec.js: calls the store, is busy while it runs, and reports success (vitest) and tests/vitest/settingsStore.spec.js: reimportConfiguration POSTs to the reimport endpoint and returns the payload (vitest)
+
 - GIVEN the Configuration section is open
 - WHEN the user clicks the re-import button
 - THEN `settingsStore.reimportConfiguration()` MUST be called
@@ -47,16 +51,19 @@ Clicking re-import MUST invoke `settingsStore.reimportConfiguration()`, show a l
 
 ### Requirement: Integration with App
 
-The `UserSettings` component MUST be wired into `App.vue`, opened via an `open-settings` event from the MainMenu settings nav item, with `App.vue` owning the `showSettingsDialog` state.
+`App.vue` MUST supply the dialog's sections through the `#user-settings` slot of `CnAppRoot`. The library owns the settings gear and the dialog shell and opens the dialog through its `cnOpenUserSettings` inject, so larpinq keeps no `UserSettings` component, no `open-settings` event and no `showSettingsDialog` state of its own (revised 28 Dec 2026: the requirement described a component and an event that no longer exist).
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| USET-007 | App.vue MUST include UserSettings component | MUST | Implemented |
-| USET-008 | MainMenu Settings nav item MUST emit open-settings event | MUST | Implemented |
-| USET-009 | App.vue MUST manage showSettingsDialog state | MUST | Implemented |
+| USET-007 | App.vue MUST fill the `#user-settings` slot with a General section and, for administrators only, a Configuration section | MUST | Implemented |
+| USET-008 | The settings nav item MUST open the dialog through CnAppRoot's `cnOpenUserSettings` | MUST | Implemented by nextcloud-vue |
+| USET-009 | App.vue MUST NOT keep dialog state of its own | MUST | Implemented |
 
-#### Scenario: MainMenu settings item opens the dialog via App.vue
+#### Scenario: The settings dialog is filled from App.vue
 
-- GIVEN `App.vue` includes the `UserSettings` component and owns `showSettingsDialog`
-- WHEN the MainMenu Settings nav item emits the `open-settings` event
-- THEN `App.vue` MUST set `showSettingsDialog` to open the dialog
+@e2e exclude covered by tests/vitest/configurationSection.spec.js: offers the Configuration section to administrators only (vitest); opening the dialog from the gear is CnAppRoot's behaviour in nextcloud-vue, larpinq supplies the sections it shows
+
+- GIVEN `App.vue` renders `CnAppRoot`
+- WHEN the settings dialog opens
+- THEN the General section MUST be present
+- AND the Configuration section MUST be present for administrators only

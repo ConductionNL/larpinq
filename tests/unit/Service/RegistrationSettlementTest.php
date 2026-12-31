@@ -310,6 +310,8 @@ class RegistrationSettlementTest extends TestCase {
 	/**
 	 * Under player chooses the players credit choice is sent.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-milas-fee-becomes-credit
+	 *
 	 * @return void
 	 */
 	public function testUnderPlayerChoosesThePlayersCreditChoiceIsSent(): void {

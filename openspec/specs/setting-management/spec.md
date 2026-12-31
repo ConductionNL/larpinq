@@ -193,6 +193,8 @@ pages. Characters, players, events, XP awards and attendance MUST NOT be copied.
 
 #### Scenario: A new season on the same rules
 
+@e2e exclude covered by tests/unit/Service/WorldCopyServiceTest.php::testANewSeasonOnTheSameRules (phpunit): the copy holds the rule objects under the new name, no characters or events, and is created archived first and ends active; the "Copy world" action on the Aldmoor page is not driven in a browser
+
 - GIVEN world Aldmoor with 6 abilities, 40 effects, 55 skills, 30 items and 12 conditions
 - WHEN a game master chooses "Copy world" on the Aldmoor page and names it "Aldmoor season 2"
 - THEN world "Aldmoor season 2" exists with 6 abilities, 40 effects, 55 skills, 30 items and 12 conditions
@@ -205,6 +207,8 @@ references to objects outside the world MUST stay unchanged, and item and
 condition holders MUST be empty.
 
 #### Scenario: A prerequisite follows the copy
+
+@e2e exclude covered by tests/unit/Service/WorldCopyServiceTest.php::testCopiedRulesPointAtEachOther (phpunit): the copy of "Master swordsman" requires the copy of "Swordsmanship", not the original, and the originals stay untouched
 
 - GIVEN skill "Master swordsman" requires skill "Swordsmanship" in Aldmoor
 - WHEN Aldmoor is copied

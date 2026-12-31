@@ -140,6 +140,8 @@ class XpAwardBatchServiceTest extends TestCase {
 	 * Attendance decides the default ticks: checked in ticked, a no-show and
 	 * a character without a recorded check-in not.
 	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-attendance-decides-the-default-ticks
+	 *
 	 * @return void
 	 */
 	public function testAttendanceDecidesTheDefaultTicks(): void {
@@ -157,6 +159,8 @@ class XpAwardBatchServiceTest extends TestCase {
 	/**
 	 * A character who already has an award for the event starts unticked and
 	 * shows the award.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-re-opening-does-not-double-award-by-default
 	 *
 	 * @return void
 	 */
@@ -209,6 +213,8 @@ class XpAwardBatchServiceTest extends TestCase {
 
 	/**
 	 * One duplicate in the batch: the new award is made, the duplicate refused.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-one-duplicate-in-the-batch
 	 *
 	 * @return void
 	 */

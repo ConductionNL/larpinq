@@ -292,7 +292,7 @@ test.describe.serial('tickets, options and codes on a registration', () => {
 		)
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#the-kitchen-plans
+	// Checks the choices API, not the event page the scenario names.
 	test('the event choices count accepted registrations and show no money total', async () => {
 		const res = await admin.get(`${API}/events/${ids.event}/choices`, {
 			headers: JSON_HEADERS,

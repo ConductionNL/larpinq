@@ -95,11 +95,15 @@ When the Deck app is enabled, an event SHALL track its organising milestones as 
 
 #### Scenario: The site booking is due
 
+@e2e exclude covered by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testEventCarriesAllSixLeaves (phpunit); the Deck tab and its cards belong to OpenRegister's leaf integration and the Deck app, so larpinq's own part is declaring the deck leaf on the event
+
 - GIVEN event "Winter Court 2026" and the Deck app is enabled
 - WHEN a game master adds milestone card "Book the site" with due date 2026-09-01 in stack "To do" from the Deck tab
 - THEN the Deck tab of "Winter Court 2026" lists "Book the site" as to do, due 2026-09-01
 
 #### Scenario: A milestone is done
+
+@e2e exclude covered by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testEventCarriesAllSixLeaves (phpunit); moving a card between stacks is Deck's behaviour, shown by the OpenRegister Deck tab, not by anything larpinq renders
 
 - GIVEN milestone card "Book the site" is in stack "To do"
 - WHEN a game master moves it to stack "Done"

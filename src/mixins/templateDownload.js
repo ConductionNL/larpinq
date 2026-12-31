@@ -12,7 +12,7 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
-import { canDownload, fetchCharacterPdfTemplates } from '../services/characterPdf.js'
+import { canDownload, fetchPdfTemplates } from '../services/pdfTemplates.js'
 
 export const templateDownload = {
 	data() {
@@ -49,7 +49,7 @@ export const templateDownload = {
 	 * @spec openspec/specs/pdf-export/spec.md
 	 */
 	async mounted() {
-		const state = await fetchCharacterPdfTemplates(this.category)
+		const state = await fetchPdfTemplates(this.category)
 		this.available = state.available
 		this.forbidden = state.forbidden === true
 		this.templates = state.templates

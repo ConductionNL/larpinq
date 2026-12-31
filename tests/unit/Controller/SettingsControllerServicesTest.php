@@ -125,6 +125,9 @@ class SettingsControllerServicesTest extends TestCase {
 	/**
 	 * A re-import reports success with the settings and how many registers and schemas it imported.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-admin-user-triggers-re-import
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-re-import-endpoint-re-runs-configuration-import
+	 *
 	 * @return void
 	 */
 	public function testAReimportReportsWhatItImported(): void {

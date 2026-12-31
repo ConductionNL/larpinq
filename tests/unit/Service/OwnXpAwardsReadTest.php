@@ -123,6 +123,8 @@ class OwnXpAwardsReadTest extends TestCase {
 	/**
 	 * The owner's stat sheet counts both awards on her character, with their audit.
 	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-player-can-read-awards-on-their-character
+	 *
 	 * @return void
 	 */
 	public function testThePlayerCountsTheAwardsOnHerOwnCharacter(): void {
@@ -142,6 +144,8 @@ class OwnXpAwardsReadTest extends TestCase {
 	 * Another player's character gets none of its awards read with the app's
 	 * authority: the ownership check comes from the stored character, not the
 	 * payload, so claiming ownerUid in a candidate does not help.
+	 *
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-a-player-s-stat-sheet-of-someone-else-s-character-counts-no-hidden-awards
 	 *
 	 * @return void
 	 */

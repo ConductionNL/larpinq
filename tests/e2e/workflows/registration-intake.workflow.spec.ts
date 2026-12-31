@@ -139,7 +139,6 @@ test.afterAll(async () => {
 })
 
 test.describe.serial('sign-ups become registrations', () => {
-	// @e2e openspec/specs/event-registration/spec.md#the-roster-follows
 	test('a registration with a free place is accepted and its character joins the event', async () => {
 		ids.first = await make('larping_registration', {
 			event: ids.event,
@@ -155,7 +154,6 @@ test.describe.serial('sign-ups become registrations', () => {
 		)
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#the-last-place
 	test('a sign-up for a full event is waitlisted', async () => {
 		ids.second = await make('larping_registration', {
 			event: ids.event,
@@ -183,7 +181,6 @@ test.describe.serial('sign-ups become registrations', () => {
 		expect(players).not.toContain(ids.mirela)
 	})
 
-	// @e2e openspec/specs/event-registration/spec.md#a-game-master-declines-a-sign-up-for-a-retired-character
 	test('on an event with approval a sign-up waits, and a declined one takes no place', async () => {
 		ids.approval = await make('larping_event', {
 			name: fixtureName('Spring Moot 2027'),

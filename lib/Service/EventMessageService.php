@@ -22,6 +22,7 @@ namespace OCA\Larpinq\Service;
 
 use DateTimeImmutable;
 use OCA\Larpinq\BackgroundJob\SendEventMessageJob;
+use OCA\Larpinq\Kernel\Contracts\ParticipantContactInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\Mail\IMailer;
@@ -68,7 +69,7 @@ class EventMessageService {
 	 *
 	 * @param RegisterObjectFetcher $fetcher The OpenRegister reader and writer.
 	 * @param EventAudienceRegistrations $registrations The registrations a message's audience selects.
-	 * @param ParticipantContact $contacts Who a registration's person is and their address.
+	 * @param ParticipantContactInterface $contacts Who a registration's person is and their address.
 	 * @param IMailer $mailer The platform mailer.
 	 * @param IJobList $jobs The background job list.
 	 * @param ITimeFactory $time The clock.
@@ -79,7 +80,7 @@ class EventMessageService {
 	public function __construct(
 		private readonly RegisterObjectFetcher $fetcher,
 		private readonly EventAudienceRegistrations $registrations,
-		private readonly ParticipantContact $contacts,
+		private readonly ParticipantContactInterface $contacts,
 		private readonly IMailer $mailer,
 		private readonly IJobList $jobs,
 		private readonly ITimeFactory $time,
