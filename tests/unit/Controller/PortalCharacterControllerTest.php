@@ -156,6 +156,8 @@ class PortalCharacterControllerTest extends TestCase {
 	 * set to the claimed player, whatever the body says about either.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-lotte-creates-her-first-character
 	 */
 	public function testCreatesTheCharacterWithOcNameAndOwnerRefFromTheClaim(): void {
 		$this->fetcher->expects($this->once())
@@ -210,6 +212,8 @@ class PortalCharacterControllerTest extends TestCase {
 	 * throttler, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-receiver-refuses-a-call-without-a-valid-assertion
 	 */
 	public function testAForgedAssertionIsRefused(): void {
 		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
@@ -246,6 +250,8 @@ class PortalCharacterControllerTest extends TestCase {
 	 * A missing header is refused 401.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-receiver-refuses-a-call-without-a-valid-assertion
 	 */
 	public function testAMissingAssertionIsRefused(): void {
 		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
@@ -260,6 +266,8 @@ class PortalCharacterControllerTest extends TestCase {
 	 * refused 403 and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-receiver-refuses-a-call-without-a-valid-assertion
 	 */
 	public function testAnotherAudienceOrNoPlayerClaimIsForbidden(): void {
 		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');
