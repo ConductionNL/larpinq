@@ -71,6 +71,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 	/**
 	 * Scenario "A leader invites and the invitee accepts": the leader may invite, the character's owner may then accept.
 	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-leader-invites-and-the-invitee-accepts
+	 *
 	 * @return void
 	 */
 	public function testALeaderInvitesAndTheInviteeAccepts(): void {
@@ -84,6 +86,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 
 	/**
 	 * Scenario "A leader invites and the invitee accepts": the invitee's owner cannot invite herself, and the leader cannot accept for her.
+	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-leader-invites-and-the-invitee-accepts
 	 *
 	 * @return void
 	 */
@@ -103,6 +107,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 	/**
 	 * Scenario "A player cannot join without asking": an active membership created by the owner alone is refused.
 	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-player-cannot-join-without-asking
+	 *
 	 * @return void
 	 */
 	public function testAPlayerCannotJoinWithoutAsking(): void {
@@ -114,6 +120,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 	/**
 	 * Scenario "A player cannot join without asking": the owner may ask, which creates a request and not a member.
 	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-player-cannot-join-without-asking
+	 *
 	 * @return void
 	 */
 	public function testAPlayerMayAskToJoin(): void {
@@ -122,6 +130,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 
 	/**
 	 * Scenario "A member leaves": the owner moves an active membership to left, and the leader cannot do it for her.
+	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-member-leaves
 	 *
 	 * @return void
 	 */
@@ -139,6 +149,8 @@ class CharacterConnectionGroupMembershipScenariosTest extends TestCase {
 
 	/**
 	 * Scenario "A member leaves": a left membership cannot be revived by the player, so the history stays.
+	 *
+	 * @spec openspec/specs/character-connections/spec.md#scenario-a-member-leaves
 	 *
 	 * @return void
 	 */
