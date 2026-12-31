@@ -34,6 +34,7 @@ class OpenApiDocumentTest extends TestCase {
 	/**
 	 * The document is OpenAPI 3.0 and its server is the versioned API root.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testTheServerIsVersioned(): void {
@@ -46,6 +47,7 @@ class OpenApiDocumentTest extends TestCase {
 	/**
 	 * Every documented operation has a versioned route, and every versioned route is documented.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testTheDocumentMatchesTheRoutes(): void {

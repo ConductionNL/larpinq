@@ -59,6 +59,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A successful API response carries the installed version and keeps its body.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-response-carries-the-api-version
 	 * @return void
 	 */
 	public function testApiResponseCarriesTheVersionHeader(): void {
@@ -72,6 +73,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A page response outside the API is left alone.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-response-carries-the-api-version
 	 * @return void
 	 */
 	public function testNonApiResponseIsUntouched(): void {
@@ -87,6 +89,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A JSON error becomes problem details and keeps the members it had.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 * @return void
 	 */
 	public function testJsonErrorBecomesProblemDetails(): void {
@@ -127,6 +130,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A body that uses a problem member for something else, or is a list, keeps its shape.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 * @return void
 	 */
 	public function testConflictingOrListBodiesAreLeftAlone(): void {
@@ -170,6 +174,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * An unversioned API path keeps answering and names its `/api/v1/` successor.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testUnversionedPathAnnouncesItsSuccessor(): void {
@@ -184,6 +189,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A versioned API path is not deprecated, and still carries the version.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testVersionedPathIsNotDeprecated(): void {
@@ -197,6 +203,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A path that speaks a protocol defined elsewhere keeps the API contract but is not deprecated.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-standard-protocol-paths-are-not-versioned
 	 * @return void
 	 */
 	public function testStandardProtocolPathIsNotDeprecated(): void {

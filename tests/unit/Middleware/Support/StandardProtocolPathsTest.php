@@ -98,6 +98,7 @@ class StandardProtocolPathsTest extends TestCase {
 	/**
 	 * The patterns name exactly the two protocol endpoints.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-standard-protocol-paths-are-not-versioned
 	 * @return void
 	 */
 	public function testThePatternsNameHealthAndMetrics(): void {
