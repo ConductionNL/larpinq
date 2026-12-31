@@ -54,6 +54,8 @@ class PaymentBankTransferTest extends TestCase {
 	 * A bank-settled request marks the registration paid by bank transfer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-the-monday-statement
 	 */
 	public function testARequestSettledFromABankLineMarksPaidByBankTransfer(): void {
 		$this->world->followUp()->requestChanged(request: ['id' => 'req-1', 'state' => 'captured', 'settledVia' => 'bank-transfer']);

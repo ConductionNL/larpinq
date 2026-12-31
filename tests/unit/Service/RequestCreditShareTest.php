@@ -139,6 +139,8 @@ class RequestCreditShareTest extends TestCase {
 	 * line of EUR 95 shows EUR 85 paid from credit and EUR 10 still open.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-mila-s-credit-pays-for-the-spring-event
 	 */
 	public function testCreditPaysPartOfTheNextRegistration(): void {
 		$this->world->leaf->openCredit = 85.0;

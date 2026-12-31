@@ -472,6 +472,8 @@ class RegistrationServiceTest extends TestCase {
 	 * A declined registration is stamped and takes no place.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-game-master-declines-a-sign-up-for-a-retired-character
 	 */
 	public function testADeclinedRegistrationIsStampedAndTakesNoPlace(): void {
 		$this->event(capacity: 1, approval: true);
@@ -490,6 +492,8 @@ class RegistrationServiceTest extends TestCase {
 	 * Two sign-ups for the last place at the same moment: one is accepted, the other waitlisted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-the-last-place
 	 */
 	public function testTheLastPlaceGoesToOneOfTwoSimultaneousSignUps(): void {
 		$this->event(capacity: 3, approval: false, players: [self::HAND_1, self::HAND_2]);
@@ -528,6 +532,8 @@ class RegistrationServiceTest extends TestCase {
 	 * An accepted registration with a character puts the character in the event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-the-roster-follows
 	 */
 	public function testAnAcceptedRegistrationPutsItsCharacterInTheEvent(): void {
 		$this->signedIn = 'anna';
