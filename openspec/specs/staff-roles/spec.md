@@ -78,4 +78,3 @@ invites, and MUST let them revoke an invite and remove a member from a role.
 - GIVEN Lotte is a treasurer
 - WHEN a game master removes her from the role on the Staff page
 - THEN Lotte can no longer read payment fields
-- @e2e exclude covered in part by tests/unit/Service/StaffInviteServiceTest.php::testRemoveMember (phpunit; the member leaves the role group and an unknown uid removes nobody). That payment fields then stop being readable follows from the role group's authorization in the register, which no test here asserts
