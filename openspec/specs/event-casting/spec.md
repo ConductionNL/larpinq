@@ -35,7 +35,6 @@ change any data, and only a game master SHALL be able to read it.
 - WHEN a game master asks for a proposal on the Casting tab
 - THEN every player gets a character they ranked, and no two players get the same character
 - AND the total of the ranks given is the lowest possible for these rankings
-- @e2e exclude covered by tests/unit/Service/CastingServiceTest.php::testTheSeedProposalCastsEveryRankingPlayerAndWritesNothing (phpunit; Anna, Pieter and Sanne are paired with the heir, the bard and the spy, one character each, and nothing is written) and tests/unit/Service/CastingSolverTest.php::testTheTotalRankIsTheLowestPossible (phpunit; a greedy pairing loses to the lowest total). The Casting tab itself is covered by tests/vitest/eventCastingView.spec.js
 
 #### Scenario: Only a game master sees the proposal
 
@@ -54,7 +53,6 @@ player's registration.
 - GIVEN the proposal pairs Anna with "The Heir"
 - WHEN a game master confirms it
 - THEN "The Heir" is owned by Anna's player and is the character on her registration
-- @e2e exclude covered by tests/unit/Service/CastingServiceTest.php::testConfirmingWritesOwnershipAndTheRegistrationsCharacter (phpunit; confirming sets the character's owner to Anna's player and the registration's character to the heir)
 
 ### Requirement: Volunteers fill crew and NPC roles (REQ-ECC-004)
 
