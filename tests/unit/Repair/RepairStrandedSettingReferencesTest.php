@@ -62,6 +62,7 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 * Only a row whose world is gone is written, with an empty setting and its
 	 * other fields unchanged; a live world, no world and other types are untouched.
 	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-stranded-setting-reference-does-not-break-the-entity
 	 * @return void
 	 */
 	public function testARowOfADeletedWorldBecomesShared(): void {
