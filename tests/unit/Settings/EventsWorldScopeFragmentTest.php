@@ -51,6 +51,7 @@ class EventsWorldScopeFragmentTest extends TestCase {
 	 * Events list show it, and it still points at a world.
 	 *
 	 * @spec openspec/specs/setting-management/spec.md#scenario-winter-court-belongs-to-aldmoor
+	 *
 	 * @return void
 	 */
 	public function testTheEventWorldIsVisible(): void {

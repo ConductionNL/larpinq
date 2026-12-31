@@ -378,6 +378,8 @@ class RegistrationServiceTest extends TestCase {
 	 * Places taken are accepted registrations plus characters a game master added by hand.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-signup-to-forms-leaf/spec.md#scenario-waiting-list-forms-when-capacity-is-reached
 	 */
 	public function testAFullEventWaitlistsAndCountsHandAddedParticipants(): void {
 		$this->event(capacity: 3, approval: false, players: [self::HAND_1, self::HAND_2, self::VENN]);

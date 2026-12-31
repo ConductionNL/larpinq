@@ -58,8 +58,6 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 
 #### Scenario: Delete an ability referenced by effects
 
-@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testAnEffectOnADeletedAbilityIsAppliedFromZeroWithoutAnError (phpunit)
-
 - GIVEN ability "Mana" is targeted by 3 effects
 - AND those effects are assigned to skills on characters
 - WHEN "Mana" is deleted

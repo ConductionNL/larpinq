@@ -105,6 +105,7 @@ class DeepLinkRegistrationListenerTest extends TestCase {
 	 * This is the graceful-degradation contract for an OpenRegister release
 	 * that predates the deep-link registry.
 	 *
+	 * @spec openspec/specs/deep-link-registration/spec.md#requirement-deep-link-listener
 	 * @return void
 	 */
 	public function testHandleIgnoresAnEventWithoutRegister(): void {
@@ -124,6 +125,7 @@ class DeepLinkRegistrationListenerTest extends TestCase {
 	/**
 	 * All eight object types are registered, under their REAL schema slugs.
 	 *
+	 * @spec openspec/specs/deep-link-registration/spec.md#requirement-deep-link-listener
 	 * @return void
 	 */
 	public function testHandleRegistersAllObjectTypes(): void {
@@ -155,6 +157,7 @@ class DeepLinkRegistrationListenerTest extends TestCase {
 	 * The register slug is the argument the previous (non-existent) three-arg
 	 * `registerDeepLink()` call had no room for.
 	 *
+	 * @spec openspec/specs/deep-link-registration/spec.md#requirement-deep-link-listener
 	 * @return void
 	 */
 	public function testHandleUsesCorrectAppIdAndRegisterSlug(): void {
@@ -171,6 +174,7 @@ class DeepLinkRegistrationListenerTest extends TestCase {
 	/**
 	 * Each schema slug maps to its Larpinq frontend route.
 	 *
+	 * @spec openspec/specs/deep-link-registration/spec.md#requirement-object-type-url-mapping
 	 * @return void
 	 */
 	public function testHandleUsesCorrectUrlPatterns(): void {

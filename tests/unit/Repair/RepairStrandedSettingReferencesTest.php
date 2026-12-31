@@ -63,6 +63,7 @@ class RepairStrandedSettingReferencesTest extends TestCase {
 	 * other fields unchanged; a live world, no world and other types are untouched.
 	 *
 	 * @spec openspec/specs/setting-management/spec.md#scenario-stranded-setting-reference-does-not-break-the-entity
+	 *
 	 * @return void
 	 */
 	public function testARowOfADeletedWorldBecomesShared(): void {

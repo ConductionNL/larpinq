@@ -281,6 +281,7 @@ class WorldCopyServiceTest extends TestCase {
 	 * new world, characters and events are not, and the world ends active.
 	 *
 	 * @spec openspec/specs/setting-management/spec.md#scenario-a-new-season-on-the-same-rules
+	 *
 	 * @return void
 	 */
 	public function testANewSeasonOnTheSameRules(): void {
@@ -314,6 +315,7 @@ class WorldCopyServiceTest extends TestCase {
 	 * holders start empty.
 	 *
 	 * @spec openspec/specs/setting-management/spec.md#scenario-a-prerequisite-follows-the-copy
+	 *
 	 * @return void
 	 */
 	public function testCopiedRulesPointAtEachOther(): void {

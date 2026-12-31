@@ -166,6 +166,7 @@ describe('main entry', () => {
 		expect((await loadEntry()).target).toBe('#content')
 	})
 
+	/** @spec openspec/specs/menu-architecture/spec.md#requirement-effective-menu-built-via-shared-buildmanifest-util */
 	it('builds the manifest from the bundled manifest, the sorted fragments and the menu layout', async () => {
 		await loadEntry()
 
