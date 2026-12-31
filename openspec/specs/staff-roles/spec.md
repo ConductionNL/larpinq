@@ -19,6 +19,7 @@ master tier MUST remain the single group `gamemasters`.
 - WHEN the install finishes
 - THEN the four role groups exist and are empty
 - AND `gamemasters` is still the only game master group
+- @e2e exclude install-time repair step with no browser surface; covered by tests/unit/Repair/CreateStaffRoleGroupsTest.php::testAFreshInstallGetsTheFourGroups (phpunit; the four role groups are created and the game master group is not). Emptiness is not asserted: the step only creates groups
 
 ### Requirement: Each role gets the rights of its work (REQ-ASR-002)
 
@@ -58,12 +59,14 @@ revoked link MUST add nobody.
 - WHEN Pieter opens the link, signed in, and confirms
 - THEN Pieter is a steward
 - AND the invite shows it was used by Pieter
+- @e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testRedeemAddsTheUserAndRecordsTheUse (phpunit; the user joins the steward role and the app's user group, and the use is stored with his uid). The confirm screen is covered by tests/vitest/staffInviteLanding.spec.js
 
 #### Scenario: The link is shared further
 
 - GIVEN the invite was used by Pieter
 - WHEN Karel opens the same link
 - THEN Karel is told the invite is used up and joins nothing
+- @e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testAUsedUpInviteAddsNobody (phpunit; a used-up invite adds nobody, saves nothing and refuses with a used-up message)
 
 ### Requirement: Game masters see and manage the team (REQ-ASR-005)
 
@@ -75,3 +78,4 @@ invites, and MUST let them revoke an invite and remove a member from a role.
 - GIVEN Lotte is a treasurer
 - WHEN a game master removes her from the role on the Staff page
 - THEN Lotte can no longer read payment fields
+- @e2e exclude covered in part by tests/unit/Service/StaffInviteServiceTest.php::testRemoveMember (phpunit; the member leaves the role group and an unknown uid removes nobody). That payment fields then stop being readable follows from the role group's authorization in the register, which no test here asserts
