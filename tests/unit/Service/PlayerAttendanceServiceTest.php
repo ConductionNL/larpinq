@@ -80,6 +80,8 @@ class PlayerAttendanceServiceTest extends TestCase {
 	/**
 	 * Attendance over every character comes back newest event first, counting distinct events.
 	 *
+	 * @spec openspec/specs/events-players/spec.md#scenario-anna-s-two-seasons
+	 *
 	 * @return void
 	 */
 	public function testHistoryListsAttendanceNewestFirstAndCountsDistinctEvents(): void {
