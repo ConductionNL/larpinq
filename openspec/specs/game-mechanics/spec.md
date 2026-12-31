@@ -49,6 +49,8 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 
 #### Scenario: Update an ability base value
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testANewBaseValuePropagatesToTheCharacter (phpunit)
+
 - GIVEN an ability "XP" with base 0 exists
 - WHEN the game master updates base to 15 (all characters start with 15 XP)
 - THEN future stat calculations for all characters MUST use the new base value 15
