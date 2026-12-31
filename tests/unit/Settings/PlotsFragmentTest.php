@@ -93,6 +93,8 @@ class PlotsFragmentTest extends TestCase {
 	/**
 	 * A plot moves through ready, approve and reopen on its writing step.
 	 *
+	 * @spec openspec/specs/story-writing/spec.md#scenario-a-plot-is-marked-ready
+	 *
 	 * @return void
 	 */
 	public function testThePlotStepHasItsTransitions(): void {
@@ -108,6 +110,8 @@ class PlotsFragmentTest extends TestCase {
 
 	/**
 	 * A player reads the parts of their own character, and never a private text.
+	 *
+	 * @spec openspec/specs/story-writing/spec.md#scenario-anna-reads-her-dream-not-her-secret
 	 *
 	 * @return void
 	 */
