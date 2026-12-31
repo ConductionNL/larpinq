@@ -6,6 +6,8 @@
  * header, four count tiles side by side in one row, each opening its list.
  *
  * @spec openspec/specs/dashboard/spec.md#scenario-view-dashboard-content
+ * @spec openspec/specs/dashboard/spec.md#scenario-dashboard-is-default-view
+ * @spec openspec/specs/dashboard/spec.md#scenario-navigate-to-dashboard-from-another-view
  */
 
 import fs from 'fs'
@@ -83,5 +85,33 @@ describe('dashboard content (dashboard spec, Dashboard Content)', () => {
 		for (const [id, name] of Object.entries(listOf)) {
 			expect(widgetById[id].content.route).toEqual({ name })
 		}
+	})
+})
+
+describe('dashboard navigation (dashboard spec, Dashboard Navigation)', () => {
+	const entryOrder = (entry) => entry.order ?? Number.MAX_SAFE_INTEGER
+	const firstEntry = [...manifest.menu].sort(
+		(a, b) => entryOrder(a) - entryOrder(b),
+	)[0]
+
+	it('is the only page that serves the root route', () => {
+		const rootPages = manifest.pages.filter(
+			(candidate) => candidate.route === '/',
+		)
+		expect(rootPages.map((candidate) => candidate.id)).toEqual(['Dashboard'])
+	})
+
+	it('is the first entry of the sidebar', () => {
+		expect(firstEntry.id).toBe('Dashboard')
+	})
+
+	it('has a sidebar entry whose route names the Dashboard page', () => {
+		const entry = manifest.menu.find(
+			(candidate) => candidate.label === 'Dashboard',
+		)
+		expect(entry.route).toBe('Dashboard')
+		expect(
+			manifest.pages.some((candidate) => candidate.id === entry.route),
+		).toBe(true)
 	})
 })
