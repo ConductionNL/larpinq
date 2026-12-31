@@ -170,6 +170,8 @@ class WorldsControllerTest extends TestCase {
 	/**
 	 * A player tries to copy: 403 and no world is created.
 	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-a-player-tries-to-copy
+	 *
 	 * @return void
 	 */
 	public function testAPlayerTriesToCopy(): void {

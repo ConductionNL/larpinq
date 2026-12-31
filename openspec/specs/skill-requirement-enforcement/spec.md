@@ -114,6 +114,8 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: GM override allows an exceptional assignment
 
+@e2e exclude covered in part by tests/unit/Service/SkillRequirementServiceTest.php::testOverrideMarksAsOverriddenAndValid and tests/unit/Listener/CharacterRequirementListenerTest.php::testOverrideAcceptedFromGm (phpunit): a GM's override with a reason marks the requirement overridden and the write goes through. Not asserted: the stored override entry carrying `overriddenBy` and `overriddenAt`, and the audit trail showing it
+
 - GIVEN character "Chosen One" lacks the prerequisites for skill "Dragon Speech"
 - WHEN a GM assigns "Dragon Speech" with requirementOverrides containing {skill: "dragon-speech", reason: "Plot reward from Summer LARP finale"}
 - THEN the write MUST be accepted

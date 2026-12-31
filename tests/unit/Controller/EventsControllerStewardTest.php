@@ -77,6 +77,8 @@ class EventsControllerStewardTest extends TestCase {
 	 * A steward checks Mirela in; the record names the steward.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/staff-roles/spec.md#scenario-a-steward-at-the-gate
 	 */
 	public function testAStewardChecksSomeoneIn(): void {
 		$controller = $this->controllerFor(groups: [AppIdentity::ROLE_STEWARDS]);

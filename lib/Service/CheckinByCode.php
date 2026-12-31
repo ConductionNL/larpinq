@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Larpinq\Service;
 
 use OCA\Larpinq\Kernel\Contracts\CheckinByCodeInterface;
+use OCA\Larpinq\Kernel\Contracts\RegistrationServiceInterface;
 use OCP\IUserManager;
 use Throwable;
 
@@ -103,7 +104,7 @@ class CheckinByCode implements CheckinByCodeInterface {
 			return [404, ['status' => 'unknown']];
 		}
 
-		if (self::text(row: $registration, key: 'status') !== RegistrationService::ACCEPTED) {
+		if (self::text(row: $registration, key: 'status') !== RegistrationServiceInterface::ACCEPTED) {
 			return [409, ['status' => 'not-accepted']];
 		}
 

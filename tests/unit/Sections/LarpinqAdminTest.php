@@ -30,6 +30,8 @@ class LarpinqAdminTest extends TestCase {
 	/**
 	 * The icon is the app's dark icon, resolved through the URL generator.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-admin-opens-larpinq-settings-panel
+	 *
 	 * @return void
 	 */
 	public function testIconIsTheAppDarkIcon(): void {

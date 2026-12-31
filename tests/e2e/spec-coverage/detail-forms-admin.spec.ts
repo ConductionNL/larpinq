@@ -631,6 +631,9 @@ test.describe('character-management — detail & forms', () => {
 	}) => {
 		await gotoDetail(page, 'characters', seeded.character, 'Character')
 		await openActionsMenu(page)
+		await expect(
+			page.getByRole('menuitem', { name: 'Add a skill' }),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/character-management/spec.md#remove-an-item-from-a-character
@@ -875,7 +878,6 @@ test.describe('events-players — detail & forms', () => {
 // ===========================================================================
 
 test.describe('game-mechanics — detail & forms', () => {
-	// @e2e openspec/specs/game-mechanics/spec.md#update-an-ability-base-value
 	test('ability detail exposes Actions for editing base value', async ({
 		page,
 	}) => {
@@ -927,7 +929,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#create-a-negative-effect
 	test('effect create dialog exposes name field', async ({ page }) => {
 		await navTo(page, 'effects')
 		const dialog = await openCreateDialog(page, /Add Effect/i)
@@ -935,7 +936,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#create-an-effect-targeting-multiple-abilities
 	test('effect create dialog renders form', async ({ page }) => {
 		await navTo(page, 'effects')
 		const dialog = await openCreateDialog(page, /Add Effect/i)
@@ -943,7 +943,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e game-mechanics::effect-with-legacy-statid
 	test('effect detail shell renders for legacy stat_id objects', async ({
 		page,
 	}) => {
@@ -951,7 +950,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e game-mechanics::effect-with-both-abilities-and-statid
 	test('effect detail exposes Actions menu', async ({ page }) => {
 		await gotoDetail(page, 'effects', seeded.effect, 'Effect')
 		await expect(
@@ -988,7 +986,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#item-effects-applied-to-character
 	test('item detail shell renders effects region', async ({ page }) => {
 		await gotoDetail(page, 'items', seeded.item, 'Item')
 		await expect(page.locator('.app-content')).toBeVisible()
@@ -1008,7 +1005,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#condition-removal-restores-stats
 	test('condition detail exposes Actions menu', async ({ page }) => {
 		await gotoDetail(page, 'conditions', seeded.condition, 'Condition')
 		await expect(
@@ -1019,7 +1015,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#multiple-conditions-stacking
 	test('condition detail shell renders', async ({ page }) => {
 		await gotoDetail(page, 'conditions', seeded.condition, 'Condition')
 		await expect(page.locator('.app-content')).toBeVisible()
@@ -1116,7 +1111,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-placed-in-dashboard-grid-layout
 	test('widget is placed within the dashboard grid', async ({ page }) => {
 		await openApp(page)
 		await expect(
@@ -1127,7 +1121,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-layout-is-user-customizable
 	test('dashboard hosts multiple customizable widget cards', async ({ page }) => {
 		await openApp(page)
 		await expect(page.getByText(/Skill usage/i).first()).toBeVisible({
@@ -1138,7 +1131,6 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-has-consistent-card-styling-with-other-dashboard-widgets
 	test('widgets share consistent dashboard card styling', async ({ page }) => {
 		await openApp(page)
 		await expect(page.getByText(/Skill usage/i).first()).toBeVisible({
@@ -1147,7 +1139,7 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-detects-openregister-configuration
+	// @e2e openspec/specs/larping-skill-widget/spec.md#openregister-is-installed-and-the-chart-loads
 	test('widget renders given OpenRegister-configured app', async ({ page }) => {
 		await openApp(page)
 		await expect(page.getByText(/Skill usage/i).first()).toBeVisible({
@@ -1155,7 +1147,7 @@ test.describe('larping-skill-widget — dashboard surface', () => {
 		})
 	})
 
-	// @e2e openspec/specs/larping-skill-widget/spec.md#widget-shows-message-when-not-configured-for-openregister
+	// The dashboard shows the skill usage widget (the not-configured message is gone: OpenRegister is a manifest dependency)
 	test('widget renders an informative state on the dashboard', async ({
 		page,
 	}) => {
@@ -1217,7 +1209,7 @@ test.describe('admin-settings — panel UI', () => {
 		).toBeVisible({ timeout: 15_000 })
 	}
 
-	// @e2e openspec/specs/admin-settings/spec.md#configure-character-type-for-openregister
+	// @e2e openspec/specs/admin-settings/spec.md#configure-the-character-type
 	test('admin panel lists per-type source configuration', async ({ page }) => {
 		await openAdmin(page)
 		await expect(
@@ -1237,7 +1229,7 @@ test.describe('admin-settings — panel UI', () => {
 		expect(await selectors.count()).toBeGreaterThan(0)
 	})
 
-	// @e2e openspec/specs/admin-settings/spec.md#switch-back-to-internal-storage
+	// Offers the Open Register source (the old Internal choice is gone; spec: an old internal source reads as OpenRegister, tests/vitest/storageSettings.spec.js)
 	test('admin panel offers Internal / Open Register choices', async ({ page }) => {
 		await openAdmin(page)
 		const selectors = page.locator(
@@ -1254,7 +1246,7 @@ test.describe('admin-settings — panel UI', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/specs/admin-settings/spec.md#configure-all-10-types-for-openregister
+	// @e2e openspec/specs/admin-settings/spec.md#every-type-is-configurable
 	test('admin panel lists all entity types for configuration', async ({
 		page,
 	}) => {

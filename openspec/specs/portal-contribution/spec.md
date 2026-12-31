@@ -150,6 +150,7 @@ For a subject with `audience = 'player'`, `getContribution()` MUST return a mani
 - **WHEN** the createCharacter receiver is called without an `X-Portal-Subject` assertion, or with one portaliq did not sign
 - **THEN** it MUST answer 401 and write nothing
 - **AND** an assertion for another audience, or without the `ownerRef` claim, MUST be answered 403
+- `@e2e exclude` the receiver is an API endpoint portaliq calls, not a Larpinq screen; covered by tests/unit/Controller/PortalCharacterControllerTest.php::testAMissingAssertionIsRefused, testAForgedAssertionIsRefused and testAnotherAudienceOrNoPlayerClaimIsForbidden (phpunit)
 
 ### Requirement: The player has a Mijn larp page in the portal
 

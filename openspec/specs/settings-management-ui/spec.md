@@ -33,9 +33,8 @@ persist updates via `POST /api/settings`, and trigger a forced re-import via
 `POST /api/settings/reimport` — tracking loading/error state and exposing the
 resulting configuration, OpenRegister availability, and admin flag.
 
-@e2e exclude JS unit-test scope — Pinia store fetch/persist lifecycle is tested via Jest with mocked fetch; internal store state not browser-navigable
-
 #### Scenario: Fetch hydrates store state
+@e2e exclude covered by tests/vitest/settingsStore.spec.js::"fetchSettings stores config, derives flags and marks initialized", "fetchSettings records the error and returns null on a non-ok response" and "fetchSettings records a network error and returns null" (vitest: the store takes openRegisters, isAdmin and config and is initialized; a failed request keeps the error and clears loading)
 
 - WHEN `fetchSettings()` resolves successfully
 - THEN the store MUST set `openRegisters`, `isAdmin`, and `config` from the response
@@ -50,9 +49,8 @@ nine LARP object types that has both a configured register and a per-type schema
 register that object type with the object store so subsequent CRUD resolves to
 the correct OpenRegister mapper.
 
-@e2e exclude JS unit-test scope — store bootstrap and object-type registration is tested via Jest mocks; internal Pinia state not browser-navigable
-
 #### Scenario: Configured types are registered
+@e2e exclude covered by tests/vitest/initializeStores.spec.js::"registers each configured schema and returns both stores" and "skips a schema without any register" (vitest: character is registered with its schema and register; a type without a register or schema is not)
 
 - GIVEN the fetched configuration has a `register` plus a `character_schema`
 - WHEN `initializeStores()` runs

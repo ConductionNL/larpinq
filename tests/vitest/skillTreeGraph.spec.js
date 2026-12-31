@@ -46,6 +46,7 @@ describe('skillTreeGraph — idList / indexNames', () => {
 })
 
 describe('skillTreeGraph — node + edge derivation', () => {
+	// @spec openspec/specs/larping-skill-widget/spec.md#scenario-render-skill-dependency-tree
 	it('renders a node per skill with directed requiredSkills edges', () => {
 		const nodes = buildNodes({
 			skills: [HEAL1, HEAL2, SWORD],
@@ -98,6 +99,7 @@ describe('skillTreeGraph — node + edge derivation', () => {
 })
 
 describe('skillTreeGraph — tiering', () => {
+	// @spec openspec/specs/larping-skill-widget/spec.md#scenario-render-skill-dependency-tree
 	it('places prerequisites before dependents', () => {
 		const nodes = buildNodes({
 			skills: [MASTER, HEAL1, HEAL2, SWORD],

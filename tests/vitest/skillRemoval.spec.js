@@ -200,6 +200,7 @@ describe('RemoveSkillDialog', () => {
 		expect(removable({ status: 'loading' })).toBe(false)
 	})
 
+	// @spec openspec/specs/character-management/spec.md#scenario-the-game-master-removes-a-skill-on-the-character-page
 	it('removes Kruidenkunde and says so', async () => {
 		const calls = fakeFetch([{ status: 200, body: {} }])
 		const self = {
@@ -258,6 +259,7 @@ describe('RemoveSkillDialog', () => {
 })
 
 describe('the Remove a skill action', () => {
+	// @spec openspec/specs/character-management/spec.md#scenario-the-game-master-removes-a-skill-on-the-character-page
 	it('opens the dialog from the character page, for game masters only', () => {
 		const page = manifest.pages.find(
 			(candidate) => candidate.id === 'CharacterDetail',

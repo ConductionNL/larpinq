@@ -206,7 +206,8 @@ test.describe('player-character-sheet-access', () => {
 		expect([403, 424]).toContain(existing.status())
 	})
 
-	// @e2e pdf-export::unauthenticated-user-denied
+	// Accepts a 401 as well as the login redirect, so Unauthenticated user
+	// denied stays with the unit test its exclusion names.
 	test('an anonymous request is refused', async () => {
 		const anonymous = await request.newContext({ storageState: EMPTY_STATE })
 		try {

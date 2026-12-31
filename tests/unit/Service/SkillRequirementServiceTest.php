@@ -126,6 +126,8 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Same prerequisite satisfied in one write.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-prerequisite-satisfied-within-the-same-write
+	 *
 	 * @return void
 	 */
 	public function testSamePrerequisiteSatisfiedInOneWrite(): void {
@@ -182,6 +184,33 @@ class SkillRequirementServiceTest extends TestCase {
 		$entry = array_values(array_filter($result['requirements'], fn ($r) => $r['type'] === 'requiredStat'))[0];
 		$this->assertSame(expected: 'passed', actual: $entry['status']);
 		$this->assertSame(expected: 14, actual: $entry['current']);
+	}
+
+	/**
+	 * A requirement report validates every held skill as newly added, so a skill
+	 * whose threshold was raised after it was assigned is reported as unmet, and
+	 * the report leaves the character it reads untouched.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-requirement-report-catches-later-prerequisite-tightening
+	 *
+	 * @return void
+	 */
+	public function testReportFlagsASkillWhoseThresholdWasRaisedAfterItWasAssigned(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 5]];
+		$skills = [
+			['id' => 'veteran', 'name' => 'War Veteran', 'requiredStats' => ['str'], 'requiredScore' => 20],
+		];
+		$service = $this->makeService(abilities: $abilities, skills: $skills);
+		$character = ['id' => 'old-guard', 'skills' => ['veteran']];
+
+		$report = $service->validate($character, []);
+
+		$entry = array_values(array_filter($report['requirements'], fn ($r) => $r['type'] === 'requiredStat'))[0];
+		$this->assertFalse(condition: $report['valid']);
+		$this->assertSame(expected: 'unmet', actual: $entry['status']);
+		$this->assertSame(expected: 5, actual: $entry['current']);
+		$this->assertSame(expected: 20, actual: $entry['required']);
+		$this->assertSame(expected: ['id' => 'old-guard', 'skills' => ['veteran']], actual: $character);
 	}
 
 	/**
@@ -248,7 +277,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * XP the character earned from awards pays for a skill: the budget check
 	 * uses the engine's XP, awards included.
 	 *
-	 * @spec openspec/specs/event-xp-awards/spec.md
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-awards-feed-the-skill-purchase-budget
+	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-player-can-read-awards-on-their-character
 	 *
 	 * @return void
 	 */
@@ -333,6 +363,8 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Dangling prerequisite is unresolvable.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-dangling-prerequisite-reference-does-not-crash-validation
+	 *
 	 * @return void
 	 */
 	public function testDanglingPrerequisiteIsUnresolvable(): void {
@@ -345,6 +377,86 @@ class SkillRequirementServiceTest extends TestCase {
 		$this->assertFalse(condition: $result['valid']);
 		$entry = array_values(array_filter($result['requirements'], fn ($r) => $r['type'] === 'requiredSkill'))[0];
 		$this->assertSame(expected: 'unresolvable', actual: $entry['status']);
+	}
+
+	/**
+	 * A skill with a missing prerequisite skill and an unmet score itemises both entries.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-missing-required-skill-blocks-assignment
+	 *
+	 * @return void
+	 */
+	public function testMissingSkillAndScoreAreBothItemised(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 3]];
+		$skills = [
+			['id' => 'basic-swordplay', 'name' => 'Basic Swordplay'],
+			[
+				'id' => 'adv',
+				'name' => 'Advanced Swordplay',
+				'requiredSkills' => ['basic-swordplay'],
+				'requiredStats' => ['str'],
+				'requiredScore' => 5,
+			],
+		];
+		$service = $this->makeService(abilities: $abilities, skills: $skills);
+
+		$result = $service->validate(['skills' => ['adv']], ['skills' => []]);
+
+		$this->assertFalse(condition: $result['valid']);
+		$byType = [];
+		foreach ($result['requirements'] as $entry) {
+			$byType[$entry['type']] = $entry;
+		}
+		$this->assertSame(expected: 'unmet', actual: $byType['requiredSkill']['status']);
+		$this->assertSame(expected: 'basic-swordplay', actual: $byType['requiredSkill']['target']);
+		$this->assertSame(expected: 'unmet', actual: $byType['requiredStat']['status']);
+		$this->assertSame(expected: 3, actual: $byType['requiredStat']['current']);
+		$this->assertSame(expected: 5, actual: $byType['requiredStat']['required']);
+	}
+
+	/**
+	 * A skill that costs more XP than the character has is refused and states the shortfall.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-assignment-rejected-when-xp-budget-is-exceeded
+	 *
+	 * @return void
+	 */
+	public function testSkillCostingMoreThanTheEarnedXpIsRefusedWithItsShortfall(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 10]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 15, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'smithing', 'name' => 'Master Smithing', 'effects' => ['cost']]];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['smithing']], ['skills' => []]);
+
+		$this->assertFalse(condition: $result['valid']);
+		$this->assertFalse(condition: $result['budget']['ok']);
+		$this->assertSame(expected: -5, actual: $result['budget']['value']);
+		$this->assertSame(expected: 5, actual: $result['budget']['shortfall']);
+	}
+
+	/**
+	 * An affordable skill passes and leaves the XP the engine computes for the same character.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-affordable-assignment-passes
+	 *
+	 * @return void
+	 */
+	public function testAffordableSkillPassesWithTheEnginesRemainingXp(): void {
+		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 40]];
+		$effects = [
+			['id' => 'cost', 'name' => 'XP Cost', 'modifier' => 10, 'modification' => 'negative', 'abilities' => ['xpid']],
+		];
+		$skills = [['id' => 'shield', 'name' => 'Shield Mastery', 'effects' => ['cost']]];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, skills: $skills);
+
+		$result = $service->validate(['skills' => ['shield']], ['skills' => []]);
+
+		$this->assertTrue(condition: $result['valid']);
+		$this->assertTrue(condition: $result['budget']['ok']);
+		$this->assertSame(expected: 30, actual: $result['budget']['value']);
 	}
 
 	/**
@@ -394,6 +506,7 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Removal flags dependent.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-prerequisite-removal-flags-the-dependent-skill
 	 * @return void
 	 */
 	public function testRemovalFlagsDependent(): void {
