@@ -878,7 +878,6 @@ test.describe('events-players — detail & forms', () => {
 // ===========================================================================
 
 test.describe('game-mechanics — detail & forms', () => {
-	// @e2e openspec/specs/game-mechanics/spec.md#update-an-ability-base-value
 	test('ability detail exposes Actions for editing base value', async ({
 		page,
 	}) => {
