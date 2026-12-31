@@ -38,6 +38,8 @@ when two sign-ups arrive at the same moment.
 
 #### Scenario: The last place
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testTheLastPlaceGoesToOneOfTwoSimultaneousSignUps (phpunit)
+
 - GIVEN "Winter Court 2026" has capacity 3 and 2 places taken, without approval
 - WHEN Sanne and Pieter submit the form at the same moment
 - THEN one of them is accepted and the other is waitlisted
@@ -63,6 +65,8 @@ otherwise.
 
 #### Scenario: A game master declines a sign-up for a retired character
 
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testADeclinedRegistrationIsStampedAndTakesNoPlace (phpunit)
+
 - GIVEN "Winter Court 2026" requires approval and Karel's registration is pending
 - WHEN a game master declines it on the registration page
 - THEN Karel's registration shows status declined and takes no place
@@ -75,6 +79,8 @@ remove the character, so the roster, run sheet and check-in follow the
 registrations.
 
 #### Scenario: The roster follows
+
+@e2e exclude covered by tests/unit/Service/RegistrationServiceTest.php::testAnAcceptedRegistrationPutsItsCharacterInTheEvent (phpunit): the check-in tab reads the event's participants, which this test asserts
 
 - GIVEN Anna's registration with "Mirela the Wanderer" is accepted
 - WHEN a game master opens the Check-in tab of "Winter Court 2026"
@@ -159,6 +165,8 @@ ticket type and each option, and MUST NOT show a money total.
 
 #### Scenario: The kitchen plans
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testTheKitchenPlans (phpunit)
+
 - GIVEN 12 accepted registrations chose vegan catering and 30 meat
 - WHEN a game master opens "Winter Court 2026"
 - THEN the page shows 12 vegan and 30 meat
@@ -187,6 +195,8 @@ refused by shillinq, SHALL wait as "payment to request" with its pay-by date,
 and a game master MUST be able to request its payment from the registration.
 
 #### Scenario: Anna gets her payment link
+
+@e2e exclude covered by tests/unit/Service/RegistrationPaymentServiceTest.php::testAGameMasterAcceptingRaisesOneRequest (phpunit)
 
 - GIVEN Anna's registration for "Winter Court 2026" is accepted with lines of EUR 85 and EUR 35
 - WHEN a game master accepts the registration
@@ -227,6 +237,8 @@ payment link and reference.
 
 #### Scenario: Anna forgot to pay
 
+@e2e exclude covered by tests/unit/BackgroundJob/RegistrationPaymentJobTest.php::testThreeDaysBeforeThePlayerIsReminded (phpunit)
+
 - GIVEN the pay-by date of "Winter Court 2026" is 2026-11-20 and Anna has not paid
 - WHEN the daily job runs on 2026-11-17
 - THEN Anna receives a reminder with her link and WC26-0001
@@ -238,6 +250,8 @@ is still pending SHALL be cancelled as unpaid, and its place MUST go to the
 waiting list.
 
 #### Scenario: The place goes to Pieter
+
+@e2e exclude covered by tests/unit/BackgroundJob/RegistrationPaymentJobTest.php::testADayAfterThePayByDateTheUnpaidPlaceGoesToTheWaitingList (phpunit)
 
 - GIVEN Anna's request is still pending on 2026-11-21 and Pieter is first on the waiting list
 - WHEN the daily job runs
@@ -313,6 +327,8 @@ registration. Larpinq MUST NOT hold a credit balance itself.
 
 #### Scenario: Mila's fee becomes credit
 
+@e2e exclude covered by tests/unit/Service/RegistrationSettlementTest.php (PHPUnit, testUnderPlayerChoosesThePlayersCreditChoiceIsSent): a cancelled paid registration whose player chose credit saves `credit-requested` and sends the credit request event. The test does not assert the EUR 85 amount; shillinq reads it from the payment request the event names.
+
 - GIVEN Mila's registration was paid with EUR 85 and the policy lets the player choose
 - WHEN Joris cancels it and chooses credit
 - THEN larpinq requests a credit of EUR 85 for Mila's player from shillinq
@@ -337,6 +353,8 @@ and payment SHALL stay with the registration, and the new player picks a
 character. An offer SHALL lapse after 7 days or at the cancel-by date.
 
 #### Scenario: Sanne hands her place to Pieter
+
+@e2e exclude covered by tests/unit/Service/TransferOffersTest.php::testSanneHandsHerPlaceToPieter (phpunit)
 
 - GIVEN Sanne's registration is accepted and paid
 - WHEN Sanne offers it to Pieter and Pieter accepts on My registrations

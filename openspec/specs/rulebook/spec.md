@@ -65,6 +65,8 @@ rules chapters and the skill lists they may read.
 
 #### Scenario: Lotte studies before her first event
 
+@e2e exclude the portal page is rendered by portaliq from larpinq's portal contribution, and the e2e stack runs no portal; larpinq's part is the contribution, covered by tests/unit/Portal/PortalContributionProviderTest.php::testRulebookPageShowsReadableRulesChapters (phpunit: the rulebook page lists the rules chapters players may read, then the skill lists and skills) and ::testSkillListsAreInThePortalWithoutTheHiddenOnes (phpunit: the skill lists collection, without lists hidden from the rulebook)
+
 - GIVEN Lotte uses the portal with a linked player profile
 - WHEN she opens the larpinq rulebook in the portal
 - THEN she reads the chapters and the skill lists of the world

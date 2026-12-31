@@ -9,10 +9,145 @@
 # rating without a deliberate change to this file.
 model: "2026"
 
-# Every top-level directory is a component (lib/, src/, appinfo/, templates/ ...),
-# as SIG's guidance (section 2.2) defines top-level components. See openregister
-# ADR-014.
-component_base_dirs: [""]
+# Components by file pattern, as "Manually define components by listing file and
+# directory patterns" in the reference above describes: larpinq's functional areas
+# (characters, casting, events, registration, staff, xp, worlds) over the Nextcloud
+# layout, with Kernel for the shared contracts and helpers, Http for app-wide
+# controllers and Platform for the app wiring, appinfo/ and templates/. A folder is
+# not a component in a Nextcloud app: Nextcloud places a class by its kind, not by
+# what it does (openregister ADR-014). The block below is generated from
+# sigrid.components.yaml; the rest of this file is maintained by hand.
+# BEGIN GENERATED components: scripts/sigrid-components.py writes this block from sigrid.components.yaml. Do not edit by hand.
+components:
+  - name: Kernel
+    include:
+      - ".*/lib/Controller/CallerAccess[.]php"
+      - ".*/lib/Listener/(ConfiguredSchema|PreWriteEvent|ObjectWrite|WriteStamp|StampingListener|ObjectEvents)[.]php"
+      - ".*/lib/BackgroundJob/DailyJob[.]php"
+      - ".*/lib/Repair/RegisterBackfillStep[.]php"
+      - ".*/src/services/(activeWorld|characterObjects)[.]js"
+      - ".*/lib/Kernel/.*[.]php"
+      - ".*/lib/Support/.*[.]php"
+      - ".*/lib/Service/(Register|Relation|IdList|DocuDesk|Portal).*[.]php"
+      - ".*/lib/Service/StatusRefusedException[.]php"
+      - ".*/src/services/(graphql|requestHeaders|responseBody|userLanguage|pdfTemplates)[.]js"
+      - ".*/src/(utils|store|components/cells)/.*"
+      - ".*/src/mixins/(objectTab|templateDownload)[.]js"
+      - ".*/src/components/(DialogLoadState|LanguageSwitch)[.]vue"
+      - ".*/src/dialogs/PdfTemplateDialog[.]vue"
+      - ".*/src/logger[.]js"
+  - name: Casting
+    include:
+      - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
+      - ".*/lib/Controller/Casting.*[.]php"
+      - ".*/lib/Listener/(CastingPreference|FactionMembership|CastingListeners).*[.]php"
+      - ".*/src/services/eventCasting[.]js"
+      - ".*/src/views/(Event|Registration)Casting[.]vue"
+  - name: Characters
+    include:
+      - ".*/lib/Service/(Agent)?Character.*[.]php"
+      - ".*/lib/Service/(Effect|Requirement|Skill|Unique|Holder|CustomField|Resubmission).*[.]php"
+      - ".*/lib/Controller/(Character|PortalCharacter).*[.]php"
+      - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder|CharacterListeners).*[.]php"
+      - ".*/lib/Command/UniqueHolders.*[.]php"
+      - ".*/lib/Repair/BackfillCharacterStatus[.]php"
+      - ".*/src/services/(character|skill|requirement).*[.]js"
+      - ".*/src/dialogs/(AddSkill|ApplyBuild|Character|OverrideRequirement|RejectCharacter|RemoveSkill).*[.]vue"
+      - ".*/src/views/(Character|SkillTree|skillTree|BuildReport).*"
+      - ".*/src/mixins/characterDialog[.]js"
+    exclude:
+      - ".*/src/services/(activeWorld|characterObjects)[.]js"
+      - ".*/lib/Service/(Cast|Casting|Hungarian|CharacterConnection).*[.]php"
+  - name: Events
+    include:
+      - ".*/lib/Service/(Event|Attendance|Attendee|Checkin|PlayerAttendance|Runsheet|Feedback|FormsFeedback|FormSubmit).*[.]php"
+      - ".*/lib/Controller/(Event|PlayerAttendance).*[.]php"
+      - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare|EventListeners).*[.]php"
+      - ".*/lib/BackgroundJob/(EventFeedback|SendEventMessage)Job[.]php"
+      - ".*/lib/Notification/Notifier[.]php"
+      - ".*/src/services/(event|playerAttendance|playerReview|checkin).*[.]js"
+      - ".*/src/views/(Event|PlayerAttendance).*[.]vue"
+      - ".*/src/dialogs/(EmailParticipants|Runsheet).*[.]vue"
+      - ".*/src/mixins/eventDialog[.]js"
+    exclude:
+      - ".*/src/services/eventCasting[.]js"
+      - ".*/src/views/(Event|Registration)Casting[.]vue"
+  - name: Registration
+    include:
+      - ".*/lib/Service/(Registration|Payment|Ticket|Purchase|Transfer|Cancellation|RequestCredit|UnchangedChoice|SignupForm|ParticipantContact).*[.]php"
+      - ".*/lib/Controller/Registration.*[.]php"
+      - ".*/lib/Listener/(Registration|PaymentRequest|SignupFormBinding|DeepLinkRegistration).*[.]php"
+      - ".*/lib/Event/Registration.*[.]php"
+      - ".*/lib/BackgroundJob/RegistrationPaymentJob[.]php"
+      - ".*/lib/Repair/GiveAcceptedRegistrations.*[.]php"
+      - ".*/src/services/(registration|bankStatement|invoice|itemPurchase|centsAmount).*[.]js"
+      - ".*/src/views/Registration.*[.]vue"
+      - ".*/src/dialogs/BuyItem.*[.]vue"
+      - ".*/src/components/RegistrationQrCode[.]vue"
+    exclude:
+      - ".*/src/views/(Event|Registration)Casting[.]vue"
+  - name: Staff
+    include:
+      - ".*/lib/Service/(Staff|Membership).*[.]php"
+      - ".*/lib/Controller/StaffInvites.*[.]php"
+      - ".*/lib/Repair/CreateStaffRoleGroups[.]php"
+      - ".*/src/services/staffInvites[.]js"
+      - ".*/src/views/Staff.*[.]vue"
+  - name: Xp
+    include:
+      - ".*/lib/Service/(Xp|AttendeeXp).*[.]php"
+      - ".*/lib/Controller/XpAwards.*[.]php"
+      - ".*/lib/Listener/(XpAwardProvenance|XpListeners).*[.]php"
+      - ".*/src/services/xpAwardBatch[.]js"
+      - ".*/src/dialogs/XpAward.*[.]vue"
+    exclude:
+      - ".*/lib/Service/(Event|Attendance|Attendee|Checkin|PlayerAttendance|Runsheet|Feedback|FormsFeedback|FormSubmit).*[.]php"
+  - name: Worlds
+    include:
+      - ".*/lib/Service/(World|Settings|ConfigFile|DemoData|OpenRegisterAppImport).*[.]php"
+      - ".*/lib/Controller/(Worlds|Settings|Preferences)Controller[.]php"
+      - ".*/src/services/(world|deleteWorld|campaign|loreArticle|rulebook|storageSettings).*[.]js"
+      - ".*/src/dialogs/(CopyWorld|DeleteWorld).*[.]vue"
+      - ".*/src/views/(LoreArticle|Rulebook|settings/).*"
+      - ".*/src/components/(WorldSwitcher|ConfigurationSection).*[.]vue"
+  - name: Http
+    include:
+      - ".*/lib/(Controller|Middleware|Mcp)/.*[.]php"
+    exclude:
+      - ".*/lib/Controller/CallerAccess[.]php"
+      - ".*/lib/Controller/Casting.*[.]php"
+      - ".*/lib/Controller/(Character|PortalCharacter).*[.]php"
+      - ".*/lib/Controller/(Event|PlayerAttendance).*[.]php"
+      - ".*/lib/Controller/Registration.*[.]php"
+      - ".*/lib/Controller/StaffInvites.*[.]php"
+      - ".*/lib/Controller/XpAwards.*[.]php"
+      - ".*/lib/Controller/(Worlds|Settings|Preferences)Controller[.]php"
+  - name: Platform
+    include:
+      - ".*/lib/Service/ServiceContractRegistrar[.]php"
+      - ".*/lib/(AppInfo|BackgroundJob|Command|Event|Listener|Migration|Notification|Portal|Repair|Sections|Settings)/.*[.]php"
+      - ".*/src/(App[.]vue|main[.]js|icons[.]js|pinia[.]js|settings[.]js|registry[.]js)"
+      - ".*/src/views/flows/.*"
+      - ".*/appinfo/[^/]*[.]php"
+      - ".*/templates/.*[.]php"
+    exclude:
+      - ".*/lib/Listener/(ConfiguredSchema|PreWriteEvent|ObjectWrite|WriteStamp|StampingListener|ObjectEvents)[.]php"
+      - ".*/lib/BackgroundJob/DailyJob[.]php"
+      - ".*/lib/Repair/RegisterBackfillStep[.]php"
+      - ".*/lib/Listener/(CastingPreference|FactionMembership|CastingListeners).*[.]php"
+      - ".*/lib/Listener/(CharacterRequirement|CharacterStatus|UniqueHolder|CharacterListeners).*[.]php"
+      - ".*/lib/Command/UniqueHolders.*[.]php"
+      - ".*/lib/Repair/BackfillCharacterStatus[.]php"
+      - ".*/lib/Listener/(AttendanceStamp|FormSubmission|PlayerReview|PlayerCare|EventListeners).*[.]php"
+      - ".*/lib/BackgroundJob/(EventFeedback|SendEventMessage)Job[.]php"
+      - ".*/lib/Notification/Notifier[.]php"
+      - ".*/lib/Listener/(Registration|PaymentRequest|SignupFormBinding|DeepLinkRegistration).*[.]php"
+      - ".*/lib/Event/Registration.*[.]php"
+      - ".*/lib/BackgroundJob/RegistrationPaymentJob[.]php"
+      - ".*/lib/Repair/GiveAcceptedRegistrations.*[.]php"
+      - ".*/lib/Repair/CreateStaffRoleGroups[.]php"
+      - ".*/lib/Listener/(XpAwardProvenance|XpListeners).*[.]php"
+# END GENERATED components
 
 # Test-code patterns can only be set per language, and listing languages switches
 # off automatic technology detection. The list therefore names every technology

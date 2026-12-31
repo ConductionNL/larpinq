@@ -25,8 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Larpinq\Mcp;
 
-use OCA\Larpinq\Service\CharacterService;
-use OCA\Larpinq\Service\EventRosterService;
+use OCA\Larpinq\Service\CharacterServiceContracts;
+use OCA\Larpinq\Service\EventServiceContracts;
 use OCA\OpenRegister\Mcp\IMcpScannableServices;
 
 /**
@@ -44,6 +44,6 @@ class LarpinqScannableServices implements IMcpScannableServices {
 	 * @spec openspec/specs/hermiq-ai-tooling/spec.md#req-004--curated-tools-are-exposed-via-the-scannable-services-opt-in
 	 */
 	public function getScannableServiceClasses(): array {
-		return [EventRosterService::class, CharacterService::class];
+		return [...EventServiceContracts::MCP_TOOLS, ...CharacterServiceContracts::MCP_TOOLS];
 	}//end getScannableServiceClasses()
 }//end class

@@ -36,12 +36,16 @@ The `RegisterObjectFetcher` MUST resolve OpenRegister mappers for each object ty
 
 #### Scenario: Resolve mapper for configured type
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheMapperIsResolvedFromTheConfiguredRegisterAndSchema (phpunit)
+
 - GIVEN `character_register` is "reg-123" and `character_schema` is "sch-456" in IAppConfig
 - WHEN `getMapper('character')` is called
 - THEN it MUST call `$openRegister->getMapper('reg-123', 'sch-456')`
 - AND return the resulting mapper object
 
 #### Scenario: Resolve mapper with case-insensitive type
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectConvertsUppercaseTypeToLowercase (phpunit)
 
 - GIVEN `skill_register` and `skill_schema` are configured
 - WHEN `getMapper('Skill')` is called (uppercase first letter)
@@ -50,11 +54,15 @@ The `RegisterObjectFetcher` MUST resolve OpenRegister mappers for each object ty
 
 #### Scenario: Mapper resolution fails for unconfigured register
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsThrowsWhenRegisterNotConfigured (phpunit)
+
 - GIVEN `ability_register` is empty in IAppConfig
 - WHEN `getMapper('ability')` is called
 - THEN it MUST throw an Exception with message "Register not configured for ability"
 
 #### Scenario: Mapper resolution fails for unconfigured schema
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsThrowsWhenSchemaNotConfigured (phpunit)
 
 - GIVEN `ability_register` is "reg-123" but `ability_schema` is empty
 - WHEN `getMapper('ability')` is called
@@ -64,33 +72,38 @@ The `RegisterObjectFetcher` MUST resolve OpenRegister mappers for each object ty
 
 ### Requirement: OpenRegister Service Resolution
 
-The `RegisterObjectFetcher` MUST resolve and cache the OpenRegister ObjectService from the DI container.
+The `RegisterObjectFetcher` MUST resolve the OpenRegister ObjectService from the DI container on every call and never cache it, because OpenRegister's ObjectService keeps the current register and schema between `getMapper()` calls.
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
 | OBJ-010 | `getOpenRegisterService()` MUST check if OpenRegister app is installed via `IAppManager::getInstalledApps()` | MUST | Implemented |
 | OBJ-011 | `getOpenRegisterService()` MUST resolve `OCA\OpenRegister\Service\ObjectService` from the DI container | MUST | Implemented |
-| OBJ-012 | `getOpenRegisterService()` MUST cache the resolved service in `$openRegisterService` private property | MUST | Implemented |
-| OBJ-013 | `getOpenRegisterService()` MUST return cached instance on subsequent calls | MUST | Implemented |
+| OBJ-012 | `getOpenRegisterService()` MUST NOT cache the resolved service, so one object type's register and schema never leak into the next | MUST | Implemented |
+| OBJ-013 | `getOpenRegisterService()` MUST resolve the service from the container again on every call | MUST | Implemented |
 | OBJ-014 | `getOpenRegisterService()` MUST throw an Exception if OpenRegister is not installed | MUST | Implemented |
 
 #### Scenario: First-time service resolution
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheObjectServiceIsResolvedFromTheContainer (phpunit)
+
 - GIVEN OpenRegister is installed
 - AND the DI container can resolve `OCA\OpenRegister\Service\ObjectService`
-- WHEN `getOpenRegisterService()` is called for the first time
+- WHEN `getOpenRegisterService()` is called
 - THEN it MUST resolve the service from the container
-- AND cache it in `$openRegisterService`
 - AND return the service instance
 
-#### Scenario: Cached service returned on second call
+#### Scenario: Service resolved afresh on every call
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testTheObjectServiceIsResolvedAfreshOnEveryCall (phpunit)
 
 - GIVEN `getOpenRegisterService()` was already called successfully
 - WHEN it is called again
-- THEN the cached instance MUST be returned immediately
-- AND the DI container MUST NOT be queried again
+- THEN the DI container MUST be queried again
+- AND no cached instance MUST be returned
 
 #### Scenario: OpenRegister not installed
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsThrowsWhenOpenRegisterNotInstalled (phpunit)
 
 - GIVEN OpenRegister is not in the installed apps list
 - WHEN `getOpenRegisterService()` is called
@@ -112,12 +125,15 @@ The `RegisterObjectFetcher` MUST support retrieving multiple objects with pagina
 
 #### Scenario: Retrieve all objects of a type
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsReturnsArrayOfArrays (phpunit)
+
 - GIVEN 10 skills exist in OpenRegister
 - WHEN `getObjects('skill')` is called with no parameters
 - THEN all 10 skills MUST be returned as arrays
 - AND each array MUST contain the skill's full data
 
 #### Scenario: Retrieve objects with pagination
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectsPassesConfigArrayToFindAll (phpunit: `findAll` gets one config array holding limit, offset, filters, sort and search); the spec's positional `findAll(10, 20, [], [], null)` differs from the code, which passes a config array to match OpenRegister's signature
 
 - GIVEN 50 characters exist
 - WHEN `getObjects('character', limit: 10, offset: 20)` is called
@@ -126,6 +142,8 @@ The `RegisterObjectFetcher` MUST support retrieving multiple objects with pagina
 
 #### Scenario: Retrieve objects with search
 
+@e2e exclude spec drift, no test can hold: `getObjects()` takes no search argument (limit, offset and filters only) and always passes `'search' => null` to `findAll()`; the requirement needs removing or the argument adding (story ConductionNL/larpinq#1453)
+
 - GIVEN abilities "Strength", "Dexterity", and "Mana" exist
 - WHEN `getObjects('ability', search: 'str')` is called
 - THEN the search term MUST be passed to the mapper's `findAll()`
@@ -133,11 +151,15 @@ The `RegisterObjectFetcher` MUST support retrieving multiple objects with pagina
 
 #### Scenario: Convert jsonSerialize objects to arrays
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectHandlesJsonSerializableObjects (phpunit)
+
 - GIVEN the mapper returns Entity objects with `jsonSerialize()` method
 - WHEN `toArray()` processes each object
 - THEN `jsonSerialize()` MUST be called to convert to an array
 
 #### Scenario: Pass through plain arrays
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAPlainArrayIsReturnedUnchanged (phpunit) and tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAListOfPlainArraysIsReturnedUnchanged (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testPlainArraysPassThroughUnchanged (phpunit)
 
 - GIVEN the mapper returns plain arrays (OpenRegister typically returns arrays)
 - WHEN `toArray()` processes each result
@@ -159,12 +181,15 @@ The `RegisterObjectFetcher` MUST support retrieving a single object by type and 
 
 #### Scenario: Retrieve object by simple ID
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAnObjectIsFoundByItsPlainId (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testAnObjectIsFoundByItsUuid (phpunit)
+
 - GIVEN a character with ID "abc-123" exists
 - WHEN `getObject('character', 'abc-123')` is called
 - THEN the mapper's `find('abc-123')` MUST be called
 - AND the character data MUST be returned as an array
 
 #### Scenario: Retrieve object by URI-format ID
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectRejectsUriFormatId (phpunit: a URI-format id is refused with 'Invalid object ID: expected a UUID'); the spec differs from the code, which no longer slices a URL into an id because that was an IDOR primitive (#212)
 
 - GIVEN a skill with ID "skill-uuid" exists
 - WHEN `getObject('skill', 'https://example.com/api/objects/skill/skill-uuid')` is called
@@ -173,6 +198,8 @@ The `RegisterObjectFetcher` MUST support retrieving a single object by type and 
 - AND the skill data MUST be returned as an array
 
 #### Scenario: Retrieve non-existent object
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAMissingObjectsExceptionReachesTheCaller (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testAMissingObjectPropagatesDoesNotExist (phpunit)
 
 - GIVEN no character with ID "nonexistent" exists
 - WHEN `getObject('character', 'nonexistent')` is called
@@ -194,17 +221,23 @@ The `toArray()` private method MUST handle multiple input types and always retur
 
 #### Scenario: Convert Entity object
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAnEntityIsConvertedByItsJsonSerialize (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testGetObjectHandlesJsonSerializableObjects (phpunit)
+
 - GIVEN a Nextcloud Entity object with `jsonSerialize()` returning `['id' => 1, 'name' => 'Strength']`
 - WHEN `toArray()` is called with this object
 - THEN it MUST return `['id' => 1, 'name' => 'Strength']`
 
 #### Scenario: Pass through array
 
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAPlainArrayIsReturnedUnchanged (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testPlainArraysPassThroughUnchanged (phpunit)
+
 - GIVEN a plain array `['id' => 'uuid', 'name' => 'Healing']`
 - WHEN `toArray()` is called with this array
 - THEN it MUST return the same array unchanged
 
 #### Scenario: Cast scalar to array
+
+@e2e exclude covered by tests/unit/Service/RegisterObjectFetcherResolutionTest.php::testAScalarIsCastToAOneElementArray (phpunit) and tests/unit/Service/RegisterObjectFetcherTest.php::testAScalarFromTheMapperIsCastToAnArray (phpunit)
 
 - GIVEN an unexpected string value "test"
 - WHEN `toArray()` is called with this value
@@ -256,6 +289,8 @@ The frontend MUST have a settings store that loads configuration from the backen
 
 #### Scenario: Load settings on app mount
 
+@e2e exclude covered by tests/vitest/settingsStore.spec.js: fetchSettings stores config, derives flags and marks initialized (vitest)
+
 - GIVEN the app is loading
 - WHEN the settings store initializes
 - THEN it MUST call GET /api/settings
@@ -263,12 +298,16 @@ The frontend MUST have a settings store that loads configuration from the backen
 
 #### Scenario: Save settings
 
+@e2e exclude covered by tests/vitest/settingsStore.spec.js: saveSettings POSTs the body and stores the returned config (vitest)
+
 - GIVEN the admin changes configuration values
 - WHEN they click Save All
 - THEN the store MUST POST the configuration to /api/settings
 - AND display success/error feedback
 
 #### Scenario: Reimport configuration
+
+@e2e exclude covered by tests/vitest/settingsStore.spec.js: reimportConfiguration POSTs to the reimport endpoint and returns the payload (vitest)
 
 - GIVEN the admin clicks the reimport button
 - WHEN the store calls POST /api/settings/reimport
@@ -291,17 +330,23 @@ All API routes MUST be defined in `appinfo/routes.php` with appropriate HTTP ver
 
 #### Scenario: Route resolution for dashboard
 
+@e2e exclude covered by tests/unit/AppInfo/AppRoutesTest.php::testTheAppRootIsTheDashboardPage (phpunit)
+
 - GIVEN a GET request to `/apps/larpinq/`
 - WHEN Nextcloud routes the request
 - THEN `DashboardController::page()` MUST handle it
 
 #### Scenario: Route resolution for PDF download
 
+@e2e exclude covered by tests/unit/AppInfo/AppRoutesTest.php::testThePdfDownloadTakesTheCharacterAndTheTemplateFromTheUrl (phpunit)
+
 - GIVEN a GET request to `/apps/larpinq/characters/uuid-123/download/template-456`
 - WHEN Nextcloud routes the request
 - THEN `CharactersController::downloadPdf('uuid-123', 'template-456')` MUST handle it
 
 #### Scenario: No generic object routes
+
+@e2e exclude covered by tests/unit/AppInfo/AppRoutesTest.php::testNoRouteAnswersTheGenericObjectUrls (phpunit)
 
 - GIVEN a GET request to `/apps/larpinq/api/objects/skill`
 - WHEN Nextcloud routes the request

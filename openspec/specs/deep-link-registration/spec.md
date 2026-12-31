@@ -25,6 +25,7 @@ A `DeepLinkRegistrationListener` MUST register Larpinq deep link URL templates w
 | DEEP-005 | The listener MUST gracefully handle OpenRegister not being installed | MUST | Implemented |
 
 #### Scenario: Listener registers URL templates on OpenRegister event
+@e2e exclude covered by tests/unit/Listener/DeepLinkRegistrationListenerTest.php (phpunit: all 8 types registered under their real schema slugs, an event without `register()` is ignored without throwing); the spec's `#/` form is stale, the router uses web history and the listener registers `/apps/larpinq/{type}/{uuid}`
 
 - GIVEN OpenRegister is installed and dispatches `DeepLinkRegistrationEvent`
 - WHEN the `DeepLinkRegistrationListener` handles the event
@@ -48,6 +49,7 @@ Each Larpinq object type MUST map to its corresponding Larpinq detail-view deep 
 | DEEP-013 | Events MUST link to `/apps/larpinq/#/events/{uuid}` | MUST | Implemented |
 
 #### Scenario: Object type resolves to its detail-view URL
+@e2e exclude covered by tests/unit/Listener/DeepLinkRegistrationListenerTest.php::testHandleUsesCorrectUrlPatterns (phpunit: each of the 8 types maps to its pluralized path); the spec's `#/` form is stale, the code registers `/apps/larpinq/characters/{uuid}`
 
 - GIVEN a unified-search result references a Larpinq object by type and uuid
 - WHEN the deep link URL is resolved for a `character` with uuid `abc`

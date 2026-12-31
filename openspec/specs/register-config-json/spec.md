@@ -23,6 +23,7 @@ A bundled `larpinq_register.json` file MUST define the schemas for all 9 entity 
 | REG-003 | The file MUST use OpenAPI 3.0.0 format with x-openregister extensions | MUST | Implemented |
 
 #### Scenario: Bundled register file defines all schemas
+@e2e exclude covered by tests/unit/Settings/BundledRegisterFileTest.php::testTheFileIsOpenApiWithTheOpenRegisterExtension and testEveryEntityTypeHasASchemaWithProperties (phpunit: the shipped file is OpenAPI 3.0.0 with x-openregister and defines all nine entity types)
 
 - GIVEN the app ships `lib/Settings/larpinq_register.json`
 - WHEN the file is parsed
@@ -35,17 +36,18 @@ The application MUST trigger configuration import on boot, delegating to OpenReg
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| REG-004 | Application.boot() MUST call SettingsService.loadSettings() | MUST | Implemented |
+| REG-004 | The InitializeRegister repair step (install and upgrade) MUST call SettingsService.loadSettings(); Application.boot() does no import work | MUST | Implemented |
 | REG-005 | SettingsLoadService MUST delegate to ConfigurationService.importFromApp() | MUST | Implemented |
 | REG-006 | Import MUST be skipped silently if OpenRegister is not installed | MUST | Implemented |
 
 #### Scenario: Import runs on boot when OpenRegister is present
+@e2e exclude covered by tests/unit/Repair/InitializeRegisterTest.php::testSuccessfulImportReportsSuccess and testMissingOpenRegisterIsSkippedWithAWarning, tests/unit/Service/SettingsLoadServiceTest.php::testALoadImportsThePreparedFileWithoutForcing and tests/unit/AppInfo/ApplicationAppHostGenericsTest.php::testBootDoesNoWork (phpunit: the repair step loads the settings, the load hands the file to importFromApp, a missing OpenRegister is a warning, boot does nothing)
 
 - GIVEN OpenRegister is installed
-- WHEN `Application.boot()` runs and calls `SettingsService.loadSettings()`
+- WHEN the `InitializeRegister` repair step runs on install or upgrade and calls `SettingsService.loadSettings()`
 - THEN `SettingsLoadService` MUST delegate to `ConfigurationService.importFromApp()`
 - AND WHEN OpenRegister is not installed
-- THEN the import MUST be skipped silently without error
+- THEN the import MUST be skipped with a warning and without error, and `Application.boot()` MUST do no import work
 
 ### Requirement: Config File Loading
 
@@ -58,6 +60,7 @@ The application MUST trigger configuration import on boot, delegating to OpenReg
 | REG-009 | ConfigFileLoaderService MUST ensure x-openregister sourceType is set | MUST | Implemented |
 
 #### Scenario: Config file is loaded and validated
+@e2e exclude covered by tests/unit/Service/ConfigFileLoaderServiceTest.php::testTheShippedFileLoadsAndGetsItsSourceType and testLoadConfigurationFileThrowsWhenFileNotFound (phpunit: the shipped file parses and gets sourceType local; a missing file throws RuntimeException)
 
 - GIVEN the bundled register JSON exists
 - WHEN `ConfigFileLoaderService` loads it
@@ -75,6 +78,7 @@ After import, the loaded register/schema IDs MUST be persisted to IAppConfig and
 | REG-011 | SettingsMapBuilder MUST build slug-to-ID mapping from import result | MUST | Implemented |
 
 #### Scenario: Imported IDs are mapped and persisted
+@e2e exclude covered by tests/unit/Service/SettingsLoadServiceTest.php::testTheRegisterAndKnownSchemasAreRecorded and tests/unit/Service/SettingsMapBuilderTest.php::testBuildSchemaSlugMapFromArrays (phpunit: the imported register and schema ids are written to the app config through the slug map)
 
 - GIVEN a successful import returns register and schema IDs
 - WHEN `SettingsLoadService` processes the result
@@ -91,6 +95,7 @@ The system MUST expose a re-import action that re-runs configuration import on `
 | REG-013 | The reimport action MUST be available from the user settings dialog | MUST | Implemented |
 
 #### Scenario: Re-import endpoint re-runs configuration import
+@e2e exclude covered by tests/unit/Controller/SettingsControllerServicesTest.php::testAReimportReportsWhatItImported and tests/unit/Service/SettingsLoadServiceTest.php::testAReloadForcesAndFoldsTheFragmentSignatureIntoTheVersion (phpunit: POST reimport forces a reload of the bundled file and reports the counts)
 
 - GIVEN an admin triggers re-import from the user settings dialog
 - WHEN a `POST /api/settings/reimport` request is handled by `SettingsController.reimport()`

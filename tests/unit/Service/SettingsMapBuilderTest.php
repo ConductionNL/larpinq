@@ -43,6 +43,8 @@ class SettingsMapBuilderTest extends TestCase {
 	/**
 	 * Build schema slug map from arrays.
 	 *
+	 * @spec openspec/specs/register-config-json/spec.md#scenario-imported-ids-are-mapped-and-persisted
+	 *
 	 * @return void
 	 */
 	public function testBuildSchemaSlugMapFromArrays(): void {

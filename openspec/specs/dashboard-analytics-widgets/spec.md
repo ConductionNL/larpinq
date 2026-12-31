@@ -37,10 +37,10 @@ whatever the index pages have already fetched.
 
 #### Scenario: KPI reflects store pagination total
 
-- WHEN the object store reports a pagination total of 25 for the `character` type
-- THEN the `DashboardKpi` configured with `objectType: 'character'` MUST display `25`
-- AND WHEN no pagination metadata exists for the type
-- THEN the tile MUST display `0`
+- WHEN the dashboard shows the tile for the `character` schema
+- THEN the tile MUST count the objects of that schema in the larpinq register and show the number
+- AND WHEN there are none
+- THEN the tile MUST show `0`
 
 ### REQ-002: Recent Items List
 
@@ -51,13 +51,12 @@ when an item or the view-all control is activated.
 
 #### Scenario: Recent list renders and navigates
 
-- GIVEN the object store collection for `event` holds 8 results and a pagination total of 8
-- AND the widget is configured with `limit: 5` and `indexRoute: 'Events'`
+- GIVEN the upcoming events widget is configured with `limit: 6`, `rowRoute: 'EventDetail'` and `viewAllRoute: 'Events'`
 - WHEN the widget renders
-- THEN at most 5 items MUST be shown
-- AND a "view all (8)" button MUST be displayed because the total exceeds the limit
-- WHEN the user clicks an item or the view-all button
-- THEN the router MUST navigate to the `Events` route
+- THEN at most 6 items MUST be shown, the soonest first, from today on
+- AND a view-all link MUST open the `Events` list
+- WHEN the user clicks an item
+- THEN the router MUST navigate to the `EventDetail` route
 
 ### REQ-003: Quick-Create and Refresh Actions
 
@@ -107,6 +106,8 @@ HTTP and GraphQL error responses into thrown Errors.
 @e2e exclude JS unit-test scope — queryGraphQL() HTTP contract is tested via Jest mocks; no browser-navigable UI surface for transport error scenarios
 
 #### Scenario: Query posts with auth and maps errors
+
+@e2e exclude covered by tests/vitest/graphql.spec.js (vitest): it asserts the POST to the OpenRegister GraphQL endpoint with the `requesttoken` header and `same-origin` credentials, the authentication error on a 401, the rate-limit error naming Retry-After on a 429, and the first error message when `errors` comes without `data`
 
 - WHEN `queryGraphQL(query, variables)` is called
 - THEN it MUST POST to the OpenRegister GraphQL endpoint with the `requesttoken` header and `same-origin` credentials

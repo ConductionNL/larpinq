@@ -23,13 +23,13 @@ collision. Larpinq MUST NOT persist attendance in an app-local database table.
 - **THEN** the register MUST expose a `larping_attendance` schema whose properties are `event`, `character`, `status`, `checkedInAt`, `checkedInBy`, each with a non-empty `title`
 - **AND** `status` MUST be constrained to `registered`, `checked-in`, `no-show`
 - **AND** no existing schema MUST be removed, renamed, or have a property dropped by the merge
-- `@e2e exclude` schema-shape change verified by JSON deep-merge simulation; no larpinq UI e2e surface exercises the raw register import
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentAddsAttendanceSchema (phpunit): the fragment merged over the real register adds `larping_attendance` and drops nothing
 
 #### Scenario: the fragment introduces no live objects
 
 - **WHEN** `lib/Settings/register.d/event-checkin-roster.json` is imported by OpenRegister
 - **THEN** it MUST contribute only the `larping_attendance` schema definition (and its RBAC config) and MUST NOT create any attendance object
-- `@e2e exclude` static-data guarantee asserted by JSON inspection; register fragment objects would go live, so none are declared
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentDeclaresNoLiveObjects (phpunit): the fragment holds the schema and its register link and no objects
 
 ### Requirement: Check-in MUST be a GM-only, server-stamped act
 
@@ -50,7 +50,7 @@ never to anonymous visitors (DECISIONS row 30).
 - **WHEN** they invoke the record-attendance endpoint for any event and character
 - **THEN** the request MUST be rejected with a forbidden response
 - **AND** no `larping_attendance` record MUST be created or modified
-- `@e2e exclude` pending implementation — authorization e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordNonGmRefused (phpunit): a non-GM gets 403 and saveObject is never called
 
 #### Scenario: check-in stamps server-authoritative provenance
 
@@ -58,7 +58,7 @@ never to anonymous visitors (DECISIONS row 30).
 - **WHEN** the record is persisted
 - **THEN** the stored `checkedInAt` MUST be the server clock value (the spoofed value ignored)
 - **AND** the stored `checkedInBy` MUST equal the acting GM's uid (the spoofed value ignored)
-- `@e2e exclude` pending implementation — server-stamping e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordStampsServerProvenanceIgnoringBody (phpunit): the spoofed checkedInBy and checkedInAt are replaced by the acting GM and the server clock
 
 ### Requirement: Check-in MUST be scoped to confirmed participants
 
@@ -74,7 +74,7 @@ part of the event.
 - **WHEN** the GM records attendance for "Wanderer" on that event
 - **THEN** the request MUST be rejected as an invalid participant
 - **AND** no `larping_attendance` record MUST be created
-- `@e2e exclude` pending implementation — participant-scoping e2e authored alongside the apply-phase endpoint
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testRecordNonParticipantRefused (phpunit): a character outside the event gets 422 and saveObject is never called
 
 ### Requirement: The event detail page MUST host a roster / check-in surface
 
@@ -118,7 +118,7 @@ and MUST NOT re-derive attendance from any other source.
 - **WHEN** the GM opens the batch XP-award surface for that event
 - **THEN** "Aldric" MUST be pre-selected as an award candidate
 - **AND** "Grimm" MUST NOT be pre-selected
-- `@e2e exclude` pending implementation — the cross-surface pre-selection e2e is authored with the award-workflow integration task
+- `@e2e exclude` covered by tests/unit/Service/XpAwardBatchServiceTest.php::testAttendanceDecidesTheDefaultTicks (phpunit): checked-in rows start ticked and a no-show does not
 
 ### Requirement: The roster MUST degrade gracefully when attendance storage is unavailable
 
@@ -205,6 +205,7 @@ name and character.
 - WHEN a game master enters her code in the scan mode of the Check-in tab
 - THEN "Mirela the Wanderer" is checked in on the roster
 - AND the panel shows "Anna de Vries, Mirela the Wanderer"
+- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testAnnaIsCheckedInWithHerNameAndCharacter` (phpunit): a typed code in lower case with spaces checks Mirela in once by the acting game master and answers with "Anna de Vries" and "Mirela the Wanderer"; the Check-in tab panel that shows the answer is not asserted, because it needs a browser
 
 ### Requirement: A code is checked in once and only for its event (REQ-EQC-004)
 
@@ -217,3 +218,4 @@ registration that is not accepted MUST check nobody in.
 - GIVEN Anna was checked in at 18:02 by steward Joris
 - WHEN her code is scanned again
 - THEN the panel says she was already checked in at 18:02 by Joris
+- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testASecondUseSaysWhenAndByWhom` (phpunit): a second use writes nothing and answers `already` with the first check-in time and the steward's display name; the panel wording is not asserted, because it needs a browser

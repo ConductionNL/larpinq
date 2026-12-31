@@ -23,7 +23,9 @@ Specify the requirements for Larpinq's adoption of:
 Larpinq MUST add `src/manifest.json` conforming to the JSON
 Schema published by `@conduction/nextcloud-vue` at
 `src/schemas/app-manifest.schema.json`. The manifest MUST be loaded
-via `useAppManifest('larpinq', bundledManifest)` in `src/main.js`.
+by `src/main.js`, which merges the `src/manifest.d/` fragments onto the
+bundled manifest and hands the result to `mountCnApp` (the tier-4 boot on
+`CnAppRoot`).
 
 The manifest MUST set:
 - `$schema` to the published nc-vue schema URL
@@ -36,12 +38,14 @@ The manifest MUST set:
 
 #### Scenario: Manifest loads on app boot
 
+@e2e exclude covered by tests/vitest/mainEntry.spec.js (vitest): 'builds the manifest from the bundled manifest, the sorted fragments and the menu layout' and 'boots once on #content through mountCnApp, with App.vue as the root'. The boot happens before first paint and shows no screen of its own; the router and the manifest handling are mountCnApp's work and are tested in the library.
+
 - GIVEN Larpinq is installed and OR is enabled
 - WHEN a user navigates to `/index.php/apps/larpinq`
-- THEN `useAppManifest('larpinq', bundledManifest)` MUST be
-  called before vue-router mounts
-- AND on async-fetch of `/index.php/apps/larpinq/api/manifest`
-  the loader MUST silently fall back to bundled on non-200
+- THEN `src/main.js` MUST build the effective manifest from the
+  bundled manifest and its fragments
+- AND it MUST boot once on `#content` through `mountCnApp`, which
+  builds the router from the manifest's pages before the app mounts
 
 #### Scenario: Manifest validation fails build
 
@@ -84,6 +88,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
 
 #### Scenario: Resolver returns typed pair
 
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testTheResolverAnswersOneTypedPair (phpunit)
+
 - GIVEN OpenRegister's resolver answers `5` for `character_register`
   and `12` for `character_schema`
 - WHEN `RegisterSchemaLookup::resolve('character')` is called
@@ -103,6 +109,8 @@ larpinq's callers take the ids as a `[registerId, schemaId]` pair of strings.
   the `_register` / `_schema` suffixes
 
 #### Scenario: Resolver fallback when OR feature flag indicates absence
+
+@e2e exclude covered by tests/unit/Service/RegisterSchemaLookupTest.php::testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce (phpunit)
 
 - GIVEN OR is installed but the
   `RegisterResolverService` class is not yet present (during
@@ -162,6 +170,7 @@ Only a user whose language Nextcloud cannot tell sends no header.
 @e2e exclude covered by tests/vitest/translationTargetHeader.spec.js (vitest): larpinq's object store on the library's real createObjectStore with fetch mocked; the PATCH body and headers are asserted per scenario and mutation-checked (no targetLanguageGetter -> fails). How OpenRegister files the value is OpenRegister's own test scope.
 
 #### Scenario: German edit on Dutch-default register
+@e2e exclude covered by tests/vitest/translationTargetHeader.spec.js::"a German user edits the German name: plain body, header de" (vitest: plain body, header de; how OpenRegister wraps the value is its own test scope)
 
 - GIVEN a character with translatable property `name` and
   `sourceLanguage: "nl"`
@@ -176,6 +185,7 @@ Only a user whose language Nextcloud cannot tell sends no header.
   rather than overwriting the Dutch source
 
 #### Scenario: Default-language edit omits header
+@e2e exclude covered by tests/vitest/translationTargetHeader.spec.js::"a Dutch user writing the Dutch source sends nl, which OpenRegister files as the source" and "a user whose language Nextcloud cannot tell sends no target header" (vitest)
 
 - GIVEN a character with `sourceLanguage: "nl"` and the user is in
   Dutch
@@ -200,6 +210,7 @@ CSS).
 @e2e exclude covered by tests/vitest/translatedBadgeScenarios.spec.js (vitest): the name cell (`translatedName` widget, pinned on the list columns by tests/vitest/translatedListColumns.spec.js) hands its row to the library's CnTranslatedBadge, whose visibility and label are evaluated against each scenario's row; a browser run would need an OpenRegister with a translated register, which the e2e stack does not seed.
 
 #### Scenario: Badge on translated row
+@e2e exclude covered by tests/vitest/translatedBadgeScenarios.spec.js::'a row served in Dutch from an English source shows the Dutch name and "(translated from English)"' (vitest)
 
 - GIVEN a character with `sourceLanguage: "en"` and a Dutch
   translation
@@ -210,6 +221,7 @@ CSS).
   `(translated from English)` (i18n-keyed)
 
 #### Scenario: No badge when served language matches source
+@e2e exclude covered by tests/vitest/translatedBadgeScenarios.spec.js::"a row served in its source language shows no badge" (vitest)
 
 - GIVEN a character with `sourceLanguage: "nl"` and the user's
   locale is `nl_NL`
@@ -217,6 +229,7 @@ CSS).
 - THEN the row MUST NOT show the translated-from badge
 
 #### Scenario: No badge for internal-mapper objects
+@e2e exclude covered by tests/vitest/translatedBadgeScenarios.spec.js::"a row from the internal mapper has no metadata: no badge and no warning" (vitest)
 
 - GIVEN a character stored via the internal mapper data path (not
   OR)

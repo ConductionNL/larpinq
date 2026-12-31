@@ -23,6 +23,8 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { describe, expect, it } from 'vitest'
+import AccountGroupIcon from 'vue-material-design-icons/AccountGroup.vue'
+import CalendarIcon from 'vue-material-design-icons/Calendar.vue'
 import icons from '../../src/icons.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -90,6 +92,12 @@ describe('KPI (stat) widget icons (REQ-DWI-001)', () => {
 			expect(resolve(name), `${where} -> ${name}`).not.toBeNull()
 		}
 	})
+
+	// @spec openspec/specs/dashboard-widget-icons/spec.md#scenario-configured-icon-name-resolves-to-a-supported-icon
+	it('gives the Dashboard Characters KPI the AccountGroup component', () => {
+		expect(named).toContainEqual(['src/manifest.json Dashboard/kpi-characters', 'AccountGroup'])
+		expect(resolve('AccountGroup')).toBe(AccountGroupIcon)
+	})
 })
 
 describe('list widget icons (REQ-DWI-002)', () => {
@@ -100,6 +108,12 @@ describe('list widget icons (REQ-DWI-002)', () => {
 		for (const [where, name] of named) {
 			expect(resolve(name), `${where} -> ${name}`).not.toBeNull()
 		}
+	})
+
+	// @spec openspec/specs/dashboard-widget-icons/spec.md#scenario-configured-icon-name-resolves-to-a-supported-icon-recent-items-widget-icon-set
+	it("gives a world's events list the Calendar component", () => {
+		expect(named).toContainEqual(['src/manifest.json SettingDetail/setting-events', 'Calendar'])
+		expect(resolve('Calendar')).toBe(CalendarIcon)
 	})
 })
 

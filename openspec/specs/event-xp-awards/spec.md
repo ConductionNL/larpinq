@@ -133,6 +133,8 @@ presentation only.
 
 #### Scenario: Player can read awards on their character
 
+@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testAwardsFeedTheSkillPurchaseBudget (phpunit) and tests/unit/Service/OwnXpAwardsReadTest.php::testThePlayerCountsTheAwardsOnHerOwnCharacter (phpunit)
+
 - GIVEN player-user "carol" owns character "Sir Lancelot" with two awards
 - WHEN carol views the character's XP audit trail
 - THEN both awards (amount, reason, event) MUST be visible to her
@@ -171,12 +173,16 @@ every tick before saving.
 
 #### Scenario: Re-opening does not double-award by default
 
+@e2e exclude covered by tests/unit/Service/XpAwardBatchServiceTest.php::testReopeningDoesNotDoubleAward (phpunit)
+
 - GIVEN all three characters already received awards for "Summer LARP 2026"
 - WHEN the GM re-opens the Award XP surface
 - THEN the existing awards MUST be listed inline
 - AND all roster rows MUST be unchecked by default
 
 #### Scenario: Correcting a mistaken award
+
+@e2e exclude covered by tests/unit/Service/XpAwardEditRecalculationTest.php::testACorrectedAwardReplacesTheMistakenAmount (phpunit)
 
 - GIVEN "Merlin" was awarded 3 XP but attended only one day
 - WHEN the GM edits the award to amount 1 with reason "Day guest"
@@ -232,6 +238,8 @@ On every created award larpinq SHALL set `awardedBy` to the acting user and
 client; an update MUST keep the original values.
 
 #### Scenario: A client sends its own provenance
+
+@e2e exclude covered by tests/unit/Listener/XpAwardProvenanceListenerTest.php::testACreatedAwardGetsTheActingUserAndTheTime (phpunit)
 
 - GIVEN game master Joris creates an award through the API with `awardedBy` set to "anna"
 - WHEN the award is saved

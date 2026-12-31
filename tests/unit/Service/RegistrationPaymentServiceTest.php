@@ -59,6 +59,8 @@ class RegistrationPaymentServiceTest extends TestCase {
 	 * holds one pending request of EUR 120, Anna's registration shows the link
 	 * and WC26-0001.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-gets-her-payment-link
+	 *
 	 * @return void
 	 */
 	public function testAGameMasterAcceptingRaisesOneRequest(): void {
@@ -89,7 +91,9 @@ class RegistrationPaymentServiceTest extends TestCase {
 	}//end testAGameMasterAcceptingRaisesOneRequest()
 
 	/**
-	 * The second registration of the event gets the next reference.
+	 * The second registration of the event gets the next reference, and Joris's invoice request travels on its payment request.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-club-pays-for-its-member
 	 *
 	 * @return void
 	 */

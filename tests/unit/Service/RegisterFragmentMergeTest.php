@@ -126,7 +126,7 @@ class RegisterFragmentMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/event-checkin-roster/spec.md
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-attendance-schema-is-added-via-a-register-fragment
 	 */
 	public function testEventCheckinRosterFragmentAddsAttendanceSchema(): void {
 		$baseDir = dirname(__DIR__, 3);
@@ -176,4 +176,26 @@ class RegisterFragmentMergeTest extends TestCase {
 		);
 
 	}//end testEventCheckinRosterFragmentAddsAttendanceSchema()
+
+	/**
+	 * The event-checkin-roster fragment contributes the attendance schema and
+	 * its register link only, and declares no attendance object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-the-fragment-introduces-no-live-objects
+	 */
+	public function testEventCheckinRosterFragmentDeclaresNoLiveObjects(): void {
+		$fragment = json_decode(
+			json: (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/register.d/event-checkin-roster.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+
+		$this->assertSame(expected: ['attendance'], actual: array_keys($fragment['components']['schemas']));
+		$this->assertSame(expected: ['larpinq'], actual: array_keys($fragment['components']['registers']));
+		$this->assertSame(expected: ['larping_attendance'], actual: $fragment['components']['registers']['larpinq']['schemas']);
+		$this->assertSame(expected: ['components'], actual: array_keys($fragment), message: 'no top-level objects');
+		$this->assertArrayNotHasKey(key: 'objects', array: $fragment['components']);
+	}//end testEventCheckinRosterFragmentDeclaresNoLiveObjects()
 }//end class

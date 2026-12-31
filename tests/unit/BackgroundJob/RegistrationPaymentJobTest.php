@@ -76,6 +76,8 @@ class RegistrationPaymentJobTest extends TestCase {
 	 * Scenario "Anna forgot to pay": on 2026-11-17 the reminder moment is set
 	 * once, which is what the notification rule sends on.
 	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-forgot-to-pay
+	 *
 	 * @return void
 	 */
 	public function testThreeDaysBeforeThePlayerIsReminded(): void {
@@ -100,6 +102,8 @@ class RegistrationPaymentJobTest extends TestCase {
 	/**
 	 * Scenario "The place goes to Pieter": still pending on 2026-11-21, the
 	 * registration is cancelled as unpaid and Pieter moves up.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-the-place-goes-to-pieter
 	 *
 	 * @return void
 	 */

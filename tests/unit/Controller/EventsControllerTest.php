@@ -110,10 +110,13 @@ class EventsControllerTest extends TestCase {
 	/**
 	 * Returns403 for non GM.
 	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-gm-direct-request-is-rejected
+	 *
 	 * @return void
 	 */
 	public function testReturns403ForNonGm(): void {
 		$this->asUser(uid: 'player1', isGm: false, isAdmin: false);
+		$this->pdfRenderer->expects(self::never())->method('render');
 		$result = $this->controller()->downloadRunsheet(self::EVT, self::TPL);
 		self::assertInstanceOf(expected: JSONResponse::class, actual: $result);
 		self::assertSame(expected: 403, actual: $result->getStatus());
@@ -121,6 +124,8 @@ class EventsControllerTest extends TestCase {
 
 	/**
 	 * Returns424 when docu desk absent.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-docudesk-absent-degrades-gracefully
 	 *
 	 * @return void
 	 */
@@ -356,6 +361,8 @@ class EventsControllerTest extends TestCase {
 
 	/**
 	 * A player gets no action.
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-gm-does-not-see-the-action
 	 *
 	 * @return void
 	 */
