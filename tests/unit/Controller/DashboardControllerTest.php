@@ -247,6 +247,8 @@ class DashboardControllerTest extends TestCase {
 	/**
 	 * Page returns template response.
 	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-user-navigates-to-the-app
+	 *
 	 * @return void
 	 */
 	public function testPageReturnsTemplateResponse(): void {
@@ -284,6 +286,8 @@ class DashboardControllerTest extends TestCase {
 
 	/**
 	 * Page uses index template.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-user-navigates-to-the-app
 	 *
 	 * @return void
 	 */
