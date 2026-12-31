@@ -274,6 +274,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-001: a held unique item cannot go to a second character, and the holder is named.
 	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-gives-a-held-unique-item-to-a-second-character
+	 *
 	 * @return void
 	 */
 	public function testAHeldUniqueItemIsRefusedAndTheHolderNamed(): void {
@@ -309,6 +311,8 @@ class UniqueHolderListenerTest extends TestCase {
 
 	/**
 	 * REQ-UHE-001: a non-unique item goes to many characters.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-non-unique-item-goes-to-many-characters
 	 *
 	 * @return void
 	 */
@@ -356,6 +360,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-002: a unique condition rests on one character.
 	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-the-curse-of-the-ashen-king-can-only-rest-on-one-head
+	 *
 	 * @return void
 	 */
 	public function testAUniqueConditionIsRefusedOnASecondCharacter(): void {
@@ -372,6 +378,8 @@ class UniqueHolderListenerTest extends TestCase {
 
 	/**
 	 * REQ-UHE-003: switching unique on while two characters hold the item is refused on `unique`.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-marks-a-shared-item-unique
 	 *
 	 * @return void
 	 */
@@ -509,6 +517,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * REQ-UHE-007: an added item that does not exist is refused as unknown,
 	 * without a try-again message and without logging an error.
 	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-adds-an-item-that-does-not-exist
+	 *
 	 * @return void
 	 */
 	public function testAnItemThatDoesNotExistIsRefusedAsUnknown(): void {
@@ -575,6 +585,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-007: a condition's id put in `items` is refused as an unknown item,
 	 * even though OpenRegister finds the condition when asked for an item.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-condition-s-id-in-the-items-is-not-an-item
 	 *
 	 * @return void
 	 */
