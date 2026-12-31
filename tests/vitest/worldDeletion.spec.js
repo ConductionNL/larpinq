@@ -10,6 +10,7 @@
  * @spec openspec/specs/setting-management/spec.md#requirement-setting-deletion-must-be-guarded-archiving-is-the-end-of-campaign-path
  */
 
+import fs from 'fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const spawned = []
@@ -169,6 +170,7 @@ async function mountedDialog(world) {
 }
 
 describe('DeleteWorldDialog', () => {
+	// @spec openspec/specs/setting-management/spec.md#scenario-delete-blocked-while-populated
 	it('blocks a populated world and names its counts', async () => {
 		fakeFetch({ character: 3, larping_event: 1 })
 		const vm = await mountedDialog({ id: 'w-1', name: 'Summer Realm 2026' })
@@ -184,12 +186,25 @@ describe('DeleteWorldDialog', () => {
 		).toBe(false)
 	})
 
+	it('points a blocked world to moving its records or archiving it', () => {
+		// @spec openspec/specs/setting-management/spec.md#scenario-delete-blocked-while-populated
+		const template = fs.readFileSync(
+			new URL('../../src/dialogs/DeleteWorldDialog.vue', import.meta.url),
+			'utf8',
+		)
+		const blocked = template.slice(template.indexOf('delete-world-blocked'))
+		expect(blocked.slice(0, blocked.indexOf('delete-world-counts'))).toContain(
+			'Move them to another world, or archive the world instead.',
+		)
+	})
+
 	it('names every scoped type', () => {
 		for (const schema of SCOPED_TYPES) {
 			expect(DeleteWorldDialog.methods.typeLabel(schema)).not.toBe(schema)
 		}
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-empty-setting-can-be-deleted
 	it('deletes an empty world after the confirmation and closes with true', async () => {
 		const calls = fakeFetch({})
 		const vm = await mountedDialog({ id: 'w-1', name: 'Test World' })

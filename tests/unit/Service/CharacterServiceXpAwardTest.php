@@ -184,6 +184,37 @@ class CharacterServiceXpAwardTest extends TestCase {
 	}//end testTwoAwardsForTheSameEventBothCountAndAreAuditedAfterTheEffects()
 
 	/**
+	 * XP is the fifth stage: the event effect comes first, then one entry per award, and other abilities are left alone.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-xp-awards-applied-as-the-fifth-stage
+	 *
+	 * @return void
+	 */
+	public function testXpAwardsAreAppliedAsTheFifthStageAndLeaveOtherAbilitiesAlone(): void {
+		$abilities = [
+			['id' => 'xpid', 'name' => 'XP', 'base' => 0],
+			['id' => 'strid', 'name' => 'Strength', 'base' => 4],
+		];
+		$effects = [['id' => 'feast', 'name' => 'Feast', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['xpid']]];
+		$events = [['id' => 'ev-1', 'name' => 'Winter Court', 'effects' => ['feast']]];
+		$xpAwards = [
+			['id' => 'a1', 'character' => 'char-1', 'event' => 'ev-1', 'amount' => 3],
+			['id' => 'a2', 'character' => 'char-1', 'event' => 'ev-1', 'amount' => 1],
+		];
+		$service = $this->makeService(abilities: $abilities, effects: $effects, xpAwards: $xpAwards, events: $events);
+
+		$result = $service->calculateCharacter(['id' => 'char-1', 'events' => ['ev-1']]);
+
+		self::assertSame(expected: 6, actual: $result['stats']['xpid']['value']);
+		self::assertSame(
+			expected: ['effect', 'xpAward', 'xpAward'],
+			actual: array_column($result['stats']['xpid']['audit'], 'type')
+		);
+		self::assertSame(expected: 4, actual: $result['stats']['strid']['value']);
+		self::assertSame(expected: [], actual: $result['stats']['strid']['audit']);
+	}
+
+	/**
 	 * Four stage regression unchanged when no awards.
 	 *
 	 * @return void

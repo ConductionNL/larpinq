@@ -94,6 +94,8 @@ class PurchaseServiceTest extends TestCase {
 
 	/**
 	 * Scenario "Mirela buys a rope": she carries it and has 3 silver left, in one write.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-mirela-buys-a-rope
 	 */
 	public function testMirelaBuysARope(): void {
 		$this->fetcher->expects($this->once())
@@ -122,6 +124,8 @@ class PurchaseServiceTest extends TestCase {
 
 	/**
 	 * Scenario "Not enough money": refused, and nothing is written.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-not-enough-money
 	 */
 	public function testNotEnoughMoneyIsRefusedAndChangesNothing(): void {
 		$this->fetcher->expects($this->never())->method('saveObjectWithAppAuthority');

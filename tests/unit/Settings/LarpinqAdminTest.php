@@ -65,6 +65,8 @@ class LarpinqAdminTest extends TestCase {
 	/**
 	 * The form provides the installed app version as initial state and renders the admin template.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-admin-opens-larpinq-settings-panel
+	 *
 	 * @return void
 	 */
 	public function testGetFormProvidesVersionAndRendersAdminTemplate(): void {

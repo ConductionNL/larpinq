@@ -32,7 +32,7 @@ The Larpinq dashboard MUST include a donut chart showing the distribution of ski
   - "Shield Bash" = 1 character
   - "Archery" = 1 character
   - "Stealth" = 1 character
-- **AND** the chart MUST have the widget title "Skill Usage by Characters" as defined in `widgetDefs`
+- **AND** the chart MUST have the widget title "Skill usage by characters" as defined in `widgetDefs`
 
 #### Scenario: Skill usage chart with many skills shows top 10
 - **GIVEN** characters reference more than 10 distinct skills
@@ -446,7 +446,7 @@ The DashboardIndex component MUST allow users to show or hide individual widgets
 
 #### Scenario: User hides the skill usage widget
 - **GIVEN** the user is viewing the dashboard with all 7 default widgets visible
-- **WHEN** the user removes the "Skill Usage by Characters" widget from their layout
+- **WHEN** the user removes the "Skill usage by characters" widget from their layout
 - **THEN** the `onLayoutChange` handler MUST save the updated layout without the skill usage widget
 - **AND** the skill usage chart MUST NOT render, so its aggregate is not requested
 
