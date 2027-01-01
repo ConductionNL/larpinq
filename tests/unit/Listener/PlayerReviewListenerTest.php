@@ -86,6 +86,8 @@ class PlayerReviewListenerTest extends TestCase {
 	 * and when, whatever the client sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-game-master-welcomes-lotte
 	 */
 	public function testMarkingReviewedStampsWhoAndWhen(): void {
 		$old = new ReviewObjectEntity(self::PLAYER_SCHEMA, ['name' => 'Lotte Bakker', 'awaitingReview' => true]);
