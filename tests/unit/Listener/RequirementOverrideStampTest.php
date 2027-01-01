@@ -110,4 +110,36 @@ class RequirementOverrideStampTest extends TestCase {
 		$fields = (new RequirementOverrideStamp(uid: 'gm2', time: self::AT))->fields(candidate: $added, old: []);
 		$this->assertSame(expected: 'gm2', actual: $fields['requirementOverrides'][0]['overriddenBy']);
 	}
+
+	/**
+	 * An entry that is not an object passes through unchanged and is never stamped.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryThatIsNotAnObjectIsKeptAsSupplied(): void {
+		$result = (new RequirementOverrideStamp(uid: 'gm1', time: self::AT))->apply(
+			candidate: ['requirementOverrides' => ['dragon', ['skill' => 'fire', 'reason' => 'r']]],
+			old: []
+		);
+
+		$this->assertSame(expected: 'dragon', actual: $result[0]);
+		$this->assertSame(expected: 'gm1', actual: $result[1]['overriddenBy']);
+	}
+
+	/**
+	 * A stored list that is malformed grants nothing: every supplied entry gets a fresh stamp.
+	 *
+	 * @return void
+	 */
+	public function testMalformedStoredOverridesKeepNoStamp(): void {
+		$stamp = new RequirementOverrideStamp(uid: 'gm2', time: self::AT);
+		$supplied = ['skill' => 'dragon', 'reason' => 'r', 'overriddenBy' => 'gm1', 'overriddenAt' => '2026-01-01T00:00:00+00:00'];
+		$candidate = ['requirementOverrides' => [$supplied]];
+
+		$scalar = $stamp->apply(candidate: $candidate, old: ['requirementOverrides' => 'broken']);
+		$this->assertSame(expected: 'gm2', actual: $scalar[0]['overriddenBy']);
+
+		$junk = $stamp->apply(candidate: $candidate, old: ['requirementOverrides' => ['text', 3]]);
+		$this->assertSame(expected: self::AT, actual: $junk[0]['overriddenAt']);
+	}
 }
