@@ -542,6 +542,8 @@ every character. Only game masters SHALL delete a character.
 - THEN the request is refused
 - AND "Sir Bertram" is unchanged
 
+@e2e exclude The refusal is OpenRegister's row-level `update` authorization on the character schema, enforced on the objects API with no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testRowRulesLetAPlayerReadOwnAndApprovedAndWriteOnlyOwn (phpunit) pins update to game masters, story writers and the owner.
+
 ### Requirement: Other characters appear to a player as cast entries only (REQ-CPV-002)
 
 A player SHALL be able to read approved characters of other players, and MUST
@@ -573,6 +575,8 @@ CSV output a player can trigger.
 - GIVEN "Mirela the Wanderer" has the private note "Secretly the heir of Aldmoor"
 - WHEN Anna opens "Mirela the Wanderer"
 - THEN the note is not shown and not in the API response
+
+@e2e exclude The note is hidden by OpenRegister's field-level `read` authorization, which has no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testPrivateNotesAreGameMasterOnly (phpunit) pins read and update of the private note to game masters and story writers.
 
 #### Scenario: A game master still sees the note
 
