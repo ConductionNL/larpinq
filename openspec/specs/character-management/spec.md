@@ -707,6 +707,8 @@ character SHALL be refused with an error on `events`.
 - WHEN a client adds event "Winter Court 2026" to his events through the objects API
 - THEN the write is refused with an error on `events`
 
+@e2e exclude The refusal is a server-side guard on the write, with no browser surface of its own; tests/unit/Service/CharacterStatusGuardTest.php::testADeadCharacterJoiningANewEventIsRefusedWithAnErrorOnEvents (phpunit) asserts the error on `events` for a dead character.
+
 ### Requirement: A game master edits many characters at once (REQ-CSB-003)
 
 On the Characters index a game master SHALL be able to select characters and
