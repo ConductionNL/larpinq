@@ -27,6 +27,7 @@ The app MUST provide a `Flows` page at route `/flows`, reached from the `Flows` 
 
 #### Scenario: A game master opens the flows list
 
+@e2e tests/e2e/spec-coverage/flows.spec.ts
 - GIVEN OpenRegister holds two flows owned by larpinq and one owned by another app
 - WHEN a game master opens the Advanced foldout of the navigation and chooses Flows
 - THEN the page at `/flows` MUST list the two larpinq flows
@@ -38,6 +39,7 @@ The app MUST provide a `FlowDetail` page at route `/flows/:id` that renders the 
 
 #### Scenario: Open an existing flow
 
+@e2e tests/e2e/spec-coverage/flows.spec.ts
 - GIVEN a larpinq flow "Reminder before the cancel-by date"
 - WHEN a game master opens it from the Flows list
 - THEN the canvas MUST show its steps
@@ -45,6 +47,7 @@ The app MUST provide a `FlowDetail` page at route `/flows/:id` that renders the 
 
 #### Scenario: Start a new flow
 
+@e2e tests/e2e/spec-coverage/flows.spec.ts
 - WHEN a game master opens `/flows/new`
 - THEN the canvas MUST open empty
 - AND the app sidebar MUST offer the controls to name the flow and pick its trigger

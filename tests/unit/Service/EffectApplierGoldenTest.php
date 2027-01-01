@@ -135,6 +135,8 @@ class EffectApplierGoldenTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/game-mechanics/spec.md#scenario-effect-with-both-abilities-and-stat-id
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-effect-with-both-abilities-and-stat-id
 	 */
 	public function testAnEffectWithAbilitiesAndAStatIdChangesBoth(): void {
 		$effect = ['id' => 'legacy', 'name' => 'Legacy Boost', 'modifier' => 2, 'modification' => 'positive', 'abilities' => ['str'], 'stat_id' => 'dex'];
@@ -226,6 +228,8 @@ class EffectApplierGoldenTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/game-mechanics/spec.md#scenario-null-effect-reference-handling
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-null-effect-in-entity-s-effects-array
 	 */
 	public function testANullBetweenTwoValidEffectsLeavesBothApplied(): void {
 		$lookup = self::lookup();

@@ -47,6 +47,8 @@ the leader's invitation or approval.
 
 #### Scenario: A leader invites and the invitee accepts
 
+@e2e exclude covered in part by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testALeaderInvitesAndTheInviteeAccepts and ::testOnlyTheLeaderInvitesAndOnlyTheOwnerAccepts (phpunit): the guard lets the leader invite and the invitee's owner accept, and refuses the owner inviting herself and the leader accepting for her; the group page and character page screens are not driven here
+
 - GIVEN Tomas leads group "The Lantern Bearers"
 - WHEN Tomas invites "Lady Venn" on the group page
 - AND the owner of "Lady Venn" accepts the invitation on her character page

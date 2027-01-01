@@ -117,6 +117,13 @@ class CheckinByCodeTest extends TestCase {
 		];
 	}//end anna()
 
+	/**
+	 * Anna's typed code checks Mirela in and the answer names both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-anna-arrives-at-the-gate
+	 */
 	public function testAnnaIsCheckedInWithHerNameAndCharacter(): void {
 		$this->anna();
 		$this->roster->expects($this->once())->method('recordAttendance')
@@ -152,6 +159,13 @@ class CheckinByCodeTest extends TestCase {
 		);
 	}//end testARegistrationWithoutAnAccountIsNamedByItsPlayerRecord()
 
+	/**
+	 * A second use writes nothing and says when and by whom.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-the-same-code-twice
+	 */
 	public function testASecondUseSaysWhenAndByWhom(): void {
 		$this->anna();
 		$this->attendance[] = ['event' => self::EVENT, 'character' => self::MIRELA, 'status' => 'checked-in', 'checkedInAt' => '2026-12-12T18:02:00+01:00', 'checkedInBy' => 'joris'];

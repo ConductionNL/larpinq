@@ -53,6 +53,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * @param string      $path      The path.
 	 * @param string|null $successor The expected successor.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	#[DataProvider('successors')]
@@ -113,6 +114,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * the same controller, requirements and defaults, and a request on the twin's
 	 * path reaches it, or an alias that already answered the original path first.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testEveryDeprecatedRouteHasAReachableTwin(): void {

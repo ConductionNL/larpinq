@@ -27,6 +27,8 @@ read. Every larpinq schema SHALL be marked `configuration.exportable: true`.
 
 #### Scenario: A game master exports the participants
 
+@e2e tests/e2e/workflows/data-portability.workflow.spec.ts
+
 - GIVEN the Characters list filtered on world Aldmoor
 - WHEN a game master chooses Export and CSV
 - THEN a CSV downloads with the Aldmoor characters and their columns
@@ -41,11 +43,15 @@ other larpinq list SHALL offer one.
 
 #### Scenario: Moving from a spreadsheet
 
+@e2e tests/e2e/workflows/data-portability.workflow.spec.ts
+
 - GIVEN an administrator with a CSV of two players
 - WHEN she imports the file on the Players page
 - THEN two players are created and the result shows 2 created, 0 failed
 
 #### Scenario: Only characters and players import
+
+@e2e tests/e2e/workflows/data-portability.workflow.spec.ts
 
 - GIVEN any larpinq list other than Characters and Players
 - WHEN anyone opens its actions menu
@@ -53,6 +59,8 @@ other larpinq list SHALL offer one.
 - AND a user who is neither an administrator nor a game master sees no Import on Characters and Players either
 
 #### Scenario: A game master imports
+
+@e2e exclude covered by tests/unit/Settings/ImportForGameMastersFragmentTest.php::testGameMastersManageTheRegister (phpunit): the import runs in OpenRegister, which lets through only the groups the register's `authorization.manage` names, and that rule names the game master group and not the players.
 
 - GIVEN a game master who is not an administrator, with a CSV of two players
 - WHEN she imports the file on the Players page
@@ -68,6 +76,8 @@ register, which imports such a workbook with each sheet matched to its schema
 and objects upserted by id, and reports the counts.
 
 #### Scenario: A backup before the season
+
+@e2e tests/e2e/workflows/data-portability.workflow.spec.ts
 
 - GIVEN world Aldmoor with characters, skills, items and events
 - WHEN a game master chooses "Export campaign" on the Worlds page

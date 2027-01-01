@@ -52,6 +52,8 @@ The system MUST serve the main app page via the DashboardController, which loads
 
 #### Scenario: App navigation entry point
 
+@e2e exclude covered in part by tests/unit/AppInfo/AppRoutesTest.php (phpunit): the GET route of the app root resolves to `dashboard#page`, and tests/unit/Controller/DashboardControllerTest.php::testPageReturnsTemplateResponse shows `page()` answers with the template the SPA bootstraps from; the Nextcloud top-bar click itself is not driven here
+
 - GIVEN a user clicks "Larping" in the Nextcloud top navigation bar
 - WHEN the route resolves
 - THEN the DashboardController `page()` method MUST handle the request

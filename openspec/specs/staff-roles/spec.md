@@ -19,6 +19,9 @@ master tier MUST remain the single group `gamemasters`.
 - WHEN the install finishes
 - THEN the four role groups exist and are empty
 - AND `gamemasters` is still the only game master group
+- @e2e exclude install-time repair step with no browser surface; covered by tests/unit/Repair/CreateStaffRoleGroupsTest.php::testAFreshInstallGetsTheFourGroups (phpunit; the four role groups are created and the game master group is not). Emptiness is not asserted: the step only creates groups
+
+@e2e exclude covered by tests/unit/Repair/CreateStaffRoleGroupsTest.php::testAFreshInstallGetsTheFourGroups (phpunit)
 
 ### Requirement: Each role gets the rights of its work (REQ-ASR-002)
 
@@ -28,6 +31,8 @@ and effects; a treasurer SHALL read registrations with their payment state. No
 staff role MUST be able to delete characters, XP awards or registrations.
 
 #### Scenario: A writer at work
+
+@e2e exclude covered in part by tests/unit/Settings/StaffRolesFragmentTest.php::testWritersWriteTheStorySchemas and ::testRulesMarshalsWriteTheRuleSchemas (phpunit): the register declares the rule and OpenRegister enforces it; the declaration is asserted without a browser
 
 - GIVEN Sanne is a story writer and not a game master
 - WHEN she creates lore page "The Ash Circle" and then tries to change the XP cost of skill "Swordsmanship"
@@ -40,6 +45,8 @@ A steward SHALL be able to open an event's Check-in tab and record check-in,
 and MUST NOT be able to download the run sheet or change characters.
 
 #### Scenario: A steward at the gate
+
+@e2e exclude covered in part by tests/unit/Controller/EventsControllerStewardTest.php::testAStewardChecksSomeoneIn (phpunit): a steward records the check-in with their own user id; the Check-in tab is a screen
 
 - GIVEN Joris is a steward
 - WHEN he checks in "Mirela the Wanderer" on the Check-in tab of "Winter Court 2026"
@@ -58,12 +65,14 @@ revoked link MUST add nobody.
 - WHEN Pieter opens the link, signed in, and confirms
 - THEN Pieter is a steward
 - AND the invite shows it was used by Pieter
+- @e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testRedeemAddsTheUserAndRecordsTheUse (phpunit; the user joins the steward role and the app's user group, and the use is stored with his uid). The confirm screen is covered by tests/vitest/staffInviteLanding.spec.js
 
 #### Scenario: The link is shared further
 
 - GIVEN the invite was used by Pieter
 - WHEN Karel opens the same link
 - THEN Karel is told the invite is used up and joins nothing
+- @e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testAUsedUpInviteAddsNobody (phpunit; a used-up invite adds nobody, saves nothing and refuses with a used-up message)
 
 ### Requirement: Game masters see and manage the team (REQ-ASR-005)
 

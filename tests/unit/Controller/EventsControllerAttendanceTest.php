@@ -127,6 +127,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * Record non GM refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-a-non-gm-is-refused-check-in
 	 */
 	public function testRecordNonGmRefused(): void {
 		$this->asUser(uid: 'player1', isGm: false, isAdmin: false);
@@ -177,6 +179,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * Record non participant refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-checking-in-a-non-participant-is-refused
 	 */
 	public function testRecordNonParticipantRefused(): void {
 		$this->asUser(uid: 'gm1', isGm: true);
@@ -199,6 +203,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * Record stamps server provenance ignoring body.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-check-in-stamps-server-authoritative-provenance
 	 */
 	public function testRecordStampsServerProvenanceIgnoringBody(): void {
 		$this->asUser(uid: 'gm-real', isGm: true);
@@ -478,6 +484,8 @@ class EventsControllerAttendanceTest extends TestCase {
 	 * Roster degrades when attendance unavailable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-roster-degrades-when-the-attendance-schema-is-absent
 	 */
 	public function testRosterDegradesWhenAttendanceUnavailable(): void {
 		// A player (non-GM) viewing an event whose attendance schema is absent.

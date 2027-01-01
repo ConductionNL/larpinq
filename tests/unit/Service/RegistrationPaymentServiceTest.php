@@ -91,7 +91,9 @@ class RegistrationPaymentServiceTest extends TestCase {
 	}//end testAGameMasterAcceptingRaisesOneRequest()
 
 	/**
-	 * The second registration of the event gets the next reference.
+	 * The second registration of the event gets the next reference, and Joris's invoice request travels on its payment request.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-club-pays-for-its-member
 	 *
 	 * @return void
 	 */

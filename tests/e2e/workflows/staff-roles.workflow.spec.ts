@@ -258,7 +258,8 @@ test.afterAll(async () => {
 test('the Staff page lists the four role groups next to the game masters', async ({
 	page,
 }) => {
-	// @e2e openspec/specs/staff-roles/spec.md#a-fresh-install
+	// Not the 'A fresh install' scenario: this cannot drive an install and does not assert the groups
+	// are empty, so that scenario keeps its phpunit-backed exclusion.
 	await page.goto(`${BASE}/staff`)
 	await expect(page.getByTestId('staff-page')).toBeVisible({ timeout: 30_000 })
 	for (const label of ROLE_LABELS) {

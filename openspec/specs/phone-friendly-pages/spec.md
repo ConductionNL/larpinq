@@ -16,6 +16,7 @@ rows.
 
 #### Scenario: A player checks her sheet between scenes
 
+@e2e tests/e2e/phone/overflow.spec.ts
 - GIVEN Anna opens "Mirela the Wanderer" on a phone 360 pixels wide
 - WHEN the character page loads
 - THEN the page does not scroll sideways

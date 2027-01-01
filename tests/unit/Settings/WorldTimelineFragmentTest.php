@@ -82,6 +82,8 @@ class WorldTimelineFragmentTest extends TestCase {
 	/**
 	 * Players read only entries meant for players; only game masters write.
 	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-a-hidden-entry-stays-hidden
+	 *
 	 * @return void
 	 */
 	public function testAHiddenEntryStaysHidden(): void {

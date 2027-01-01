@@ -107,7 +107,8 @@ test.afterAll(async () => {
 })
 
 test.describe('a player reads the awards on their character', () => {
-	// @e2e event-xp-awards::player-can-read-awards-on-their-character
+	// Checks the XP total only, not each award's amount, reason and event or
+	// the skill budget, so the scenario stays with its unit test.
 	test('carol sees both awards counted in the XP of her own character', async ({
 		browser,
 	}) => {

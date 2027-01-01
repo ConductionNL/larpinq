@@ -74,6 +74,7 @@ class RegistrationChangeServiceTest extends TestCase {
 	 * first waitlisted registration gets the place.
 	 *
 	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-cancels-in-time
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-place-frees-up
 	 *
 	 * @return void
 	 */
@@ -98,6 +99,8 @@ class RegistrationChangeServiceTest extends TestCase {
 	 * Scenario "Too late to cancel yourself": refused, with the organisers named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-too-late-to-cancel-yourself
 	 */
 	public function testTooLateToCancelYourself(): void {
 		$this->world->seedRegistration(id: self::ANNA_REG, player: PaymentWorld::ANNA, status: 'accepted');

@@ -71,6 +71,7 @@ async function effectiveManifest() {
 }
 
 describe('effective manifest', () => {
+	/** @spec openspec/specs/menu-architecture/spec.md#requirement-effective-menu-built-via-shared-buildmanifest-util */
 	it('has the menu the inline pipeline built', async () => {
 		expect((await effectiveManifest()).menu).toStrictEqual(FIXTURE.menu)
 	})

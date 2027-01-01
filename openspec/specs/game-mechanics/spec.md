@@ -49,6 +49,8 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 
 #### Scenario: Update an ability base value
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testANewBaseValuePropagatesToTheCharacter (phpunit)
+
 - GIVEN an ability "XP" with base 0 exists
 - WHEN the game master updates base to 15 (all characters start with 15 XP)
 - THEN future stat calculations for all characters MUST use the new base value 15
@@ -56,10 +58,12 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 
 #### Scenario: Delete an ability referenced by effects
 
+@e2e exclude covered by tests/unit/Service/AbilityStatEngineScenariosTest.php::testEffectsOnADeletedAbilityDoNotBreakTheCalculation (phpunit)
+
 - GIVEN ability "Mana" is targeted by 3 effects
 - AND those effects are assigned to skills on characters
 - WHEN "Mana" is deleted
-- THEN the stat engine MUST skip the missing ability during calculation
+- THEN the effects MUST still apply to the missing ability, which starts from zero (as in "Missing ability reference handling")
 - AND no errors MUST be thrown
 - AND the effects MUST still exist but target a non-existent ability
 
@@ -100,6 +104,8 @@ The system MUST support creating, reading, updating, and deleting effects. Effec
 
 #### Scenario: Create a positive effect targeting one ability
 
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testAPositiveEffectAddsItsModifier (phpunit)
+
 - GIVEN ability "Healing Mana" exists
 - WHEN a game master creates effect "+5 Healing Mana" with modifier 5, modification "positive", abilities ["healing-mana-uuid"]
 - THEN the effect MUST be created
@@ -107,12 +113,16 @@ The system MUST support creating, reading, updating, and deleting effects. Effec
 
 #### Scenario: Create a negative effect
 
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testANegativeEffectSubtractsItsModifier (phpunit)
+
 - GIVEN ability "HP" exists
 - WHEN a game master creates effect "-2 HP (Curse)" with modifier 2, modification "negative", abilities ["hp-uuid"]
 - THEN the effect MUST be created
 - AND when applied via a condition, it MUST subtract 2 from HP
 
 #### Scenario: Create an effect targeting multiple abilities
+
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testAnEffectOnTwoAbilitiesChangesBothAndAuditsBoth (phpunit)
 
 - GIVEN abilities "Arcane Mana" and "Spiritual Mana" exist
 - WHEN a game master creates effect "Universal Mana +3" with modifier 3, abilities ["arcane-uuid", "spiritual-uuid"]
@@ -122,12 +132,16 @@ The system MUST support creating, reading, updating, and deleting effects. Effec
 
 #### Scenario: Effect with legacy stat_id
 
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testAnEffectWithOnlyAStatIdReachesThatAbility (phpunit)
+
 - GIVEN ability "Dexterity" exists
 - AND an effect has stat_id pointing to Dexterity but no abilities[] array
 - WHEN `collectEffectAbilities()` processes this effect
 - THEN Dexterity MUST be included in the affected abilities list
 
 #### Scenario: Effect with both abilities[] and stat_id
+
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testAnEffectWithAbilitiesAndAStatIdChangesBoth (phpunit)
 
 - GIVEN an effect has abilities=["strength-uuid"] and stat_id="dexterity-uuid"
 - WHEN `collectEffectAbilities()` processes this effect
@@ -219,6 +233,8 @@ The system MUST support creating, reading, updating, and deleting items. Items r
 
 #### Scenario: Item effects applied to character
 
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testAnItemEffectRaisesTheAbilityAndShowsInTheAudit (phpunit)
+
 - GIVEN item "Ring of Protection" has effect "+3 Defense"
 - AND character "Frodo" has this item assigned
 - WHEN stats are calculated
@@ -268,6 +284,8 @@ The system MUST support creating, reading, updating, and deleting conditions. Co
 
 #### Scenario: Condition removal restores stats
 
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testRemovingAConditionRestoresTheAbility (phpunit)
+
 - GIVEN character "Warrior" has condition "Poisoned" with effect "-5 HP"
 - AND HP is currently base(20) - 5 = 15
 - WHEN "Poisoned" is removed from the character
@@ -275,6 +293,8 @@ The system MUST support creating, reading, updating, and deleting conditions. Co
 - THEN HP MUST return to base(20) (or base + other modifiers)
 
 #### Scenario: Multiple conditions stacking
+
+@e2e exclude covered by tests/unit/Service/EffectDefinitionScenariosTest.php::testTwoConditionsOnOneAbilityNetOut (phpunit)
 
 - GIVEN character "Paladin" has conditions "Blessed" (+3 HP) and "Cursed" (-2 HP)
 - WHEN stats are calculated
@@ -299,6 +319,8 @@ The effect system MUST maintain integrity across the chain: Ability <- Effect <-
 
 #### Scenario: Effect chain recalculation after modifier change
 
+@e2e exclude covered by tests/unit/Service/EffectChainScenariosTest.php::testARecalculationAfterAModifierChangeUsesTheNewModifier (phpunit)
+
 - GIVEN ability "Mana" (base 0), effect "Mana +5" (modifier 5, positive, targets Mana)
 - AND skill "Basic Magic" contains effect "Mana +5"
 - AND character "Merlin" has skill "Basic Magic"
@@ -310,6 +332,8 @@ The effect system MUST maintain integrity across the chain: Ability <- Effect <-
 
 #### Scenario: Removing effect from skill
 
+@e2e exclude covered by tests/unit/Service/EffectChainScenariosTest.php::testARemovedSkillEffectNoLongerContributes (phpunit)
+
 - GIVEN skill "Healing" has effects ["heal-effect-1", "heal-effect-2"]
 - AND character "Cleric" has skill "Healing"
 - WHEN "heal-effect-2" is removed from the skill
@@ -318,6 +342,8 @@ The effect system MUST maintain integrity across the chain: Ability <- Effect <-
 - AND the ability modified by "heal-effect-2" MUST revert to its value without that effect
 
 #### Scenario: Multiple effect sources targeting same ability
+
+@e2e exclude covered by tests/unit/Service/EffectChainScenariosTest.php::testFourSourcesOnOneAbilityAddUpAndAuditInOrder (phpunit)
 
 - GIVEN ability "HP" (base 20)
 - AND skill effect "+5 HP", item effect "+3 HP", condition effect "-2 HP", event effect "+1 HP"
@@ -328,12 +354,16 @@ The effect system MUST maintain integrity across the chain: Ability <- Effect <-
 
 #### Scenario: Null effect reference handling
 
+@e2e exclude covered by tests/unit/Service/EffectApplierGoldenTest.php::testANullEffectIdIsSkipped (phpunit)
+
 - GIVEN a skill has effects=["valid-uuid", null, "another-valid-uuid"]
 - WHEN `applyEffects()` processes this array
 - THEN the null entry MUST be skipped
 - AND the two valid effects MUST be applied normally
 
 #### Scenario: Missing ability reference handling
+
+@e2e exclude covered by tests/unit/Service/EffectChainScenariosTest.php::testAnEffectOnAMissingAbilityCreatesItFromZero (phpunit)
 
 - GIVEN an effect targets ability "deleted-ability-uuid" which no longer exists
 - WHEN `applyModifierToAbility()` is called
@@ -429,25 +459,35 @@ than asserting against non-existent entity classes.
 
 #### Scenario: Ability mechanic serialises into derived stats
 
+@e2e exclude covered by tests/unit/Service/GameMechanicsTest.php::testAbilityMechanicSerialisesIntoStats (phpunit)
+
 - **WHEN** a character is calculated against an Ability object carrying `id`, `name` and `base`
 - **THEN** the derived `stats` block contains that ability with its name, base score, equal value and an empty audit trail
 
 #### Scenario: Effect mechanic applies its modifier and records an audit entry
+
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testAnAppliedEffectAddsItsModifierAndRecordsAnAuditEntry and tests/unit/Service/GameMechanicsTest.php::testEffectMechanicAppliesModifierAndAudits (phpunit)
 
 - **WHEN** an Effect object with a positive modification targets an ability via a linked skill
 - **THEN** the modifier is added to the ability and a lean audit entry records the effect id, name and before/after delta
 
 #### Scenario: Skill mechanic routes its linked effects
 
+@e2e exclude covered by tests/unit/Service/GameMechanicsTest.php::testSkillMechanicRoutesItsEffects (phpunit)
+
 - **WHEN** a character carries a Skill object that lists effects
 - **THEN** those effects are applied, and a skill with no resolvable effects contributes nothing
 
 #### Scenario: Item mechanic applies worn effects
 
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testItemEffectsApplyIndependentlyOfTheSkillRoute and tests/unit/Service/GameMechanicsTest.php::testItemMechanicAppliesWornEffects (phpunit)
+
 - **WHEN** a character carries an Item object that lists effects
 - **THEN** those effects are applied independently of the skill route
 
 #### Scenario: Condition mechanic applies a negative modifier
+
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testAConditionsNegativeEffectLowersTheAbilityAndAuditsTheDebuff and tests/unit/Service/GameMechanicsTest.php::testConditionMechanicAppliesNegativeModifier (phpunit)
 
 - **WHEN** a character carries a Condition object whose effect uses a negative modification
 - **THEN** the targeted ability is reduced and the audit records the debuff delta
@@ -462,15 +502,21 @@ invariants.
 
 #### Scenario: Full chain derives a loaded character across all abilities
 
+@e2e exclude covered by tests/integration/EffectChainIntegrationTest.php::testFullChainDerivesLoadedCharacter (phpunit)
+
 - **WHEN** a character carrying skills, items, conditions and events is calculated
 - **THEN** effects compose additively across every entity type, producing the expected value for each affected ability
 
 #### Scenario: Cumulative and non-cumulative effects behave correctly in the chain
 
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testCumulativeEffectsStackAndNonCumulativeEffectsApplyOnce (phpunit)
+
 - **WHEN** a cumulative effect and a non-cumulative effect are each reachable via two entities (skill and item)
 - **THEN** the cumulative effect stacks on every encounter while the non-cumulative effect applies exactly once, and the audit-trail length reflects the actual number of applications
 
 #### Scenario: Characters are computed independently across the roster
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testALoadedAndABareCharacterAreComputedIndependently (phpunit)
 
 - **WHEN** `calculateAllCharacters` resolves a roster containing both a loaded character and a bare character
 - **THEN** the loaded character is fully derived while the bare character retains pure base scores with empty audits (no cross-character bleed)

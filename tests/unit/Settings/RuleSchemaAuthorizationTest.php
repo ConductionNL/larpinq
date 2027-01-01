@@ -278,6 +278,8 @@ class RuleSchemaAuthorizationTest extends TestCase {
 	/**
 	 * A player reads all eight and writes none of them.
 	 *
+	 * @spec openspec/specs/data-portability/spec.md#scenario-a-player-reads-the-rules-but-cannot-change-them
+	 *
 	 * @return void
 	 */
 	public function testAPlayerReadsButCannotWriteTheRuleSchemas(): void {
@@ -301,6 +303,8 @@ class RuleSchemaAuthorizationTest extends TestCase {
 
 	/**
 	 * A game master reads and writes all eight, and imports.
+	 *
+	 * @spec openspec/specs/data-portability/spec.md#scenario-a-game-master-changes-a-rule
 	 *
 	 * @return void
 	 */

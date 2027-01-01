@@ -30,6 +30,7 @@ email address separately.
 
 #### Scenario: A player with no address
 
+@e2e tests/e2e/workflows/event-messages.workflow.spec.ts
 - GIVEN one of the three accepted players has no email address
 - WHEN the game master previews the message
 - THEN the preview shows 2 recipients and 1 without an address
@@ -42,6 +43,7 @@ sent and how many failed. A message MUST be sent only once.
 
 #### Scenario: Sending
 
+@e2e tests/e2e/workflows/event-messages.workflow.spec.ts
 - GIVEN the previewed message with 2 recipients
 - WHEN the game master sends it
 - THEN each recipient receives one mail addressed to them only
@@ -54,6 +56,7 @@ and time sent, readable by game masters only.
 
 #### Scenario: What did we tell them
 
+@e2e tests/e2e/workflows/event-messages.workflow.spec.ts
 - GIVEN "Practical letter" was sent on 2026-11-28
 - WHEN a game master opens "Winter Court 2026"
 - THEN the Messages list shows "Practical letter", accepted registrations, 2 sent, 2026-11-28

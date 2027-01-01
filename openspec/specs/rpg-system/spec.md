@@ -33,7 +33,7 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Create an ability and verify stat initialization
 
-@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testNewAbilitiesStartAtTheirBase (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testAbilitiesStartAtTheirBaseValues (phpunit)
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testAbilitiesStartAtTheirBaseValues (phpunit)
 
 - GIVEN no abilities exist
 - WHEN a game master creates ability "Strength" with base 10
@@ -43,7 +43,7 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Update ability base value propagates to characters
 
-@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testANewBaseValuePropagatesToTheCharacter (phpunit) and tests/unit/Service/RpgSystemStatScenariosTest.php::testANewBaseReachesTheCharacterOnRecalculation (phpunit)
+@e2e exclude covered by tests/unit/Service/RpgSystemStatScenariosTest.php::testANewBaseReachesTheCharacterOnRecalculation (phpunit)
 
 - GIVEN ability "XP" exists with base 0
 - AND character "Fighter" has been calculated with XP=0 (no effects)
@@ -63,6 +63,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 - AND no errors MUST be thrown
 
 #### Scenario: Allowed_negative field not enforced
+
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testAllowedNegativeDoesNotStopANegativeEffect (phpunit)
 
 - GIVEN ability "Mana" has base=3 and allowed_negative=false
 - AND a negative effect with modifier 5 targets Mana
@@ -185,6 +187,7 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Create a skill with effects
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN effects "Mana +5" and "XP Cost -10" exist
 - WHEN a game master creates skill "Basic Healing" with effects=["mana-5", "xp-cost-10"]
 - THEN the skill MUST store both effect references
@@ -192,6 +195,7 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Skill prerequisite chain
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN skill "Basic Swordplay" exists
 - AND skill "Advanced Swordplay" is created with requiredSkills=["basic-swordplay"], requiredScore=5
 - WHEN viewing the skill details
@@ -200,12 +204,14 @@ Skills represent learnable abilities that characters acquire. They carry effects
 
 #### Scenario: Skill effects visible in detail
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN skill "Fireball" has effects "Arcane Mana +5" (positive, modifier 5) and "HP -1" (negative, modifier 1)
 - WHEN the user views the skill detail Effects tab
 - THEN both effects MUST be listed with their names, modification types, and modifier values
 
 #### Scenario: Characters using a skill
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN skill "Healing" is assigned to characters "Cleric" and "Paladin"
 - WHEN viewing the skill's Characters tab
 - THEN both characters MUST be listed
@@ -230,6 +236,7 @@ Items represent magical or special objects that characters hold. They carry effe
 
 #### Scenario: Create a unique magical item
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN effect "Arcane Power +10" exists
 - WHEN creating item "Hand of Vecna" with unique=true, effects=["arcane-power"]
 - THEN the item MUST be flagged as unique
@@ -237,6 +244,7 @@ Items represent magical or special objects that characters hold. They carry effe
 
 #### Scenario: Non-unique item held by multiple characters
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN item "Generic Magic Sword" with unique=false and effect "Attack +1"
 - AND characters "Fighter" and "Ranger" both have this item
 - WHEN stats are calculated for each
@@ -274,6 +282,7 @@ Conditions represent positive or negative states applied to characters during ga
 
 #### Scenario: Condition with negative effects
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN effect "-2 HP (Curse)" exists
 - WHEN creating condition "Vampiric Demeanor" with effects=["curse-effect"]
 - THEN when assigned to a character, HP MUST decrease by 2
@@ -324,6 +333,8 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: Full stat calculation with all entity types
 
+@e2e exclude covered by tests/unit/Service/EffectChainScenariosTest.php::testFourSourcesOnOneAbilityAddUpAndAuditInOrder (phpunit)
+
 - GIVEN ability "HP" (base 20)
 - AND character has: skill with effect +5 HP, item with effect +3 HP, condition with effect -2 HP, event with effect +1 HP
 - WHEN stats are calculated
@@ -356,6 +367,7 @@ The stat calculation engine MUST apply effects in a deterministic order and prod
 
 #### Scenario: XP awards applied as the fifth stage
 
+@e2e tests/e2e/workflows/rpg-system-money-and-xp.workflow.spec.ts
 - GIVEN ability "XP" (base 0)
 - AND character has an event effect "+2 XP" and xpAwards of 3 and 1
 - WHEN stats are calculated
@@ -378,6 +390,7 @@ All RPG entities MUST support OpenRegister-specific features when backed by Open
 
 #### Scenario: View effect "Used by" relations
 
+@e2e tests/e2e/workflows/rpg-system.workflow.spec.ts
 - GIVEN effect "Strength +5" is referenced by skills "Warrior" and "Barbarian"
 - WHEN viewing the effect detail "Used by" tab
 - THEN both skills MUST be listed as relations
@@ -442,12 +455,16 @@ the current holder. A holder MUST be counted from both the character's
 
 #### Scenario: A game master gives a held unique item to a second character
 
+@e2e exclude covered in part by tests/unit/Listener/UniqueHolderListenerTest.php::testAHeldUniqueItemIsRefusedAndTheHolderNamed (phpunit): the save is refused and the error names the holder; showing it on the page is a screen
+
 - GIVEN unique item "Crown of Aldmoor" is in the items of character "Queen Isolde"
 - WHEN a game master adds "Crown of Aldmoor" to the items of character "Sir Bertram" on the character detail page
 - THEN the save is refused
 - AND the page shows that "Crown of Aldmoor" is held by "Queen Isolde"
 
 #### Scenario: A non-unique item goes to many characters
+
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testANonUniqueItemIsAllowed (phpunit)
 
 - GIVEN item "Healing potion" with unique set to false is held by "Queen Isolde"
 - WHEN a game master adds "Healing potion" to "Sir Bertram"
@@ -470,6 +487,8 @@ character's `conditions[]` and the condition's `characters[]`.
 
 #### Scenario: The curse of the Ashen King can only rest on one head
 
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAUniqueConditionIsRefusedOnASecondCharacter (phpunit)
+
 - GIVEN unique condition "Curse of the Ashen King" is on character "Mirela"
 - WHEN a game master adds it to character "Tomas" through the REST API
 - THEN the API answers with a validation error on `conditions`
@@ -482,6 +501,8 @@ holders on both sides number more than one, including when the write switches
 `unique` from false to true.
 
 #### Scenario: A game master marks a shared item unique
+
+@e2e exclude covered in part by tests/unit/Listener/UniqueHolderListenerTest.php::testSwitchingUniqueOnWhileTwoHoldItIsRefused (phpunit): the save is refused and names the holders; showing it on the page is a screen
 
 - GIVEN item "Silver key" with unique set to false is held by "Queen Isolde" and "Sir Bertram"
 - WHEN a game master switches "Unique artifact" on for "Silver key" on the item detail page
@@ -496,6 +517,7 @@ pages SHALL show it in Dutch and English with the holder's name.
 
 #### Scenario: A Dutch-speaking game master sees the holder
 
+@e2e tests/e2e/workflows/unique-holder.workflow.spec.ts
 - GIVEN a game master whose Nextcloud language is Dutch
 - WHEN the save of "Sir Bertram" is refused because "Queen Isolde" holds "Crown of Aldmoor"
 - THEN the message on the character page is in Dutch and names "Queen Isolde"
@@ -552,6 +574,8 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: A game master adds an item that does not exist
 
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnItemThatDoesNotExistIsRefusedAsUnknown (phpunit)
+
 - GIVEN no item with id "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" exists
 - WHEN a game master adds that id to the items of "Sir Bertram"
 - THEN the save is refused on `items` with code `unique_item_unknown`
@@ -566,6 +590,8 @@ the refusal never shows whether an unreadable object exists.
 - THEN the refusal is the same, field for field, as for an item that does not exist
 
 #### Scenario: A condition's id in the items is not an item
+
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAConditionIdInItemsIsRefusedAsAnUnknownItem (phpunit)
 
 - GIVEN condition "Curse of the Ashen King" exists
 - WHEN a game master adds its id to the items of "Sir Bertram"
@@ -600,6 +626,7 @@ An item SHALL be able to carry a price in gold, silver and copper. Buying an ite
 
 #### Scenario: Mirela buys a rope
 
+@e2e tests/e2e/workflows/rpg-system-money-and-xp.workflow.spec.ts
 - GIVEN item "Rope" costs 2 silver and "Mirela the Wanderer" has 5 silver
 - WHEN Anna buys "Rope" for "Mirela the Wanderer" on the character page
 - THEN "Mirela the Wanderer" carries "Rope"
@@ -607,6 +634,7 @@ An item SHALL be able to carry a price in gold, silver and copper. Buying an ite
 
 #### Scenario: Not enough money
 
+@e2e tests/e2e/workflows/rpg-system-money-and-xp.workflow.spec.ts
 - GIVEN item "Crown of Aldmoor" costs 500 gold and "Mirela the Wanderer" has 3 gold
 - WHEN Anna tries to buy it
 - THEN the purchase is refused

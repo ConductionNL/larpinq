@@ -95,8 +95,7 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Event effects applied during character stat calculation
 
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventEffectRaisesTheAbilityWithAnAuditLine (phpunit)
-
+@e2e tests/e2e/spec-coverage/event-effects-stats.spec.ts
 - GIVEN ability "XP" with base 0
 - AND event "Tournament" has effect "+50 XP" (modifier 50, positive)
 - AND character "Fighter" has event "Tournament" assigned
@@ -106,8 +105,7 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Multiple events stacking effects
 
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testEffectsOfTwoEventsStack (phpunit)
-
+@e2e tests/e2e/spec-coverage/event-effects-stats.spec.ts
 - GIVEN ability "Reputation" with base 0
 - AND event "Battle of Helm's Deep" has effect "+10 Reputation"
 - AND event "Council of Elrond" has effect "+5 Reputation"
@@ -118,8 +116,7 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Event with no effects
 
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventWithoutEffectsChangesNothing (phpunit)
-
+@e2e tests/e2e/spec-coverage/event-effects-stats.spec.ts
 - GIVEN event "Social Gathering" has no effects assigned
 - AND character "Bard" has this event assigned
 - WHEN stats are calculated
@@ -332,8 +329,6 @@ anyone else with 403 before reading any attendance.
 
 #### Scenario: Anna sees her own history
 
-@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAPlayerSeesHerOwnHistoryNewestFirst (phpunit)
-
 - GIVEN Anna's account is the account of player "Anna de Vries", who was checked in at two events
 - WHEN Anna opens her own player page
 - THEN "Events attended" lists both events, newest first, and the count shows 2
@@ -382,6 +377,7 @@ A player record SHALL hold the user id of the Nextcloud account of the person it
 
 #### Scenario: A game master links Anna's account
 
+@e2e tests/e2e/spec-coverage/capability-rows-missing-requirements.spec.ts
 - GIVEN player "Anna de Vries" and Nextcloud user `anna`
 - WHEN a game master sets the account of "Anna de Vries" to `anna` and saves
 - THEN the player page of "Anna de Vries" shows `anna` as her account
@@ -392,6 +388,7 @@ The player page SHALL list every character whose player is this player, with eac
 
 #### Scenario: Anna's characters
 
+@e2e tests/e2e/spec-coverage/capability-rows-missing-requirements.spec.ts
 - GIVEN player "Anna de Vries" plays "Mirela the Wanderer" and played "Old Captain Harrow"
 - WHEN a game master opens the player page of "Anna de Vries"
 - THEN the characters list shows "Mirela the Wanderer" and "Old Captain Harrow"

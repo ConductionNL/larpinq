@@ -76,6 +76,7 @@ afterEach(() => {
 })
 
 describe('the Award XP action', () => {
+	// @spec openspec/specs/event-xp-awards/spec.md#scenario-non-gm-does-not-see-the-awarding-surface
 	it('sits on the event page for game masters only', () => {
 		const page = manifest.pages.find((p) => p.id === 'EventDetail')
 		const action = page.config.headerActions.find((a) => a.id === 'award-xp')

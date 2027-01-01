@@ -280,6 +280,8 @@ class WorldCopyServiceTest extends TestCase {
 	 * A new season on the same rules: every rule object is copied into the
 	 * new world, characters and events are not, and the world ends active.
 	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-a-new-season-on-the-same-rules
+	 *
 	 * @return void
 	 */
 	public function testANewSeasonOnTheSameRules(): void {
@@ -311,6 +313,8 @@ class WorldCopyServiceTest extends TestCase {
 	/**
 	 * A prerequisite follows the copy, a shared effect stays shared, and
 	 * holders start empty.
+	 *
+	 * @spec openspec/specs/setting-management/spec.md#scenario-a-prerequisite-follows-the-copy
 	 *
 	 * @return void
 	 */

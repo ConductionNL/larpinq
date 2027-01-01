@@ -59,6 +59,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 Provisioning, repair and register-import actions MUST NOT be wizard steps. The admin settings page MUST offer the register import. In Larpinq that is the existing Re-import button, which imports the register and schemas past the version gate. The `provision` setup action MUST keep working for runbooks and scripts.
 
 #### Scenario: The administrator repairs the register from the admin page
+@e2e exclude covered by tests/vitest/configurationSection.spec.js::'calls the store, is busy while it runs, and reports success', tests/vitest/settingsStore.spec.js::'reimportConfiguration POSTs to the reimport endpoint and returns the payload' and tests/unit/Controller/SettingsControllerServicesTest.php::testAReimportReportsWhatItImported (vitest and phpunit: the button, the POST to /api/settings/reimport and the result message)
 
 - GIVEN an administrator on the Larpinq admin settings page
 - WHEN they press Re-import
@@ -87,6 +88,7 @@ The app SHALL offer the guided tour `larpinq:getting-started` on a user's first 
 - AND after she saves one, it moves on to Events
 
 #### Scenario: A skipped tour stays away
+@e2e exclude covered by tests/vitest/gettingStartedTour.spec.js::'starts on the first visit' (vitest: the tour is declared first-visit only; remembering a skip per user is the library's walkthrough)
 
 - GIVEN Anna skipped the tour at its second step
 - WHEN she opens larpinq again the next day

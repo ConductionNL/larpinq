@@ -302,8 +302,6 @@ waiting list.
 
 #### Scenario: Anna cancels in time
 
-@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testAnnaCancelsInTimeAndTheWaitingListMovesUp (phpunit)
-
 - GIVEN the cancel-by date of "Winter Court 2026" is 2026-11-25
 - WHEN Anna cancels her registration on My registrations on 2026-11-10
 - THEN her registration is cancelled
@@ -325,8 +323,6 @@ the others unchanged.
 
 #### Scenario: Mila drops out
 
-@e2e exclude covered by tests/unit/Service/RegistrationChangeServiceTest.php::testMilaDropsOutOfJorisBooking (phpunit)
-
 - GIVEN Joris booked himself and his daughter Mila for "Winter Court 2026"
 - WHEN Joris cancels Mila's registration
 - THEN Mila's registration is cancelled
@@ -340,6 +336,8 @@ policy allows) says, and MUST record the request and its outcome on the
 registration. Larpinq MUST NOT hold a credit balance itself.
 
 #### Scenario: Mila's fee becomes credit
+
+@e2e exclude covered by tests/unit/Service/RegistrationSettlementTest.php (PHPUnit, testUnderPlayerChoosesThePlayersCreditChoiceIsSent): a cancelled paid registration whose player chose credit saves `credit-requested` and sends the credit request event. The test does not assert the EUR 85 amount; shillinq reads it from the payment request the event names.
 
 - GIVEN Mila's registration was paid with EUR 85 and the policy lets the player choose
 - WHEN Joris cancels it and chooses credit

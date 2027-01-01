@@ -274,6 +274,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-001: a held unique item cannot go to a second character, and the holder is named.
 	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-gives-a-held-unique-item-to-a-second-character
+	 *
 	 * @return void
 	 */
 	public function testAHeldUniqueItemIsRefusedAndTheHolderNamed(): void {
@@ -297,6 +299,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * REQ-UHE-001: the same refusal on a create.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-bulk-saves-and-imports-run-the-check
 	 */
 	public function testACreateWithAHeldUniqueItemIsRefused(): void {
 		$event = new ObjectCreatingEvent(new HeldObjectEntity('schema-character', null, ['name' => 'Sir Bertram', 'items' => [self::CROWN]]));
@@ -309,6 +313,8 @@ class UniqueHolderListenerTest extends TestCase {
 
 	/**
 	 * REQ-UHE-001: a non-unique item goes to many characters.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-non-unique-item-goes-to-many-characters
 	 *
 	 * @return void
 	 */
@@ -324,6 +330,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * REQ-UHE-001: an unrelated edit is not blocked by an old conflict, and reads nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-an-unrelated-edit-is-not-blocked-by-an-old-conflict
 	 */
 	public function testAnUnrelatedEditIsNotBlockedByAnOldConflict(): void {
 		$event = $this->update(
@@ -356,7 +364,11 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-002: a unique condition rests on one character.
 	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-the-curse-of-the-ashen-king-can-only-rest-on-one-head
+	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-unique-condition-enforcement
 	 */
 	public function testAUniqueConditionIsRefusedOnASecondCharacter(): void {
 		$event = $this->update(uuid: self::TOMAS, new: ['conditions' => [self::CURSE]], old: ['conditions' => []]);
@@ -372,6 +384,8 @@ class UniqueHolderListenerTest extends TestCase {
 
 	/**
 	 * REQ-UHE-003: switching unique on while two characters hold the item is refused on `unique`.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-marks-a-shared-item-unique
 	 *
 	 * @return void
 	 */
@@ -490,6 +504,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * message when reading the item fails, and the failure is logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-openregister-cannot-answer-while-a-holder-is-added
 	 */
 	public function testAFailingItemReadRefusesWithTryAgain(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -508,6 +524,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-007: an added item that does not exist is refused as unknown,
 	 * without a try-again message and without logging an error.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-game-master-adds-an-item-that-does-not-exist
 	 *
 	 * @return void
 	 */
@@ -556,6 +574,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * an item that does not exist, so the refusal never shows that it exists.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-an-item-the-caller-cannot-read-looks-like-a-missing-one
 	 */
 	public function testAnUnreadableItemGetsTheSameAnswerAsAMissingOne(): void {
 		$this->unreadable = [self::CROWN];
@@ -575,6 +595,8 @@ class UniqueHolderListenerTest extends TestCase {
 	/**
 	 * REQ-UHE-007: a condition's id put in `items` is refused as an unknown item,
 	 * even though OpenRegister finds the condition when asked for an item.
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-a-condition-s-id-in-the-items-is-not-an-item
 	 *
 	 * @return void
 	 */
@@ -626,6 +648,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * import is refused as unknown, like any other row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-an-import-row-names-an-item-that-comes-later-in-the-import
 	 */
 	public function testAnImportRowWithAForwardReferenceIsRefusedAsUnknown(): void {
 		$event = new ObjectCreatingEvent(new HeldObjectEntity('schema-character', null, ['name' => 'Sir Bertram', 'items' => [self::NOWHERE]]));
@@ -675,6 +699,8 @@ class UniqueHolderListenerTest extends TestCase {
 	 * REQ-UHE-006: writes that add no holder pass while the lookup fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-an-edit-that-adds-no-holder-still-saves
 	 */
 	public function testWritesThatAddNoHolderPassWhileTheLookupFails(): void {
 		$events = [

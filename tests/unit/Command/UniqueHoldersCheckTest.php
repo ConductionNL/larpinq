@@ -71,6 +71,8 @@ class UniqueHoldersCheckTest extends TestCase {
 	 * The shared crown is listed with both holders and the exit code is non-zero.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-an-administrator-finds-an-old-conflict
 	 */
 	public function testAConflictIsListedAndExitsNonZero(): void {
 		$tester = $this->tester(

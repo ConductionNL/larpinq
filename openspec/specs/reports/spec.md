@@ -25,6 +25,7 @@ Capability rows: `ins-roster-report`, `ins-progression-report`, `ins-content-rep
 The app MUST provide a `Reports` page at route `/reports`, reached from the `Reports` entry in the navigation's settings section. The page MUST show one card per report with a label, a one-line description and an icon, grouped under the categories "Characters" (character roster, progression) and "The world" (world content). Choosing a card MUST open that report's page.
 
 #### Scenario: A game master opens the reports list
+@e2e exclude covered by tests/vitest/reportsLandingPage.spec.js::'is reached from the Reports entry in the settings section of the navigation' and 'shows the roster and progression cards under Characters and world content under The world' (vitest), which assert the navigation entry, the `/reports` route and the cards under their categories
 
 - WHEN a game master opens the Advanced foldout of the navigation and chooses Reports
 - THEN the page at `/reports` MUST show the cards "Character roster" and "Progression" under "Characters"
@@ -32,6 +33,7 @@ The app MUST provide a `Reports` page at route `/reports`, reached from the `Rep
 
 #### Scenario: A card opens its report
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the reports landing page is open
 - WHEN the game master chooses the "Progression" card
 - THEN the app MUST navigate to `/reports/progression`
@@ -48,6 +50,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: The roster shows real counts
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds 12 characters, 9 of type `player`, 3 with `approved` set to `no`
 - WHEN a game master opens `/reports/characters`
 - THEN the tiles MUST read 12 characters, 9 player characters and 3 awaiting approval
@@ -55,6 +58,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: Characters still in writing are listed with their writer
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN two characters have `writingStep` `draft` and one has `writingStep` `approved`
 - WHEN a game master opens the roster report
 - THEN the "Not yet approved in writing" table MUST list the two draft characters with their writer
@@ -62,6 +66,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: An empty campaign shows empty states, not errors
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds no characters
 - WHEN a game master opens the roster report
 - THEN each chart MUST read "No characters yet"
@@ -75,6 +80,7 @@ The `ProgressionReport` page at `/reports/progression` MUST show, over the `xpAw
 
 #### Scenario: Experience is summed per character
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN character "Mila" received awards of 3 and 2 experience and "Sanne" one award of 4
 - WHEN a game master opens `/reports/progression`
 - THEN the awards tile MUST read 3 and the experience tile MUST read 9
@@ -82,6 +88,7 @@ The `ProgressionReport` page at `/reports/progression` MUST show, over the `xpAw
 
 #### Scenario: No awards yet
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN no xpAward exists
 - WHEN a game master opens the progression report
 - THEN the chart MUST read "Nothing awarded yet"
@@ -92,12 +99,14 @@ The `WorldContentReport` page at `/reports/content` MUST show stat tiles countin
 
 #### Scenario: Counts use the registered slugs
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds 40 skills under the schema slug `larping_skill`
 - WHEN a game master opens `/reports/content`
 - THEN the Skills tile MUST read 40, not an empty value
 
 #### Scenario: What characters actually carry
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN three characters carry the item "Healing potion" and one carries "Rope"
 - WHEN a game master opens the world content report
 - THEN the "Items carried by characters" donut MUST show "Healing potion" at 3 and "Rope" at 1

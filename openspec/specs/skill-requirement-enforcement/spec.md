@@ -23,6 +23,7 @@ Whenever a character write changes `skills[]`, `items[]`, or `conditions[]`, the
 
 #### Scenario: Direct API write bypassing the UI is rejected
 
+@e2e tests/e2e/spec-coverage/skill-requirement-report.spec.ts
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"]
 - AND character "Squire" does not have "Basic Swordplay"
 - WHEN a client PUTs the character via the OpenRegister objects API with skills += ["advanced-swordplay"] and no override
@@ -45,8 +46,7 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Assignment rejected when XP budget is exceeded
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testSkillCostingMoreThanTheEarnedXpIsRefusedWithItsShortfall (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-budget.spec.ts
 - GIVEN ability "XP" with base 0 and character "Novice" with earned XP totalling 10
 - AND skill "Master Smithing" carries effect "XP Cost -15" (negative, targeting XP)
 - WHEN "Master Smithing" is assigned to "Novice" without an override
@@ -56,8 +56,7 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Affordable assignment passes
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testAffordableSkillPassesWithTheEnginesRemainingXp (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-budget.spec.ts
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
 - WHEN "Shield Mastery" is assigned
@@ -70,8 +69,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Missing required skill blocks assignment
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testMissingSkillAndScoreAreBothItemised (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-api.spec.ts
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"], requiredScore=5
 - AND character "Page" has no skills and Strength 3
 - WHEN "Advanced Swordplay" is assigned without an override
@@ -80,8 +78,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Prerequisite satisfied within the same write
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testSamePrerequisiteSatisfiedInOneWrite (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-api.spec.ts
 - GIVEN skill "Advanced Swordplay" requires "Basic Swordplay"
 - AND character "Recruit" has neither skill
 - WHEN one write adds both "Basic Swordplay" and "Advanced Swordplay" to skills[]
@@ -90,8 +87,7 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Required stat threshold met by candidate stats
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatThresholdUsesTheCandidateStats (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-budget.spec.ts
 - GIVEN skill "Heavy Armor" with requiredStats=["strength-uuid"] and requiredScore=12
 - AND character "Knight" whose candidate computed Strength is 14 (base 10 + skill effects in the same write)
 - WHEN "Heavy Armor" is assigned
@@ -104,6 +100,7 @@ The Add-Skill/Item/Condition modals MUST pre-check the pending selection and dis
 
 #### Scenario: Modal lists unmet requirements before save
 
+@e2e tests/e2e/workflows/character-add-skill.workflow.spec.ts
 - GIVEN character "Page" lacks "Basic Swordplay" and has XP 4
 - WHEN the user selects "Advanced Swordplay" (XP cost 10) in the Add-Skill modal
 - THEN the modal MUST list: required skill "Basic Swordplay" missing, and XP shortfall (needs 10, has 4)
@@ -152,6 +149,7 @@ When a skill is removed from a character while other assigned skills list it in 
 
 #### Scenario: Prerequisite removal flags the dependent skill
 
+@e2e tests/e2e/spec-coverage/skill-requirement-report.spec.ts
 - GIVEN character "Duellist" has "Basic Swordplay" and "Advanced Swordplay" (which requires it)
 - WHEN "Basic Swordplay" is removed from the character
 - THEN the write MUST succeed
@@ -161,6 +159,7 @@ When a skill is removed from a character while other assigned skills list it in 
 
 #### Scenario: Requirement report catches later prerequisite tightening
 
+@e2e tests/e2e/spec-coverage/skill-requirement-report.spec.ts
 - GIVEN character "Old Guard" has skill "War Veteran" assigned, valid at assignment time
 - WHEN a GM later edits the "War Veteran" skill to add requiredScore=20 the character does not meet
 - AND the requirement report for "Old Guard" is requested
@@ -181,8 +180,7 @@ All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST co
 
 #### Scenario: Dangling prerequisite reference does not crash validation
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testDanglingPrerequisiteIsUnresolvable (phpunit)
-
+@e2e tests/e2e/spec-coverage/skill-requirement-api.spec.ts
 - GIVEN skill "Relic Lore" has requiredSkills=["deleted-skill-uuid"] for a skill that no longer exists
 - WHEN "Relic Lore" is assigned to a character
 - THEN validation MUST NOT throw
@@ -194,6 +192,7 @@ The character page SHALL let a member of the game master group add a requirement
 
 #### Scenario: A game master grants a skill as a plot reward
 
+@e2e tests/e2e/workflows/character-override-requirement.workflow.spec.ts
 - GIVEN "Chosen One" lacks the prerequisites for skill "Dragon Speech"
 - WHEN game master Anna adds "Dragon Speech" on the character page and gives the reason "Plot reward from Summer LARP finale"
 - THEN "Chosen One" has "Dragon Speech"
@@ -201,6 +200,7 @@ The character page SHALL let a member of the game master group add a requirement
 
 #### Scenario: A player has no override action
 
+@e2e tests/e2e/workflows/character-override-requirement.workflow.spec.ts
 - GIVEN player Sem opens his own character "Chosen One"
 - WHEN he adds a skill he does not qualify for
 - THEN the page offers no override

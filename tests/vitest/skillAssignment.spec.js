@@ -85,6 +85,7 @@ const SKILLS = [
 const PAGE = { id: 'char-1', name: 'Page', skills: ['s-basic'] }
 
 describe('picker filtered by the active setting', () => {
+	// @spec openspec/specs/setting-management/spec.md#scenario-picker-filtered-by-active-setting
 	it('offers Sword Mastery and First Aid only while Summer Realm is active', () => {
 		const options = pickerOptions(SKILLS, {
 			held: ['s-basic'],
@@ -100,6 +101,7 @@ describe('picker filtered by the active setting', () => {
 		expect(options.every((option) => option.flag === '')).toBe(true)
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-cross-setting-pick-is-flagged-not-blocked
 	it('offers every world with "show all worlds" and flags Laser Calibration with Winter Station', () => {
 		const options = pickerOptions(SKILLS, {
 			held: [],
@@ -267,6 +269,7 @@ describe('the addition write', () => {
 		expect(additionBody({}, 's-adv')).toEqual({ skills: ['s-adv'] })
 	})
 
+	// @spec openspec/specs/setting-management/spec.md#scenario-cross-setting-pick-is-flagged-not-blocked
 	it('saves a cross-world pick in one PATCH: the lens is not a rule', async () => {
 		const calls = fakeFetch([{ status: 200, body: {} }])
 
@@ -383,6 +386,7 @@ describe('AddSkillDialog', () => {
 		).toBe('Strength must be 12, the character has 9')
 	})
 
+	// @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-server-rejection-renders-the-itemised-list
 	it('renders a server rejection as the itemised list, and a bare refusal as its message', async () => {
 		fakeFetch([{ status: 400, body: { errors: UNMET } }])
 		const rejected = dialog({
