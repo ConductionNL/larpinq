@@ -45,8 +45,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 
 #### Scenario: Assignment rejected when XP budget is exceeded
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testSkillCostingMoreThanTheEarnedXpIsRefusedWithItsShortfall (phpunit)
-
 - GIVEN ability "XP" with base 0 and character "Novice" with earned XP totalling 10
 - AND skill "Master Smithing" carries effect "XP Cost -15" (negative, targeting XP)
 - WHEN "Master Smithing" is assigned to "Novice" without an override
@@ -55,8 +53,6 @@ When validating an assignment, the candidate character's stats MUST be computed 
 - AND the error MUST state the shortfall (cost 15, available 10)
 
 #### Scenario: Affordable assignment passes
-
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testAffordableSkillPassesWithTheEnginesRemainingXp (phpunit)
 
 - GIVEN character "Veteran" with computed XP 40
 - AND skill "Shield Mastery" with effect "XP Cost -10"
@@ -70,8 +66,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Missing required skill blocks assignment
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testMissingSkillAndScoreAreBothItemised (phpunit)
-
 - GIVEN skill "Advanced Swordplay" with requiredSkills=["basic-swordplay"], requiredScore=5
 - AND character "Page" has no skills and Strength 3
 - WHEN "Advanced Swordplay" is assigned without an override
@@ -80,8 +74,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 
 #### Scenario: Prerequisite satisfied within the same write
 
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testSamePrerequisiteSatisfiedInOneWrite (phpunit)
-
 - GIVEN skill "Advanced Swordplay" requires "Basic Swordplay"
 - AND character "Recruit" has neither skill
 - WHEN one write adds both "Basic Swordplay" and "Advanced Swordplay" to skills[]
@@ -89,8 +81,6 @@ For each skill newly added to a character, the validator MUST check: `requiredSk
 - AND the write MUST be accepted (XP budget permitting)
 
 #### Scenario: Required stat threshold met by candidate stats
-
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testRequiredStatThresholdUsesTheCandidateStats (phpunit)
 
 - GIVEN skill "Heavy Armor" with requiredStats=["strength-uuid"] and requiredScore=12
 - AND character "Knight" whose candidate computed Strength is 14 (base 10 + skill effects in the same write)
@@ -180,8 +170,6 @@ All stat-dependent checks (XP budget, `requiredStats[]`/`requiredScore`) MUST co
 - THEN the persisted XP value MUST equal the value the validator computed for the candidate state
 
 #### Scenario: Dangling prerequisite reference does not crash validation
-
-@e2e exclude covered by tests/unit/Service/SkillRequirementServiceTest.php::testDanglingPrerequisiteIsUnresolvable (phpunit)
 
 - GIVEN skill "Relic Lore" has requiredSkills=["deleted-skill-uuid"] for a skill that no longer exists
 - WHEN "Relic Lore" is assigned to a character

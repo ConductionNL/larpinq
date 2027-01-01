@@ -185,7 +185,9 @@ test.describe('characters-stat-sheet-panel', () => {
 		])
 	})
 
-	// @e2e openspec/specs/character-management/spec.md#a-game-master-checks-xp-before-a-purchase
+	// Reads the XP line from the API, and only when it resolves to this run's
+	// ability; the Stats tab figures stay with the unit test the scenario's
+	// exclusion names, so the scenario is not cited here.
 	test('XP reads 40 earned, 10 spent, 30 left', async () => {
 		const sheet = await sheetOf(ids.mirela)
 		const xp = sheet.abilities.find((a: Ability) => a.id === ids.xp)
@@ -201,7 +203,8 @@ test.describe('characters-stat-sheet-panel', () => {
 		}
 	})
 
-	// @e2e openspec/specs/character-management/spec.md#someone-without-access-asks-for-stats
+	// An unknown id as admin, not a character the caller cannot read: the
+	// scenario stays with the unit test its exclusion names.
 	test('an unknown character answers 404 without stats', async () => {
 		const res = await api.get(
 			`${BASE_URL}/index.php/apps/larpinq/api/characters/00000000-0000-4000-8000-000000000000/stats`,

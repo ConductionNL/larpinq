@@ -95,8 +95,6 @@ When a character has events in their `events[]` array, the stat calculation engi
 
 #### Scenario: Event effects applied during character stat calculation
 
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventEffectRaisesTheAbilityWithAnAuditLine (phpunit)
-
 - GIVEN ability "XP" with base 0
 - AND event "Tournament" has effect "+50 XP" (modifier 50, positive)
 - AND character "Fighter" has event "Tournament" assigned
@@ -105,8 +103,6 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the XP audit trail MUST include the event effect entry
 
 #### Scenario: Multiple events stacking effects
-
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testEffectsOfTwoEventsStack (phpunit)
 
 - GIVEN ability "Reputation" with base 0
 - AND event "Battle of Helm's Deep" has effect "+10 Reputation"
@@ -117,8 +113,6 @@ When a character has events in their `events[]` array, the stat calculation engi
 - AND the audit trail MUST show both event effects
 
 #### Scenario: Event with no effects
-
-@e2e exclude covered by tests/unit/Service/CharacterStatStagesTest.php::testAnEventWithoutEffectsChangesNothing (phpunit)
 
 - GIVEN event "Social Gathering" has no effects assigned
 - AND character "Bard" has this event assigned
@@ -331,8 +325,6 @@ answers game masters and the player whose stored account it is, and refuses
 anyone else with 403 before reading any attendance.
 
 #### Scenario: Anna sees her own history
-
-@e2e exclude covered by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAPlayerSeesHerOwnHistoryNewestFirst (phpunit)
 
 - GIVEN Anna's account is the account of player "Anna de Vries", who was checked in at two events
 - WHEN Anna opens her own player page

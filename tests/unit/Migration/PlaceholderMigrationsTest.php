@@ -24,6 +24,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Version0Date20241015141612::class)]
 class PlaceholderMigrationsTest extends TestCase {
 
+	/**
+	 * Neither migration step reads or changes the schema, so no local table exists.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-fresh-install-creates-no-tables
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-ability-migration-adds-no-columns
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-characters-are-stored-in-openregister
+	 */
 	public function testNeitherMigrationChangesTheSchema(): void {
 		$output = $this->createMock(IOutput::class);
 		$schema = static fn (): mixed => self::fail('schema read');

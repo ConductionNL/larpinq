@@ -631,6 +631,9 @@ test.describe('character-management — detail & forms', () => {
 	}) => {
 		await gotoDetail(page, 'characters', seeded.character, 'Character')
 		await openActionsMenu(page)
+		await expect(
+			page.getByRole('menuitem', { name: 'Add a skill' }),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/character-management/spec.md#remove-an-item-from-a-character
@@ -875,7 +878,6 @@ test.describe('events-players — detail & forms', () => {
 // ===========================================================================
 
 test.describe('game-mechanics — detail & forms', () => {
-	// @e2e openspec/specs/game-mechanics/spec.md#update-an-ability-base-value
 	test('ability detail exposes Actions for editing base value', async ({
 		page,
 	}) => {
@@ -927,7 +929,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#create-a-negative-effect
 	test('effect create dialog exposes name field', async ({ page }) => {
 		await navTo(page, 'effects')
 		const dialog = await openCreateDialog(page, /Add Effect/i)
@@ -935,7 +936,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#create-an-effect-targeting-multiple-abilities
 	test('effect create dialog renders form', async ({ page }) => {
 		await navTo(page, 'effects')
 		const dialog = await openCreateDialog(page, /Add Effect/i)
@@ -943,7 +943,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e game-mechanics::effect-with-legacy-statid
 	test('effect detail shell renders for legacy stat_id objects', async ({
 		page,
 	}) => {
@@ -951,7 +950,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
-	// @e2e game-mechanics::effect-with-both-abilities-and-statid
 	test('effect detail exposes Actions menu', async ({ page }) => {
 		await gotoDetail(page, 'effects', seeded.effect, 'Effect')
 		await expect(
@@ -988,7 +986,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#item-effects-applied-to-character
 	test('item detail shell renders effects region', async ({ page }) => {
 		await gotoDetail(page, 'items', seeded.item, 'Item')
 		await expect(page.locator('.app-content')).toBeVisible()
@@ -1008,7 +1005,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		await closeDialog(page)
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#condition-removal-restores-stats
 	test('condition detail exposes Actions menu', async ({ page }) => {
 		await gotoDetail(page, 'conditions', seeded.condition, 'Condition')
 		await expect(
@@ -1019,7 +1015,6 @@ test.describe('game-mechanics — detail & forms', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/specs/game-mechanics/spec.md#multiple-conditions-stacking
 	test('condition detail shell renders', async ({ page }) => {
 		await gotoDetail(page, 'conditions', seeded.condition, 'Condition')
 		await expect(page.locator('.app-content')).toBeVisible()

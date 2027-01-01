@@ -187,6 +187,33 @@ class SkillRequirementServiceTest extends TestCase {
 	}
 
 	/**
+	 * A requirement report validates every held skill as newly added, so a skill
+	 * whose threshold was raised after it was assigned is reported as unmet, and
+	 * the report leaves the character it reads untouched.
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-requirement-report-catches-later-prerequisite-tightening
+	 *
+	 * @return void
+	 */
+	public function testReportFlagsASkillWhoseThresholdWasRaisedAfterItWasAssigned(): void {
+		$abilities = [['id' => 'str', 'name' => 'Strength', 'base' => 5]];
+		$skills = [
+			['id' => 'veteran', 'name' => 'War Veteran', 'requiredStats' => ['str'], 'requiredScore' => 20],
+		];
+		$service = $this->makeService(abilities: $abilities, skills: $skills);
+		$character = ['id' => 'old-guard', 'skills' => ['veteran']];
+
+		$report = $service->validate($character, []);
+
+		$entry = array_values(array_filter($report['requirements'], fn ($r) => $r['type'] === 'requiredStat'))[0];
+		$this->assertFalse(condition: $report['valid']);
+		$this->assertSame(expected: 'unmet', actual: $entry['status']);
+		$this->assertSame(expected: 5, actual: $entry['current']);
+		$this->assertSame(expected: 20, actual: $entry['required']);
+		$this->assertSame(expected: ['id' => 'old-guard', 'skills' => ['veteran']], actual: $character);
+	}
+
+	/**
 	 * Awards count towards the budget: a character whose XP comes only from
 	 * awards can pay for a skill out of them.
 	 *
@@ -479,6 +506,7 @@ class SkillRequirementServiceTest extends TestCase {
 	/**
 	 * Removal flags dependent.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-prerequisite-removal-flags-the-dependent-skill
 	 * @return void
 	 */
 	public function testRemovalFlagsDependent(): void {

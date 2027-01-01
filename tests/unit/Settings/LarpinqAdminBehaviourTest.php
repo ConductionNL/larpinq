@@ -51,6 +51,8 @@ class LarpinqAdminBehaviourTest extends TestCase {
 	/**
 	 * The page sits in the app's own section, which exists, and delegates no config keys.
 	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-admin-opens-larpinq-settings-panel
+	 *
 	 * @return void
 	 */
 	public function testThePageSitsInTheAppsOwnSection(): void {
