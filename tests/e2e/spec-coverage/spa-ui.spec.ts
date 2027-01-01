@@ -181,14 +181,8 @@ test.describe('dashboard', () => {
 		// App content area renders — Vue SPA is mounted
 		await expect(page.locator('.app-content')).toBeVisible()
 		expect(page.url()).toContain('/apps/larpinq')
-	})
-
-	// @e2e openspec/specs/dashboard/spec.md#app-navigation-entry-point
-	test('app navigation entry point', async ({ page }) => {
-		// Navigate directly to larpinq; the NC header's app entry links here
-		await go(page, '/')
-		await expect(page.locator('.app-content')).toBeVisible()
-		expect(page.url()).toContain('/apps/larpinq')
+		// ...and it renders the dashboard view
+		await expect(page.getByRole('heading', { name: 'Dashboard', level: 2 })).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-is-default-view
