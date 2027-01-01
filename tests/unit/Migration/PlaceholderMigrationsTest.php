@@ -29,9 +29,9 @@ class PlaceholderMigrationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md#scenario-fresh-install-creates-no-tables
-	 * @spec openspec/specs/admin-settings/spec.md#scenario-ability-table-migration-adds-no-columns
-	 * @spec openspec/specs/admin-settings/spec.md#scenario-character-storage-has-no-local-table
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-fresh-install-creates-no-tables
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-ability-migration-adds-no-columns
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-characters-are-stored-in-openregister
 	 */
 	public function testNeitherMigrationChangesTheSchema(): void {
 		$output = $this->createMock(IOutput::class);

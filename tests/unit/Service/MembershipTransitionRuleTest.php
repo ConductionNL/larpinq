@@ -152,4 +152,31 @@ class MembershipTransitionRuleTest extends TestCase {
 			message: 'the role check comes before the step the owner may take'
 		);
 	}//end testOnlyALeaderChangesTheRole()
+
+	/**
+	 * A stored status the table does not know has no way on, whoever asks.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStoredStatusHasNoWayOn(): void {
+		$this->assertSame(
+			expected: 'membership_status_not_allowed',
+			actual: $this->refusal(leader: true, owner: true, new: ['status' => 'active'], old: ['status' => 'bogus'])
+		);
+	}//end testAnUnknownStoredStatusHasNoWayOn()
+
+	/**
+	 * A stored membership without a role counts as member, so only a leader gives it another role.
+	 *
+	 * @return void
+	 */
+	public function testAMissingStoredRoleCountsAsMember(): void {
+		$old = ['status' => 'active'];
+
+		$this->assertNull(actual: $this->refusal(leader: false, owner: true, new: ['status' => 'active', 'role' => 'member'], old: $old));
+		$this->assertSame(
+			expected: 'membership_leader_only',
+			actual: $this->refusal(leader: false, owner: true, new: ['status' => 'active', 'role' => 'leader'], old: $old)
+		);
+	}//end testAMissingStoredRoleCountsAsMember()
 }//end class
