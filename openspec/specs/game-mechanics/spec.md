@@ -46,6 +46,7 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 - WHEN they POST to `/api/objects/ability` with name "Healing Mana" and base 5
 - THEN the system MUST create the ability object
 - AND all new characters MUST use base value 5 for "Healing Mana" in stat calculations
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::creates an ability from a name and a base, the name being required and the base an integer (vitest): the register takes the name and base and the Abilities page opens that schema; the new base showing in every character's stats is stat calculation, a server unit test
 
 #### Scenario: Update an ability base value
 
@@ -173,6 +174,7 @@ The system MUST support creating, reading, updating, and deleting skills. Skills
 - WHEN a game master creates skill "Advanced Healing" with effects ["mana-effect", "xp-cost"], requiredSkills ["basic-healing"], requiredScore 15
 - THEN the skill MUST be created with all relationships
 - AND when assigned to a character, both effects MUST be applied during stat calculation
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::keeps a skill's effects, prerequisite skills and required score as references and a number (vitest): the skill schema holds the effects and requirements a create sends; applying the effects in stat calculation is a server unit test
 
 #### Scenario: View skill effects in detail
 
@@ -198,6 +200,7 @@ The system MUST support creating, reading, updating, and deleting skills. Skills
 - WHEN viewing the skill details
 - THEN requiredSkills MUST contain "Basic Swordplay" UUID
 - AND requiredScore MUST be 5
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::keeps a skill's effects, prerequisite skills and required score as references and a number (vitest): the schema stores `requiredSkills` as skill UUIDs and `requiredScore` as a number, and the Skills pages read that schema
 
 ---
 
@@ -223,6 +226,7 @@ The system MUST support creating, reading, updating, and deleting items. Items r
 - WHEN a game master creates item "Hand of Vecna" with unique=true, effects=["arcane-effect"]
 - THEN the item MUST be created as a unique artifact
 - AND only one character SHOULD hold it at a time
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::creates an item with a unique flag and effects, unique unless it says otherwise (vitest): the item schema takes the unique flag and the effects; one holder at a time is guidance (SHOULD), not enforced
 
 #### Scenario: Create a non-unique item
 
@@ -230,6 +234,7 @@ The system MUST support creating, reading, updating, and deleting items. Items r
 - WHEN a game master creates item "Generic Magic Sword" with unique=false, effects=["attack-effect"]
 - THEN the item MUST be created as non-unique
 - AND multiple characters MAY hold instances of it
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::creates an item with a unique flag and effects, unique unless it says otherwise (vitest): `unique` is a boolean the create may set false, next to the effects
 
 #### Scenario: Item effects applied to character
 
@@ -253,6 +258,7 @@ The system MUST support creating, reading, updating, and deleting items. Items r
 - WHEN a user opens the Items page and clicks "New"
 - THEN the create form MUST render Larpinq's own item fields (`name`, `effects`, `unique`, `characters`, etc.)
 - AND it MUST NOT render fields from any other installed app's schema also named `item`
+- `@e2e exclude` covered by tests/vitest/itemsPageSchema.spec.js::names the namespaced slug, whose schema carries the item fields (vitest): the Items page names `larpinq` and `larping_item`, whose schema carries the item fields, and no schema of the register uses the bare slug `item`
 
 ### Requirement: Condition CRUD
 
@@ -274,6 +280,7 @@ The system MUST support creating, reading, updating, and deleting conditions. Co
 - WHEN a game master creates condition "Vampiric Demeanor" with effects=["curse-effect"], unique=false
 - THEN the condition MUST be created
 - AND when assigned to a character, HP MUST decrease by 2 during stat calculation
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::creates a condition with effects and a unique flag that is off unless it says otherwise (vitest): the condition schema takes the effects; the HP decrease is stat calculation, a server unit test
 
 #### Scenario: Create a unique condition
 
@@ -281,6 +288,7 @@ The system MUST support creating, reading, updating, and deleting conditions. Co
 - WHEN a game master creates condition "The Chosen" with unique=true
 - THEN the condition MUST be flagged as unique
 - AND only one character SHOULD be affected by it
+- `@e2e exclude` covered in part by tests/vitest/gameMechanicsSchemas.spec.js::creates a condition with effects and a unique flag that is off unless it says otherwise (vitest): `unique` is a boolean flag on the condition; one affected character at a time is guidance (SHOULD), not enforced
 
 #### Scenario: Condition removal restores stats
 
