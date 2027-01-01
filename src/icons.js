@@ -46,6 +46,7 @@ import DeleteClockOutline from 'vue-material-design-icons/DeleteClockOutline.vue
 import DramaMasks from 'vue-material-design-icons/DramaMasks.vue'
 import Earth from 'vue-material-design-icons/Earth.vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
+import EmailPlusOutline from 'vue-material-design-icons/EmailPlusOutline.vue'
 import EmoticonSickOutline from 'vue-material-design-icons/EmoticonSickOutline.vue'
 import FaceAgent from 'vue-material-design-icons/FaceAgent.vue'
 import FileDocument from 'vue-material-design-icons/FileDocument.vue'
@@ -129,6 +130,7 @@ export default {
 	DramaMasks,
 	Earth,
 	EmailOutline,
+	EmailPlusOutline,
 	EmoticonSickOutline,
 	FaceAgent,
 	FileDocument,

@@ -140,7 +140,7 @@ const StaffInviteLanding = lazyComponent(
 	() => import('./views/StaffInviteLanding.vue'),
 	'StaffInviteLanding',
 )
-const StaffPage = lazyComponent(() => import('./views/StaffPage.vue'), 'StaffPage')
+const StaffInviteDialog = lazyComponent(() => import('./dialogs/StaffInviteDialog.vue'), 'StaffInviteDialog')
 
 export default {
 	// The active-world switcher (events-world-scope-and-upcoming): the header of
@@ -290,11 +290,11 @@ export default {
 	// Lore read page (worlds-lore-pages): CnWikiPage plus the fetch it leaves
 	// to its host. @spec openspec/specs/world-lore/spec.md
 	LoreArticle: { kind: 'page', component: LoreArticle },
-	// The Staff page and the page a staff invite link opens
-	// (admin-staff-roles-and-invites): members come from Nextcloud groups, not
-	// register objects, so no typed page can list them.
+	// The Invites page's create dialog (its show-once link is more than a
+	// form dialog draws) and the page a staff invite link opens
+	// (admin-staff-roles-and-invites, declarative-pages-own-gap).
 	// @spec openspec/changes/admin-staff-roles-and-invites/specs/staff-roles/spec.md
-	StaffPage: { kind: 'page', component: StaffPage },
+	StaffInviteDialog: { kind: 'modal', component: StaffInviteDialog, propsSchema: {} },
 	StaffInviteLanding: { kind: 'page', component: StaffInviteLanding },
 
 	// Worlds page header actions (admin-import-export): the whole campaign as
