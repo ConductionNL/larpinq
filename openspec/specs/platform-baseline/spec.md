@@ -51,6 +51,7 @@ larpinq SHALL keep its data in its OpenRegister register, so other tools reach i
 
 #### Scenario: A script reads the characters
 
+@e2e tests/e2e/workflows/platform-baseline.workflow.spec.ts
 - GIVEN an account that may read characters
 - WHEN a script calls OpenRegister's object API for the `larpinq` register and the character schema
 - THEN it gets the characters that account may read
@@ -85,6 +86,7 @@ The phone pages SHALL offer a language switch with Nederlands and English, as Lr
 
 #### Scenario: A player switches to English on a phone
 
+@e2e tests/e2e/phone/language-switch.spec.ts
 - GIVEN player Sem opens his character sheet on a phone with his account in Nederlands
 - WHEN he chooses English in the language switch
 - THEN the page reloads in English

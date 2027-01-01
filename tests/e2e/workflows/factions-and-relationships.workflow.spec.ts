@@ -248,7 +248,8 @@ test.describe('factions, groups and relationships', () => {
 		expect((await members.json()).results).toHaveLength(0)
 	})
 
-	// @e2e openspec/specs/character-connections/spec.md#a-leader-invites-and-the-invitee-accepts
+	// Sets up the membership the next tests use. It drives the API, not the group and character pages the
+	// 'A leader invites and the invitee accepts' scenario names, so that scenario keeps its exclusion.
 	test('the leader invites and the invitee accepts', async () => {
 		ids.vennMembership = await idOf(
 			await post(as.tom!, MEMBERS, {

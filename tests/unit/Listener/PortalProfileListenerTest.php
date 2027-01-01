@@ -179,6 +179,8 @@ class PortalProfileListenerTest extends TestCase {
 	 * and awaiting review, and what other listeners changed is kept.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-lotte-joins-the-campaign
 	 */
 	public function testAPortalProfileIsMarkedSelfRegisteredAndAwaitingReview(): void {
 		$event = new ObjectCreatingEvent(new PortalObjectEntity(self::PLAYER_SCHEMA, ['name' => 'Lotte Bakker', 'portalSubjectRef' => self::SUBJECT]));
@@ -225,6 +227,8 @@ class PortalProfileListenerTest extends TestCase {
 	 * is refused with a message.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-double-click
 	 */
 	public function testASecondProfileForTheSameAccountIsRefused(): void {
 		$this->existing = [['id' => self::PLAYER_UUID, 'name' => 'Lotte Bakker', 'portalSubjectRef' => self::SUBJECT]];
@@ -257,6 +261,8 @@ class PortalProfileListenerTest extends TestCase {
 	 * stamps with her player uuid is played by her.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-lotte-creates-her-first-character
 	 */
 	public function testAPortalCharacterIsPlayedByItsOwner(): void {
 		$event = new ObjectCreatingEvent(new PortalObjectEntity(self::CHARACTER_SCHEMA, ['name' => 'Wren', 'ownerRef' => self::PLAYER_UUID]));

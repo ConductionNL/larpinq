@@ -38,6 +38,8 @@ exports. Game masters SHALL read every page.
 
 #### Scenario: A secret faction page stays hidden
 
+@e2e exclude covered in part by tests/unit/Settings/LorePagesFragmentTest.php::testPlayersReadOnlyRevealedPlayerPages (phpunit): the register declares the rule and OpenRegister enforces it; the declaration is asserted without a browser
+
 - GIVEN lore page "The Ash Circle" has visibility game masters
 - WHEN player Anna searches the Lore index for "Ash"
 - THEN no result is returned

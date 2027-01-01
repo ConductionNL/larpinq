@@ -63,6 +63,8 @@ class ImportForGameMastersFragmentTest extends TestCase {
 	/**
 	 * Game masters may manage the register; players are not named.
 	 *
+	 * @spec openspec/specs/data-portability/spec.md#scenario-a-game-master-imports
+	 *
 	 * @return void
 	 */
 	public function testGameMastersManageTheRegister(): void {

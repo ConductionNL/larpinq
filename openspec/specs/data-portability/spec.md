@@ -60,6 +60,8 @@ other larpinq list SHALL offer one.
 
 #### Scenario: A game master imports
 
+@e2e exclude covered by tests/unit/Settings/ImportForGameMastersFragmentTest.php::testGameMastersManageTheRegister (phpunit): the import runs in OpenRegister, which lets through only the groups the register's `authorization.manage` names, and that rule names the game master group and not the players.
+
 - GIVEN a game master who is not an administrator, with a CSV of two players
 - WHEN she imports the file on the Players page
 - THEN two players are created

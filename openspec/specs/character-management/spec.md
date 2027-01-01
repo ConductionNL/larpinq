@@ -52,6 +52,7 @@ The system MUST support creating, reading, updating, and deleting characters wit
 
 #### Scenario: approved renders as a toggle
 
+@e2e tests/e2e/workflows/character-approval-and-refund.workflow.spec.ts
 - GIVEN a character form is open for editing
 - WHEN the GM looks at the "Approved" field
 - THEN it MUST render as a toggle, not a select box
@@ -93,6 +94,7 @@ The system MUST support creating, reading, updating, and deleting characters wit
 
 #### Scenario: ownerUid is derived, not entered
 
+@e2e tests/e2e/workflows/character-approval-and-refund.workflow.spec.ts
 - GIVEN a character form is open for editing
 - WHEN the GM looks at the form fields
 - THEN `ownerUid` MUST NOT appear as an editable field (`visible:false`)
@@ -747,6 +749,7 @@ A game master SHALL remove a skill on the character page through the header acti
 
 #### Scenario: A player unlearns herb lore
 
+@e2e tests/e2e/workflows/character-skill-removal.workflow.spec.ts
 - GIVEN "Mirela the Wanderer" has 30 XP left and the skill "Kruidenkunde" that cost 6 XP
 - WHEN a game master removes "Kruidenkunde" from her
 - THEN her Stats tab shows 36 XP left
@@ -754,6 +757,7 @@ A game master SHALL remove a skill on the character page through the header acti
 
 #### Scenario: The game master removes a skill on the character page
 
+@e2e tests/e2e/workflows/character-skill-removal.workflow.spec.ts
 - GIVEN game master Anna opens "Mirela the Wanderer", who has the skill "Kruidenkunde"
 - WHEN she chooses "Remove a skill", picks "Kruidenkunde" and confirms
 - THEN Mirela no longer has "Kruidenkunde"
@@ -765,6 +769,7 @@ The stats page SHALL list each removed skill in the XP history with the XP it re
 
 #### Scenario: The game master sees why XP went up
 
+@e2e tests/e2e/workflows/character-approval-and-refund.workflow.spec.ts
 - GIVEN game master Anna removed "Kruidenkunde" from "Mirela the Wanderer" today
 - WHEN Anna opens Mirela's stats page
 - THEN the XP history shows "Kruidenkunde verwijderd: 6 XP teruggegeven" with today's date and her name
@@ -826,6 +831,7 @@ Besides approving it, a game master SHALL be able to reject a submitted characte
 
 #### Scenario: A character needs another pass
 
+@e2e tests/e2e/workflows/character-approval-and-refund.workflow.spec.ts
 - GIVEN Anna submitted "Mirela the Wanderer" for approval
 - WHEN game master Joris rejects it with the reason "Pick one bloodline, not two"
 - THEN "Mirela the Wanderer" shows rejected and the reason on her page and in the Characters list
@@ -833,6 +839,7 @@ Besides approving it, a game master SHALL be able to reject a submitted characte
 
 #### Scenario: A rejected character is submitted again
 
+@e2e tests/e2e/workflows/character-approval-and-refund.workflow.spec.ts
 - GIVEN "Mirela the Wanderer" was rejected
 - WHEN Anna changes the bloodline and submits her again
 - THEN "Mirela the Wanderer" waits for approval again

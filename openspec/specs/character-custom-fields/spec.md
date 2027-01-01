@@ -67,6 +67,8 @@ visibility.
 
 #### Scenario: Text in a number field
 
+@e2e exclude covered by tests/unit/Service/CustomFieldGuardTest.php::testTextInANumberFieldIsRefused (phpunit): the write is refused with a custom_field_invalid error on key scars
+
 - GIVEN field "Scars" is a number field
 - WHEN a client sets scars to "many" on "Mirela the Wanderer" through the objects API
 - THEN the write is refused with an error on key `scars`

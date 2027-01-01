@@ -46,6 +46,7 @@ The system MUST map an existing Player `name` to the linked contact's display na
 
 #### Scenario: Migrating a legacy player profile
 
+@e2e tests/e2e/spec-coverage/spa-ui.spec.ts
 - GIVEN a player "John Doe" with description "Experienced LARP player" and no linked contact
 - WHEN the contacts leaf is adopted for this player
 - THEN "John Doe" MUST map to the contact display name

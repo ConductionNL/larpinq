@@ -16,12 +16,14 @@ The Marketplace page SHALL list the bundles the connected registry offers for la
 
 #### Scenario: A game master browses the store
 
+@e2e tests/e2e/store.spec.ts
 - GIVEN a registry with the bundle "Fantasy basisregels (vaardighedenboom)" by Larpvereniging Zuiddrecht, version 2.1
 - WHEN game master Anna opens the Marketplace page
 - THEN she sees its card with kind Spelregels, the publisher, "28 vaardigheden, 4 eigenschappen, 12 effecten" and version 2.1
 
 #### Scenario: No registry is connected
 
+@e2e tests/e2e/store.spec.ts
 - GIVEN no registry is configured in OpenRegister
 - WHEN Anna opens the Marketplace page
 - THEN the page shows the built-in items or says no registry is connected
@@ -33,6 +35,7 @@ Only an administrator SHALL see the Install action. Installing SHALL go through 
 
 #### Scenario: A player sees no install action
 
+@e2e tests/e2e/store.spec.ts
 - GIVEN player Sem, who is not an administrator
 - WHEN he opens the Marketplace page
 - THEN no card offers Install
@@ -51,6 +54,7 @@ Installing a bundle SHALL ask which world it goes into, defaulting to the active
 
 #### Scenario: A skill tree from another campaign goes into one world
 
+@e2e tests/e2e/store.spec.ts
 - GIVEN worlds "De Zuiderlanden" and "Nevelkust"
 - WHEN the administrator installs "Fantasy basisregels (vaardighedenboom)" and chooses De Zuiderlanden
 - THEN its 28 skills belong to De Zuiderlanden only
@@ -58,6 +62,7 @@ Installing a bundle SHALL ask which world it goes into, defaulting to the active
 
 #### Scenario: The list shows what fits the active world
 
+@e2e tests/e2e/store.spec.ts
 - GIVEN the active world is De Zuiderlanden
 - AND "Thema Nevelkust" is installed in Nevelkust only
 - WHEN the administrator opens the Marketplace

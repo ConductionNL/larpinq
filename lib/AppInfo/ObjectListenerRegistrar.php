@@ -89,20 +89,26 @@ class ObjectListenerRegistrar {
 			);
 		}
 
-		$lists = [
+		foreach (self::listenerPairs() as [$event, $listener]) {
+			if (class_exists($event) === true) {
+				$context->registerEventListener($event, $listener);
+			}
+		}
+	}//end register()
+
+	/**
+	 * Every listener pair of the feature components and the app, in registration order.
+	 *
+	 * @return list<array{0: string, 1: class-string}>
+	 */
+	private static function listenerPairs(): array {
+		return array_merge(
 			CharacterListeners::LISTENERS,
 			CastingListeners::LISTENERS,
 			XpListeners::LISTENERS,
 			EventListeners::LISTENERS,
 			self::APP_LISTENERS,
-			RegistrationListeners::LISTENERS,
-		];
-		foreach ($lists as $pairs) {
-			foreach ($pairs as [$event, $listener]) {
-				if (class_exists($event) === true) {
-					$context->registerEventListener($event, $listener);
-				}
-			}
-		}
-	}//end register()
+			RegistrationListeners::LISTENERS
+		);
+	}//end listenerPairs()
 }//end class
