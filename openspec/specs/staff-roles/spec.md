@@ -61,15 +61,11 @@ revoked link MUST add nobody.
 - THEN Pieter is a steward
 - AND the invite shows it was used by Pieter
 
-@e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testRedeemAddsTheUserAndRecordsTheUse (phpunit)
-
 #### Scenario: The link is shared further
 
 - GIVEN the invite was used by Pieter
 - WHEN Karel opens the same link
 - THEN Karel is told the invite is used up and joins nothing
-
-@e2e exclude covered by tests/unit/Service/StaffInviteServiceTest.php::testAUsedUpInviteAddsNobody (phpunit)
 
 ### Requirement: Game masters see and manage the team (REQ-ASR-005)
 
