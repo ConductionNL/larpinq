@@ -542,6 +542,8 @@ every character. Only game masters SHALL delete a character.
 - THEN the request is refused
 - AND "Sir Bertram" is unchanged
 
+@e2e exclude The refusal is OpenRegister's row-level `update` authorization on the character schema, enforced on the objects API with no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testRowRulesLetAPlayerReadOwnAndApprovedAndWriteOnlyOwn (phpunit) pins update to game masters, story writers and the owner.
+
 ### Requirement: Other characters appear to a player as cast entries only (REQ-CPV-002)
 
 A player SHALL be able to read approved characters of other players, and MUST
@@ -574,6 +576,8 @@ CSV output a player can trigger.
 - WHEN Anna opens "Mirela the Wanderer"
 - THEN the note is not shown and not in the API response
 
+@e2e exclude The note is hidden by OpenRegister's field-level `read` authorization, which has no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testPrivateNotesAreGameMasterOnly (phpunit) pins read and update of the private note to game masters and story writers.
+
 #### Scenario: A game master still sees the note
 
 - GIVEN a game master in `gamemasters`
@@ -592,6 +596,8 @@ player MUST be refused; game masters MUST be able to change every field.
 - WHEN Anna sets gold to 300 through the API
 - THEN the write is refused
 - AND the character still has 3 gold pieces
+
+@e2e exclude The refusal is OpenRegister's field-level `update` authorization on `gold`, which has no browser surface; tests/unit/Settings/CharacterVisibilityRulesTest.php::testTheOwnerWritesStoryFieldsOnly (phpunit) pins `gold` to the game master group only, so a player's write is refused.
 
 ### Requirement: Players can browse the cast (REQ-CPV-005)
 
@@ -706,6 +712,8 @@ character SHALL be refused with an error on `events`.
 - GIVEN "Brother Aldric" is dead
 - WHEN a client adds event "Winter Court 2026" to his events through the objects API
 - THEN the write is refused with an error on `events`
+
+@e2e exclude The refusal is a server-side guard on the write, with no browser surface of its own; tests/unit/Service/CharacterStatusGuardTest.php::testADeadCharacterJoiningANewEventIsRefusedWithAnErrorOnEvents (phpunit) asserts the error on `events` for a dead character.
 
 ### Requirement: A game master edits many characters at once (REQ-CSB-003)
 
