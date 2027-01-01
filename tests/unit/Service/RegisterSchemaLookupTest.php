@@ -120,6 +120,7 @@ class RegisterSchemaLookupTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($resolver);
 		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('getValueString');
 
 		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: new NullLogger());
@@ -153,4 +154,58 @@ class RegisterSchemaLookupTest extends TestCase {
 		$this->assertSame(['larpinq:character_register', 'larpinq:character_schema'], $lookup->resolve(objectTypeLower: 'character'));
 		$this->assertSame(['larpinq:event_register', 'larpinq:event_schema'], $lookup->resolve(objectTypeLower: 'event'));
 	}//end testAnAbsentResolverFallsBackToTheAppConfigAndLogsOnce()
-}//end class
+
+	/**
+	 * A resolver that answers an empty register id is refused, never passed on.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testAnEmptyRegisterIdFromTheResolverIsRefused(): void {
+		self::declareResolverClass();
+		$resolver = new class {
+			public function resolveRegisterId(string $app, string $key): string {
+				return '';
+			}
+
+			public function resolveSchemaId(string $app, string $key): string {
+				return 'schema-id';
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($resolver);
+		$config = $this->createMock(IAppConfig::class);
+		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: new NullLogger());
+
+		$this->expectExceptionMessage(message: 'Register not configured for character');
+		$lookup->resolve(objectTypeLower: 'character');
+	}//end testAnEmptyRegisterIdFromTheResolverIsRefused()
+
+	/**
+	 * A resolver that answers an empty schema id is refused, never passed on.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testAnEmptySchemaIdFromTheResolverIsRefused(): void {
+		self::declareResolverClass();
+		$resolver = new class {
+			public function resolveRegisterId(string $app, string $key): string {
+				return 'register-id';
+			}
+
+			public function resolveSchemaId(string $app, string $key): string {
+				return '';
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($resolver);
+		$config = $this->createMock(IAppConfig::class);
+		$lookup = new RegisterSchemaLookup(container: $container, config: $config, logger: new NullLogger());
+
+		$this->expectExceptionMessage(message: 'Schema not configured for character');
+		$lookup->resolve(objectTypeLower: 'character');
+	}//end testAnEmptySchemaIdFromTheResolverIsRefused()
+}
