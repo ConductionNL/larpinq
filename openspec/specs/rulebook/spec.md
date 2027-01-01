@@ -16,6 +16,7 @@ skills paid from XP.
 
 #### Scenario: A game master creates the arcane spells
 
+@e2e tests/e2e/workflows/rulebook.workflow.spec.ts
 - GIVEN world Aldmoor with ability "Mana"
 - WHEN a game master creates list "Arcane spells" of kind spells paid from "Mana" and places "Firebolt" in it
 - THEN the Skill lists page shows "Arcane spells" with "Firebolt"
@@ -41,6 +42,7 @@ their skills and costs, items and conditions, and MUST print cleanly.
 
 #### Scenario: Anna reads about casting
 
+@e2e tests/e2e/workflows/rulebook.workflow.spec.ts
 - GIVEN chapters "How combat works" and "Casting a spell" are rules pages for players in Aldmoor
 - WHEN Anna opens the Rulebook of Aldmoor
 - THEN she reads both chapters in order
@@ -54,6 +56,7 @@ visibility and reveal rules of lore pages.
 
 #### Scenario: The forbidden rite
 
+@e2e tests/e2e/workflows/rulebook.workflow.spec.ts
 - GIVEN skill "Blood rite" is hidden from the rulebook
 - WHEN Anna opens the Rulebook
 - THEN "Blood rite" is not listed

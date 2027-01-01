@@ -33,6 +33,7 @@ The app MUST provide a `Reports` page at route `/reports`, reached from the `Rep
 
 #### Scenario: A card opens its report
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the reports landing page is open
 - WHEN the game master chooses the "Progression" card
 - THEN the app MUST navigate to `/reports/progression`
@@ -49,6 +50,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: The roster shows real counts
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds 12 characters, 9 of type `player`, 3 with `approved` set to `no`
 - WHEN a game master opens `/reports/characters`
 - THEN the tiles MUST read 12 characters, 9 player characters and 3 awaiting approval
@@ -56,6 +58,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: Characters still in writing are listed with their writer
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN two characters have `writingStep` `draft` and one has `writingStep` `approved`
 - WHEN a game master opens the roster report
 - THEN the "Not yet approved in writing" table MUST list the two draft characters with their writer
@@ -63,6 +66,7 @@ Every filter on this page MUST be a scalar equality or a list of allowed values,
 
 #### Scenario: An empty campaign shows empty states, not errors
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds no characters
 - WHEN a game master opens the roster report
 - THEN each chart MUST read "No characters yet"
@@ -76,6 +80,7 @@ The `ProgressionReport` page at `/reports/progression` MUST show, over the `xpAw
 
 #### Scenario: Experience is summed per character
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN character "Mila" received awards of 3 and 2 experience and "Sanne" one award of 4
 - WHEN a game master opens `/reports/progression`
 - THEN the awards tile MUST read 3 and the experience tile MUST read 9
@@ -83,6 +88,7 @@ The `ProgressionReport` page at `/reports/progression` MUST show, over the `xpAw
 
 #### Scenario: No awards yet
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN no xpAward exists
 - WHEN a game master opens the progression report
 - THEN the chart MUST read "Nothing awarded yet"
@@ -93,12 +99,14 @@ The `WorldContentReport` page at `/reports/content` MUST show stat tiles countin
 
 #### Scenario: Counts use the registered slugs
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN the register holds 40 skills under the schema slug `larping_skill`
 - WHEN a game master opens `/reports/content`
 - THEN the Skills tile MUST read 40, not an empty value
 
 #### Scenario: What characters actually carry
 
+@e2e tests/e2e/workflows/reports.workflow.spec.ts
 - GIVEN three characters carry the item "Healing potion" and one carries "Rope"
 - WHEN a game master opens the world content report
 - THEN the "Items carried by characters" donut MUST show "Healing potion" at 3 and "Rope" at 1
