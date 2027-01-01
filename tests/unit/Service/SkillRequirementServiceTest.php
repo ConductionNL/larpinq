@@ -327,6 +327,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * Validator XP agrees with engine.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-validator-and-engine-agree-on-the-persisted-value
 	 */
 	public function testValidatorXpAgreesWithEngine(): void {
 		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 20]];
