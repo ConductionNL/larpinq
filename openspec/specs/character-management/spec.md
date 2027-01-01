@@ -593,6 +593,8 @@ player MUST be refused; game masters MUST be able to change every field.
 - THEN the write is refused
 - AND the character still has 3 gold pieces
 
+@e2e exclude The refusal is OpenRegister's field-level `update` authorization on `gold`, which has no browser surface; tests/unit/Settings/CharacterVisibilityRulesTest.php::testTheOwnerWritesStoryFieldsOnly (phpunit) pins `gold` to the game master group only, so a player's write is refused.
+
 ### Requirement: Players can browse the cast (REQ-CPV-005)
 
 Larpinq SHALL offer a Cast page listing approved characters with name, type
