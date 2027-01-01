@@ -466,6 +466,7 @@ The character detail page MUST display information in a tabbed interface.
 - WHEN the user opens the character detail and selects the "Eigenschappen" tab
 - THEN each ability MUST be listed with its computed value
 - AND the ability name MUST be displayed alongside the value
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::has a Stats tab that renders the stat sheet component (vitest): the detail page's Stats tab names the stat sheet component and the registry carries it; the values, and tests/unit/Controller/CharacterStatsControllerTest.php for the sheet it answers, are not asserted here
 
 #### Scenario: View skills tab with count badge
 
@@ -485,6 +486,7 @@ The character detail page MUST display information in a tabbed interface.
 - GIVEN character "Merlin" has been edited 3 times (OpenRegister mode)
 - WHEN the user clicks the "Logging" tab
 - THEN all 3 audit trail entries MUST be displayed with timestamps and changed values
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::has a History tab that shows the audit trail widget (vitest): the detail page declares a History tab holding the audit widget; the entries and their timestamps are OpenRegister's
 
 ---
 
@@ -519,6 +521,7 @@ Characters MUST support OpenRegister-specific features when backed by OpenRegist
 - GIVEN character "Sir Lancelot" is referenced by event "Summer LARP 2025" and item "Excalibur"
 - WHEN the user views the relations for Sir Lancelot
 - THEN the event and item MUST be listed as related objects
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::lists what is linked to the character in a related widget (vitest): the detail page places a related widget; the event and item it lists are OpenRegister's relations
 
 ---
 
