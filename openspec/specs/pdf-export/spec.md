@@ -108,6 +108,7 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk not installed -- UI
 
+@e2e tests/e2e/workflows/character-pdf.workflow.spec.ts
 - GIVEN DocuDesk is not installed
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST NOT be visible in the actions menu
@@ -312,6 +313,7 @@ download every character.
 
 #### Scenario: Non-admin owner download succeeds
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN a regular user who owns the character (`ownerUid` matches)
 - AND DocuDesk is installed
 - WHEN the user navigates to the character PDF download URL
@@ -320,6 +322,7 @@ download every character.
 
 #### Scenario: CSRF not required for download
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN the download URL is opened in a new browser tab
 - WHEN the request is made without a CSRF token
 - THEN the request MUST succeed because `@NoCSRFRequired` is set
@@ -345,6 +348,7 @@ whether the character id exists.
 
 #### Scenario: Owner downloads their own character sheet
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "alice" is authenticated and is neither admin nor in `gamemasters`
 - AND DocuDesk is installed
@@ -353,6 +357,7 @@ whether the character id exists.
 
 #### Scenario: Non-owner player is denied without id disclosure
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN character "Sir Lancelot" with `ownerUid` "alice"
 - AND user "bob" is authenticated and is neither admin nor in `gamemasters`
 - WHEN "bob" requests the character sheet download for "Sir Lancelot"
@@ -361,12 +366,14 @@ whether the character id exists.
 
 #### Scenario: GM-group member downloads any character sheet
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN user "gm-carol" is a member of the `gamemasters` group and is not an NC admin
 - WHEN "gm-carol" requests the character sheet download for any character
 - THEN the PDF MUST be generated and returned
 
 #### Scenario: Character without ownerUid grants no player access
 
+@e2e tests/e2e/spec-coverage/player-character-sheet-access.spec.ts
 - GIVEN a character whose `ownerUid` is empty or absent
 - AND an authenticated non-admin, non-GM user
 - WHEN the user requests the character sheet download

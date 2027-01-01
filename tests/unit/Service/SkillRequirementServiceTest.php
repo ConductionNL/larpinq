@@ -254,6 +254,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * XP budget rejects overspend.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-xp-budget-enforced-on-character-assignment
 	 */
 	public function testXpBudgetRejectsOverspend(): void {
 		// XP ability base 5; skill costs 8 via a negative effect → -3.
@@ -325,6 +327,8 @@ class SkillRequirementServiceTest extends TestCase {
 	 * Validator XP agrees with engine.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-validator-and-engine-agree-on-the-persisted-value
 	 */
 	public function testValidatorXpAgreesWithEngine(): void {
 		$abilities = [['id' => 'xpid', 'name' => 'XP', 'base' => 20]];

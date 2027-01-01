@@ -39,6 +39,8 @@ A player MUST NOT read plot parts of other characters or the plot itself.
 
 #### Scenario: Anna reads her dream, not her secret
 
+@e2e exclude covered in part by tests/unit/Settings/PlotsFragmentTest.php::testAPlayerReadsOnlyTheirOwnPartWithoutThePrivateText (phpunit): the register declares the rule and OpenRegister enforces it; the declaration is asserted without a browser
+
 - GIVEN the part of "The heir of Aldmoor" for "Mirela the Wanderer" has a private and a player text
 - WHEN Anna, the owner of "Mirela the Wanderer", opens her character page
 - THEN she sees "You dream of a crown you never wore"
@@ -51,6 +53,8 @@ step of draft, ready or approved, set by game masters. A plot's step MUST move
 through the defined transitions (ready, approve, reopen).
 
 #### Scenario: A plot is marked ready
+
+@e2e exclude covered in part by tests/unit/Settings/PlotsFragmentTest.php::testThePlotStepHasItsTransitions (phpunit): the writing step declares the draft to ready transition; marking it on the plot page is a screen
 
 - GIVEN plot "The heir of Aldmoor" is in draft with writer Joris
 - WHEN Joris marks it ready on the plot page

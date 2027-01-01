@@ -29,6 +29,7 @@ distinct from the app configuration, which lives on the admin settings page
 
 #### Scenario: Create a setting
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN a game master opens the Settings index page
 - WHEN they create setting "Summer Realm 2026" with a description and no explicit status
 - THEN the setting MUST be stored with status `active`
@@ -36,6 +37,7 @@ distinct from the app configuration, which lives on the admin settings page
 
 #### Scenario: Vestigial key-value shape is gone
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN the register configuration has been re-imported
 - WHEN the `setting` schema is inspected
 - THEN it MUST be version 2.0.0 with properties name, description, and status
@@ -54,6 +56,7 @@ and visible without migration.
 
 #### Scenario: Scope a character to a setting
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN setting "Summer Realm 2026" exists
 - WHEN a GM edits character "Sir Lancelot" and assigns the setting
 - THEN the character's `setting` property MUST store the setting's UUID
@@ -95,6 +98,7 @@ deleted, the lens MUST fall back to "All settings".
 
 #### Scenario: Active setting persists across sessions
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN the user selected "Summer Realm" as active setting
 - WHEN they log in again later (any device)
 - THEN the switcher MUST show "Summer Realm" as active
@@ -102,6 +106,7 @@ deleted, the lens MUST fall back to "All settings".
 
 #### Scenario: All settings shows everything
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - WHEN the user selects "All settings"
 - THEN index pages and dashboard widgets MUST show entities of every setting and shared entities
 
@@ -113,6 +118,7 @@ deleted, the lens MUST fall back to "All settings".
 
 #### Scenario: Deep link to an out-of-lens character still works
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN "Winter Station" character "Robot B" and active setting "Summer Realm"
 - WHEN the user opens a direct link to Robot B's detail page
 - THEN the detail page MUST render normally
@@ -128,6 +134,7 @@ organisational, not a rule).
 
 #### Scenario: Picker filtered by active setting
 
+@e2e tests/e2e/workflows/character-add-skill.workflow.spec.ts
 - GIVEN skills "Sword Mastery" (Summer Realm), "Laser Calibration" (Winter Station), and "First Aid" (unscoped)
 - AND the active setting is "Summer Realm"
 - WHEN a GM opens the Add-Skill modal for a character
@@ -135,6 +142,7 @@ organisational, not a rule).
 
 #### Scenario: Cross-setting pick is flagged, not blocked
 
+@e2e tests/e2e/workflows/character-add-skill.workflow.spec.ts
 - GIVEN the active setting is "Summer Realm"
 - WHEN the GM enables "show all settings" and selects "Laser Calibration" (Winter Station)
 - THEN the selection MUST display the flag "Winter Station"
@@ -149,6 +157,7 @@ can answer "what belongs to this campaign" in one place.
 
 #### Scenario: Detail lists scoped content
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN setting "Summer Realm 2026" with 3 scoped characters and 2 scoped events
 - WHEN the GM opens the setting's detail page
 - THEN the page MUST show the 3 characters and 2 events as scoped content
@@ -166,6 +175,7 @@ by treating the stranded references as shared.
 
 #### Scenario: Delete blocked while populated
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN setting "Summer Realm 2026" has 3 characters and 1 event scoped to it
 - WHEN the GM attempts to delete it
 - THEN the deletion MUST be blocked
@@ -173,6 +183,7 @@ by treating the stranded references as shared.
 
 #### Scenario: Archive a finished campaign
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN setting "Summer Realm 2025" with scoped data
 - WHEN the GM sets its status to `archived`
 - THEN it MUST disappear from the setting switcher's default options
@@ -180,6 +191,7 @@ by treating the stranded references as shared.
 
 #### Scenario: Empty setting can be deleted
 
+@e2e tests/e2e/workflows/setting-management.workflow.spec.ts
 - GIVEN setting "Test World" with no scoped entities
 - WHEN the GM deletes it and confirms
 - THEN the setting MUST be removed

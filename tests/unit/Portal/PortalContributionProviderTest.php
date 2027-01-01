@@ -97,7 +97,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-provider-is-discoverable-and-inert-without-portaliq
 	 */
 	public function testProviderIsPlainAndDependencyFree(): void {
 		$reflection = new ReflectionClass(PortalContributionProvider::class);
@@ -126,7 +126,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-audiences-advertised-on-both-contract-versions
 	 */
 	public function testAudiencesAdvertisedOnBothContractVersions(): void {
 		$this->assertSame(expected: ['player'], actual: $this->provider->getAudiences());
@@ -139,7 +139,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-player-sees-own-characters-scoped-by-the-domain-ref
 	 */
 	public function testPlayerContributionCollectionShape(): void {
 		$manifest = $this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -175,7 +175,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-character-reads-drop-every-game-master-only-column
 	 */
 	public function testCharacterProjectionExcludesStaffOnlyFields(): void {
 		$manifest = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -204,7 +204,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-public-lists-are-explicitly-unscoped-and-drop-ownership
 	 */
 	public function testPublicCatalogsDropOwnershipArray(): void {
 		$collections = $this->indexById(entries: ((array)$this->provider->getContribution(self::PLAYER_SUBJECT))['collections']);
@@ -224,7 +224,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-create-character-action-is-a-conservative-whitelist
 	 */
 	public function testCreateCharacterActionIsConservative(): void {
 		$manifest = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -268,7 +268,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-lotte-joins-the-campaign
 	 */
 	public function testCreatePlayerProfileIsStampedWithThePortalSubject(): void {
 		$manifest = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -312,7 +312,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-createcharacter-is-the-only-endpoint-action
 	 */
 	public function testNoEndpointActions(): void {
 		$manifest = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -334,7 +334,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-unknown-or-missing-audience-yields-null
 	 */
 	public function testFailsClosedForUnknownAudience(): void {
 		$this->assertNull(actual: $this->provider->getContribution(['audience' => 'client']));
@@ -444,7 +444,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-has-a-mijn-larp-page-in-the-portal
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-sanne-sees-what-she-still-has-to-pay
 	 */
 	public function testSanneSeesHerPaymentStateAndPayByDate(): void {
 		$manifest      = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);
@@ -469,7 +469,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-player-reads-the-rulebook-in-the-portal
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-chapter-held-back-until-the-event
 	 */
 	public function testRulebookPageShowsReadableRulesChapters(): void {
 		$manifest = (array)$this->provider->getContribution(self::PLAYER_SUBJECT);

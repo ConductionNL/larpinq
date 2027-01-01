@@ -181,14 +181,8 @@ test.describe('dashboard', () => {
 		// App content area renders — Vue SPA is mounted
 		await expect(page.locator('.app-content')).toBeVisible()
 		expect(page.url()).toContain('/apps/larpinq')
-	})
-
-	// @e2e openspec/specs/dashboard/spec.md#app-navigation-entry-point
-	test('app navigation entry point', async ({ page }) => {
-		// Navigate directly to larpinq; the NC header's app entry links here
-		await go(page, '/')
-		await expect(page.locator('.app-content')).toBeVisible()
-		expect(page.url()).toContain('/apps/larpinq')
+		// ...and it renders the dashboard view
+		await expect(page.getByRole('heading', { name: 'Dashboard', level: 2 })).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-is-default-view
@@ -816,16 +810,6 @@ test.describe('event-signup-to-forms-leaf', () => {
 				.getByTestId('cn-nav-entry-Events')
 				.getByRole('link', { name: 'Events' }),
 		).toBeVisible()
-	})
-
-	// @e2e event-signup-to-forms-leaf::waiting-list-forms-when-capacity-is-reached
-	test('event detail page is reachable so capacity-derived waitlist classification can render', async ({
-		page,
-	}) => {
-		// Confirmed-vs-waitlist classification is derived from submission order
-		// against event capacity; the UI surface is the same forms-leaf host.
-		await go(page, '/events')
-		await expect(page.locator('.app-content')).toBeVisible()
 	})
 
 	// @e2e event-signup-to-forms-leaf::sign-up-hidden-when-integration-registry-absent

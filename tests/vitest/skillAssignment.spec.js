@@ -386,6 +386,7 @@ describe('AddSkillDialog', () => {
 		).toBe('Strength must be 12, the character has 9')
 	})
 
+	// @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-server-rejection-renders-the-itemised-list
 	it('renders a server rejection as the itemised list, and a bare refusal as its message', async () => {
 		fakeFetch([{ status: 400, body: { errors: UNMET } }])
 		const rejected = dialog({

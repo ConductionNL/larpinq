@@ -143,6 +143,8 @@ class XpAwardBatchServiceTest extends TestCase {
 	 * @spec openspec/specs/event-xp-awards/spec.md#scenario-attendance-decides-the-default-ticks
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-checkin-roster/spec.md#scenario-the-xp-award-roster-reflects-attendance
 	 */
 	public function testAttendanceDecidesTheDefaultTicks(): void {
 		$rows = $this->rosterByName();

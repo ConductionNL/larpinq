@@ -54,6 +54,7 @@ A second form on an event, the feedback form (`event.feedbackForm`), is linked b
 The Event detail page MUST hide the sign-up surface and MUST allow `players[]` to be edited manually (existing behaviour) when the OpenRegister forms leaf or the integration registry is not available, mirroring the DocuDesk PDF graceful-degradation pattern in `openspec/specs/pdf-export/spec.md`.
 
 #### Scenario: Sign-up hidden when integration registry absent
+@e2e exclude covered by tests/vitest/leafWidgetsWiring.spec.js::'is the only widget for that leaf, so leaving it out leaves the rest of the page' and 'keeps players on the event and in its data widget, so the roster is edited by hand without the forms leaf' (vitest, the forms case: the manifest and register wiring; leaving out a leaf that is not registered is the library's CnDetailPage)
 
 - GIVEN the OpenRegister integration registry does not expose a forms leaf
 - WHEN the event detail page is opened

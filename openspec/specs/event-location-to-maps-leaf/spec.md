@@ -38,6 +38,7 @@ The structured location data (address and/or coordinates) MUST be owned by the O
 The system MUST preserve any existing free-text `location` string and MUST offer it as the initial address hint when the user first edits the location through the maps leaf; the original string MUST NOT be discarded until the user confirms a structured location.
 
 #### Scenario: Migrating a legacy free-text location
+@e2e exclude covered by tests/unit/Settings/EventLegacyLocationTest.php::testTheEventKeepsItsFreeTextLocation and tests/unit/Settings/EventLegacyLocationTest.php::testTheEventLinksTheMapsLeaf (phpunit: the legacy string stays a valid value on the event; pre-filling it as the address hint is the OpenRegister maps leaf's own behaviour, checked live)
 
 - GIVEN an event whose `location` is the legacy string "Forest Camp"
 - WHEN the game master opens the maps leaf

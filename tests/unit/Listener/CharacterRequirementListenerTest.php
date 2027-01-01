@@ -183,6 +183,8 @@ class CharacterRequirementListenerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-direct-api-write-bypassing-the-ui-is-rejected
 	 * @return void
+	 *
+	 * @spec openspec/specs/rpg-system/spec.md#scenario-prerequisites-enforced-on-character-assignment
 	 */
 	public function testRejectsCreateWithUnmetPrerequisite(): void {
 		$skills = [
@@ -242,6 +244,8 @@ class CharacterRequirementListenerTest extends TestCase {
 	 * Diff scoped unrelated edit passes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-unrelated-edit-is-not-blocked-by-a-pre-existing-violation
 	 */
 	public function testDiffScopedUnrelatedEditPasses(): void {
 		// Pre-existing unmet state, but the write only changes the name.
@@ -285,6 +289,8 @@ class CharacterRequirementListenerTest extends TestCase {
 	 * Override rejected from non GM.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-non-gm-cannot-write-overrides
 	 */
 	public function testOverrideRejectedFromNonGm(): void {
 		$skills = [['id' => 'adv', 'name' => 'Advanced']];

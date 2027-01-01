@@ -29,6 +29,7 @@ dates; the calendar leaf MUST read them via the integration registry and MUST
 NOT introduce a second persistence path for the date values.
 
 #### Scenario: Editing the event date updates the calendar view
+@e2e exclude covered by tests/unit/Settings/EventCalendarDatesTest.php::testTheEventStoresTheDatesTheCalendarLeafReads and tests/unit/Settings/EventCalendarDatesTest.php::testNoOtherSchemaLinksTheCalendar (phpunit: the event is the one store of the dates; redrawing the leaf on the next render is the OpenRegister leaf's own behaviour, checked live)
 
 - GIVEN event "Summer LARP 2025" rendered with the calendar leaf
 - WHEN the game master changes `endDate` to 2025-06-05 on the object form and saves
@@ -36,6 +37,7 @@ NOT introduce a second persistence path for the date values.
 - AND the calendar leaf MUST reflect the event ending on 2025-06-05 on next render
 
 #### Scenario: Event without dates renders no calendar entry
+@e2e exclude covered by tests/unit/Settings/EventCalendarDatesTest.php::testAnEventWithoutDatesIsStillValid (phpunit: an event without dates stays valid; the leaf drawing no entry for it is the OpenRegister leaf's own behaviour, checked live)
 
 - GIVEN an event with no `startDate` set
 - WHEN the event detail page is opened

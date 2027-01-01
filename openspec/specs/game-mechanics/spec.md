@@ -58,6 +58,8 @@ The system MUST support creating, reading, updating, and deleting abilities. Abi
 
 #### Scenario: Delete an ability referenced by effects
 
+@e2e exclude covered by tests/unit/Service/AbilityStatEngineScenariosTest.php::testEffectsOnADeletedAbilityDoNotBreakTheCalculation (phpunit)
+
 - GIVEN ability "Mana" is targeted by 3 effects
 - AND those effects are assigned to skills on characters
 - WHEN "Mana" is deleted
@@ -457,25 +459,35 @@ than asserting against non-existent entity classes.
 
 #### Scenario: Ability mechanic serialises into derived stats
 
+@e2e exclude covered by tests/unit/Service/GameMechanicsTest.php::testAbilityMechanicSerialisesIntoStats (phpunit)
+
 - **WHEN** a character is calculated against an Ability object carrying `id`, `name` and `base`
 - **THEN** the derived `stats` block contains that ability with its name, base score, equal value and an empty audit trail
 
 #### Scenario: Effect mechanic applies its modifier and records an audit entry
+
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testAnAppliedEffectAddsItsModifierAndRecordsAnAuditEntry and tests/unit/Service/GameMechanicsTest.php::testEffectMechanicAppliesModifierAndAudits (phpunit)
 
 - **WHEN** an Effect object with a positive modification targets an ability via a linked skill
 - **THEN** the modifier is added to the ability and a lean audit entry records the effect id, name and before/after delta
 
 #### Scenario: Skill mechanic routes its linked effects
 
+@e2e exclude covered by tests/unit/Service/GameMechanicsTest.php::testSkillMechanicRoutesItsEffects (phpunit)
+
 - **WHEN** a character carries a Skill object that lists effects
 - **THEN** those effects are applied, and a skill with no resolvable effects contributes nothing
 
 #### Scenario: Item mechanic applies worn effects
 
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testItemEffectsApplyIndependentlyOfTheSkillRoute and tests/unit/Service/GameMechanicsTest.php::testItemMechanicAppliesWornEffects (phpunit)
+
 - **WHEN** a character carries an Item object that lists effects
 - **THEN** those effects are applied independently of the skill route
 
 #### Scenario: Condition mechanic applies a negative modifier
+
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testAConditionsNegativeEffectLowersTheAbilityAndAuditsTheDebuff and tests/unit/Service/GameMechanicsTest.php::testConditionMechanicAppliesNegativeModifier (phpunit)
 
 - **WHEN** a character carries a Condition object whose effect uses a negative modification
 - **THEN** the targeted ability is reduced and the audit records the debuff delta
@@ -490,15 +502,21 @@ invariants.
 
 #### Scenario: Full chain derives a loaded character across all abilities
 
+@e2e exclude covered by tests/integration/EffectChainIntegrationTest.php::testFullChainDerivesLoadedCharacter (phpunit)
+
 - **WHEN** a character carrying skills, items, conditions and events is calculated
 - **THEN** effects compose additively across every entity type, producing the expected value for each affected ability
 
 #### Scenario: Cumulative and non-cumulative effects behave correctly in the chain
 
+@e2e exclude covered by tests/unit/Service/EffectMechanicsScenariosTest.php::testCumulativeEffectsStackAndNonCumulativeEffectsApplyOnce (phpunit)
+
 - **WHEN** a cumulative effect and a non-cumulative effect are each reachable via two entities (skill and item)
 - **THEN** the cumulative effect stacks on every encounter while the non-cumulative effect applies exactly once, and the audit-trail length reflects the actual number of applications
 
 #### Scenario: Characters are computed independently across the roster
+
+@e2e exclude covered by tests/unit/Service/CharacterServiceTest.php::testALoadedAndABareCharacterAreComputedIndependently (phpunit)
 
 - **WHEN** `calculateAllCharacters` resolves a roster containing both a loaded character and a bare character
 - **THEN** the loaded character is fully derived while the bare character retains pure base scores with empty audits (no cross-character bleed)
