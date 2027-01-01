@@ -91,6 +91,7 @@ The system MUST support creating, reading, updating, and deleting characters wit
 - WHEN they leave the name field empty and attempt to save
 - THEN the Zod validation MUST prevent submission
 - AND an error indicator MUST appear on the name field
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::needs a name (vitest): the character schema requires `name`; the form's error indicator on the empty field is drawn by the form dialog
 
 #### Scenario: ownerUid is derived, not entered
 
@@ -122,6 +123,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - WHEN the game master opens the character detail and clicks "Accoderen"
 - THEN the character's approved field MUST change to "approved"
 - AND the list view MUST show "Approved" badge for Merlin
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::waits for approval, and a game master can approve it (vitest): a new character defaults to `no` and `approved` is an allowed value; the button, the badge and the write are not asserted
 
 #### Scenario: Filter characters by approval status
 
@@ -129,6 +131,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - WHEN the user views the character list
 - THEN each character MUST display its approval badge
 - AND the user MUST be able to distinguish approved from unapproved characters
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::shows each character's type and approval (vitest): the Characters list carries the type and approved columns, so approved and unapproved characters can be told apart
 
 #### Scenario: Create NPC character
 
@@ -137,12 +140,14 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND save the character
 - THEN the character MUST be created with type="npc"
 - AND MUST appear in the character list
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::is a player until someone says otherwise, and may be an NPC or other (vitest): `type` accepts `npc` and defaults to `player`; the create and the list appearance are not asserted
 
 #### Scenario: View character type in list
 
 - GIVEN characters of types "player", "npc", and "other" exist
 - WHEN the user views the character list
 - THEN each character MUST display its type classification
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::shows each character's type and approval (vitest): the Characters list carries the type column over the larpinq character schema
 
 ---
 
@@ -162,6 +167,7 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - GIVEN a new character is created
 - WHEN no currency values are specified
 - THEN gold, silver, and copper MUST all default to 0
+- `@e2e exclude` covered by tests/vitest/characterSchemaDefaults.spec.js::starts with no %s, as a whole number (vitest): gold, silver and copper are integers that default to 0
 
 #### Scenario: Update character currency
 
@@ -169,6 +175,7 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - WHEN the game master edits the character and sets gold=5, silver=12, copper=30
 - AND saves the character
 - THEN the character MUST be updated with the new currency values
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::starts with no %s, as a whole number (vitest): the three coins are integer fields the schema accepts; the edit and save are the form's and OpenRegister's
 
 #### Scenario: Negative currency is refused
 
@@ -638,6 +645,7 @@ source name, change, old and new value), and the final value, as computed by
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer"
 - THEN "Strength" shows base 10, final 14
 - AND the modifiers read "+3 from Swordsmanship (skill)" and "+1 from Iron shield (item)"
+- `@e2e exclude` covered by tests/unit/Controller/CharacterStatsControllerTest.php::testStrengthIsFourteenWithBothSources (phpunit): the sheet answers base 10, final 14 and the two modifiers with their sources
 
 #### Scenario: A negative modifier stands out
 
@@ -800,6 +808,7 @@ abilities on the sheet.
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer" of "Aldoria"
 - THEN it lists "Mana" and "HP"
 - AND it does not list "Faith points"
+- `@e2e exclude` covered by tests/unit/Service/CharacterStatSheetTest.php::testAnotherWorldsUntouchedAbilitiesStayOffTheSheet (phpunit): the sheet of an Aldoria character lists Mana and HP and not Faith points
 
 #### Scenario: A modifier keeps another world's ability on the sheet
 
