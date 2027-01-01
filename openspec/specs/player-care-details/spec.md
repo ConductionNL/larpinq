@@ -18,6 +18,7 @@ every read path including search and exports.
 
 #### Scenario: Anna records her allergy
 
+@e2e tests/e2e/care-details.spec.ts
 - GIVEN Anna's account is linked to player "Anna de Vries"
 - WHEN Anna enters "hazelnuts" as allergy and her brother Joost as emergency contact
 - THEN a game master sees them on her player page
@@ -32,12 +33,14 @@ The event page SHALL list the event's care records for game masters.
 
 #### Scenario: First aid checks the list
 
+@e2e tests/e2e/care-details.spec.ts
 - GIVEN Anna's registration for "Winter Court 2026" is accepted
 - WHEN a game master opens the Care list of the event
 - THEN it shows Anna with "hazelnuts" and her emergency contact
 
 #### Scenario: A player reads no care record
 
+@e2e tests/e2e/care-details.spec.ts
 - GIVEN Anna's care record for "Winter Court 2026" exists
 - WHEN player Karel lists the event's care records
 - THEN he gets none of them

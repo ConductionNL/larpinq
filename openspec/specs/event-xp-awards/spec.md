@@ -30,6 +30,7 @@ standard OpenRegister object audit trail.
 
 #### Scenario: Award carries the full provenance
 
+@e2e tests/e2e/workflows/xp-awards-ledger.workflow.spec.ts
 - GIVEN event "Summer LARP 2026" and participating character "Sir Lancelot"
 - WHEN GM "alice" awards 3 XP with reason "Full attendance"
 - THEN an xpAward MUST be stored with event, character, amount 3, reason "Full attendance"
@@ -44,6 +45,7 @@ standard OpenRegister object audit trail.
 
 #### Scenario: Multiple awards per character per event
 
+@e2e tests/e2e/workflows/xp-awards-ledger.workflow.spec.ts
 - GIVEN "Sir Lancelot" already has a 3 XP attendance award for "Summer LARP 2026"
 - WHEN the GM grants an additional 1 XP award with reason "Carried the finale plot"
 - THEN both awards MUST exist as separate records
@@ -63,6 +65,7 @@ arithmetic and audit ordering MUST remain unchanged.
 
 #### Scenario: Awards raise the computed XP
 
+@e2e tests/e2e/workflows/xp-awards-ledger.workflow.spec.ts
 - GIVEN ability "XP" with base 0 and character "Novice" with no XP-affecting effects
 - AND xpAwards of 3 ("Summer LARP") and 2 ("Autumn LARP") for "Novice"
 - WHEN stats are calculated
@@ -217,6 +220,7 @@ ledger immediately.
 
 #### Scenario: Deleting an award lowers XP
 
+@e2e tests/e2e/workflows/xp-awards-ledger.workflow.spec.ts
 - GIVEN character "Morgana" with computed XP 2 from a single award
 - WHEN the GM deletes that award
 - THEN Morgana's stats MUST be recalculated

@@ -16,12 +16,14 @@ The roadmap SHALL list the larpinq repository's issues labelled `enhancement` or
 
 #### Scenario: An organiser sees what is coming
 
+@e2e tests/e2e/spec-coverage/admin-roadmap-page.spec.ts
 - GIVEN open feature requests "Kaart van de wereld met pinnen" with 31 votes and "Spreukenlijsten los van vaardigheden" with 18
 - WHEN organiser Anna opens Features and roadmap
 - THEN the map request is listed above the spell lists request
 
 #### Scenario: The proxy has no token
 
+@e2e tests/e2e/spec-coverage/admin-roadmap-page.spec.ts
 - GIVEN OpenRegister's GitHub issue proxy has no token configured
 - WHEN Anna opens the roadmap
 - THEN the page says the roadmap is not configured yet
@@ -43,6 +45,7 @@ The roadmap SHALL group the cards in three columns, as LrRoadmap draws them: Gep
 
 #### Scenario: A finished feature moves to available
 
+@e2e tests/e2e/spec-coverage/admin-roadmap-page.spec.ts
 - GIVEN the issue "Kaart van de wereld met pinnen" is closed as completed
 - WHEN Anna opens the roadmap
 - THEN the card shows under Beschikbaar
