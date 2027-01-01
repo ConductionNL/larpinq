@@ -131,6 +131,8 @@ A game master MUST be able to override requirement enforcement per assignment vi
 
 #### Scenario: Override without a reason is rejected
 
+@e2e exclude covered by tests/unit/Listener/CharacterRequirementListenerTest.php::testEmptyReasonOverrideRejected (phpunit): a GM's write with an override entry whose reason is empty is rejected with the `override_reason_required` error on `requirementOverrides`
+
 - GIVEN a GM assigns a skill with an override entry whose reason is empty
 - WHEN the write is validated
 - THEN it MUST be rejected with an error stating that an override reason is required
