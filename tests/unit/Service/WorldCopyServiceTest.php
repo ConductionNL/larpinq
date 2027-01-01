@@ -588,4 +588,29 @@ class WorldCopyServiceTest extends TestCase {
 		unset($schema['authorization'], $schema['configuration']);
 		return $schema;
 	}//end forOpis()
-}//end class
+
+	/**
+	 * A world that does not exist is refused by the preview and by the copy, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownWorldIsRefusedAndNothingIsWritten(): void {
+		$unknown = '99999999-9999-4999-8999-999999999999';
+
+		foreach (['preview', 'copy'] as $operation) {
+			try {
+				if ($operation === 'preview') {
+					$this->service()->preview(worldId: $unknown);
+				} else {
+					$this->service()->copy(worldId: $unknown, name: 'Ghost');
+				}
+
+				$this->fail(message: "the {$operation} of an unknown world must be refused");
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->assertSame(expected: 'World not found', actual: $e->getMessage());
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testAnUnknownWorldIsRefusedAndNothingIsWritten()
+}
