@@ -128,6 +128,47 @@ describe('SkillTree nodes', () => {
 	})
 })
 
+describe('SkillTree empty state', () => {
+	/**
+	 * @spec openspec/specs/skill-tree-visualization/spec.md#scenario-no-skills-yields-an-empty-state
+	 */
+	it('has no nodes to draw once loading ends with no skill objects, and does not throw', async () => {
+		const vm = view({ skills: SKILLS })
+
+		expect(() => vm.applySkillTreeData([[], [], [], [], []])).not.toThrow()
+		expect(vm.skills).toEqual([])
+		expect(vm.nodes).toEqual([])
+
+		// The template shows the empty state on exactly this condition.
+		vm.loading = false
+		expect(!vm.loading && vm.nodes.length === 0).toBe(true)
+	})
+
+	it('treats collections the store could not return as an empty tree', () => {
+		const vm = view({ skills: SKILLS })
+
+		vm.applySkillTreeData([undefined, null, undefined, undefined, undefined])
+
+		expect(vm.skills).toEqual([])
+		expect(vm.characters).toEqual([])
+		expect(vm.nodes).toEqual([])
+	})
+
+	it('drops the loading flag when loading fails, so the empty state can show', async () => {
+		const vm = view()
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		vm.applySkillTreeData = () => {
+			throw new Error('store down')
+		}
+
+		await expect(vm.load()).resolves.toBeUndefined()
+
+		expect(vm.loading).toBe(false)
+		expect(vm.nodes).toEqual([])
+		expect(warn).toHaveBeenCalled()
+	})
+})
+
 describe('SkillTree requirement report', () => {
 	it('clears the report and fetches nothing without a character', async () => {
 		globalThis.fetch = vi.fn()
