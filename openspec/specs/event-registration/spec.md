@@ -108,6 +108,8 @@ choosing.
 
 #### Scenario: Anna picks a player ticket
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testAnnaPicksAPlayerTicketAndItsListedPriceIsRecorded (phpunit)
+
 - GIVEN "Winter Court 2026" offers "Player" at EUR 110 and "Crew" at EUR 45
 - WHEN Anna chooses "Player" on her registration
 - THEN her registration records ticket type "Player" with a line of EUR 110
@@ -118,6 +120,8 @@ A ticket type with a sale window SHALL be offered only inside that window, and
 a choice of it outside the window MUST be refused.
 
 #### Scenario: Too late for the early bird
+
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testTooLateForTheEarlyBird (phpunit)
 
 - GIVEN "Player early bird" is on sale until 2026-11-01
 - WHEN Pieter opens his registration on 2026-11-02
@@ -132,6 +136,8 @@ its last use.
 
 #### Scenario: A crew friend uses the code
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testACrewFriendUsesTheCode (phpunit)
+
 - GIVEN code "LANTERN" unlocks "Crew friends" at EUR 30 and has 5 uses left
 - WHEN Sanne enters "LANTERN" on her registration
 - THEN "Crew friends" is offered and she can choose it
@@ -143,6 +149,8 @@ ticket type and options; a price sent by a client SHALL be ignored.
 
 #### Scenario: A client tries its own price
 
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testAClientsOwnPriceIsIgnored (phpunit)
+
 - GIVEN Anna chooses "Player"
 - WHEN a client sends her registration with a line of EUR 1 through the API
 - THEN the stored line is EUR 110
@@ -153,6 +161,8 @@ A ticket type with a place limit SHALL waitlist registrations beyond it, and an
 option with a place limit MUST be refused once it is full.
 
 #### Scenario: Crew is full
+
+@e2e exclude covered by tests/unit/Service/TicketChoiceServiceTest.php::testCrewIsFull (phpunit)
 
 - GIVEN all 20 "Crew" places are taken
 - WHEN Joris chooses "Crew"
