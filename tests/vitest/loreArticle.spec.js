@@ -22,6 +22,8 @@ describe('the manifest (REQ-WLP-001)', () => {
 		expect(article.component).toBeUndefined()
 		expect(article.config.schema).toBe('larping_lore_page')
 		expect(article.config.scopeField).toBe('setting')
+		expect(article.config.parentField).toBe('parent')
+		expect(article.config.orderField).toBe('order')
 	})
 
 	it('lists the lore of a world on the world page', () => {

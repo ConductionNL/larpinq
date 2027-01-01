@@ -52,7 +52,7 @@
 			"route": "/lore/:id",
 			"type": "wiki",
 			"title": "Lore page",
-			"_note": "A wiki page over the lore pages: the article and its sidebar tree are read from register larpinq, schema larping_lore_page, through OpenRegister, whose lorePage read rule decides what a player gets. scopeField keeps the tree to the open page's world (setting).",
+			"_note": "A wiki page over the lore pages: the article and its sidebar tree are read from register larpinq, schema larping_lore_page, through OpenRegister, whose lorePage read rule decides what a player gets. scopeField keeps the tree to the open page's world (setting); parentField and orderField nest and order it as the old view did.",
 			"config": {
 				"register": "larpinq",
 				"schema": "larping_lore_page",
@@ -60,6 +60,8 @@
 				"contentField": "body",
 				"titleField": "title",
 				"scopeField": "setting",
+				"parentField": "parent",
+				"orderField": "order",
 				"documentationUrl": "https://larpinq.conduction.nl"
 			}
 		}
