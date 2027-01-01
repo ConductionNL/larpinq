@@ -144,12 +144,16 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 
 #### Scenario: A player leaves on Saturday night
 
+- `@e2e exclude` covered in part by tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutStampsTheServerAndKeepsTheCheckIn (phpunit): the server stamps the check-out time and `checkedOutBy` and keeps the check-in; the wording of the row is a screen string
+
 - GIVEN Isolde Raaf is checked in for the Wintertocht
 - WHEN game master Anna checks her out at 22:10 on Saturday
 - THEN Isolde's row reads "uitgecheckt za 22:10"
 - AND `checkedOutBy` is Anna's user id
 
 #### Scenario: Checking out someone who never arrived
+
+- `@e2e exclude` covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutFromRegisteredIsRefused (phpunit): the request is refused as an invalid status change and nothing is stored
 
 - GIVEN Grimm has status `registered`
 - WHEN a game master tries to check him out
@@ -201,6 +205,8 @@ name and character.
 
 #### Scenario: Anna arrives at the gate
 
+- `@e2e exclude` covered in part by tests/unit/Service/CheckinByCodeTest.php::testAnnaIsCheckedInWithHerNameAndCharacter (phpunit): the code checks her character in and answers with her name and character; drawing the answer in the panel is a screen
+
 - GIVEN Anna's registration is accepted with a check-in code
 - WHEN a game master enters her code in the scan mode of the Check-in tab
 - THEN "Mirela the Wanderer" is checked in on the roster
@@ -213,6 +219,8 @@ with the time and the steward; a code of another event, an unknown code, or a
 registration that is not accepted MUST check nobody in.
 
 #### Scenario: The same code twice
+
+- `@e2e exclude` covered by tests/unit/Service/CheckinByCodeTest.php::testASecondUseSaysWhenAndByWhom (phpunit): a second scan records nothing and answers when and by whom
 
 - GIVEN Anna was checked in at 18:02 by steward Joris
 - WHEN her code is scanned again
