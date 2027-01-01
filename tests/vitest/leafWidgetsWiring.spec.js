@@ -23,6 +23,7 @@
  * @spec openspec/specs/event-location-to-maps-leaf/spec.md#requirement-structured-location-must-be-owned-by-the-maps-leaf-not-duplicated
  * @spec openspec/specs/event-signup-to-forms-leaf/spec.md#requirement-event-detail-page-must-host-the-or-forms-leaf-for-sign-up
  * @spec openspec/specs/event-signup-to-forms-leaf/spec.md#requirement-form-definition-and-submissions-must-be-owned-by-the-forms-leaf
+ * @spec openspec/specs/event-signup-to-forms-leaf/spec.md#requirement-forms-leaf-must-degrade-gracefully-when-unavailable
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -143,6 +144,13 @@ describe('the event page without its leaves', () => {
 		expect(data.content?.include).toBeUndefined()
 		expect(data.content?.exclude ?? []).not.toContain('location')
 		expect(placed('EventDetail', 'event-data')).toBe(true)
+	})
+
+	it('keeps players on the event and in its data widget, so the roster is edited by hand without the forms leaf', () => {
+		expect(propertiesOf('event')).toContain('players')
+		const data = widget('EventDetail', 'event-data')
+		expect(data.content?.include).toBeUndefined()
+		expect(data.content?.exclude ?? []).not.toContain('players')
 	})
 
 	it('adds no coordinate model of its own beside the maps leaf', () => {
