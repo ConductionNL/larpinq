@@ -270,4 +270,23 @@ class CharacterXpHistoryTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $this->history()->refunds(character: ['name' => 'Nameless']));
 	}//end testACharacterWithoutAnIdHasNoHistory()
+
+	/**
+	 * Stored entries that carry no id (a number, a null, an object without one) are skipped, the real ones still refund.
+	 *
+	 * @return void
+	 */
+	public function testEntriesWithoutAnIdAreIgnored(): void {
+		$this->fetcher->method('getObjectLogs')->willReturn([
+			[
+				'changed' => ['skills' => ['old' => [42, null, ['name' => 'no id'], 'sk-sword'], 'new' => []]],
+				'created' => '2026-03-01T09:00:00+00:00',
+				'user' => 'player',
+			],
+		]);
+
+		$lines = $this->history()->refunds(character: ['id' => 'char-1', 'skills' => []]);
+
+		$this->assertSame(expected: ['sk-sword'], actual: array_column($lines, 'skillId'));
+	}//end testEntriesWithoutAnIdAreIgnored()
 }//end class
