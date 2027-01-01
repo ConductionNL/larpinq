@@ -14,11 +14,17 @@ The system SHALL return a stored per-user preference value for a given key (scop
 @e2e exclude pure-backend HTTP API — PreferencesController.getPreference() is an IConfig-backed key/value endpoint consumed by shared nextcloud-vue widgets (CnSupportDialog "seen" flag); 401-auth-rejection and server-side sanitizeKey() behaviors have no browser-navigable UI surface and are covered by Newman/PHPUnit
 
 #### Scenario: Unauthenticated read rejected
+
+@e2e exclude covered by tests/unit/Controller/PreferencesControllerTest.php::testWithoutASessionTheReadIsRefusedAndNothingIsConsulted (phpunit)
+
 - **GIVEN** no logged-in user
 - **WHEN** get-preference is called
 - **THEN** the response MUST be 401 Unauthorized
 
 #### Scenario: Key is sanitized
+
+@e2e exclude covered by tests/unit/Controller/PreferencesControllerTest.php::testAnUnsafeKeyIsReducedToItsSafeCharactersInThePrefNamespace (phpunit)
+
 - **GIVEN** a key containing unsafe characters
 - **WHEN** the value is read
 - **THEN** only the sanitized key within the `pref_` namespace MUST be consulted
@@ -30,6 +36,9 @@ The system SHALL persist a per-user preference value for a given key scoped to t
 @e2e exclude pure-backend HTTP API — PreferencesController.setPreference() persists/clears IConfig user values via a state-mutating PUT; empty-value-clears (deleteUserValue) and sanitization persistence behaviors have no browser-navigable UI surface and are covered by Newman/PHPUnit
 
 #### Scenario: Empty value clears the preference
+
+@e2e exclude covered by tests/unit/Controller/PreferencesControllerTest.php::testAnEmptyValueDeletesThePreferenceAndReturnsNull (phpunit)
+
 - **GIVEN** an existing stored preference
 - **WHEN** set-preference is called with an empty value
 - **THEN** the preference MUST be deleted and null returned

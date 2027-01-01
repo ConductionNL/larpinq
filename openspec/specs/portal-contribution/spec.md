@@ -34,6 +34,8 @@ the visitor's portal subject, and a collection that shows only that profile.
 
 #### Scenario: Lotte joins the campaign
 
+@e2e exclude covered in part by tests/unit/Portal/PortalContributionProviderTest.php::testCreatePlayerProfileIsStampedWithThePortalSubject (phpunit): the portal action creates a player stamped with the portal subject; the "My profile" page is a screen
+
 - GIVEN Lotte has signed up and logged in to the portal, with no player profile yet
 - WHEN Lotte creates her player profile "Lotte Bakker" through the portal
 - THEN a player "Lotte Bakker" exists in larpinq with her portal subject
@@ -47,6 +49,8 @@ player's characters and the create-character action scope to it.
 
 #### Scenario: Lotte creates her first character
 
+@e2e exclude covered in part by tests/unit/Controller/PortalCharacterControllerTest.php::testCreatesTheCharacterWithOcNameAndOwnerRefFromTheClaim and tests/unit/Listener/PortalProfileListenerTest.php::testAPortalCharacterIsPlayedByItsOwner (phpunit): the character is created for the claim's player; her portal list is a screen
+
 - GIVEN Lotte's profile is linked to her portal account
 - WHEN Lotte creates character "Wren" through the portal
 - THEN "Wren" belongs to "Lotte Bakker"
@@ -59,6 +63,8 @@ SHALL be refused with a message.
 
 #### Scenario: A double click
 
+@e2e exclude covered by tests/unit/Listener/PortalProfileListenerTest.php::testASecondProfileForTheSameAccountIsRefused (phpunit): the second create is refused and stores nothing
+
 - GIVEN Lotte already has a profile
 - WHEN a second create arrives from her portal account
 - THEN it is refused and no second player exists
@@ -69,6 +75,8 @@ Game masters SHALL see a list of self-registered players not yet reviewed and
 MUST be able to mark each as reviewed.
 
 #### Scenario: A game master welcomes Lotte
+
+@e2e exclude covered in part by tests/unit/Listener/PlayerReviewListenerTest.php::testMarkingReviewedStampsWhoAndWhen (phpunit): marking reviewed stamps who and when; the New players list is a screen
 
 - GIVEN "Lotte Bakker" registered herself
 - WHEN a game master opens New players and marks her reviewed
