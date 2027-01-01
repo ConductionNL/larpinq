@@ -23,13 +23,13 @@ collision. Larpinq MUST NOT persist attendance in an app-local database table.
 - **THEN** the register MUST expose a `larping_attendance` schema whose properties are `event`, `character`, `status`, `checkedInAt`, `checkedInBy`, each with a non-empty `title`
 - **AND** `status` MUST be constrained to `registered`, `checked-in`, `no-show`
 - **AND** no existing schema MUST be removed, renamed, or have a property dropped by the merge
-- `@e2e exclude` schema-shape change verified by JSON deep-merge simulation; no larpinq UI e2e surface exercises the raw register import
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentAddsAttendanceSchema (phpunit): the fragment merged over the real register adds `larping_attendance` and drops nothing
 
 #### Scenario: the fragment introduces no live objects
 
 - **WHEN** `lib/Settings/register.d/event-checkin-roster.json` is imported by OpenRegister
 - **THEN** it MUST contribute only the `larping_attendance` schema definition (and its RBAC config) and MUST NOT create any attendance object
-- `@e2e exclude` static-data guarantee asserted by JSON inspection; register fragment objects would go live, so none are declared
+- `@e2e exclude` covered by tests/unit/Service/RegisterFragmentMergeTest.php::testEventCheckinRosterFragmentDeclaresNoLiveObjects (phpunit): the fragment holds the schema and its register link and no objects
 
 ### Requirement: Check-in MUST be a GM-only, server-stamped act
 
@@ -144,16 +144,12 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 
 #### Scenario: A player leaves on Saturday night
 
-@e2e exclude covered by tests/vitest/eventRoster.spec.js: reads "Checked out" with the weekday and time in the locale (vitest) and tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutStampsTheServerAndKeepsTheCheckIn (phpunit)
-
 - GIVEN Isolde Raaf is checked in for the Wintertocht
 - WHEN game master Anna checks her out at 22:10 on Saturday
 - THEN Isolde's row reads "uitgecheckt za 22:10"
 - AND `checkedOutBy` is Anna's user id
 
 #### Scenario: Checking out someone who never arrived
-
-@e2e exclude covered by tests/unit/Controller/EventsControllerAttendanceTest.php::testCheckOutFromRegisteredIsRefused (phpunit)
 
 - GIVEN Grimm has status `registered`
 - WHEN a game master tries to check him out
@@ -164,8 +160,6 @@ The attendance status SHALL include `checked-out`. A game master SHALL be able t
 The roster SHALL show a count of who is on site now, where on site means checked in and not checked out again, as LrEventCheckIn draws it. A participant who checks in again after checking out SHALL count as on site.
 
 #### Scenario: The count follows check-outs
-
-@e2e exclude covered by tests/vitest/eventRoster.spec.js: counts 38 of 40 checked in when 2 checked out (vitest)
 
 - GIVEN 40 participants checked in and 2 of them checked out
 - WHEN a game master opens the check-in tab
@@ -211,6 +205,7 @@ name and character.
 - WHEN a game master enters her code in the scan mode of the Check-in tab
 - THEN "Mirela the Wanderer" is checked in on the roster
 - AND the panel shows "Anna de Vries, Mirela the Wanderer"
+- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testAnnaIsCheckedInWithHerNameAndCharacter` (phpunit): a typed code in lower case with spaces checks Mirela in once by the acting game master and answers with "Anna de Vries" and "Mirela the Wanderer"; the Check-in tab panel that shows the answer is not asserted, because it needs a browser
 
 ### Requirement: A code is checked in once and only for its event (REQ-EQC-004)
 
@@ -223,3 +218,4 @@ registration that is not accepted MUST check nobody in.
 - GIVEN Anna was checked in at 18:02 by steward Joris
 - WHEN her code is scanned again
 - THEN the panel says she was already checked in at 18:02 by Joris
+- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testASecondUseSaysWhenAndByWhom` (phpunit): a second use writes nothing and answers `already` with the first check-in time and the steward's display name; the panel wording is not asserted, because it needs a browser

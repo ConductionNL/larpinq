@@ -181,6 +181,7 @@ class CharacterRequirementListenerTest extends TestCase {
 	/**
 	 * Rejects create with unmet prerequisite.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-direct-api-write-bypassing-the-ui-is-rejected
 	 * @return void
 	 */
 	public function testRejectsCreateWithUnmetPrerequisite(): void {
@@ -303,6 +304,7 @@ class CharacterRequirementListenerTest extends TestCase {
 	/**
 	 * Empty reason override rejected.
 	 *
+	 * @spec openspec/specs/skill-requirement-enforcement/spec.md#scenario-override-without-a-reason-is-rejected
 	 * @return void
 	 */
 	public function testEmptyReasonOverrideRejected(): void {

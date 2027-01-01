@@ -74,6 +74,7 @@ class RegistrationChangeServiceTest extends TestCase {
 	 * first waitlisted registration gets the place.
 	 *
 	 * @spec openspec/specs/event-registration/spec.md#scenario-anna-cancels-in-time
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-place-frees-up
 	 *
 	 * @return void
 	 */

@@ -66,6 +66,7 @@ async function openRoadmapWith(page: Page, body: object): Promise<void> {
 
 test.describe('admin-roadmap-page', () => {
 	// @e2e admin-roadmap-page::an-organiser-sees-what-is-coming
+	// @spec openspec/specs/admin-roadmap-page/spec.md#requirement-req-arm-001-the-roadmap-lists-the-open-feature-requests-by-votes
 	test('the most requested feature is listed above the less requested one', async ({
 		page,
 	}) => {
@@ -88,6 +89,7 @@ test.describe('admin-roadmap-page', () => {
 	})
 
 	// @e2e admin-roadmap-page::the-proxy-has-no-token
+	// @spec openspec/specs/admin-roadmap-page/spec.md#requirement-req-arm-001-the-roadmap-lists-the-open-feature-requests-by-votes
 	test('the page says the roadmap is not configured when the proxy has no token', async ({
 		page,
 	}) => {
@@ -100,6 +102,7 @@ test.describe('admin-roadmap-page', () => {
 	})
 
 	// @e2e admin-roadmap-page::a-finished-feature-moves-to-available
+	// @spec openspec/specs/admin-roadmap-page/spec.md#requirement-req-arm-003-the-roadmap-shows-planned-in-progress-and-available
 	test('a feature closed as completed shows under Available and in its count', async ({
 		page,
 	}) => {

@@ -30,9 +30,9 @@ Larpinq MUST register a dedicated section in the Nextcloud admin settings panel 
 
 - GIVEN an administrator is logged in to Nextcloud
 - WHEN they navigate to Admin Settings
-- THEN a "Larping App" section MUST appear in the left sidebar
+- THEN a "Larpinq" section MUST appear in the left sidebar
 - AND it MUST use the `app-dark.svg` icon
-- AND clicking it MUST render the Settings.vue component
+- AND clicking it MUST render the admin settings page (template `settings/admin`)
 
 #### Scenario: Non-admin user cannot access admin settings
 
@@ -184,6 +184,8 @@ stored as "" and the settings page reads it as "internal" (SET-033).
 - THEN the Character configuration MUST remain as "openregister" with the saved register and schema IDs
 
 #### Scenario: SettingsService CONFIG_KEYS alignment
+
+@e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testGetSettingsReturnsAllConfigKeys and testGetSettingsReturnsEmptyStringsAsDefaults (phpunit)
 
 - GIVEN `SettingsService` defines CONFIG_KEYS as `register` plus, for every object type, `{type}_schema`, `{type}_register` and `{type}_source`
 - WHEN `getSettings()` is called

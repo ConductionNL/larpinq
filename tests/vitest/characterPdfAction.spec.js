@@ -81,11 +81,15 @@ describe('the Download as PDF action', () => {
 		expect(globalThis.fetch.mock.calls[0][0]).toBe(`/index.php${action.visibleWhen.endpoint}`)
 	})
 
+	// @spec openspec/specs/pdf-export/spec.md#scenario-docudesk-installed----ui
+	// @spec openspec/specs/pdf-export/spec.md#scenario-frontend-docudesk-detection
 	it('is shown when the document app answers available', async () => {
 		answerWith({ json: { available: true, templates: [{ id: 't-1', name: 'Standard' }] } })
 		expect(shows(action.visibleWhen, await fetchCharacterPdfTemplates())).toBe(true)
 	})
 
+	// @spec openspec/specs/pdf-export/spec.md#scenario-docudesk-not-installed----ui
+	// @spec openspec/specs/pdf-export/spec.md#scenario-frontend-docudesk-detection
 	it('is hidden when the document app is not installed or not enabled', async () => {
 		answerWith({ json: { available: false, templates: [] } })
 		expect(shows(action.visibleWhen, await fetchCharacterPdfTemplates())).toBe(false)

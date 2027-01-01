@@ -519,7 +519,9 @@ test.describe('rpg-system stat engine on the character page', () => {
 		await expectStat(sheet, starting, 100, 100)
 	})
 
-	// @e2e rpg-system::delete-an-ability-referenced-by-effects
+	// Checks that the sheet keeps working; the zero-value entry for the
+	// orphaned ability is asserted in the unit tests the scenario's
+	// exclusion names, so the scenario is not cited here.
 	test('deleting an ability an effect targets leaves the sheet working', async ({
 		page,
 	}) => {

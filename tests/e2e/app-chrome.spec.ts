@@ -99,7 +99,9 @@ test.describe('app chrome (ADR-114)', () => {
 		}
 	})
 
-	// @e2e reports::a-game-master-opens-the-reports-list
+	// Checks the three cards only; their grouping under Characters and The
+	// world is asserted in tests/vitest/reportsLandingPage.spec.js, so the
+	// scenario stays excluded there and is not cited here.
 	test('Reports lists the three reports', async ({ page }) => {
 		const nav = page.locator('[data-testid="cn-nav"]')
 		// Reports sits in the Advanced foldout, so open it first.

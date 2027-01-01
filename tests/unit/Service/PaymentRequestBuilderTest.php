@@ -147,6 +147,13 @@ class PaymentRequestBuilderTest extends TestCase {
 		self::assertSame(['name' => 'Guest'], $this->builder()->debtor(registration: ['player' => 'p-9']));
 	}
 
+	/**
+	 * The payload carries the amount, the debtor, the reference and the registration's invoice request.
+	 *
+	 * @spec openspec/specs/event-registration/spec.md#scenario-a-club-pays-for-its-member
+	 *
+	 * @return void
+	 */
 	public function testThePayloadDescribesTheRequest(): void {
 		$this->fetcher->method('getObject')->willReturn(['name' => 'Anna de Vries']);
 		$this->userWithEmail(uid: 'anna', email: 'anna@example.org');

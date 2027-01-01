@@ -148,6 +148,7 @@ test.describe('features-roadmap page', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#dashboard-is-minimal-but-functional
+	// @spec openspec/specs/admin-roadmap-page/spec.md#requirement-req-arm-002-a-user-votes-or-asks-for-a-feature-on-the-forge
 	test('features & roadmap page exposes roadmap + suggest-feature actions', async ({
 		page,
 	}) => {

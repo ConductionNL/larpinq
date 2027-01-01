@@ -117,6 +117,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * The owner gets the PDF, and the render context has no GM-private notes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-owner-downloads-their-own-character-sheet
 	 */
 	public function testTheOwnerDownloadsTheirSheetWithoutTheGmPrivateNotes(): void {
 		$result = $this->downloadAs(uid: 'alice');
@@ -133,6 +135,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * A player who does not own the character gets 403.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-owner-player-is-denied-without-id-disclosure
 	 */
 	public function testAnotherPlayerIsDeniedForAnExistingCharacter(): void {
 		$result = $this->downloadAs(uid: 'bob');
@@ -147,6 +151,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * A non-owner cannot tell an existing character from a missing one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-non-owner-player-is-denied-without-id-disclosure
 	 */
 	public function testAnotherPlayerGetsTheSameAnswerForAMissingCharacter(): void {
 		$existing = $this->downloadAs(uid: 'bob');
@@ -160,6 +166,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * A game master who is not an admin gets the sheet with the GM-private notes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-gm-group-member-downloads-any-character-sheet
 	 */
 	public function testAGameMasterGetsTheSheetWithTheGmPrivateNotes(): void {
 		$result = $this->downloadAs(uid: 'carol', gm: true);
@@ -197,6 +205,8 @@ class CharacterSheetAccessTest extends TestCase {
 	 * An empty or absent owner matches no caller.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-export/spec.md#scenario-character-without-owneruid-grants-no-player-access
 	 */
 	public function testACharacterWithoutAnOwnerGrantsNoPlayerAccess(): void {
 		foreach ([['ownerUid' => ''], [], ['ownerUid' => null]] as $owner) {
