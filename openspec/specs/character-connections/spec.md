@@ -37,6 +37,7 @@ game masters and by the owners of its member characters.
 - WHEN player Karel, who owns no member, searches the Factions page for "Ash"
 - THEN no result is returned
 - AND the character page of "Mirela the Wanderer" shows Karel no faction
+- `@e2e exclude` covered in part by tests/unit/Settings/FactionsFragmentTest.php::testSecretFactionsStaySecretAndPlayersRunOnlyGroups (phpunit): the faction schema's read rules show a secret faction only to game masters and its leader; the search a player types is not asserted
 
 ### Requirement: Players run their own groups (REQ-CFR-003)
 
@@ -59,6 +60,7 @@ the leader's invitation or approval.
 - GIVEN player Karel owns "Old Captain Harrow"
 - WHEN Karel creates an active membership of "Old Captain Harrow" in "The Lantern Bearers" through the API
 - THEN the write is refused
+- `@e2e exclude` covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAPlayerCannotJoinWithoutAsking and ::testAPlayerMayAskToJoin (phpunit): an active membership made by the owner is refused with `membership_needs_invitation`, and a requested one is allowed
 
 ### Requirement: Membership changes leave a record (REQ-CFR-004)
 
@@ -72,6 +74,7 @@ game master MUST be able to see a character's past memberships.
 - WHEN her owner chooses to leave the group
 - THEN her membership shows status left
 - AND a game master still sees it in her membership history
+- `@e2e exclude` covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAMemberLeavesByStatusNotByDeletion (phpunit): the owner may move an active membership to left and the leader may not do it for her
 
 ### Requirement: Characters have relationships (REQ-CFR-005)
 
@@ -92,3 +95,4 @@ masters only.
 - GIVEN a game master records "Tomas" and "Lady Venn" as family, known to game masters
 - WHEN the owner of "Tomas" opens his character page
 - THEN the relationship is not shown
+- `@e2e exclude` covered in part by tests/unit/Settings/FactionsFragmentTest.php::testRelationshipsAreReadByTheOwnersOfBothCharactersOnly (phpunit): a relationship's `knownTo` is `gamemasters` unless set to `owners`, and the schema's read rules follow it; what Karel sees in a list is OpenRegister's filtering
