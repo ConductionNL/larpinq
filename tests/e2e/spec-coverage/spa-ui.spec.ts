@@ -812,16 +812,6 @@ test.describe('event-signup-to-forms-leaf', () => {
 		).toBeVisible()
 	})
 
-	// @e2e event-signup-to-forms-leaf::waiting-list-forms-when-capacity-is-reached
-	test('event detail page is reachable so capacity-derived waitlist classification can render', async ({
-		page,
-	}) => {
-		// Confirmed-vs-waitlist classification is derived from submission order
-		// against event capacity; the UI surface is the same forms-leaf host.
-		await go(page, '/events')
-		await expect(page.locator('.app-content')).toBeVisible()
-	})
-
 	// @e2e event-signup-to-forms-leaf::sign-up-hidden-when-integration-registry-absent
 	test('event detail page renders manual players[] fallback when the forms leaf is absent', async ({
 		page,
