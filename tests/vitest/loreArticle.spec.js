@@ -113,7 +113,10 @@ describe('the manifest (REQ-WLP-001)', () => {
 		expect(lore.config.rowRoute).toBe('LoreArticle')
 		const article = fragment.pages.find((page) => page.id === 'LoreArticle')
 		expect(article.route).toBe('/lore/:id')
-		expect(article.component).toBe('LoreArticle')
+		expect(article.type).toBe('wiki')
+		expect(article.component).toBeUndefined()
+		expect(article.config.schema).toBe('larping_lore_page')
+		expect(article.config.scopeField).toBe('setting')
 	})
 
 	it('lists the lore of a world on the world page', () => {
