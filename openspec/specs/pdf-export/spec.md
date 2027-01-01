@@ -115,11 +115,15 @@ The system MUST gracefully handle the absence of the DocuDesk app.
 
 #### Scenario: DocuDesk installed -- UI
 
+@e2e tests/e2e/spec-coverage/pdf-export-actions.spec.ts (with DocuDesk available the character page offers Download as PDF)
+
 - GIVEN DocuDesk is installed and enabled
 - WHEN the user views a character detail page
 - THEN the "Als pdf downloaden" action button MUST be visible in the actions menu
 
 #### Scenario: Frontend DocuDesk detection
+
+@e2e tests/e2e/spec-coverage/pdf-export-actions.spec.ts (the PDF action follows the answer of the template probe)
 
 - GIVEN the character detail component mounts
 - WHEN it probes the DocuDesk template API
@@ -459,6 +463,8 @@ GM-group members only, as presentation over the server check.
 - AND no PDF MUST be generated
 
 #### Scenario: Non-GM does not see the action
+
+@e2e tests/e2e/spec-coverage/pdf-export-actions.spec.ts (a player who is not a game master is not offered Download run sheet)
 
 - GIVEN user "bob" is not in the GM group
 - WHEN bob opens the event detail page
