@@ -114,10 +114,6 @@ const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
 )
-const LoreArticle = lazyComponent(
-	() => import('./views/LoreArticle.vue'),
-	'LoreArticle',
-)
 const PlayerAttendanceHistory = lazyComponent(
 	() => import('./views/PlayerAttendanceHistory.vue'),
 	'PlayerAttendanceHistory',
@@ -289,7 +285,6 @@ export default {
 	Rulebook: { kind: 'page', component: Rulebook },
 	// Lore read page (worlds-lore-pages): CnWikiPage plus the fetch it leaves
 	// to its host. @spec openspec/specs/world-lore/spec.md
-	LoreArticle: { kind: 'page', component: LoreArticle },
 	// The Staff page and the page a staff invite link opens
 	// (admin-staff-roles-and-invites): members come from Nextcloud groups, not
 	// register objects, so no typed page can list them.
