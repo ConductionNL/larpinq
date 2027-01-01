@@ -56,8 +56,6 @@ the leader's invitation or approval.
 
 #### Scenario: A player cannot join without asking
 
-@e2e exclude covered by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAPlayerCannotJoinWithoutAsking and ::testAPlayerMayAskToJoin (phpunit): an active membership created by the owner alone is refused with `membership_needs_invitation`, and a request to join is allowed; the guard runs on every write path, so the API call is refused the same way
-
 - GIVEN player Karel owns "Old Captain Harrow"
 - WHEN Karel creates an active membership of "Old Captain Harrow" in "The Lantern Bearers" through the API
 - THEN the write is refused
@@ -69,8 +67,6 @@ membership (requested, invited, active, left, removed), not as deletions, and a
 game master MUST be able to see a character's past memberships.
 
 #### Scenario: A member leaves
-
-@e2e exclude covered in part by tests/unit/Service/CharacterConnectionGroupMembershipScenariosTest.php::testAMemberLeavesByStatusNotByDeletion and ::testALeftMembershipStaysLeft (phpunit): the owner moves an active membership to left, the leader cannot do it for her, and a left membership cannot be revived by the player; the game master reading the history is not asserted here
 
 - GIVEN "Lady Venn" is an active member of "The Lantern Bearers"
 - WHEN her owner chooses to leave the group
