@@ -33,6 +33,7 @@ Larpinq MUST register a dedicated section in the Nextcloud admin settings panel 
 - THEN a "Larpinq" section MUST appear in the left sidebar
 - AND it MUST use the `app-dark.svg` icon
 - AND clicking it MUST render the admin settings page (template `settings/admin`)
+- `@e2e exclude` covered in part by tests/unit/Settings/LarpinqAdminTest.php::testGetFormProvidesVersionAndRendersAdminTemplate and ::testSectionAndPriority (phpunit): the admin settings class names the Larpinq section and renders the `settings/admin` template; the sidebar entry and its icon are drawn by Nextcloud
 
 #### Scenario: Non-admin user cannot access admin settings
 
@@ -78,12 +79,14 @@ Administrators MUST be able to choose, for each of the 9 object types, the OpenR
 - THEN `character_source` MUST be saved as "openregister"
 - AND `character_register` MUST be saved as the register ID
 - AND `character_schema` MUST be saved as the schema ID
+- `@e2e exclude` covered by tests/vitest/storageSettings.spec.js::sends source, register and schema for every type and tests/vitest/adminSettingsView.spec.js::posts the payload with the request token and reports success (vitest): choosing register 4 and schema 17 for Character saves `character_source` as `openregister`, `character_register` as `4` and `character_schema` as `17`
 
 #### Scenario: Every type is configurable
 
 - GIVEN OpenRegister is installed
 - WHEN an administrator opens the Larpinq admin settings
 - THEN each of the 9 object types MUST have its own row with a source, register and schema
+- `@e2e exclude` covered in part by tests/vitest/adminSettingsView.spec.js::orders known object types as the board does and appends unknown ones and tests/vitest/storageSettings.spec.js::sends source, register and schema for every type (vitest): the form lists every type the server sends and the payload carries a source, register and schema for each; that the server sends exactly nine is not asserted
 
 #### Scenario: Cascading dropdown behavior
 
@@ -91,6 +94,7 @@ Administrators MUST be able to choose, for each of the 9 object types, the OpenR
 - WHEN the administrator changes the register to "Game Registry"
 - THEN the schema dropdown MUST clear its selection
 - AND MUST offer the schemas of "Game Registry"
+- `@e2e exclude` covered by tests/vitest/adminSettingsView.spec.js::drops the schema when the register changes and tests/vitest/adminSettingsView.spec.js::builds schema options for one register only (vitest): changing a type's register clears its schema, and the schema options are those of the chosen register alone
 
 #### Scenario: An old internal source reads as OpenRegister
 
@@ -99,6 +103,7 @@ Administrators MUST be able to choose, for each of the 9 object types, the OpenR
 - THEN the type MUST show the source "Open Register"
 - WHEN the administrator clicks "Save All"
 - THEN the request MUST carry `openregister` as that type's source
+- `@e2e exclude` covered in part by tests/vitest/storageSettings.spec.js::offers OpenRegister as the only source and reads an old internal value as it and tests/vitest/storageSettings.spec.js::sends source, register and schema for every type (vitest): the panel reads an old `internal` source as `openregister` and the saved payload carries `openregister`; the source text is read from the component file, not rendered
 
 #### Scenario: Save all configuration at once
 
@@ -107,6 +112,7 @@ Administrators MUST be able to choose, for each of the 9 object types, the OpenR
 - THEN a single POST /api/settings request MUST be sent with the keys of every type
 - AND a loading spinner MUST appear during the save operation
 - AND "Settings saved successfully" MUST show when the save succeeds
+- `@e2e exclude` covered in part by tests/vitest/adminSettingsView.spec.js::posts the payload with the request token and reports success (vitest): one POST to `/api/settings` carries the keys of every type, "Settings saved successfully" shows, and the saving flag is off afterwards; the spinner during the request is not asserted
 
 ---
 
@@ -383,6 +389,7 @@ Larpinq MUST keep no database tables of its own: every entity type is stored in 
 - GIVEN Larpinq is being installed for the first time
 - WHEN the migration `Version0Date20240826193657` runs
 - THEN it MUST NOT read or change the schema, and it returns no schema change
+- `@e2e exclude` covered by tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema (phpunit): the initial migration reads and changes no schema
 
 #### Scenario: The ability migration adds no columns
 
@@ -390,6 +397,7 @@ Larpinq MUST keep no database tables of its own: every entity type is stored in 
 - WHEN migration `Version0Date20241015141612` runs
 - THEN it MUST NOT read or change the schema
 - AND the ability fields `base` and `allowed_negative` MUST come from the OpenRegister ability schema instead
+- `@e2e exclude` covered by tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema (phpunit): the ability migration reads and changes no schema
 
 #### Scenario: Characters are stored in OpenRegister
 
@@ -397,6 +405,7 @@ Larpinq MUST keep no database tables of its own: every entity type is stored in 
 - WHEN a character is created, read or changed
 - THEN the operation MUST go through OpenRegister objects
 - AND no `larpingapp_characters` table MUST be needed
+- `@e2e exclude` covered in part by tests/unit/Migration/PlaceholderMigrationsTest.php::testNeitherMigrationChangesTheSchema (phpunit): no migration creates a table, so none exists for characters; that the operations go through OpenRegister objects is not asserted here
 
 ---
 
