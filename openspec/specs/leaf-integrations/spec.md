@@ -31,12 +31,14 @@ fragments — six values in total after the ADR-037 deep merge.
 - WHEN a game master opens an event's detail page
 - THEN the talk, polls, and deck leaf tabs/widgets MUST be rendered via the integration registry
 - AND the calendar, maps, and forms leaves MUST still be present unchanged
+- `@e2e exclude` covered in part by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testEventCarriesAllSixLeaves (phpunit): the merged register's event schema links calendar, maps, forms, talk, polls and deck, each once; that the tabs render through the integration registry is the registry's
 
 #### Scenario: The merge preserves the other fragments' leaves
 - GIVEN the merged register (monolith + all `register.d/*.json` fragments)
 - WHEN `event`'s `configuration.linkedTypes` is inspected
 - THEN it MUST contain all of `calendar`, `maps`, `forms`, `talk`, `polls`, `deck`
 - AND no fragment's contribution may be lost to the merge
+- `@e2e exclude` covered by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testEventCarriesAllSixLeaves (phpunit): the merged event schema's `linkedTypes` holds all six leaves, each once
 
 ### Requirement: REQ-002 — `setting` declares the talk and polls leaves
 The merged register's `setting` schema MUST carry `configuration.linkedTypes`
@@ -49,6 +51,7 @@ votes (rules revisions). The fragment MUST NOT declare `deck` on `setting`.
 - WHEN a game master opens the setting's detail page
 - THEN the talk leaf (campaign room) and polls leaf (campaign votes) MUST be rendered
 - AND no deck leaf MUST be rendered on the setting page
+- `@e2e exclude` covered in part by tests/unit/Settings/LeafIntegrationsFragmentTest.php::testSettingCarriesTalkAndPollsButNoDeck (phpunit): the merged setting schema links talk and polls and not deck; that the leaves render on the setting page is the registry's
 
 ### Requirement: REQ-003 — Leaves are declared via a register fragment, not the monolith
 The talk/polls/deck declarations MUST live in a dedicated

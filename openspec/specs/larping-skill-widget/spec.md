@@ -33,6 +33,7 @@ The Larpinq dashboard MUST include a donut chart showing the distribution of ski
   - "Archery" = 1 character
   - "Stealth" = 1 character
 - **AND** the chart MUST have the widget title "Skill usage by characters" as defined in `widgetDefs`
+- `@e2e exclude` covered in part by tests/vitest/skillUsageScenarios.spec.js::counts characters per skill in a donut titled "Skill usage by characters" (vitest): the widget is a donut with that title over the larpinq character schema, counting characters per skill; the counts themselves (3, 3, 2, 1, 1, 1) are computed by OpenRegister's aggregate
 
 #### Scenario: Skill usage chart with many skills shows top 10
 - **GIVEN** characters reference more than 10 distinct skills
@@ -40,12 +41,14 @@ The Larpinq dashboard MUST include a donut chart showing the distribution of ski
 - **THEN** only the top 10 skills by popularity MUST be shown as individual slices
 - **AND** remaining skills MUST be grouped into an "Other" slice with their combined count
 - **AND** the slices MUST be sorted descending by count before the top-10 cutoff
+- `@e2e exclude` covered in part by tests/vitest/skillUsageScenarios.spec.js::shows the ten most used skills and groups the rest into an "Other" slice (vitest): the aggregate declares `topN` 10 with `otherBucket` on; folding the buckets is OpenRegister's
 
 #### Scenario: Skill usage chart with no data
 - **GIVEN** no characters exist or no characters have skills assigned
 - **WHEN** the user views the dashboard
 - **THEN** the chart area MUST display a message "No skill data available"
 - **AND** no empty chart MUST be rendered
+- `@e2e exclude` covered in part by tests/vitest/skillUsageScenarios.spec.js::shows a message instead of an empty chart when no character has a skill (vitest): the widget declares the empty label "No skill data available" and the English catalogue carries it; that the chart is not drawn without buckets is the chart widget's
 
 #### Scenario: Chart respects Nextcloud theme
 - **GIVEN** the user has Nextcloud dark mode enabled (detected via `document.body.dataset.themeDark`)
@@ -74,11 +77,13 @@ The skill usage data MUST come from one `aggregate` block on the `skill-usage` w
 - **THEN** the widget's `dataSource` MUST name register `larpinq` and schema `character`
 - **AND** its `aggregate` MUST group by `skills` with metric `count`
 - **AND** no Larpinq component builds a GraphQL query for this chart
+- `@e2e exclude` covered in part by tests/vitest/skillUsageWidget.spec.js::groups characters by their skills and counts them, most used first and tests/vitest/skillUsageWidget.spec.js::is a built-in chart widget placed on the dashboard (vitest): the widget is a `chart` with register `larpinq`, schema `character`, and an aggregate grouped by `skills` with metric `count`; that no component builds a GraphQL query for it is not asserted
 
 #### Scenario: Bucket labels are skill names
 - **GIVEN** the `aggregate` block has a `labelResolve` for schema `larping_skill` and label field `name`
 - **WHEN** the chart renders a bucket for a skill
 - **THEN** the slice MUST be labelled with the skill's name, not its UUID
+- `@e2e exclude` covered by tests/vitest/skillUsageWidget.spec.js::labels each bucket with the skill name, not its UUID (vitest): `labelResolve` names schema `larping_skill` and label field `name`; resolving each bucket is the chart widget's
 
 ### Requirement: The widget MUST order and cap the buckets from the aggregate block
 
@@ -91,12 +96,14 @@ Skill popularity MUST be ordered and capped by the aggregate block. `topN` keeps
 - **WHEN** characters reference more skills than `topN`
 - **THEN** the chart MUST show the `topN` largest skills, ordered by count
 - **AND** the remaining skills MUST be folded into one "Other" slice
+- `@e2e exclude` covered in part by tests/vitest/skillUsageWidget.spec.js::groups characters by their skills and counts them, most used first (vitest): `topN` is above 0, and tests/vitest/skillUsageScenarios.spec.js::shows the ten most used skills and groups the rest into an "Other" slice pins `otherBucket`; keeping and folding the buckets is OpenRegister's
 
 #### Scenario: No skill data shows the empty label
 - **GIVEN** the aggregate returns no buckets
 - **WHEN** the widget renders
 - **THEN** it MUST show the widget's `emptyLabel`, "No skill data available"
 - **AND** no empty chart MUST be drawn
+- `@e2e exclude` covered in part by tests/vitest/skillUsageWidget.spec.js::shows a translated empty text when there are no buckets (vitest): the widget declares the empty label "No skill data available" and the English catalogue carries it; that no chart is drawn without buckets is the chart widget's
 
 
 ### Requirement: The widget MUST integrate with the CnDashboardPage layout system

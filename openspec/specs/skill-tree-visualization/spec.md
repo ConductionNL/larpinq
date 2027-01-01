@@ -98,7 +98,7 @@ breaking the page, mirroring the existing widget / leaf degradation pattern.
 - **WHEN** the skill-tree page opens
 - **THEN** it MUST render an empty state
 - **AND** it MUST NOT throw
-- `@e2e exclude` pending implementation — empty-state e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/skillTreeView.spec.js::has no nodes to draw once loading ends with no skill objects, and does not throw (vitest)
 
 #### Scenario: report endpoint unavailable degrades to an uncoloured tree
 

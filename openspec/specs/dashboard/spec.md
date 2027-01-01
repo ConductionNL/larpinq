@@ -78,6 +78,7 @@ The dashboard MUST be accessible as the default view from the app's navigation s
 - GIVEN a user opens Larpinq for the first time in a session
 - THEN the app MUST open on the root route `/`, which only the manifest's Dashboard page (type `dashboard`) serves
 - AND the Dashboard MUST be the first entry of the sidebar
+- `@e2e exclude` covered by tests/vitest/dashboardNavigation.spec.js::has no other page on the root route, so the app opens on the Dashboard and tests/vitest/dashboardNavigation.spec.js::puts the Dashboard first in the sidebar and links it to that page (vitest): the root route is served only by the Dashboard page, and the sidebar lists it first
 
 #### Scenario: Navigate to dashboard from another view
 
@@ -85,6 +86,7 @@ The dashboard MUST be accessible as the default view from the app's navigation s
 - WHEN they click "Dashboard" in the navigation sidebar
 - THEN the router MUST open the Dashboard page, the page the sidebar entry's route names
 - AND the dashboard page MUST render
+- `@e2e exclude` covered by tests/vitest/dashboardContentScenarios.spec.js::has a sidebar entry whose route names the Dashboard page (vitest): the sidebar entry's route names the Dashboard page, which is of type `dashboard`; the router resolves that name to the page
 
 #### Scenario: Navigation state persistence
 
@@ -106,6 +108,7 @@ The dashboard MUST be accessible as the default view from the app's navigation s
   - Items
   - Conditions
   - Settings area: Abilities, Skills, Effects
+- `@e2e exclude` covered by tests/vitest/dashboardNavigation.spec.js::has an entry for %s that opens an existing page (vitest): each listed entity view has a sidebar entry whose route names an existing page, and no entry names a missing page
 
 ---
 
@@ -126,6 +129,7 @@ The dashboard MUST open with four count tiles in one row: Characters, Events, It
 - WHEN the user opens the dashboard
 - THEN the page shows the header "Dashboard"
 - AND the tiles show Characters 25, Events 5, Items 30 and Players 12 in one responsive row
+- `@e2e exclude` covered by tests/vitest/dashboardContentScenarios.spec.js::opens with the four count tiles in this order: Characters, Events, Items, Players and tests/vitest/dashboardContentScenarios.spec.js::fills the whole 12-column row with the four tiles (vitest): the page is headed "Dashboard" and the four tiles count their schemas in one 12-column row; the counts themselves are computed by OpenRegister
 
 #### Scenario: Dashboard is minimal but functional
 
