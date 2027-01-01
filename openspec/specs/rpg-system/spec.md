@@ -64,6 +64,8 @@ Abilities represent numeric values on which characters are scored (XP, mana type
 
 #### Scenario: Allowed_negative field not enforced
 
+@e2e exclude covered by tests/unit/Service/AbilityScenariosTest.php::testAllowedNegativeDoesNotStopANegativeEffect (phpunit)
+
 - GIVEN ability "Mana" has base=3 and allowed_negative=false
 - AND a negative effect with modifier 5 targets Mana
 - WHEN the effect is applied
@@ -453,12 +455,16 @@ the current holder. A holder MUST be counted from both the character's
 
 #### Scenario: A game master gives a held unique item to a second character
 
+@e2e exclude covered in part by tests/unit/Listener/UniqueHolderListenerTest.php::testAHeldUniqueItemIsRefusedAndTheHolderNamed (phpunit): the save is refused and the error names the holder; showing it on the page is a screen
+
 - GIVEN unique item "Crown of Aldmoor" is in the items of character "Queen Isolde"
 - WHEN a game master adds "Crown of Aldmoor" to the items of character "Sir Bertram" on the character detail page
 - THEN the save is refused
 - AND the page shows that "Crown of Aldmoor" is held by "Queen Isolde"
 
 #### Scenario: A non-unique item goes to many characters
+
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testANonUniqueItemIsAllowed (phpunit)
 
 - GIVEN item "Healing potion" with unique set to false is held by "Queen Isolde"
 - WHEN a game master adds "Healing potion" to "Sir Bertram"
@@ -481,6 +487,8 @@ character's `conditions[]` and the condition's `characters[]`.
 
 #### Scenario: The curse of the Ashen King can only rest on one head
 
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAUniqueConditionIsRefusedOnASecondCharacter (phpunit)
+
 - GIVEN unique condition "Curse of the Ashen King" is on character "Mirela"
 - WHEN a game master adds it to character "Tomas" through the REST API
 - THEN the API answers with a validation error on `conditions`
@@ -493,6 +501,8 @@ holders on both sides number more than one, including when the write switches
 `unique` from false to true.
 
 #### Scenario: A game master marks a shared item unique
+
+@e2e exclude covered in part by tests/unit/Listener/UniqueHolderListenerTest.php::testSwitchingUniqueOnWhileTwoHoldItIsRefused (phpunit): the save is refused and names the holders; showing it on the page is a screen
 
 - GIVEN item "Silver key" with unique set to false is held by "Queen Isolde" and "Sir Bertram"
 - WHEN a game master switches "Unique artifact" on for "Silver key" on the item detail page
@@ -564,6 +574,8 @@ the refusal never shows whether an unreadable object exists.
 
 #### Scenario: A game master adds an item that does not exist
 
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAnItemThatDoesNotExistIsRefusedAsUnknown (phpunit)
+
 - GIVEN no item with id "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" exists
 - WHEN a game master adds that id to the items of "Sir Bertram"
 - THEN the save is refused on `items` with code `unique_item_unknown`
@@ -578,6 +590,8 @@ the refusal never shows whether an unreadable object exists.
 - THEN the refusal is the same, field for field, as for an item that does not exist
 
 #### Scenario: A condition's id in the items is not an item
+
+@e2e exclude covered by tests/unit/Listener/UniqueHolderListenerTest.php::testAConditionIdInItemsIsRefusedAsAnUnknownItem (phpunit)
 
 - GIVEN condition "Curse of the Ashen King" exists
 - WHEN a game master adds its id to the items of "Sir Bertram"
