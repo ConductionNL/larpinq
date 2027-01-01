@@ -205,7 +205,6 @@ name and character.
 - WHEN a game master enters her code in the scan mode of the Check-in tab
 - THEN "Mirela the Wanderer" is checked in on the roster
 - AND the panel shows "Anna de Vries, Mirela the Wanderer"
-- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testAnnaIsCheckedInWithHerNameAndCharacter` (phpunit): a typed code in lower case with spaces checks Mirela in once by the acting game master and answers with "Anna de Vries" and "Mirela the Wanderer"; the Check-in tab panel that shows the answer is not asserted, because it needs a browser
 
 ### Requirement: A code is checked in once and only for its event (REQ-EQC-004)
 
@@ -218,4 +217,3 @@ registration that is not accepted MUST check nobody in.
 - GIVEN Anna was checked in at 18:02 by steward Joris
 - WHEN her code is scanned again
 - THEN the panel says she was already checked in at 18:02 by Joris
-- @e2e exclude covered in part by `tests/unit/Service/CheckinByCodeTest.php::testASecondUseSaysWhenAndByWhom` (phpunit): a second use writes nothing and answers `already` with the first check-in time and the steward's display name; the panel wording is not asserted, because it needs a browser
