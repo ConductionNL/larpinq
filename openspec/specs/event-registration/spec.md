@@ -55,6 +55,7 @@ MUST be accepted.
 - GIVEN Pieter is first on the waiting list of "Winter Court 2026"
 - WHEN an accepted registration of the event is cancelled
 - THEN Pieter's registration becomes accepted
+- `@e2e exclude` covered by tests/unit/Service/RegistrationChangeServiceTest.php::testAnnaCancelsInTimeAndTheWaitingListMovesUp (phpunit): after an accepted registration is cancelled, the waitlisted registration becomes accepted
 
 ### Requirement: Game masters approve registrations (REQ-RIC-004)
 
@@ -225,6 +226,7 @@ reference.
 - GIVEN Sanne paid by bank transfer quoting WC26-0002
 - WHEN shillinq matches the statement line and captures the request
 - THEN Sanne's registration shows paid on the event's registrations list
+- `@e2e exclude` covered in part by tests/unit/Service/PaymentFollowUpTest.php::testABankTransferIsRecordedAsThePaymentMethod (phpunit): a captured request settled by bank transfer saves the registration as paid with method `bank-transfer`; that the registrations list shows it is a screen
 
 ### Requirement: A game master uploads a bank statement to match transfers (REQ-RPS-007)
 
@@ -292,6 +294,7 @@ payment state by hand.
 - GIVEN Joris needs an invoice for his club
 - WHEN Joris ticks "Request an invoice" on his registration before it is accepted
 - THEN the payment request for his registration carries the invoice request
+- `@e2e exclude` covered in part by tests/unit/Service/PaymentRequestBuilderTest.php::testThePayloadDescribesTheRequest (phpunit): a registration flagged `invoiceRequested` gives a payment request payload with `invoiceRequested` true, next to the amount, the debtor and the reference; the tick box on the registration is a screen
 
 ### Requirement: A registration can be cancelled under the event's policy (REQ-RCT-001)
 
@@ -306,6 +309,7 @@ waiting list.
 - WHEN Anna cancels her registration on My registrations on 2026-11-10
 - THEN her registration is cancelled
 - AND the first waitlisted registration is accepted
+- `@e2e exclude` covered in part by tests/unit/Service/RegistrationChangeServiceTest.php::testAnnaCancelsInTimeAndTheWaitingListMovesUp (phpunit): a cancel before the cancel-by date cancels her registration and accepts the first waitlisted one; the cancel button on My registrations is a screen
 
 #### Scenario: Too late to cancel yourself
 
@@ -327,6 +331,7 @@ the others unchanged.
 - WHEN Joris cancels Mila's registration
 - THEN Mila's registration is cancelled
 - AND Joris's registration stays accepted
+- `@e2e exclude` covered by tests/unit/Service/RegistrationChangeServiceTest.php::testMilaDropsOutOfJorisBooking (phpunit): cancelling Mila's registration cancels it and leaves Joris's accepted
 
 ### Requirement: A paid cancellation is refunded or credited through shillinq (REQ-RCT-003)
 
