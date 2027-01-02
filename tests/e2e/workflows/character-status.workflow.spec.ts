@@ -216,4 +216,30 @@ test.describe.serial('character status and bulk edit', () => {
 		expect(edits.unlock).toBe(true)
 		expect(edits.after).toBe(true)
 	})
+
+	// @e2e openspec/specs/character-management/spec.md#lock-a-character-for-editing
+	test('a locked character names its lock holder and refuses another user until it is unlocked', async () => {
+		const lockOf = async (id: string) => {
+			const res = await admin.get(`${CHARACTERS}/${id}`, { headers: OCS })
+			return (await res.json())['@self']?.locked ?? null
+		}
+		expect(await lockOf(ids.venn)).toBeNull()
+
+		const lock = await admin.post(`${CHARACTERS}/${ids.venn}/lock`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(lock.ok(), await lock.text()).toBe(true)
+
+		// The lock is visible on the record and another user cannot edit it.
+		expect((await lockOf(ids.venn))?.user).toBeTruthy()
+		const refused = await patch(ids.venn, { status: 'retired' })
+		expect(refused.ok()).toBe(false)
+
+		const unlock = await admin.post(`${CHARACTERS}/${ids.venn}/unlock`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(unlock.ok(), await unlock.text()).toBe(true)
+		expect(await lockOf(ids.venn)).toBeNull()
+		expect((await patch(ids.venn, { status: 'active' })).ok()).toBe(true)
+	})
 })
