@@ -185,4 +185,35 @@ test.describe.serial('character status and bulk edit', () => {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
 	})
+
+	/**
+	 * Edit one object as the game master before, during and after an admin's lock on it.
+	 *
+	 * @param {string} slug The schema slug.
+	 * @param {string} id The object.
+	 * @return {Promise<object>} Whether each edit and each lock call was accepted.
+	 */
+	async function editAroundLock(slug: string, id: string) {
+		const url = `${OBJECTS}/${slug}/${id}`
+		const headers = { 'OCS-APIRequest': 'true' }
+		const edit = async (description: string) =>
+			(await gm.patch(url, { headers, data: { description } })).ok()
+
+		const before = await edit('before the lock')
+		const lock = await admin.post(`${url}/lock`, { headers })
+		const locked = await edit('while locked')
+		const unlock = await admin.post(`${url}/unlock`, { headers })
+		const after = await edit('after the unlock')
+		return { before, lock: lock.ok(), locked, unlock: unlock.ok(), after }
+	}
+
+	// @e2e openspec/specs/events-players/spec.md#lock-a-player-profile
+	test('a locked player profile refuses another game master until it is unlocked', async () => {
+		const edits = await editAroundLock('player', ids.karel)
+		expect(edits.before).toBe(true)
+		expect(edits.lock).toBe(true)
+		expect(edits.locked).toBe(false)
+		expect(edits.unlock).toBe(true)
+		expect(edits.after).toBe(true)
+	})
 })
