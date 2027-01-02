@@ -94,6 +94,21 @@ class CharacterStatusGuardTest extends TestCase {
 	}
 
 	/**
+	 * A dead character is refused a new event with an error on `events`.
+	 *
+	 * @return void
+	 */
+	public function testADeadCharacterJoiningANewEventIsRefusedWithAnErrorOnEvents(): void {
+		$message = 'A dead character cannot join new events. Set the status to active first.';
+
+		$refusal = $this->guard->check(candidate: ['status' => 'dead', 'events' => ['e1', 'e2']], old: ['events' => ['e1']]);
+
+		self::assertNotNull(actual: $refusal);
+		self::assertSame(expected: 'character_not_active', actual: $refusal['code']);
+		self::assertSame(expected: ['events' => [$message]], actual: $refusal['fields']);
+	}
+
+	/**
 	 * Events given as objects are compared by their ids.
 	 *
 	 * @return void

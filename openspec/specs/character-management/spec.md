@@ -91,6 +91,7 @@ The system MUST support creating, reading, updating, and deleting characters wit
 - WHEN they leave the name field empty and attempt to save
 - THEN the Zod validation MUST prevent submission
 - AND an error indicator MUST appear on the name field
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::needs a name (vitest): the character schema requires `name`; the form's error indicator on the empty field is drawn by the form dialog
 
 #### Scenario: ownerUid is derived, not entered
 
@@ -122,6 +123,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - WHEN the game master opens the character detail and clicks "Accoderen"
 - THEN the character's approved field MUST change to "approved"
 - AND the list view MUST show "Approved" badge for Merlin
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::waits for approval, and a game master can approve it (vitest): a new character defaults to `no` and `approved` is an allowed value; the button, the badge and the write are not asserted
 
 #### Scenario: Filter characters by approval status
 
@@ -129,6 +131,7 @@ Characters MUST have a type classification and an approval workflow for game mas
 - WHEN the user views the character list
 - THEN each character MUST display its approval badge
 - AND the user MUST be able to distinguish approved from unapproved characters
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::shows each character's type and approval (vitest): the Characters list carries the type and approved columns, so approved and unapproved characters can be told apart
 
 #### Scenario: Create NPC character
 
@@ -137,12 +140,14 @@ Characters MUST have a type classification and an approval workflow for game mas
 - AND save the character
 - THEN the character MUST be created with type="npc"
 - AND MUST appear in the character list
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::is a player until someone says otherwise, and may be an NPC or other (vitest): `type` accepts `npc` and defaults to `player`; the create and the list appearance are not asserted
 
 #### Scenario: View character type in list
 
 - GIVEN characters of types "player", "npc", and "other" exist
 - WHEN the user views the character list
 - THEN each character MUST display its type classification
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::shows each character's type and approval (vitest): the Characters list carries the type column over the larpinq character schema
 
 ---
 
@@ -162,6 +167,7 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - GIVEN a new character is created
 - WHEN no currency values are specified
 - THEN gold, silver, and copper MUST all default to 0
+- `@e2e exclude` covered by tests/vitest/characterSchemaDefaults.spec.js::starts with no %s, as a whole number (vitest): gold, silver and copper are integers that default to 0
 
 #### Scenario: Update character currency
 
@@ -169,6 +175,7 @@ Characters MUST track in-game wealth using a three-denomination currency system.
 - WHEN the game master edits the character and sets gold=5, silver=12, copper=30
 - AND saves the character
 - THEN the character MUST be updated with the new currency values
+- `@e2e exclude` covered in part by tests/vitest/characterSchemaDefaults.spec.js::starts with no %s, as a whole number (vitest): the three coins are integer fields the schema accepts; the edit and save are the form's and OpenRegister's
 
 #### Scenario: Negative currency is refused
 
@@ -466,6 +473,7 @@ The character detail page MUST display information in a tabbed interface.
 - WHEN the user opens the character detail and selects the "Eigenschappen" tab
 - THEN each ability MUST be listed with its computed value
 - AND the ability name MUST be displayed alongside the value
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::has a Stats tab that renders the stat sheet component (vitest): the detail page's Stats tab names the stat sheet component and the registry carries it; the values, and tests/unit/Controller/CharacterStatsControllerTest.php for the sheet it answers, are not asserted here
 
 #### Scenario: View skills tab with count badge
 
@@ -485,6 +493,7 @@ The character detail page MUST display information in a tabbed interface.
 - GIVEN character "Merlin" has been edited 3 times (OpenRegister mode)
 - WHEN the user clicks the "Logging" tab
 - THEN all 3 audit trail entries MUST be displayed with timestamps and changed values
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::has a History tab that shows the audit trail widget (vitest): the detail page declares a History tab holding the audit widget; the entries and their timestamps are OpenRegister's
 
 ---
 
@@ -519,6 +528,7 @@ Characters MUST support OpenRegister-specific features when backed by OpenRegist
 - GIVEN character "Sir Lancelot" is referenced by event "Summer LARP 2025" and item "Excalibur"
 - WHEN the user views the relations for Sir Lancelot
 - THEN the event and item MUST be listed as related objects
+- `@e2e exclude` covered in part by tests/vitest/characterDetailTabs.spec.js::lists what is linked to the character in a related widget (vitest): the detail page places a related widget; the event and item it lists are OpenRegister's relations
 
 ---
 
@@ -541,6 +551,8 @@ every character. Only game masters SHALL delete a character.
 - WHEN Anna sends a PUT for "Sir Bertram" to the OpenRegister objects API
 - THEN the request is refused
 - AND "Sir Bertram" is unchanged
+
+@e2e exclude The refusal is OpenRegister's row-level `update` authorization on the character schema, enforced on the objects API with no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testRowRulesLetAPlayerReadOwnAndApprovedAndWriteOnlyOwn (phpunit) pins update to game masters, story writers and the owner.
 
 ### Requirement: Other characters appear to a player as cast entries only (REQ-CPV-002)
 
@@ -574,6 +586,8 @@ CSV output a player can trigger.
 - WHEN Anna opens "Mirela the Wanderer"
 - THEN the note is not shown and not in the API response
 
+@e2e exclude The note is hidden by OpenRegister's field-level `read` authorization, which has no larpinq screen; tests/unit/Settings/CharacterVisibilityRulesTest.php::testPrivateNotesAreGameMasterOnly (phpunit) pins read and update of the private note to game masters and story writers.
+
 #### Scenario: A game master still sees the note
 
 - GIVEN a game master in `gamemasters`
@@ -592,6 +606,8 @@ player MUST be refused; game masters MUST be able to change every field.
 - WHEN Anna sets gold to 300 through the API
 - THEN the write is refused
 - AND the character still has 3 gold pieces
+
+@e2e exclude The refusal is OpenRegister's field-level `update` authorization on `gold`, which has no browser surface; tests/unit/Settings/CharacterVisibilityRulesTest.php::testTheOwnerWritesStoryFieldsOnly (phpunit) pins `gold` to the game master group only, so a player's write is refused.
 
 ### Requirement: Players can browse the cast (REQ-CPV-005)
 
@@ -632,6 +648,7 @@ source name, change, old and new value), and the final value, as computed by
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer"
 - THEN "Strength" shows base 10, final 14
 - AND the modifiers read "+3 from Swordsmanship (skill)" and "+1 from Iron shield (item)"
+- `@e2e exclude` covered by tests/unit/Controller/CharacterStatsControllerTest.php::testStrengthIsFourteenWithBothSources (phpunit): the sheet answers base 10, final 14 and the two modifiers with their sources
 
 #### Scenario: A negative modifier stands out
 
@@ -706,6 +723,8 @@ character SHALL be refused with an error on `events`.
 - GIVEN "Brother Aldric" is dead
 - WHEN a client adds event "Winter Court 2026" to his events through the objects API
 - THEN the write is refused with an error on `events`
+
+@e2e exclude The refusal is a server-side guard on the write, with no browser surface of its own; tests/unit/Service/CharacterStatusGuardTest.php::testADeadCharacterJoiningANewEventIsRefusedWithAnErrorOnEvents (phpunit) asserts the error on `events` for a dead character.
 
 ### Requirement: A game master edits many characters at once (REQ-CSB-003)
 
@@ -792,6 +811,7 @@ abilities on the sheet.
 - WHEN a game master opens the Stats tab of "Mirela the Wanderer" of "Aldoria"
 - THEN it lists "Mana" and "HP"
 - AND it does not list "Faith points"
+- `@e2e exclude` covered by tests/unit/Service/CharacterStatSheetTest.php::testAnotherWorldsUntouchedAbilitiesStayOffTheSheet (phpunit): the sheet of an Aldoria character lists Mana and HP and not Faith points
 
 #### Scenario: A modifier keeps another world's ability on the sheet
 

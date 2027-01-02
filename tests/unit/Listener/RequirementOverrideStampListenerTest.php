@@ -120,4 +120,22 @@ class RequirementOverrideStampListenerTest extends TestCase {
 		$this->makeListener(uid: null)->handle($anonymous);
 		$this->assertArrayNotHasKey(key: 'requirementOverrides', array: $anonymous->getModifiedData());
 	}
+
+	/**
+	 * A failure while stamping is logged and the write goes on unstamped, never thrown at the writer.
+	 *
+	 * @return void
+	 */
+	public function testAFailureWhileStampingIsLoggedAndTheWriteGoesOnUnstamped(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willThrowException(new \RuntimeException('session store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('stamping the requirement overrides failed'));
+		$listener = new RequirementOverrideStampListener(config: $this->createMock(IAppConfig::class), userSession: $session, logger: $logger);
+		$event = new ObjectCreatingEvent(new StampTestEntity(self::SCHEMA_ID, ['requirementOverrides' => [['skill' => 'a', 'reason' => 'r']]]));
+
+		$listener->handle($event);
+
+		$this->assertArrayNotHasKey(key: 'requirementOverrides', array: $event->getModifiedData());
+	}
 }

@@ -67,6 +67,7 @@ and visible without migration.
 - GIVEN condition "Poisoned" has no `setting` value
 - WHEN any setting is active
 - THEN "Poisoned" MUST appear in the Conditions index and in the Add-Condition picker
+- `@e2e exclude` covered in part by tests/vitest/activeWorld.spec.js::narrows every world-scoped index page in its list query and shows the switcher (vitest): the lens is `inOrEmpty`, which keeps rows with no world in every world's list; the Add-Condition picker is not asserted
 
 #### Scenario: Stranded setting reference does not break the entity
 
@@ -95,6 +96,7 @@ deleted, the lens MUST fall back to "All settings".
 - THEN the list MUST contain "Knight A" and "Wanderer C"
 - AND MUST NOT contain "Robot B"
 - AND the filter MUST be applied in the OpenRegister list query, not by trimming a fetched page
+- `@e2e exclude` covered in part by tests/vitest/activeWorld.spec.js::narrows every world-scoped index page in its list query and shows the switcher (vitest): every world-scoped index page, Characters included, filters its list query on the active world and carries the switcher; the rows OpenRegister returns for that filter are its own
 
 #### Scenario: Active setting persists across sessions
 
@@ -115,6 +117,7 @@ deleted, the lens MUST fall back to "All settings".
 - GIVEN the dashboard KPI widgets count characters and events
 - WHEN "Summer Realm" is the active setting
 - THEN the counts MUST reflect only Summer Realm plus shared entities
+- `@e2e exclude` covered by tests/vitest/activeWorld.spec.js::narrows the dashboard counts and lists of world-scoped schemas (vitest): the character, event and item tiles and the recent-characters and upcoming-events lists carry the same world lens
 
 #### Scenario: Deep link to an out-of-lens character still works
 
@@ -236,6 +239,7 @@ fails MUST NOT leave an active half-copied world.
 - GIVEN player Anna, who is not a game master
 - WHEN Anna calls `POST /api/worlds/<uuid>/copy` for Aldmoor
 - THEN the response is 403 and no world is created
+- `@e2e exclude` covered by tests/unit/Controller/WorldsControllerTest.php::testAPlayerTriesToCopy (phpunit): the copy answers 403 and nothing is saved
 
 ### Requirement: A game master sets an event's world (REQ-EWU-001)
 
@@ -292,9 +296,11 @@ A game master SHALL be able to record dated history entries for a world, each wi
 - GIVEN world Aldmoor has history entry "The founding of Aldmoor" and past event "Summer Siege 2025"
 - WHEN a game master opens the timeline of Aldmoor
 - THEN "The founding of Aldmoor" is listed before "Summer Siege 2025"
+- `@e2e exclude` covered in part by tests/vitest/settingTimeline.spec.js::lists history entries and events in one timeline, each sorted on its date and tests/vitest/settingTimeline.spec.js::gives a history entry a required date, so every entry can be placed on the timeline (vitest): the timeline page merges both sources on their dates; the ordering itself is the timeline widget's
 
 #### Scenario: A hidden entry stays hidden
 
 - GIVEN history entry "The murder of the old king" has visibility game masters
 - WHEN player Anna opens the timeline of Aldmoor
 - THEN the entry is not listed
+- `@e2e exclude` covered in part by tests/vitest/settingTimeline.spec.js::lets players read only the entries marked for players (vitest): the history entry schema lets the players' group read only entries whose visibility is `players`, and new entries default to game masters; the filtering is OpenRegister's

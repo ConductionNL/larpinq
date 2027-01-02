@@ -92,7 +92,7 @@ from the confirmed participant link, not a second sign-up store.
 - **WHEN** the GM marks the first participant `checked-in`
 - **THEN** that participant's row MUST update to `checked-in`
 - **AND** the change MUST persist as a `larping_attendance` record readable on reload
-- `@e2e exclude` pending implementation — roster UI e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/eventRosterScenarios.spec.js::lets a game master check the first of three registered participants in (vitest): the roster read marks the game master as allowed to check in, the write sends the chosen character and status, and the row then reads `checked-in` with the server's stamps while the other two stay `registered`; the reload of the stored record is OpenRegister's and is pinned by tests/unit/Controller/EventsControllerAttendanceTest.php
 
 #### Scenario: a player sees the roster read-only
 
@@ -101,7 +101,7 @@ from the confirmed participant link, not a second sign-up store.
 - **THEN** the confirmed participants MUST be listed
 - **AND** no check-in control MUST be offered to the player
 - **AND** attendance statuses MUST only show where OpenRegister lets the player read the record
-- `@e2e exclude` pending implementation — read-only roster e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/eventRosterScenarios.spec.js::lists the participants to a player and offers no check-in control (vitest): the three participants are listed and the check-in control stays off; which attendance statuses a player may read is OpenRegister's field-level read rule, not a screen
 
 ### Requirement: Attendance MUST ground XP-award eligibility and MAY enrich the run-sheet
 
@@ -136,7 +136,7 @@ throw and break the event page.
 - **THEN** the roster MUST list the confirmed participants read-only with no attendance status
 - **AND** the check-in control MUST be hidden
 - **AND** the event detail page MUST render without error
-- `@e2e exclude` pending implementation — degradation e2e authored alongside the apply-phase page
+- `@e2e exclude` covered by tests/vitest/eventRosterScenarios.spec.js::still lists the participants and hides check-in without attendance storage and tests/vitest/eventRosterScenarios.spec.js::shows an empty read-only roster, without throwing, when the roster cannot be read (vitest)
 
 ### Requirement: A game master checks a participant out (REQ-ECO-001)
 
@@ -169,6 +169,8 @@ The roster SHALL show a count of who is on site now, where on site means checked
 - WHEN a game master opens the check-in tab
 - THEN it shows 38 on site now
 - AND the 2 checked-out participants are listed as checked out
+
+@e2e exclude covered by tests/vitest/eventRoster.spec.js::counts 38 of 40 checked in when 2 checked out and tests/vitest/eventRoster.spec.js::reads "Checked out" with the weekday and time in the locale (vitest)
 
 ### Requirement: Every accepted registration has a check-in code (REQ-EQC-001)
 

@@ -57,6 +57,8 @@ class DashboardControllerTest extends TestCase {
 	/** @var DataResponse What the setup controller's status() answers. */
 	private DataResponse $setupStatus;
 
+	private bool $setupFails = false;
+
 	/** @var int How often the page read a stored preference. */
 	private int $preferenceReads = 0;
 
@@ -110,7 +112,15 @@ class DashboardControllerTest extends TestCase {
 
 		$this->setupStatus = new DataResponse(['version' => 1, 'completed' => true, 'steps' => ['welcome' => ['done' => true]]]);
 		$setup = $this->createMock(SetupController::class);
-		$setup->method('status')->willReturnCallback(fn (): DataResponse => $this->setupStatus);
+		$setup->method('status')->willReturnCallback(
+			function (): DataResponse {
+				if ($this->setupFails === true) {
+					throw new \RuntimeException('setup store unavailable');
+				}
+
+				return $this->setupStatus;
+			}
+		);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(function (mixed ...$args) use ($setup): mixed {
 			self::assertSame([SetupController::class], array_slice($args, 0, 1));
@@ -348,6 +358,23 @@ class DashboardControllerTest extends TestCase {
 
 		$this->signedIn    = true;
 		$this->setupStatus = new DataResponse(['message' => 'no'], 500);
+		$this->controller->page();
+		self::assertNull(actual: $this->provided['setup_status']);
+	}
+
+	/**
+	 * A setup read that throws, or answers a body that is not a list of fields, carries no status.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingOrMalformedSetupReadCarriesNoSetupStatus(): void {
+		$this->admin       = true;
+		$this->setupFails  = true;
+		$this->controller->page();
+		self::assertNull(actual: $this->provided['setup_status']);
+
+		$this->setupFails  = false;
+		$this->setupStatus = new DataResponse(new \stdClass());
 		$this->controller->page();
 		self::assertNull(actual: $this->provided['setup_status']);
 	}

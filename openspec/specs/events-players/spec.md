@@ -80,6 +80,7 @@ The system MUST support creating, reading, updating, and deleting LARP events wi
 - WHEN a user opens the Events page and clicks "New"
 - THEN the create form MUST render Larpinq's own event fields (`name`, `startDate`, `endDate`, `location`, etc.)
 - AND it MUST NOT render CloudEvents fields (`Source`, `Type`, `Spec Version`, `datacontenttype`, `dataschema`) from openconnector's colliding `event` schema
+- `@e2e exclude` covered by tests/vitest/eventsPageSchema.spec.js::names the namespaced slug, whose schema carries the event fields and tests/vitest/eventsPageSchema.spec.js::is not the bare slug `event`, and carries none of the CloudEvents fields (vitest): the Events and event detail pages name `larpinq` and `larping_event`, whose schema carries the event fields and none of the CloudEvents ones, and no schema of the register uses the bare slug `event`
 
 ### Requirement: Event Effect Application to Characters
 
@@ -317,6 +318,7 @@ newest first, and SHALL show how many events the player attended.
 - WHEN a game master opens the player page of "Anna de Vries"
 - THEN "Events attended" lists "Summer Siege 2025" before "Spring Moot 2025", each with its character
 - AND the count shows 2
+- `@e2e exclude` covered in part by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAGameMasterSeesAPlayersHistory (phpunit): the list the page shows is served newest first with the count of 2; drawing it under "Events attended" is a screen
 
 ### Requirement: A player sees their own history (REQ-PAH-002)
 
@@ -332,6 +334,7 @@ anyone else with 403 before reading any attendance.
 - GIVEN Anna's account is the account of player "Anna de Vries", who was checked in at two events
 - WHEN Anna opens her own player page
 - THEN "Events attended" lists both events, newest first, and the count shows 2
+- `@e2e exclude` covered in part by tests/unit/Controller/PlayerAttendanceControllerTest.php::testAPlayerSeesHerOwnHistoryNewestFirst (phpunit): her own account is answered 200 with both events, newest first, each with its character, and a count of 2; drawing it under "Events attended" is a screen
 
 #### Scenario: Karel looks at Anna
 
