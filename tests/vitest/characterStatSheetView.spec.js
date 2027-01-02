@@ -9,6 +9,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CharacterStatSheet from '../../src/views/CharacterStatSheet.vue'
+import { changeTone, formatChange } from '../../src/services/characterStats.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, key, vars = {}) =>
@@ -153,5 +154,41 @@ describe('CharacterStatSheet XP history (REQ-CSP-006)', () => {
 				sheet: { xp: { history: [null, 'x', lines[0]] } },
 			}),
 		).toEqual(lines)
+	})
+})
+
+describe('CharacterStatSheet modifier lines of the spec scenarios', () => {
+	const self = { sourceLabel: CharacterStatSheet.methods.sourceLabel }
+	const line = (modifier) => ({
+		change: formatChange(modifier.change),
+		tone: changeTone(modifier.change),
+		text: CharacterStatSheet.methods.modifierText.call(self, modifier),
+	})
+
+	it('reads a curse as -2 from Cursed (condition) in the negative tone', () => {
+		expect(
+			line({ change: -2, sourceName: 'Cursed', source: 'condition' }),
+		).toEqual({
+			change: '-2',
+			tone: 'negative',
+			text: 'from Cursed (condition)',
+		})
+	})
+
+	it('reads a skill and an item as separate positive lines', () => {
+		expect(
+			line({ change: 3, sourceName: 'Swordsmanship', source: 'skill' }),
+		).toEqual({
+			change: '+3',
+			tone: 'positive',
+			text: 'from Swordsmanship (skill)',
+		})
+		expect(
+			line({ change: 1, sourceName: 'Iron Shield', source: 'item' }),
+		).toEqual({
+			change: '+1',
+			tone: 'positive',
+			text: 'from Iron Shield (item)',
+		})
 	})
 })

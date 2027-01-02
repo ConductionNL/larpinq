@@ -169,6 +169,9 @@ Built as the Stats tab of the character page, not as a dashboard widget, by chan
   - Breakdown: "+3 from Swordsmanship (effect), +1 from Iron Shield (effect)"
 
 #### Scenario: Display negative modifiers distinctly
+
+@e2e exclude covered by tests/vitest/characterStatSheetView.spec.js::reads a curse as -2 from Cursed (condition) in the negative tone (vitest)
+
 - **GIVEN** a character has a condition "Cursed" with an effect that applies modifier 2 (negative) to "Agility"
 - **AND** "Agility" has base value 8
 - **WHEN** the stat breakdown renders
