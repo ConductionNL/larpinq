@@ -114,10 +114,6 @@ const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
 )
-const LoreArticle = lazyComponent(
-	() => import('./views/LoreArticle.vue'),
-	'LoreArticle',
-)
 const PlayerAttendanceHistory = lazyComponent(
 	() => import('./views/PlayerAttendanceHistory.vue'),
 	'PlayerAttendanceHistory',
@@ -287,9 +283,6 @@ export default {
 	SkillTree: { kind: 'page', component: SkillTree },
 	// The rules of one world as a printable book (rules-rulebook-and-spell-lists D3).
 	Rulebook: { kind: 'page', component: Rulebook },
-	// Lore read page (worlds-lore-pages): CnWikiPage plus the fetch it leaves
-	// to its host. @spec openspec/specs/world-lore/spec.md
-	LoreArticle: { kind: 'page', component: LoreArticle },
 	// The Invites page's create dialog (its show-once link is more than a
 	// form dialog draws) and the page a staff invite link opens
 	// (admin-staff-roles-and-invites, declarative-pages-own-gap).
