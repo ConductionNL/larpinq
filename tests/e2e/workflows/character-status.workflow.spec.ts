@@ -185,4 +185,61 @@ test.describe.serial('character status and bulk edit', () => {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
 	})
+
+	/**
+	 * Edit one object as the game master before, during and after an admin's lock on it.
+	 *
+	 * @param {string} slug The schema slug.
+	 * @param {string} id The object.
+	 * @return {Promise<object>} Whether each edit and each lock call was accepted.
+	 */
+	async function editAroundLock(slug: string, id: string) {
+		const url = `${OBJECTS}/${slug}/${id}`
+		const headers = { 'OCS-APIRequest': 'true' }
+		const edit = async (description: string) =>
+			(await gm.patch(url, { headers, data: { description } })).ok()
+
+		const before = await edit('before the lock')
+		const lock = await admin.post(`${url}/lock`, { headers })
+		const locked = await edit('while locked')
+		const unlock = await admin.post(`${url}/unlock`, { headers })
+		const after = await edit('after the unlock')
+		return { before, lock: lock.ok(), locked, unlock: unlock.ok(), after }
+	}
+
+	// @e2e openspec/specs/events-players/spec.md#lock-a-player-profile
+	test('a locked player profile refuses another game master until it is unlocked', async () => {
+		const edits = await editAroundLock('player', ids.karel)
+		expect(edits.before).toBe(true)
+		expect(edits.lock).toBe(true)
+		expect(edits.locked).toBe(false)
+		expect(edits.unlock).toBe(true)
+		expect(edits.after).toBe(true)
+	})
+
+	// @e2e openspec/specs/character-management/spec.md#lock-a-character-for-editing
+	test('a locked character names its lock holder and refuses another user until it is unlocked', async () => {
+		const lockOf = async (id: string) => {
+			const res = await admin.get(`${CHARACTERS}/${id}`, { headers: OCS })
+			return (await res.json())['@self']?.locked ?? null
+		}
+		expect(await lockOf(ids.venn)).toBeNull()
+
+		const lock = await admin.post(`${CHARACTERS}/${ids.venn}/lock`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(lock.ok(), await lock.text()).toBe(true)
+
+		// The lock is visible on the record and another user cannot edit it.
+		expect((await lockOf(ids.venn))?.user).toBeTruthy()
+		const refused = await patch(ids.venn, { status: 'retired' })
+		expect(refused.ok()).toBe(false)
+
+		const unlock = await admin.post(`${CHARACTERS}/${ids.venn}/unlock`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(unlock.ok(), await unlock.text()).toBe(true)
+		expect(await lockOf(ids.venn)).toBeNull()
+		expect((await patch(ids.venn, { status: 'active' })).ok()).toBe(true)
+	})
 })
