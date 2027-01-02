@@ -12,24 +12,56 @@
 				"allowExport": true,
 				"showMassImport": false,
 				"columns": [
-					{ "key": "title", "label": "Title" },
-					{ "key": "category", "label": "Category" },
-					{ "key": "setting", "label": "World", "widget": "fkResolve", "widgetProps": { "register": "larpinq", "schema": "setting", "labelField": "name" } },
-					{ "key": "visibility", "label": "Visible to" },
-					{ "key": "revealFrom", "label": "Reveal moment" }
+					{
+						"key": "title",
+						"label": "Title"
+					},
+					{
+						"key": "category",
+						"label": "Category"
+					},
+					{
+						"key": "setting",
+						"label": "World",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "larpinq",
+							"schema": "setting",
+							"labelField": "name"
+						}
+					},
+					{
+						"key": "visibility",
+						"label": "Visible to"
+					},
+					{
+						"key": "revealFrom",
+						"label": "Reveal moment"
+					}
 				],
-				"defaultSort": [{ "field": "order" }],
+				"defaultSort": [
+					{
+						"field": "order"
+					}
+				],
 				"documentationUrl": "https://larpinq.conduction.nl"
 			}
 		},
 		{
 			"id": "LoreArticle",
 			"route": "/lore/:id",
-			"type": "custom",
+			"type": "wiki",
 			"title": "Lore page",
-			"component": "LoreArticle",
-			"_note": "type \"wiki\" (CnWikiPage) renders an article and a tree it is handed but fetches neither, so a bare wiki page would always show its empty state. LoreArticle is the wrapper that loads both through OpenRegister, whose lorePage read rule decides what a player gets.",
+			"_note": "A wiki page over the lore pages: the article and its sidebar tree are read from register larpinq, schema larping_lore_page, through OpenRegister, whose lorePage read rule decides what a player gets. scopeField keeps the tree to the open page's world (setting); parentField and orderField nest and order it as the old view did.",
 			"config": {
+				"register": "larpinq",
+				"schema": "larping_lore_page",
+				"sidebarSchema": "larping_lore_page",
+				"contentField": "body",
+				"titleField": "title",
+				"scopeField": "setting",
+				"parentField": "parent",
+				"orderField": "order",
 				"documentationUrl": "https://larpinq.conduction.nl"
 			}
 		}

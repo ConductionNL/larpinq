@@ -234,6 +234,14 @@
 			"order": 94
 		},
 		{
+			"id": "StaffInvitesMenu",
+			"label": "Invites",
+			"icon": "EmailPlusOutline",
+			"route": "StaffInvites",
+			"section": "settings",
+			"order": 95
+		},
+		{
 			"id": "MyCharacters",
 			"label": "My character sheet",
 			"icon": "CardAccountDetailsOutline",
@@ -417,7 +425,11 @@
 		],
 		[
 			"Staff",
-			"70fee7612033d8709a453da371f535f193e4451e260896b1414e1367a967d6bf"
+			"5600b63c6225b3aa7f7dd964fffd0f4c5a3ee59ff1f77c44aac8aeb051a396e2"
+		],
+		[
+			"StaffInvites",
+			"a57be16ce33e0f90452549f36f9884b06c86172929f7d89e2d3cca8f95b0a033"
 		],
 		[
 			"StaffInvite",
@@ -529,7 +541,7 @@
 		],
 		[
 			"LoreArticle",
-			"b3cec2de3c472afbe1e6a6c04a67724ff15906a037b80785bfeb66b264f2222d"
+			"1e5d8471c5e58a23e3178c009aa80df9e5bc44bcd9313a608eaab811a708fcea"
 		],
 		[
 			"Maps",
