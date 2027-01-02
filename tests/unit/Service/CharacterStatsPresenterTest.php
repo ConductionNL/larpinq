@@ -72,6 +72,25 @@ class CharacterStatsPresenterTest extends TestCase {
 	}
 
 	/**
+	 * A new character has no modifier, so every ability shows its base as its final value.
+	 *
+	 * @return void
+	 */
+	public function testANewCharacterShowsEveryBaseAsItsFinalValueWithoutModifiers(): void {
+		$result = $this->presenter->present(
+			stats: ['str' => ['name' => 'Strength', 'base' => 10, 'value' => 10], 'agi' => ['name' => 'Agility', 'base' => 8, 'value' => 8]],
+			xpAbilityId: null
+		);
+
+		foreach ($result['abilities'] as $ability) {
+			$this->assertSame(expected: $ability['base'], actual: $ability['final']);
+			$this->assertSame(expected: [], actual: $ability['modifiers']);
+		}
+
+		$this->assertCount(2, $result['abilities']);
+	}//end testANewCharacterShowsEveryBaseAsItsFinalValueWithoutModifiers()
+
+	/**
 	 * An effect modifier names its source and change.
 	 *
 	 * @return void

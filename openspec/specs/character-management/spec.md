@@ -663,6 +663,8 @@ the text "No modifiers".
 
 #### Scenario: A new character
 
+@e2e exclude covered by tests/unit/Service/CharacterStatsPresenterTest.php::testANewCharacterShowsEveryBaseAsItsFinalValueWithoutModifiers and tests/vitest/characterStats.spec.js::treats an ability without modifiers as untouched (phpunit, vitest)
+
 - GIVEN a character with no skills, items, conditions, events or awards
 - WHEN a game master opens its Stats tab
 - THEN every ability shows its base value and "No modifiers"
@@ -822,6 +824,8 @@ abilities on the sheet.
 - THEN "Faith points" is listed with that modifier
 
 #### Scenario: A character without a world sees every ability
+
+@e2e exclude covered by tests/unit/Service/CharacterStatSheetTest.php::testACharacterWithoutAWorldKeepsEveryAbility (phpunit)
 
 - GIVEN a character with no world
 - WHEN the Stats tab renders
